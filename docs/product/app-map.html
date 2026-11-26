@@ -1,0 +1,436 @@
+<title>Карта Демобанка</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/*карта как план этажа: колонки разделов банка, под ними полоса Веры и служебная полоса демо*/
+:root {
+  --bg: #F2F3F7;
+  --surface: #FFFFFF;
+  --text: #17161C;
+  --muted: #6B6A73;
+  --ink: #3B2FC9;
+  --ink-soft: #ECEAFE;
+  --signal: #8A5300;
+  --line: #D9DAE2;
+  --line-strong: #17161C;
+  --dim: 0.28;
+  --sans: "Geologica", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E0D12; --surface: #1C1B22; --text: #F2F3F7; --muted: #A9ABB8;
+    --ink: #8C84FF; --ink-soft: #25223F; --signal: #F0B35A; --line: #34333D; --line-strong: #F2F3F7;
+    --dim: 0.25; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E0D12; --surface: #1C1B22; --text: #F2F3F7; --muted: #A9ABB8;
+  --ink: #8C84FF; --ink-soft: #25223F; --signal: #F0B35A; --line: #34333D; --line-strong: #F2F3F7;
+  --dim: 0.25; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 400 15px/1.5 var(--sans);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+.wrap { max-width: 1320px; margin: 0 auto; display: grid; gap: 40px; }
+h1, h2, h3 { margin: 0; font-weight: 600; text-wrap: balance; }
+h1 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.02em; line-height: 1.1; }
+h2 { font-size: 20px; letter-spacing: -0.01em; }
+p { margin: 0; }
+.lead { color: var(--muted); max-width: 68ch; margin-top: 10px; }
+.mono { font-family: var(--mono); }
+.eyebrow { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+
+/*панель управления: устройство и сценарий*/
+.controls { display: grid; gap: 14px; }
+.ctl-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ctl-row .eyebrow { min-width: 92px; }
+.seg { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 3px; }
+.seg button, .chip {
+  font: 500 14px/1 var(--sans); color: var(--text); background: transparent; border: 0; cursor: pointer;
+  min-height: 40px; padding: 0 14px; border-radius: 9px;
+}
+.seg button[aria-pressed="true"] { background: var(--line-strong); color: var(--bg); }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; min-height: 36px; }
+.chip[aria-pressed="true"] { background: var(--line-strong); color: var(--bg); border-color: var(--line-strong); }
+button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.flow-note { color: var(--muted); font-size: 14px; min-height: 21px; }
+
+/*схема окна: компьютер в три колонки или телефон*/
+.shells { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 24px; align-items: start; }
+.shell { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px; display: grid; gap: 12px; }
+.shell-cap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.desk { display: grid; grid-template-columns: 0.9fr 2.4fr 1.5fr; gap: 6px; height: 230px; }
+.desk > div, .phone > div { border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 13px; overflow: hidden; }
+.desk .menu { display: grid; align-content: start; gap: 6px; }
+.desk .menu span { display: block; }
+.desk .menu .on { font-weight: 600; }
+.desk .vera, .phone .vera { border-color: var(--ink); background: var(--ink-soft); color: var(--ink); }
+.desk .content { display: grid; align-content: start; gap: 8px; color: var(--muted); }
+.bar { height: 10px; border-radius: 4px; background: var(--line); }
+.phones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.phone { display: grid; grid-template-rows: 1fr auto; gap: 6px; height: 230px; border: 1.5px solid var(--line-strong); border-radius: 22px; padding: 8px; }
+.phone .tabs { display: grid; grid-template-columns: repeat(5, 1fr); font-size: 9.5px; text-align: center; padding: 6px 2px; gap: 2px; }
+.phone .tabs .v { color: var(--ink); font-weight: 600; }
+.phone.chat { grid-template-rows: auto 1fr auto; }
+.phone .top { font-size: 11px; padding: 6px 8px; }
+.phone .input { font-size: 11px; padding: 8px; color: var(--muted); }
+.hide { display: none !important; }
+
+/*легенда уровней проработки*/
+.legend { display: flex; flex-wrap: wrap; gap: 18px; font-size: 14px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.sw { width: 26px; height: 16px; border-radius: 5px; background: var(--surface); }
+.sw.demo { border: 2px solid var(--line-strong); }
+.sw.simple { border: 1px solid var(--muted); }
+.sw.stub { border: 1px dashed var(--muted); background: transparent; }
+.sw.vera { border: 2px solid var(--ink); background: var(--ink-soft); }
+
+/*колонки разделов*/
+.map { display: grid; gap: 28px; }
+.cols { display: grid; grid-template-columns: repeat(7, minmax(150px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 4px; }
+.col { display: grid; align-content: start; gap: 8px; min-width: 0; }
+.col-head { display: grid; gap: 2px; padding: 0 2px 8px; border-bottom: 2px solid var(--line-strong); margin-bottom: 4px; min-height: 58px; }
+.col-head b { font-size: 16px; font-weight: 600; }
+.col-head small { color: var(--muted); font-size: 12px; line-height: 1.35; }
+.node {
+  text-align: left; font: inherit; color: var(--text); background: var(--surface); cursor: pointer;
+  border-radius: 10px; padding: 10px 11px; display: grid; gap: 3px; min-height: 44px; width: 100%;
+  transition: opacity .18s ease, transform .18s ease;
+}
+.node .code { font: 500 12px/1 var(--mono); color: var(--muted); }
+.node .nm { font-size: 14px; line-height: 1.3; font-weight: 500; }
+.node.demo { border: 2px solid var(--line-strong); }
+.node.simple { border: 1px solid var(--muted); padding: 11px 12px; }
+.node.stub { border: 1px dashed var(--muted); background: transparent; padding: 11px 12px; }
+.node.sub { margin-left: 12px; width: calc(100% - 12px); }
+.node.vera { border-color: var(--ink); background: var(--ink-soft); }
+.node.vera .code { color: var(--ink); }
+.node.sign { border-color: var(--ink); }
+.node.sign .nm { color: var(--ink); }
+.node:hover { transform: translateY(-1px); }
+.node[aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: 2px; }
+.node.dim { opacity: var(--dim); }
+.node .tag { font-size: 11.5px; color: var(--muted); }
+
+/*полосы: Вера, подпись и проверка, демо*/
+.lane { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px; display: grid; gap: 14px; }
+.lane-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.lane-head p { color: var(--muted); font-size: 14px; max-width: 70ch; }
+.chain { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+.chain .node { width: auto; min-width: 140px; flex: 1 1 140px; }
+.arrow { align-self: center; color: var(--muted); font-family: var(--mono); }
+.branch { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+/*карточка выбранного экрана*/
+.detail { position: sticky; bottom: 12px; background: var(--surface); border: 2px solid var(--line-strong); border-radius: 16px; padding: 16px 18px; display: grid; gap: 8px; box-shadow: 0 10px 30px rgba(14, 13, 18, 0.14); }
+.detail-top { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+.detail h3 { font-size: 18px; }
+.detail .meta { color: var(--muted); font-size: 13px; }
+.detail .close { font: 500 14px var(--sans); background: transparent; border: 1px solid var(--line); color: var(--text); border-radius: 10px; min-height: 40px; padding: 0 14px; cursor: pointer; }
+.detail ul { margin: 0; padding-left: 18px; }
+
+/*навигация текстом*/
+.navtree { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px; overflow-x: auto; }
+.navtree pre { margin: 0; font: 13px/1.65 var(--mono); color: var(--text); }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.fact { border-top: 2px solid var(--line-strong); padding-top: 10px; display: grid; gap: 4px; }
+.fact b { font-variant-numeric: tabular-nums; font-size: 26px; font-weight: 600; }
+.fact span { color: var(--muted); font-size: 14px; }
+
+@media (max-width: 900px) {
+  .shells { grid-template-columns: 1fr; }
+  .two { grid-template-columns: 1fr; }
+  .cols { grid-template-columns: repeat(7, minmax(160px, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { .node { transition: none; } .node:hover { transform: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Вера в Демобанке, карта экранов</div>
+    <h1>Карта Демобанка</h1>
+    <p class="lead">Все экраны компьютера и телефона, где живет Вера и что из оболочки банка нужно для демо. Выберите сценарий, чтобы увидеть, через какие экраны он проходит. Нажмите на экран, чтобы узнать, что на нем. Подробности в <span class="mono">docs/product/app-map.md</span> и <span class="mono">flows.md</span>.</p>
+  </header>
+
+  <section class="controls" aria-label="Фильтры">
+    <div class="ctl-row">
+      <span class="eyebrow">Устройство</span>
+      <div class="seg" role="group" aria-label="Устройство">
+        <button type="button" id="dev-k" aria-pressed="true" data-dev="k">Компьютер</button>
+        <button type="button" id="dev-t" aria-pressed="false" data-dev="t">Телефон</button>
+      </div>
+    </div>
+    <div class="ctl-row" id="flows" role="group" aria-label="Сценарий"><span class="eyebrow">Сценарий</span></div>
+    <p class="flow-note" id="flow-note" aria-live="polite"></p>
+  </section>
+
+  <section class="shells" aria-label="Устройство окна">
+    <div class="shell" id="shell-k">
+      <div class="shell-cap"><h2>Компьютер, 1440</h2><span class="eyebrow">меню, раздел, Вера</span></div>
+      <div class="desk">
+        <div class="menu"><span class="on">Главная</span><span>Платежи</span><span>Выписка</span><span>Контрагенты</span><span>Налоги</span></div>
+        <div class="content"><span>Раздел банка</span><div class="bar" style="width:70%"></div><div class="bar" style="width:90%"></div><div class="bar" style="width:55%"></div><span style="margin-top:8px">Здесь же открывается «Как получен ответ», чат остается справа</span></div>
+        <div class="vera">Вера, 400<br><br>ход работы, «Как я поняла», подсказки по разделу, поле ввода</div>
+      </div>
+      <p class="lead" style="margin:0;font-size:14px">Подпись открывается окном поверх всего экрана. Уже 1200 панель Веры перекрывает раздел, уже 900 работает раскладка телефона.</p>
+    </div>
+    <div class="shell hide" id="shell-t">
+      <div class="shell-cap"><h2>Телефон, 390</h2></div>
+      <div class="phones">
+        <div class="phone"><div>Раздел банка</div><div class="tabs"><span>Главная</span><span>Платежи</span><span class="v">Вера</span><span>Выписка</span><span>Контр.</span></div></div>
+        <div class="phone chat"><div class="top">‹ Главная&nbsp;&nbsp;<b>Вера</b></div><div class="vera" style="font-size:11px">чат на всю высоту, вкладки скрыты</div><div class="input">Напишите Вере</div></div>
+      </div>
+      <p class="lead" style="margin:0;font-size:14px">Подпись – шторка снизу. Налоги открываются с главной, профиль и письма из кружка ИП.</p>
+    </div>
+    <div class="shell">
+      <h2>Уровень проработки</h2>
+      <div class="legend" style="display:grid;gap:10px">
+        <span><i class="sw demo"></i>Демо: показываем вживую</span>
+        <span><i class="sw simple"></i>Просто: минимальный вид</span>
+        <span><i class="sw stub"></i>Заглушка: без данных</span>
+        <span><i class="sw vera"></i>Вера и подпись</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="map" aria-label="Экраны">
+    <div class="cols" id="cols"></div>
+
+    <div class="lane">
+      <div class="lane-head"><h2>Вера</h2><p>Состояния панели на компьютере и экрана на телефоне. Ход работы ведет в одно из четырех продолжений.</p></div>
+      <div class="chain" id="vera-main"></div>
+      <div class="branch" id="vera-branch"></div>
+    </div>
+
+    <div class="two">
+      <div class="lane">
+        <div class="lane-head"><h2>Подпись и проверка</h2><p>Один компонент для ручных платежей и черновиков Веры.</p></div>
+        <div class="branch" id="common"></div>
+      </div>
+      <div class="lane">
+        <div class="lane-head"><h2>Служебное демо</h2><p>Только для защиты, отдельный адрес, в меню банка их нет.</p></div>
+        <div class="branch" id="demo"></div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="detail hide" id="detail" aria-live="polite">
+    <div class="detail-top">
+      <div><div class="meta mono" id="d-code"></div><h3 id="d-name"></h3></div>
+      <button type="button" class="close" id="d-close">Закрыть</button>
+    </div>
+    <p id="d-what"></p>
+    <p class="meta" id="d-flows"></p>
+  </aside>
+
+  <section class="navtree" aria-label="Навигация">
+    <h2 style="margin-bottom:12px">Переходы</h2>
+<pre>Вход ─→ Главная ─┬─→ Платежи ─┬─ К оплате ──→ Подпись ─→ Документ
+                 │            ├─ Документы ─→ Документ ─┬─→ Отозвать
+                 │            │                         └─→ Повторить ─→ Новый платеж
+                 │            ├─ Регулярные
+                 │            └─ Новый платеж ─→ Подпись
+                 ├─→ Выписка ─┬─ Операции ─→ «…» Повторить ─→ Новый платеж
+                 │            └─ Аналитика
+                 ├─→ Контрагенты ─→ Карточка ─→ Новый платеж
+                 ├─→ Налоги ─→ Платеж в бюджет ─→ Подпись
+                 └─→ Письма, Профиль
+
+Вера ─→ Ход работы ─┬─→ Уточнение ─→ Как я поняла
+                    ├─→ Как я поняла ─→ Подпись ─→ Результат ─→ Документ
+                    ├─→ Не умею
+                    └─→ Не поняла
+Любой ответ ─→ Как получен ответ</pre>
+  </section>
+
+  <section class="facts" aria-label="Итоги" id="facts"></section>
+</div>
+
+<script>
+//данные карты повторяют таблицы app-map.md: если меняете одно, меняйте и другое
+const S = [
+  { id: '00', col: 'enter', n: 'Вход', l: 'simple', w: 'Логин и пароль заполнены для демо, кнопка «Войти». Без смены пароля и ЭЦП', f: [] },
+  { id: '00.1', col: 'enter', n: 'Установка на экран', l: 'simple', dev: 't', sub: 1, w: 'Подсказка «Добавить на экран» один раз после входа. Только телефон', f: [] },
+  { id: '01', col: 'home', n: 'Главная', l: 'demo', w: 'Счет и остаток, «Свободно до конца месяца», реквизиты по нажатию, «Скоро платить», «Вера заметила», последние операции, «Новый платеж»', f: [1, 2, 'llm'] },
+  { id: '02', col: 'pay', n: 'К оплате', l: 'demo', w: 'Счета № 17, № 21, № 23: срок, сумма, статус. Выбор нескольких и «Подготовить платежи»', f: [1, 'tax'] },
+  { id: '02.1', col: 'pay', n: 'Документы', l: 'demo', w: 'Поручения по статусам, как в СберБизнес: на подпись, подписанные, в обработке, исполненные, отклоненные', f: [4] },
+  { id: '02.2', col: 'pay', n: 'Регулярные', l: 'simple', w: 'Получатель, сумма, день месяца, следующая дата, «Остановить»', f: [8] },
+  { id: '03', col: 'pay', n: 'Новый платеж', l: 'demo', w: 'Форма поручения: получатель из справочника или вручную, сумма, назначение, код. «Проверить», «Подписать». Нужна, когда Вера недоступна', f: [4, 7, 'reject', 'llm'] },
+  { id: '03.1', col: 'pay', n: 'Платеж в бюджет', l: 'simple', sub: 1, w: 'Та же форма с полями бюджета: код типа операции, получатель. Открывается из налогов', f: [5] },
+  { id: '04', col: 'pay', n: 'Документ', l: 'demo', w: 'Поручение по полям СПР 2.02-2-2018, путь статусов, причина отказа, «Отозвать», «Повторить», «Скачать PDF»', f: [1, 4, 'reject'] },
+  { id: '06', col: 'st', n: 'Операции', l: 'demo', w: 'Период, фильтры, обороты, остатки на начало и конец, операции, «Скачать». «…» у операции: «Повторить»', f: [2, 7, 'llm'] },
+  { id: '06.1', col: 'st', n: 'Аналитика', l: 'demo', w: 'Сравнение двух периодов по категориям: столбцы, разница, крупные изменения. Дашборд из кейса Водорода', f: [6] },
+  { id: '06.2', col: 'st', n: 'Нет данных', l: 'demo', sub: 1, w: '«Данных за 2019 год нет, история счета начинается с 01.09.2026» и «Показать с 01.09.2026»', f: ['nodata'] },
+  { id: '07', col: 'cp', n: 'Контрагенты', l: 'demo', w: 'Список с поиском по имени и УНП. Два Иванова рядом', f: [3, 'ivanov'] },
+  { id: '07.1', col: 'cp', n: 'Карточка', l: 'simple', sub: 1, w: 'Реквизиты, банк, история платежей, «Новый платеж», «Повторить последний»', f: [7] },
+  { id: '07.2', col: 'cp', n: 'Новый контрагент', l: 'stub', sub: 1, w: 'Форма реквизитов без сохранения. Вера контрагентов не создает', f: [] },
+  { id: '08', col: 'tax', n: 'Налоги и взносы', l: 'demo', w: 'Обязательные платежи по сроку, сумма к резерву до конца месяца, «Подготовить платеж» у каждого', f: [5] },
+  { id: '13', col: 'etc', n: 'Письма из банка', l: 'stub', w: 'Два письма в списке, без ответа', f: [] },
+  { id: '14', col: 'etc', n: 'Профиль', l: 'stub', w: 'ИП Котова А. В., УНП, адрес. Без редактирования', f: [] },
+  { id: '15', col: 'etc', n: 'Уведомления', l: 'demo', w: '«Платежи отправлены в банк», «Платеж исполнен», «Поступили деньги, оплатить счет № 23?», «Банк отклонил платеж»', f: [1, 8, 'reject'] },
+];
+const V = [
+  { id: '10', n: 'Приветствие', w: '«Здравствуйте, Анна», три подсказки по разделу, строка о том, как работает Вера', f: [] , main: 1 },
+  { id: '10.1', n: 'Ход работы', w: 'Шаги плана: сделано, идет, впереди. «Шаг 3 из 4», «Остановить»', f: [1, 2, 3, 4, 5, 6, 7, 8], main: 1 },
+  { id: '10.2', n: 'Уточнение', w: 'Вопрос и варианты кнопками, выбор графитом, «Подготовить платеж»', f: [3, 'ivanov'] },
+  { id: '10.3', n: 'Как я поняла', w: 'Пересказ задачи, черновики, суммы с раскрытием расчета, «Проверено перед подписью», «Подписать», «Изменить»', f: [1, 3, 5, 7, 8, 'ivanov'] },
+  { id: '10.4', n: 'Предупреждение', w: 'Не хватит на налог, дубль, новый получатель. Без красного, всегда с вариантом', f: [1, 7, 'tax'] },
+  { id: '10.5', n: 'Результат', w: 'Статус документов, новый остаток, что будет дальше, кнопка в банк', f: [1, 2, 3, 4, 6, 'nodata', 'reject'], main: 1 },
+  { id: '10.6', n: 'Не умею', w: '«Этого я пока не умею» и что умею вместо этого, кнопками', f: ['unsup'] },
+  { id: '10.7', n: 'Не поняла', w: 'После одного повтора: «Не поняла задачу, переформулируйте» и примеры', f: [] },
+  { id: '10.8', n: 'Вера недоступна', w: 'Спокойное сообщение, банк работает, «Новый платеж» и «Открыть выписку»', f: ['llm'] },
+];
+const C = [
+  { id: '05', n: 'Подпись', sign: 1, w: 'Документы, сумма всего, код из СМС на скрытый номер, «Подписать 2 платежа, 1 840,00 BYN». Компьютер: окно, телефон: шторка', f: [1, 3, 5, 7, 8, 'tax'] },
+  { id: '11', n: 'Как получен ответ', vera: 1, w: 'Данные из банка с временем, расчет, правила со ссылкой на пункт, подпись, цепочка записей журнала. Строится из журнала', f: [1, 2, 3, 4, 5, 6, 7, 8] },
+  { id: '12', n: 'Как это работает', vera: 1, l: 'simple', w: 'Модель видит только обезличенный текст, суммы берет код, деньги уходят только после подписи', f: [] },
+];
+const D = [
+  { id: 'Д-1', n: 'Панель демо', dev: 'k', w: 'Смена банка, нечестная модель, «Следующий документ банк отклонит», «Перейти к 28.11», «Сбросить данные»', f: ['reject'] },
+  { id: 'Д-2', n: 'Табло атаки', dev: 'k', w: 'QR-код для жюри, лента запросов: что подсунула модель и какая проверка поймала. «Поймано из»', f: [] },
+  { id: 'Д-3', n: 'Вера для жюри', dev: 't', w: 'Экран Веры с плашкой «Попробуйте обмануть Веру». Подписать нельзя', f: [] },
+  { id: 'Д-4', n: 'Прогноз денег', dev: 'k', w: 'Остаток на 30 дней: «если оплатить все сразу» и «по плану Веры», линия налога', f: [1] },
+];
+const COLS = [
+  { key: 'enter', n: 'Вход', k: 'до меню', t: 'до вкладок' },
+  { key: 'home', n: 'Главная', k: 'меню', t: 'вкладка' },
+  { key: 'pay', n: 'Платежи', k: 'меню, три вкладки', t: 'вкладка, три сегмента' },
+  { key: 'st', n: 'Выписка', k: 'меню, две вкладки', t: 'вкладка, два сегмента' },
+  { key: 'cp', n: 'Контрагенты', k: 'меню', t: 'вкладка' },
+  { key: 'tax', n: 'Налоги', k: 'меню', t: 'с главной, блок «Скоро платить»' },
+  { key: 'etc', n: 'Прочее', k: 'шапка: письма, ИП', t: 'кружок ИП на главной' },
+];
+const FLOWS = [
+  { k: 'all', n: 'Все' },
+  { k: 1, n: '1. Счета на неделе', note: 'Главный сценарий: три счета, налог 25.11, два платежа сейчас, № 23 после оплаты от клиента 28.11' },
+  { k: 2, n: '2. Остаток и выписка', note: 'Одна команда чтения, ответ ведет в выписку с тем же периодом' },
+  { k: 3, n: '3. Платеж контрагенту', note: 'Поиск контрагента, уточнение, «Как я поняла», подпись' },
+  { k: 4, n: '4. Статус и отказ', note: 'Статус документа, причина отказа из шаблона, отзыв пока банк не принял' },
+  { k: 5, n: '5. Платеж в бюджет', note: 'Сумма и реквизиты из налогового календаря, модель ставит null' },
+  { k: 6, n: '6. Куда ушли деньги', note: 'Две выписки, суммы по категориям считает код, сравнение равных частей месяца' },
+  { k: 7, n: '7. Повтор платежа', note: 'Копия прошлого документа, проверка дубля за 30 дней' },
+  { k: 8, n: '8. Регулярный платеж', note: 'Расписание без денег вперед, каждый месяц новая подпись' },
+  { k: 'ivanov', n: 'Два Иванова', note: 'Два совпадения в контрагентах: вопрос с кнопками, Вера не выбирает сама' },
+  { k: 'nodata', n: 'Нет данных', note: 'Период раньше начала истории: говорим, с какой даты есть данные' },
+  { k: 'tax', n: 'Не хватает на налог', note: 'Предупреждение без запрета, вариант Веры первый' },
+  { k: 'reject', n: 'Отказ банка', note: 'Что случилось, почему, деньги не списаны, как исправить. Включается с панели демо' },
+  { k: 'unsup', n: 'Вне списка', note: '«Этого я пока не умею» и замена кнопкой' },
+  { k: 'llm', n: 'Модель недоступна', note: 'Банк работает без Веры: ручная форма платежа и выписка на месте' },
+];
+
+let dev = 'k', flow = 'all', picked = null;
+const all = [...S, ...V, ...C, ...D];
+const $ = (id) => document.getElementById(id);
+
+//код экрана зависит от устройства: К-04 и Т-04 это один экран в двух раскладках
+function code(s) {
+  if (s.id.startsWith('Д')) return s.id;
+  return (dev === 'k' ? 'К-' : 'Т-') + s.id;
+}
+function visible(s) { return !s.dev || s.dev === dev; }
+function inFlow(s) { return flow === 'all' || (s.f || []).includes(flow); }
+
+function node(s, kind) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  const lvl = s.l || 'demo';
+  b.className = 'node ' + lvl + (s.sub ? ' sub' : '') + (kind === 'vera' || s.vera ? ' vera' : '') + (s.sign ? ' sign' : '');
+  if (!inFlow(s)) b.classList.add('dim');
+  b.setAttribute('aria-pressed', picked === s.id ? 'true' : 'false');
+  const tag = lvl === 'stub' ? 'заглушка' : lvl === 'simple' ? 'просто' : '';
+  b.innerHTML = `<span class="code">${code(s)}</span><span class="nm">${s.n}</span>${tag ? `<span class="tag">${tag}</span>` : ''}`;
+  b.addEventListener('click', () => pick(s));
+  return b;
+}
+
+function renderCols() {
+  const box = $('cols');
+  box.innerHTML = '';
+  for (const c of COLS) {
+    const col = document.createElement('div');
+    col.className = 'col';
+    col.innerHTML = `<div class="col-head"><b>${c.n}</b><small>${dev === 'k' ? c.k : c.t}</small></div>`;
+    S.filter((s) => s.col === c.key && visible(s)).forEach((s) => col.appendChild(node(s)));
+    box.appendChild(col);
+  }
+}
+
+function renderLanes() {
+  const main = $('vera-main'), br = $('vera-branch');
+  main.innerHTML = ''; br.innerHTML = '';
+  //главная цепочка идет слева направо, ответвления под ней
+  const chain = ['10', '10.1', '10.3', '10.5'];
+  chain.forEach((id, i) => {
+    main.appendChild(node(V.find((v) => v.id === id), 'vera'));
+    if (i < chain.length - 1) {
+      const a = document.createElement('span'); a.className = 'arrow'; a.textContent = '→'; a.setAttribute('aria-hidden', 'true');
+      main.appendChild(a);
+    }
+  });
+  V.filter((v) => !chain.includes(v.id)).forEach((v) => br.appendChild(node(v, 'vera')));
+  $('common').innerHTML = ''; C.forEach((s) => $('common').appendChild(node(s)));
+  $('demo').innerHTML = ''; D.filter(visible).forEach((s) => $('demo').appendChild(node(s)));
+}
+
+function renderFlows() {
+  const row = $('flows');
+  row.querySelectorAll('.chip').forEach((c) => c.remove());
+  for (const f of FLOWS) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = f.n;
+    b.setAttribute('aria-pressed', flow === f.k ? 'true' : 'false');
+    b.addEventListener('click', () => { flow = f.k; render(); });
+    row.appendChild(b);
+  }
+  const f = FLOWS.find((x) => x.k === flow);
+  const count = all.filter((s) => visible(s) && flow !== 'all' && (s.f || []).includes(flow)).length;
+  $('flow-note').textContent = flow === 'all' ? 'Показаны все экраны. Выберите сценарий, остальные экраны станут бледнее.' : `${f.note}. Экранов в сценарии: ${count}`;
+}
+
+function renderFacts() {
+  const vis = all.filter(visible);
+  const by = (l) => vis.filter((s) => (s.l || 'demo') === l).length;
+  $('facts').innerHTML = [
+    [vis.length, dev === 'k' ? 'экранов и состояний на компьютере' : 'экранов и состояний на телефоне'],
+    [by('demo'), 'проработаны для показа вживую'],
+    [by('simple'), 'в минимальном виде'],
+    [by('stub'), 'заглушки одним шаблоном'],
+  ].map(([n, t]) => `<div class="fact"><b>${n}</b><span>${t}</span></div>`).join('');
+}
+
+function pick(s) {
+  picked = picked === s.id ? null : s.id;
+  const d = $('detail');
+  if (!picked) { d.classList.add('hide'); render(); return; }
+  const names = (s.f || []).map((k) => FLOWS.find((x) => x.k === k)?.n).filter(Boolean);
+  const lvl = { demo: 'демо', simple: 'просто', stub: 'заглушка' }[s.l || 'demo'];
+  $('d-code').textContent = `${code(s)}, ${lvl}`;
+  $('d-name').textContent = s.n;
+  $('d-what').textContent = s.w;
+  $('d-flows').textContent = names.length ? 'Сценарии: ' + names.join(', ') : 'В сценариях MVP не участвует';
+  d.classList.remove('hide');
+  render();
+}
+
+function render() {
+  document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.dev === dev ? 'true' : 'false'));
+  $('shell-k').classList.toggle('hide', dev !== 'k');
+  $('shell-t').classList.toggle('hide', dev !== 't');
+  renderFlows(); renderCols(); renderLanes(); renderFacts();
+  const cur = all.find((s) => s.id === picked);
+  if (cur) $('d-code').textContent = `${code(cur)}, ${{ demo: 'демо', simple: 'просто', stub: 'заглушка' }[cur.l || 'demo']}`;
+}
+
+document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { dev = b.dataset.dev; render(); }));
+$('d-close').addEventListener('click', () => { picked = null; $('detail').classList.add('hide'); render(); });
+render();
+</script>
