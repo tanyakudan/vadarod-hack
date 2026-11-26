@@ -1,0 +1,1560 @@
+<title>Компоненты Веры</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Раскладка: каждый компонент дважды, в светлой и темной теме рядом. Значения между метками собраны из tokens.json */
+/* tokens:begin */
+:root, .t-light { --color-bg: #F2F3F7; --color-surface: #FFFFFF; --color-surface-raised: #FFFFFF; --color-fill-hover: #F0F1F5; --color-fill-pressed: #EAECF1; --color-fill-disabled: #ECEDF2; --color-line: #E3E5EC; --color-line-strong: #7D808C; --color-text: #17161C; --color-text-secondary: #6B6A73; --color-action: #17161C; --color-action-hover: #2E2C38; --color-action-pressed: #3A3844; --color-on-action: #FFFFFF; --color-selected: #17161C; --color-focus: #17161C; --color-ink: #3B2FC9; --color-ink-hover: #2D22A8; --color-ink-pressed: #251C8C; --color-on-ink: #FFFFFF; --color-ink-soft: #EEEDFF; --color-inverse: #17161C; --color-on-inverse: #FFFFFF; --color-on-inverse-secondary: #B9BBC6; --color-ink-on-inverse: #8C84FF; --color-signal: #8A5300; --color-signal-soft: #FFE7C2; --color-positive: #137547; --color-scrim: rgba(23, 22, 28, 0.32); --shadow-popover: 0 12px 32px rgba(23, 22, 28, 0.08), 0 0 0 1px #E3E5EC; --shadow-toast: 0 8px 24px rgba(23, 22, 28, 0.16); --shadow-dialog: 0 24px 64px rgba(23, 22, 28, 0.16); --shadow-sheet: 0 -16px 40px rgba(23, 22, 28, 0.12); }
+.t-light { color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --color-bg: #0E0D12; --color-surface: #1C1B22; --color-surface-raised: #26252D; --color-fill-hover: #24232A; --color-fill-pressed: #2C2B33; --color-fill-disabled: #2C2B33; --color-line: #2C2B33; --color-line-strong: #6E7080; --color-text: #F2F3F7; --color-text-secondary: #A9ABB8; --color-action: #F2F3F7; --color-action-hover: #D5D7E0; --color-action-pressed: #C3C5D0; --color-on-action: #0E0D12; --color-selected: #F2F3F7; --color-focus: #F2F3F7; --color-ink: #8C84FF; --color-ink-hover: #A39DFF; --color-ink-pressed: #B7B2FF; --color-on-ink: #0E0D12; --color-ink-soft: #221F3A; --color-inverse: #F2F3F7; --color-on-inverse: #0E0D12; --color-on-inverse-secondary: #55545E; --color-ink-on-inverse: #3B2FC9; --color-signal: #F0B35A; --color-signal-soft: #3A2D14; --color-positive: #4CC38A; --color-scrim: rgba(0, 0, 0, 0.56); --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.48), 0 0 0 1px #2C2B33; --shadow-toast: 0 8px 24px rgba(0, 0, 0, 0.56); --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.64), 0 0 0 1px #2C2B33; --shadow-sheet: 0 -16px 40px rgba(0, 0, 0, 0.56), 0 -1px 0 #2C2B33; color-scheme: dark; } }
+:root[data-theme="dark"], .t-dark { --color-bg: #0E0D12; --color-surface: #1C1B22; --color-surface-raised: #26252D; --color-fill-hover: #24232A; --color-fill-pressed: #2C2B33; --color-fill-disabled: #2C2B33; --color-line: #2C2B33; --color-line-strong: #6E7080; --color-text: #F2F3F7; --color-text-secondary: #A9ABB8; --color-action: #F2F3F7; --color-action-hover: #D5D7E0; --color-action-pressed: #C3C5D0; --color-on-action: #0E0D12; --color-selected: #F2F3F7; --color-focus: #F2F3F7; --color-ink: #8C84FF; --color-ink-hover: #A39DFF; --color-ink-pressed: #B7B2FF; --color-on-ink: #0E0D12; --color-ink-soft: #221F3A; --color-inverse: #F2F3F7; --color-on-inverse: #0E0D12; --color-on-inverse-secondary: #55545E; --color-ink-on-inverse: #3B2FC9; --color-signal: #F0B35A; --color-signal-soft: #3A2D14; --color-positive: #4CC38A; --color-scrim: rgba(0, 0, 0, 0.56); --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.48), 0 0 0 1px #2C2B33; --shadow-toast: 0 8px 24px rgba(0, 0, 0, 0.56); --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.64), 0 0 0 1px #2C2B33; --shadow-sheet: 0 -16px 40px rgba(0, 0, 0, 0.56), 0 -1px 0 #2C2B33; color-scheme: dark; }
+:root { --space-0: 0rem; --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem; --space-16: 4rem; --space-20: 5rem; --radius-xs: 0.25rem; --radius-sm: 0.5rem; --radius-md: 0.75rem; --radius-lg: 1rem; --radius-xl: 1.25rem; --radius-2xl: 1.5rem; --radius-3xl: 2rem; --radius-full: 9999px; --border-hairline: 1px; --border-control: 1.5px; --border-selected: 2px; --border-focus: 3px; --border-focus-offset: 2px; --border-signature: 2.5px; --size-touch-min: 2.75rem; --size-pointer-min: 2rem; --size-control-desktop: 2.5rem; --size-control-mobile: 3.125rem; --size-row-mobile: 3.5rem; --size-icon: 1.25rem; --size-icon-small: 1rem; --size-vera-mark: 1.75rem; --layout-gutter-mobile: 1rem; --layout-gutter-desktop: 2rem; --layout-sidebar: 15rem; --layout-vera-panel: 25rem; --layout-content-min: 40rem; --layout-breakpoint-overlay: 75rem; --layout-breakpoint-mobile: 56.25rem; --layout-text-max: 40rem; --layout-card-padding-desktop: 1.5rem; --layout-card-padding-mobile: 1rem; --duration-instant: 100ms; --duration-fast: 160ms; --duration-base: 240ms; --duration-slow: 320ms; --duration-sheet: 400ms; --duration-step-stagger: 80ms; --duration-spinner: 900ms; --duration-reduced: 120ms; --easing-standard: cubic-bezier(0.2, 0, 0, 1); --easing-enter: cubic-bezier(0, 0, 0, 1); --easing-exit: cubic-bezier(0.4, 0, 1, 1); --easing-sheet: cubic-bezier(0.32, 0.72, 0, 1); --easing-linear: linear; --font-sans: Geologica, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace; --type-title-1-size: 1.75rem; --type-title-1-line: 2.25rem; --type-title-1-weight: 700; --type-title-1-tracking: -0.01em; --type-title-2-size: 1.375rem; --type-title-2-line: 1.75rem; --type-title-2-weight: 600; --type-title-2-tracking: -0.005em; --type-title-3-size: 1.125rem; --type-title-3-line: 1.5rem; --type-title-3-weight: 600; --type-title-3-tracking: 0; --type-body-size: 0.9375rem; --type-body-line: 1.375rem; --type-body-weight: 400; --type-body-tracking: 0; --type-body-strong-size: 0.9375rem; --type-body-strong-line: 1.375rem; --type-body-strong-weight: 600; --type-body-strong-tracking: 0; --type-label-size: 0.9375rem; --type-label-line: 1.25rem; --type-label-weight: 600; --type-label-tracking: 0; --type-callout-size: 0.875rem; --type-callout-line: 1.25rem; --type-callout-weight: 400; --type-callout-tracking: 0; --type-caption-size: 0.8125rem; --type-caption-line: 1.125rem; --type-caption-weight: 400; --type-caption-tracking: 0.005em; --type-amount-xl-size: 2.25rem; --type-amount-xl-line: 2.75rem; --type-amount-xl-weight: 600; --type-amount-xl-tracking: -0.01em; --type-amount-size: 0.9375rem; --type-amount-line: 1.375rem; --type-amount-weight: 600; --type-amount-tracking: 0; --type-mono-size: 0.875rem; --type-mono-line: 1.25rem; --type-mono-weight: 400; --type-mono-tracking: 0; --type-sub-size: 0.875rem; --type-sub-line: 1.25rem; }
+.mobile { --type-title-1-size: 1.75rem; --type-title-1-line: 2.125rem; --type-title-1-weight: 700; --type-title-1-tracking: -0.01em; --type-title-2-size: 1.375rem; --type-title-2-line: 1.75rem; --type-title-2-weight: 600; --type-title-2-tracking: -0.005em; --type-title-3-size: 1.25rem; --type-title-3-line: 1.5625rem; --type-title-3-weight: 600; --type-title-3-tracking: 0; --type-body-size: 1.0625rem; --type-body-line: 1.375rem; --type-body-weight: 400; --type-body-tracking: 0; --type-body-strong-size: 1.0625rem; --type-body-strong-line: 1.375rem; --type-body-strong-weight: 600; --type-body-strong-tracking: 0; --type-label-size: 1.0625rem; --type-label-line: 1.375rem; --type-label-weight: 600; --type-label-tracking: 0; --type-callout-size: 1rem; --type-callout-line: 1.3125rem; --type-callout-weight: 400; --type-callout-tracking: 0; --type-caption-size: 0.8125rem; --type-caption-line: 1.125rem; --type-caption-weight: 400; --type-caption-tracking: 0.005em; --type-amount-xl-size: 2.125rem; --type-amount-xl-line: 2.5625rem; --type-amount-xl-weight: 600; --type-amount-xl-tracking: -0.015em; --type-amount-size: 1.0625rem; --type-amount-line: 1.375rem; --type-amount-weight: 600; --type-amount-tracking: 0; --type-mono-size: 0.9375rem; --type-mono-line: 1.25rem; --type-mono-weight: 400; --type-mono-tracking: 0; --type-sub-size: 0.9375rem; --type-sub-line: 1.25rem; }
+/* tokens:end */
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, p, ol, ul, dl, dd, figure, fieldset { margin: 0; }
+h1, h2, h3, h4 { text-wrap: balance; }
+ol, ul { padding: 0; }
+fieldset { border: 0; padding: 0; min-width: 0; }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: var(--border-focus) solid var(--color-focus); outline-offset: var(--border-focus-offset); }
+.is-focus { outline: var(--border-focus) solid var(--color-focus); outline-offset: var(--border-focus-offset); }
+.tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+.mono { overflow-wrap: anywhere; font-family: var(--font-mono); font-feature-settings: "zero" 1; font-size: var(--type-mono-size); line-height: var(--type-mono-line); font-weight: 400; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.ico { width: var(--size-icon); height: var(--size-icon); flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.ico.s { width: var(--size-icon-small); height: var(--size-icon-small); }
+.mark {
+  width: var(--size-vera-mark); height: var(--size-vera-mark); flex: none;
+  border-radius: var(--radius-full); background: var(--color-ink); color: var(--color-on-ink);
+  display: grid; place-items: center; font-weight: 600; font-size: var(--type-callout-size); line-height: 1;
+  position: relative; z-index: 1;
+}
+
+/* Страница */
+.page {
+  max-width: 82rem; margin: 0 auto;
+  padding-block: var(--space-12) var(--space-20);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: var(--space-16);
+}
+.hero { display: flex; flex-direction: column; gap: var(--space-4); max-width: 46rem; }
+.hero h1 { font-size: min(var(--type-amount-xl-size), 9vw); line-height: var(--type-amount-xl-line); font-weight: 700; letter-spacing: -0.015em; }
+.lead { color: var(--color-text-secondary); font-size: var(--type-title-3-size); line-height: 1.6rem; font-weight: 400; }
+.meta { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); color: var(--color-text-secondary); font-size: var(--type-callout-size); }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); }
+.toc { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--type-callout-size); line-height: var(--type-callout-line); }
+.toc a { color: var(--color-text); text-decoration: underline; text-decoration-color: var(--color-line-strong); text-underline-offset: 3px; border-radius: var(--radius-xs); padding-block: var(--space-1); }
+.toc a:hover { text-decoration-color: var(--color-text); }
+.segmented { display: inline-flex; flex-wrap: wrap; max-width: 100%; padding: var(--space-1); gap: var(--space-1); background: var(--color-surface); border-radius: var(--radius-md); box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line); }
+.segmented button { border: 0; background: transparent; min-height: var(--size-pointer-min); padding: 0 var(--space-3); border-radius: var(--radius-sm); font-size: var(--type-callout-size); font-weight: 500; color: var(--color-text-secondary); cursor: pointer; }
+.segmented button:hover { background: var(--color-fill-hover); color: var(--color-text); }
+.segmented button[aria-pressed="true"] { color: var(--color-selected); font-weight: 600; box-shadow: inset 0 0 0 var(--border-selected) var(--color-selected); }
+
+.sec { display: flex; flex-direction: column; gap: var(--space-6); scroll-margin-top: var(--space-6); }
+.sec-head { display: flex; flex-direction: column; gap: var(--space-2); max-width: 46rem; }
+.sec-head h2 { font-size: min(var(--type-title-1-size), 7.2vw); line-height: var(--type-title-1-line); font-weight: 700; letter-spacing: -0.01em; }
+.sec-head p { color: var(--color-text-secondary); }
+.sub { font-size: var(--type-title-3-size); line-height: var(--type-title-3-line); font-weight: 600; }
+
+.pair-wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+body[data-view="light"] .pair-wrap, body[data-view="dark"] .pair-wrap { grid-template-columns: minmax(0, 1fr); }
+body[data-view="light"] .panel-dark, body[data-view="dark"] .panel-light { display: none; }
+@media (max-width: 1020px) { .pair-wrap { grid-template-columns: minmax(0, 1fr); } }
+.panel {
+  background: var(--color-bg); color: var(--color-text);
+  border-radius: var(--radius-2xl); padding: var(--space-6);
+  display: flex; flex-direction: column; gap: var(--space-5); min-width: 0;
+  box-shadow: 0 0 0 var(--border-hairline) var(--color-line);
+}
+@media (max-width: 520px) { .panel { padding: var(--space-4); border-radius: var(--radius-xl); } }
+.panel-label { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); }
+.pair { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+.group { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.group-title { font-size: var(--type-callout-size); line-height: var(--type-callout-line); font-weight: 600; }
+.states { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr)); gap: var(--space-4); align-items: start; }
+.states.wide { grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); }
+.states.cards { grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr)); }
+.states.full { grid-template-columns: minmax(0, 1fr); }
+.state { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); min-width: 0; }
+.state.stretch { align-items: stretch; }
+.cap { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); }
+.rule { height: var(--border-hairline); background: var(--color-line); border: 0; margin: 0; }
+
+/* Кнопки */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: var(--size-control-desktop); padding: var(--space-2) var(--space-4);
+  border: 0; border-radius: var(--radius-md); cursor: pointer; text-align: center; text-decoration: none; max-width: 100%;
+  font-size: var(--type-label-size); line-height: var(--type-label-line); font-weight: var(--type-label-weight);
+  transition: background-color var(--duration-fast) var(--easing-standard), color var(--duration-fast) var(--easing-standard), transform var(--duration-instant) var(--easing-standard);
+}
+.mobile .btn { min-height: var(--size-control-mobile); padding: var(--space-3) var(--space-5); }
+.btn.block { width: 100%; }
+.btn-primary { background: var(--color-action); color: var(--color-on-action); }
+.btn-primary:hover, .btn-primary.is-hover { background: var(--color-action-hover); }
+.btn-primary:active, .btn-primary.is-pressed { background: var(--color-action-pressed); transform: scale(0.98); }
+.btn-secondary { background: var(--color-surface); color: var(--color-text); box-shadow: inset 0 0 0 var(--border-control) var(--color-line); }
+.btn-secondary:hover, .btn-secondary.is-hover { background: var(--color-fill-hover); }
+.btn-secondary:active, .btn-secondary.is-pressed { background: var(--color-fill-pressed); transform: scale(0.98); }
+.btn-text { background: transparent; color: var(--color-text); padding-inline: var(--space-3); }
+.btn-text:hover, .btn-text.is-hover { background: var(--color-fill-hover); }
+.btn-text:active, .btn-text.is-pressed { background: var(--color-fill-pressed); transform: scale(0.98); }
+.btn:disabled, .btn[aria-disabled="true"]:not(.is-done) { background: var(--color-fill-disabled); color: var(--color-text-secondary); box-shadow: none; cursor: not-allowed; transform: none; }
+.btn-text:disabled { background: transparent; }
+.btn.is-loading { cursor: progress; }
+.btn-icon { width: var(--size-pointer-min); min-height: var(--size-pointer-min); height: var(--size-pointer-min); padding: 0; border-radius: var(--radius-sm); }
+.mobile .btn-icon { width: var(--size-touch-min); height: var(--size-touch-min); min-height: var(--size-touch-min); border-radius: var(--radius-full); }
+.spinner {
+  width: var(--size-icon-small); height: var(--size-icon-small); flex: none;
+  border-radius: var(--radius-full); border: 2px solid currentColor; border-right-color: transparent;
+  animation: spin var(--duration-spinner) var(--easing-linear) infinite;
+}
+@keyframes spin { to { transform: rotate(1turn); } }
+
+.btn-sign { background: var(--color-ink); color: var(--color-on-ink); gap: var(--space-1) var(--space-3); padding-inline: var(--space-5); flex-wrap: wrap; }
+.btn-sign:hover, .btn-sign.is-hover { background: var(--color-ink-hover); }
+.btn-sign:active, .btn-sign.is-pressed { background: var(--color-ink-pressed); transform: scale(0.98); }
+.sign-word { position: relative; display: inline-flex; align-items: center; gap: var(--space-2); }
+.sign-word::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -0.3rem; height: var(--border-signature);
+  border-radius: var(--radius-full); background: currentColor;
+  transform: scaleX(0); transform-origin: left center;
+  transition: transform var(--duration-slow) var(--easing-enter);
+}
+.btn-sign:hover .sign-word::after, .btn-sign.is-hover .sign-word::after, .btn-sign:focus-visible .sign-word::after, .btn-sign.is-focus .sign-word::after { transform: scaleX(1); }
+.btn-sign:disabled .sign-word::after, .btn-sign.is-loading .sign-word::after, .btn-sign.is-done .sign-word::after { display: none; }
+.sign-sum { display: inline-flex; align-items: center; gap: var(--space-3); white-space: nowrap; }
+.sign-sum::before { content: ""; width: var(--border-hairline); align-self: stretch; min-height: 1.25rem; background: currentColor; opacity: 0.4; }
+.btn-sign.is-done { background: var(--color-surface); color: var(--color-ink); box-shadow: inset 0 0 0 var(--border-control) var(--color-ink); cursor: default; transform: none; }
+.btn-sign.is-done .sign-sum .val { text-decoration: underline; text-decoration-thickness: var(--border-signature); text-underline-offset: 0.3rem; }
+.mobile .btn-sign { justify-content: space-between; flex-wrap: wrap; row-gap: var(--space-1); padding-inline: var(--space-4); }
+.mobile .sign-sum::before { display: none; }
+
+/* Поле ввода Веры и подсказки */
+.composer {
+  display: flex; align-items: flex-end; gap: var(--space-2); width: 100%;
+  background: var(--color-surface); border-radius: var(--radius-lg);
+  box-shadow: inset 0 0 0 var(--border-control) var(--color-line-strong);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  transition: box-shadow var(--duration-fast) var(--easing-standard);
+}
+.composer:hover, .composer.is-hover { box-shadow: inset 0 0 0 var(--border-control) var(--color-text-secondary); }
+.composer:has(textarea:focus-visible), .composer.is-focus { outline: var(--border-focus) solid var(--color-focus); outline-offset: var(--border-focus-offset); }
+.composer textarea {
+  flex: 1; min-width: 0; border: 0; background: transparent; resize: none; outline: none;
+  padding: 0.5625rem 0; min-height: 2rem; max-height: calc(var(--type-body-line) * 5 + 1.125rem);
+  line-height: var(--type-body-line); field-sizing: content;
+}
+.composer textarea::placeholder { color: var(--color-text-secondary); opacity: 1; }
+.composer .send { width: var(--size-pointer-min); height: var(--size-pointer-min); min-height: 0; padding: 0; border-radius: var(--radius-md); margin-bottom: 0; }
+.composer.is-disabled { background: var(--color-fill-disabled); box-shadow: none; }
+.composer.is-disabled textarea { cursor: not-allowed; }
+.mobile .composer { border-radius: var(--radius-full); padding: 0.1875rem 0.1875rem 0.1875rem var(--space-5); }
+.mobile .composer textarea { padding: 0.875rem 0; }
+.mobile .composer .send { width: var(--size-touch-min); height: var(--size-touch-min); border-radius: var(--radius-full); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.chip {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  min-height: var(--size-pointer-min); padding: var(--space-1) var(--space-3);
+  border: 0; border-radius: var(--radius-full); cursor: pointer; text-align: left;
+  background: var(--color-surface); color: var(--color-text); box-shadow: inset 0 0 0 var(--border-control) var(--color-line);
+  font-size: var(--type-callout-size); line-height: var(--type-callout-line); font-weight: 500;
+  transition: background-color var(--duration-fast) var(--easing-standard);
+}
+.mobile .chip { min-height: var(--size-touch-min); padding: var(--space-2) var(--space-4); font-size: var(--type-sub-size); line-height: var(--type-sub-line); }
+.chip:hover, .chip.is-hover { background: var(--color-fill-hover); }
+.chip:active, .chip.is-pressed { background: var(--color-fill-pressed); }
+.chip:disabled { background: var(--color-fill-disabled); color: var(--color-text-secondary); box-shadow: none; cursor: not-allowed; }
+
+/* Облака сообщений, вариант «линия-росчерк» */
+.thread { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; min-width: 0; }
+.thread .gap { height: var(--space-1); }
+.msg { display: flex; align-items: flex-end; gap: 0.625rem; min-width: 0; }
+.msg .slot { width: var(--size-vera-mark); flex: none; }
+.bubble {
+  position: relative; min-width: 0; max-width: min(100%, 34rem);
+  background: var(--color-surface); color: var(--color-text);
+  border-radius: var(--radius-lg); padding: 0.625rem 0.875rem;
+  overflow-wrap: anywhere;
+}
+.mobile .bubble { border-radius: var(--radius-xl); padding: 0.6875rem 0.9375rem; }
+.bubble.last { border-bottom-left-radius: 0; }
+.bubble.last::after {
+  content: ""; position: absolute; bottom: 0; left: -0.875rem;
+  width: 0.9375rem; height: 0.5rem; background: var(--color-surface);
+  border-radius: 0.25rem 0 0 0.25rem;
+}
+.msg.me { justify-content: flex-end; padding-right: 0.875rem; }
+.bubble.me { background: var(--color-inverse); color: var(--color-on-inverse); }
+.bubble.me.last { border-bottom-left-radius: var(--radius-lg); border-bottom-right-radius: 0; }
+.mobile .bubble.me.last { border-bottom-left-radius: var(--radius-xl); }
+.bubble.me.last::after { left: auto; right: -0.875rem; background: var(--color-inverse); border-radius: 0 0.25rem 0.25rem 0; }
+.bubble .time { display: block; margin-top: var(--space-1); font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); }
+.bubble.me .time { color: var(--color-on-inverse-secondary); }
+.msg-note { display: flex; align-items: center; gap: var(--space-2); justify-content: flex-end; padding-right: 0.875rem; font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); }
+.msg-note .btn-text { min-height: var(--size-pointer-min); padding: 0 var(--space-2); font-size: var(--type-caption-size); }
+.mobile .msg-note .btn-text { min-height: var(--size-touch-min); }
+.appear { animation: appear var(--duration-base) var(--easing-enter) both; }
+@keyframes appear { from { opacity: 0; transform: translateY(0.5rem); } }
+
+/* Сумма из банка */
+.amt {
+  appearance: none; border: 0; margin: 0 -0.125rem; padding: 0 0.125rem; cursor: pointer;
+  background: transparent; color: var(--color-ink); border-radius: var(--radius-xs);
+  font: inherit; font-weight: 600; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; white-space: nowrap;
+  text-decoration: underline; text-decoration-thickness: var(--border-signature); text-underline-offset: 0.3rem; text-decoration-skip-ink: none;
+  transition: background-color var(--duration-fast) var(--easing-standard);
+}
+.amt { position: relative; }
+.mobile .amt::before { content: ""; position: absolute; inset: -0.6875rem -0.25rem; }
+.amt:hover, .amt.is-hover, .amt[aria-expanded="true"] { background: var(--color-ink-soft); }
+.amt:active, .amt.is-pressed { background: var(--color-ink-soft); text-decoration-thickness: calc(var(--border-signature) * 1.6); }
+.calc {
+  background: var(--color-surface-raised); border-radius: var(--radius-lg); box-shadow: var(--shadow-popover);
+  padding: var(--space-3) var(--space-4); width: min(100%, 21rem);
+  display: flex; flex-direction: column; gap: var(--space-1);
+  font-size: var(--type-callout-size); line-height: var(--type-callout-line);
+}
+.calc[hidden] { display: none; }
+.calc-title { font-weight: 600; margin-bottom: var(--space-1); }
+.calc-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-4); }
+.calc-row span:first-child { color: var(--color-text-secondary); }
+.calc-row span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.calc-row.total { border-top: var(--border-hairline) solid var(--color-line); margin-top: var(--space-1); padding-top: var(--space-2); font-weight: 600; }
+.calc-row.total span:first-child { color: var(--color-text); }
+.calc-note { margin-top: var(--space-1); font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); }
+.calc-wrap { padding-left: calc(var(--size-vera-mark) + 0.625rem); }
+
+/* Карточки Веры и банка */
+.card { background: var(--color-surface); border-radius: var(--radius-2xl); padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; width: 100%; container-type: inline-size; }
+.mobile .card { border-radius: var(--radius-xl); padding: var(--space-4); }
+.card-title { font-size: var(--type-title-3-size); line-height: var(--type-title-3-line); font-weight: 600; }
+.card-sub { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); }
+.card-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.mobile .card-actions { flex-direction: column; }
+.plan { list-style: none; display: flex; flex-direction: column; gap: var(--space-2); counter-reset: plan; }
+.plan li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: var(--space-2); counter-increment: plan; }
+.plan li::before { content: counter(plan); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--color-text-secondary); }
+.facts { display: grid; grid-template-columns: minmax(6rem, 8.5rem) minmax(0, 1fr); gap: var(--space-2) var(--space-4); font-size: var(--type-callout-size); line-height: var(--type-callout-line); }
+.facts dt { color: var(--color-text-secondary); }
+.facts dd { overflow-wrap: anywhere; }
+.mobile .facts { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.mobile .facts dd { margin-bottom: var(--space-2); }
+@container (max-width: 24rem) { .facts { grid-template-columns: minmax(0, 1fr); gap: 0; } .facts dd { margin-bottom: var(--space-2); } }
+.checks { list-style: none; display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--type-callout-size); line-height: var(--type-callout-line); }
+.checks li { display: flex; gap: var(--space-2); align-items: flex-start; }
+.checks .ico { margin-top: 0.125rem; }
+.checks small { display: block; color: var(--color-text-secondary); font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
+.link { color: var(--color-text); font-weight: 500; text-decoration: underline; text-decoration-color: var(--color-line-strong); text-underline-offset: 0.2rem; border-radius: var(--radius-xs); display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--size-pointer-min); }
+.link:hover { text-decoration-color: var(--color-text); }
+.mobile .link { min-height: var(--size-touch-min); }
+.skel { display: block; height: 0.875rem; border-radius: var(--radius-xs); background: var(--color-fill-pressed); animation: pulse calc(var(--duration-spinner) * 2) var(--easing-standard) infinite alternate; }
+@keyframes pulse { to { opacity: 0.45; } }
+.busy { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-secondary); font-size: var(--type-callout-size); }
+.stale { color: var(--color-text-secondary); }
+
+/* Ход работы */
+.work-head { display: flex; flex-direction: column; gap: var(--space-2); }
+.work-row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
+.work-row .cap { font-variant-numeric: tabular-nums; }
+.track { height: 0.375rem; border-radius: var(--radius-full); background: var(--color-ink-soft); overflow: hidden; }
+.track i { display: block; height: 100%; background: var(--color-ink); border-radius: var(--radius-full); transition: width var(--duration-base) var(--easing-standard); }
+.steps { list-style: none; display: flex; flex-direction: column; gap: var(--space-3); font-size: var(--type-callout-size); line-height: var(--type-callout-line); }
+.mobile .steps { font-size: var(--type-sub-size); line-height: var(--type-sub-line); }
+.step { display: flex; gap: var(--space-3); align-items: flex-start; }
+.step .dot { width: var(--size-icon-small); height: var(--size-icon-small); margin-top: 0.125rem; flex: none; display: grid; place-items: center; }
+.step-done { color: var(--color-text); }
+.step-now { color: var(--color-ink); font-weight: 600; }
+.step-now .dot::before { content: ""; width: 100%; height: 100%; box-sizing: border-box; border-radius: var(--radius-full); border: 2px solid var(--color-ink-soft); border-top-color: var(--color-ink); animation: spin var(--duration-spinner) var(--easing-linear) infinite; }
+.step-next { color: var(--color-text-secondary); }
+.step-next .dot::before { content: ""; width: 100%; height: 100%; box-sizing: border-box; border-radius: var(--radius-full); border: var(--border-control) solid var(--color-line-strong); }
+.step-error .dot { color: var(--color-signal); }
+.step small { display: block; font-weight: 400; color: var(--color-text-secondary); font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
+.step-error small { color: var(--color-signal); }
+.work-done { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+
+/* Уточнение */
+.options { display: flex; flex-direction: column; gap: var(--space-2); }
+.option {
+  position: relative; display: flex; align-items: center; gap: var(--space-3);
+  min-height: var(--size-row-mobile); padding: var(--space-3) var(--space-4);
+  background: var(--color-surface); border-radius: var(--radius-lg); cursor: pointer;
+  box-shadow: inset 0 0 0 var(--border-control) var(--color-line);
+  transition: background-color var(--duration-fast) var(--easing-standard), box-shadow var(--duration-fast) var(--easing-standard);
+}
+.option:hover, .option.is-hover { background: var(--color-fill-hover); }
+.option:active, .option.is-pressed { background: var(--color-fill-pressed); }
+.option:has(input:checked) { box-shadow: inset 0 0 0 var(--border-selected) var(--color-selected); }
+.option:has(input:focus-visible), .option.is-focus { outline: var(--border-focus) solid var(--color-focus); outline-offset: var(--border-focus-offset); }
+.option:has(input:disabled) { background: var(--color-fill-disabled); box-shadow: none; color: var(--color-text-secondary); cursor: not-allowed; }
+.option input {
+  appearance: none; margin: 0; flex: none; width: 1.375rem; height: 1.375rem; border-radius: var(--radius-full);
+  box-shadow: inset 0 0 0 var(--border-control) var(--color-line-strong); background: var(--color-surface);
+  transition: box-shadow var(--duration-fast) var(--easing-standard); cursor: inherit;
+}
+.option input:checked { box-shadow: inset 0 0 0 0.4375rem var(--color-selected); }
+.option input:focus-visible { outline: none; }
+.option input:disabled { background: transparent; }
+.option-body { display: flex; flex-direction: column; min-width: 0; }
+.option-name { font-weight: 600; }
+.option-meta { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); }
+
+/* Статусы документа */
+.status {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  min-height: 1.75rem; padding: 0.125rem var(--space-3) 0.125rem var(--space-2);
+  border-radius: var(--radius-full); background: var(--color-surface);
+  border: var(--border-control) solid var(--st-line, var(--color-line-strong));
+  color: var(--st-text, var(--color-text-secondary));
+  font-size: var(--type-caption-size); line-height: var(--type-caption-line); font-weight: 500; white-space: nowrap;
+}
+.status.draft { border-style: dashed; }
+.status.executed { --st-line: var(--color-positive); --st-text: var(--color-positive); }
+.status.rejected { --st-line: var(--color-signal); --st-text: var(--color-signal); }
+.status-grid { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.path { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-1); font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
+.path li { display: inline-flex; align-items: center; gap: var(--space-1); }
+.path li + li::before { content: ""; width: var(--space-4); height: var(--border-hairline); background: var(--color-line-strong); margin-right: var(--space-1); }
+.path .pd { width: 0.625rem; height: 0.625rem; border-radius: var(--radius-full); flex: none; }
+.path .done { color: var(--color-text); }
+.path .done .pd { background: var(--color-text); }
+.path .now { color: var(--color-selected); font-weight: 600; }
+.path .now .pd { box-shadow: inset 0 0 0 var(--border-selected) var(--color-selected); }
+.path .next { color: var(--color-text-secondary); }
+.path .next .pd { box-shadow: inset 0 0 0 var(--border-control) var(--color-line-strong); }
+.path .fail { color: var(--color-signal); font-weight: 600; }
+.path .fail .pd { background: var(--color-signal); }
+
+/* Платежное поручение */
+.doc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-3); flex-wrap: wrap; }
+.doc-sum { font-size: var(--type-title-2-size); line-height: var(--type-title-2-line); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.005em; }
+.doc-sum .amt { font-weight: 600; }
+.flag { display: flex; gap: var(--space-1); align-items: flex-start; color: var(--color-signal); font-size: var(--type-caption-size); line-height: var(--type-caption-line); margin-top: var(--space-1); }
+.flag .ico { margin-top: 0.0625rem; }
+a.doc-link { color: inherit; text-decoration: none; transition: background-color var(--duration-fast) var(--easing-standard); }
+a.doc-link:hover, a.doc-link.is-hover { background: var(--color-fill-hover); }
+a.doc-link:active, a.doc-link.is-pressed { background: var(--color-fill-pressed); }
+.doc-mini { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-lg); }
+.doc-mini .row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.doc-mini .who { font-weight: 600; }
+.doc-mini .num { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+
+/* Предупреждение, отказ, «не умею» */
+.notice { display: flex; flex-flow: row wrap; align-items: flex-start; gap: var(--space-3); }
+.notice-icon { flex: none; }
+.notice-body { flex: 1 1 12rem; }
+.notice-icon { width: var(--size-vera-mark); height: var(--size-vera-mark); border-radius: var(--radius-full); background: var(--color-signal-soft); color: var(--color-signal); display: grid; place-items: center; }
+.notice-icon .ico { stroke-width: 2.25; }
+.notice-body { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.notice-title { font-size: var(--type-title-3-size); line-height: var(--type-title-3-line); font-weight: 600; color: var(--color-signal); }
+.mobile .notice { flex-direction: column; }
+.mobile .notice-body { flex: none; width: 100%; }
+.money-first { font-weight: 600; }
+
+/* Уведомления */
+.toast {
+  --color-focus: var(--color-on-inverse);
+  display: flex; align-items: flex-start; gap: var(--space-3); width: min(100%, 23rem);
+  background: var(--color-inverse); color: var(--color-on-inverse);
+  border-radius: var(--radius-lg); padding: var(--space-3) var(--space-1) var(--space-3) var(--space-4);
+  box-shadow: var(--shadow-toast);
+}
+.toast > .ico { margin-top: 0.125rem; }
+.toast-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--type-callout-size); line-height: var(--type-callout-line); }
+.toast-text strong { font-weight: 600; }
+.toast-text small { color: var(--color-on-inverse-secondary); font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
+.toast-action {
+  align-self: flex-start; border: 0; background: transparent; cursor: pointer; padding: 0; margin-top: var(--space-1);
+  min-height: var(--size-pointer-min); color: var(--color-on-inverse); font-weight: 600; font-size: var(--type-callout-size); border-radius: var(--radius-xs);
+  text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: var(--border-control); text-underline-offset: 0.25rem;
+  transition: text-decoration-color var(--duration-fast) var(--easing-standard), color var(--duration-fast) var(--easing-standard);
+}
+.toast-action.vera { color: var(--color-ink-on-inverse); }
+.toast-action:hover, .toast-action.is-hover { text-decoration-color: currentColor; }
+.toast-action:active, .toast-action.is-pressed { color: var(--color-on-inverse-secondary); }
+.toast-close { border: 0; background: transparent; color: var(--color-on-inverse-secondary); cursor: pointer; display: grid; place-items: center; width: var(--size-pointer-min); height: var(--size-pointer-min); border-radius: var(--radius-sm); flex: none; }
+.toast-close:hover, .toast-close.is-hover { color: var(--color-on-inverse); }
+.mobile .toast-close, .mobile .toast-action { min-height: var(--size-touch-min); }
+.mobile .toast-close { width: var(--size-touch-min); height: var(--size-touch-min); }
+.mobile .toast { width: 100%; }
+
+/* Навигация на компьютере */
+.desk-nav { display: flex; gap: var(--space-4); flex-wrap: wrap; align-items: flex-start; }
+.sidebar {
+  width: var(--layout-sidebar); max-width: 100%; min-height: 27rem; flex: none;
+  background: var(--color-bg); border-radius: var(--radius-lg);
+  box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line);
+  display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-5) var(--space-3);
+}
+.brand { display: flex; align-items: center; gap: 0.625rem; padding: 0 var(--space-3) var(--space-5); font-size: var(--type-title-3-size); line-height: var(--type-title-3-line); font-weight: 700; letter-spacing: -0.01em; }
+.brand-glyph { width: 1.5rem; height: 1.5rem; border-radius: var(--radius-sm); background: var(--color-action); color: var(--color-on-action); display: grid; place-items: center; font-size: var(--type-caption-size); font-weight: 700; }
+.nav-list { list-style: none; display: flex; flex-direction: column; gap: var(--space-1); }
+.nav-item {
+  display: flex; align-items: center; gap: var(--space-3); width: 100%;
+  min-height: var(--size-control-desktop); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-md);
+  background: transparent; color: var(--color-text-secondary); text-decoration: none; cursor: pointer;
+  font-size: var(--type-label-size); line-height: var(--type-label-line); font-weight: 500;
+  transition: background-color var(--duration-fast) var(--easing-standard), color var(--duration-fast) var(--easing-standard);
+}
+.nav-item:hover, .nav-item.is-hover { background: var(--color-fill-hover); color: var(--color-text); }
+.nav-item:active, .nav-item.is-pressed { background: var(--color-fill-pressed); color: var(--color-text); }
+.nav-item[aria-current="page"] { background: var(--color-surface); color: var(--color-selected); font-weight: 600; }
+.nav-item[aria-current="page"] .ico, .tab[aria-current="page"] .ico { fill: currentColor; fill-opacity: 0.16; stroke-width: 2; }
+.nav-bottom { margin-top: auto; padding-top: var(--space-4); }
+.org { justify-content: flex-start; gap: var(--space-3); }
+.avatar { width: 1.75rem; height: 1.75rem; border-radius: var(--radius-full); background: var(--color-surface); color: var(--color-text); box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line-strong); display: grid; place-items: center; font-size: var(--type-caption-size); font-weight: 600; flex: none; }
+.mobile .avatar { width: var(--size-touch-min); height: var(--size-touch-min); font-size: var(--type-sub-size); }
+.desk-col { display: flex; flex-direction: column; gap: var(--space-4); flex: 1 1 18rem; min-width: 0; }
+.appbar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; padding: var(--space-3) var(--space-4) var(--space-3) var(--space-6); background: var(--color-bg); border-radius: var(--radius-lg); box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line); }
+.appbar h3 { font-size: var(--type-title-1-size); line-height: var(--type-title-1-line); font-weight: 700; letter-spacing: -0.01em; }
+.appbar-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; }
+.badge-wrap { position: relative; }
+.badge { position: absolute; top: -0.25rem; right: -0.25rem; min-width: 1.25rem; height: 1.25rem; padding: 0 0.3125rem; border-radius: var(--radius-full); background: var(--color-action); color: var(--color-on-action); font-size: var(--type-caption-size); line-height: 1.25rem; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px var(--color-bg); }
+.vera-head { min-width: 0; max-width: 100%; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5); background: var(--color-surface); border-radius: var(--radius-lg); }
+.vera-head .who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.vera-head .who b { font-weight: 600; }
+.vera-head .who span { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); }
+.vera-rail { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); width: 3.5rem; padding: var(--space-3) 0; background: var(--color-surface); border-radius: var(--radius-lg); }
+.vera-rail .btn-icon { width: 2.5rem; height: 2.5rem; }
+
+/* Навигация на телефоне */
+.phones { display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-start; }
+.phone {
+  position: relative; width: min(100%, 24.375rem); overflow: hidden;
+  background: var(--color-bg); border-radius: var(--radius-3xl);
+  box-shadow: 0 0 0 var(--border-hairline) var(--color-line-strong);
+  display: flex; flex-direction: column;
+}
+.statusbar { display: flex; justify-content: space-between; align-items: center; height: 2.75rem; padding: 0 var(--space-6) 0 var(--space-8); font-size: var(--type-sub-size); font-weight: 600; font-variant-numeric: tabular-nums; }
+.statusbar span:last-child { width: 1.5rem; height: 0.75rem; border-radius: 0.1875rem; box-shadow: inset 0 0 0 1.5px var(--color-text); }
+.ios-nav { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; min-height: var(--size-touch-min); padding: 0 var(--space-2); }
+.ios-nav .back { justify-self: start; padding: 0 var(--space-2) 0 0; gap: 0; font-weight: 400; }
+.ios-nav .back .ico { width: 1.75rem; height: 1.75rem; stroke-width: 2.25; }
+.ios-nav .title { display: flex; align-items: center; gap: var(--space-2); font-size: var(--type-body-strong-size); line-height: var(--type-body-strong-line); font-weight: 600; }
+.ios-nav .title .mark { width: 1.5rem; height: 1.5rem; font-size: var(--type-caption-size); }
+.ios-nav .end { justify-self: end; }
+.large-title { flex-wrap: wrap; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-4) var(--space-3); }
+.large-title h3 { font-size: 2.125rem; line-height: 2.5625rem; font-weight: 700; letter-spacing: -0.015em; }
+.phone-body { padding: var(--space-2) var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); flex: 1; }
+.tabbar { display: flex; background: var(--color-surface); box-shadow: inset 0 var(--border-hairline) 0 var(--color-line); padding: var(--space-1) var(--space-1) 0; }
+.tab {
+  flex: 1 1 auto; min-width: 44px; min-height: 50px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.125rem;
+  border: 0; background: transparent; border-radius: var(--radius-md); cursor: pointer; padding: var(--space-1) 0.125rem;
+  color: var(--color-text-secondary); font-size: 13px; line-height: 18px; font-weight: 500;
+  transition: color var(--duration-fast) var(--easing-standard), background-color var(--duration-fast) var(--easing-standard);
+}
+.tab .ico { width: 24px; height: 24px; }
+.tab .mark { width: 24px; height: 24px; font-size: 13px; }
+.tab:active, .tab.is-pressed { background: var(--color-fill-pressed); }
+.tab[aria-current="page"] { color: var(--color-selected); font-weight: 600; }
+.home-ind { height: 2.125rem; display: flex; align-items: flex-end; justify-content: center; padding-bottom: var(--space-2); background: var(--color-surface); }
+.home-ind i { width: 8.375rem; height: 0.3125rem; border-radius: var(--radius-full); background: var(--color-text); }
+.phone .home-ind.plain { background: transparent; }
+
+/* Шторка подписи */
+.sheet-phone { height: 47rem; }
+.sheet-phone .behind { padding: var(--space-2) var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
+.scrim { position: absolute; inset: 0; background: var(--color-scrim); }
+.sheet {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  background: var(--color-surface-raised); border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
+  box-shadow: var(--shadow-sheet);
+  display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-2) var(--space-5) 0;
+}
+.grabber { width: 2.25rem; height: 0.3125rem; border-radius: var(--radius-full); background: var(--color-line-strong); align-self: center; }
+.sheet-top { display: flex; align-items: center; justify-content: space-between; margin: 0 calc(-1 * var(--space-3)); }
+.sheet-top .btn-text { font-weight: 400; }
+.sheet h3 { font-size: var(--type-title-1-size); line-height: var(--type-title-1-line); font-weight: 700; letter-spacing: -0.01em; }
+.sign-docs { list-style: none; display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--type-callout-size); line-height: var(--type-callout-line); }
+.sign-docs li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-3); }
+.sign-docs li span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sign-docs li.total { border-top: var(--border-hairline) solid var(--color-line); padding-top: var(--space-3); margin-top: var(--space-1); font-weight: 600; font-size: var(--type-body-size); line-height: var(--type-body-line); }
+.sign-docs .total .amt { cursor: default; }
+.code-block { display: flex; flex-direction: column; gap: var(--space-3); }
+.code-label { font-size: var(--type-sub-size); line-height: var(--type-sub-line); color: var(--color-text-secondary); }
+.code { position: relative; display: flex; gap: var(--space-2); justify-content: center; border-radius: var(--radius-md); }
+.code:has(input:focus-visible) { outline: var(--border-focus) solid var(--color-focus); outline-offset: 0.375rem; }
+.code input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; font-size: 1rem; caret-color: transparent; cursor: text; }
+.code input:disabled { cursor: not-allowed; }
+.cell {
+  flex: 1 1 0; min-width: 0; max-width: 2.75rem; height: 3.5rem; border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 var(--border-control) var(--color-line-strong); background: var(--color-surface-raised);
+  display: grid; place-items: center; font-family: var(--font-mono); font-feature-settings: "zero" 1;
+  font-size: var(--type-title-2-size); font-weight: 600; color: var(--color-text);
+}
+.cell.cur { box-shadow: inset 0 0 0 var(--border-selected) var(--color-selected); }
+.cell.cur:empty::after { content: ""; width: 2px; height: 1.5rem; background: var(--color-text); animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.code.err .cell { box-shadow: inset 0 0 0 var(--border-control) var(--color-signal); }
+.code.off .cell { background: var(--color-fill-disabled); box-shadow: none; color: var(--color-text-secondary); }
+.code-msg { display: flex; gap: var(--space-2); align-items: flex-start; font-size: var(--type-sub-size); line-height: var(--type-sub-line); color: var(--color-signal); min-height: var(--type-sub-line); }
+.code-msg .ico { margin-top: 0.0625rem; }
+.code-msg:empty { display: none; }
+.resend { align-self: center; font-weight: 500; }
+.sheet-foot { display: flex; flex-direction: column; gap: var(--space-2); }
+.sheet-block { background: var(--color-surface-raised); border-radius: var(--radius-xl); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); width: 100%; box-shadow: var(--shadow-popover); }
+
+/* Проверка доступности */
+.table-wrap { overflow-x: auto; background: var(--color-surface); border-radius: var(--radius-2xl); box-shadow: 0 0 0 var(--border-hairline) var(--color-line); }
+table { border-collapse: collapse; width: 100%; min-width: 40rem; font-size: var(--type-callout-size); line-height: var(--type-callout-line); }
+th, td { text-align: left; vertical-align: top; padding: var(--space-3) var(--space-4); border-bottom: var(--border-hairline) solid var(--color-line); }
+th { font-weight: 600; color: var(--color-text-secondary); }
+tr:last-child td { border-bottom: 0; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ok { display: inline-flex; align-items: center; gap: var(--space-1); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: var(--duration-reduced) !important; transition-property: opacity, background-color, color !important; }
+  .btn:active, .btn.is-pressed, .btn-sign:active { transform: none !important; }
+  .sign-word::after { transition: none !important; }
+  .appear { animation: fade var(--duration-reduced) linear both; }
+  .skel, .cell.cur:empty::after { animation: none; }
+}
+@keyframes fade { from { opacity: 0; } }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.2 12 4l8 6.2V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9.5 12.5h5M9.5 16.5h5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 12.5h8M8 16h5"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.6-3.6 3.4-5.5 7-5.5s6.4 1.9 7 5.5z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.5 7 7.5 6 7.5-6"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" style="fill:currentColor;stroke:none"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-check2" viewBox="0 0 24 24"><path d="m2.5 12.5 4.5 4.5 9-9.5M12.5 16.5l.5.5 9-9.5"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" style="fill:currentColor;stroke:none"/><path d="m8 12.3 2.8 2.8 5.4-5.6" style="stroke:var(--color-surface)"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.1"/></symbol>
+  <symbol id="i-bang" viewBox="0 0 24 24"><path d="M12 6v8M12 18v.1"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/></symbol>
+  <symbol id="i-draft" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 6.5 4.5 11 9 15.5M5 11h9.5a5 5 0 0 1 0 10H12"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M14.5 4.5v15"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2"/><circle cx="18" cy="18.5" r="2"/><path d="M8 5.5h6.5a3.5 3.5 0 0 1 0 7h-5a3.5 3.5 0 0 0 0 7H16"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 3.5l3 3-3 3M4 11V9.5a3 3 0 0 1 3-3h13M7 20.5l-3-3 3-3M20 13v1.5a3 3 0 0 1-3 3H4"/></symbol>
+</svg>
+
+<div class="page">
+  <header class="hero">
+    <h1>Компоненты Веры и Демобанка</h1>
+    <p class="lead">Кнопки, поле ввода, облака, карточки, статусы, уведомления, навигация и шторка подписи. Все собрано только из токенов <span class="mono">tokens.json</span> и показано в светлой и темной теме рядом. Правила и тексты лежат в <span class="mono">components.md</span>.</p>
+    <div class="meta"><span>Версия 1.0, 26.11.2026</span><span>Данные примеров из сида: ИП Котова А. В., 24.11.2026, 14:05</span></div>
+  </header>
+
+  <div class="toolbar">
+    <div class="segmented" role="group" aria-label="Какие темы показывать">
+      <button type="button" data-view="both" aria-pressed="true">Обе темы</button>
+      <button type="button" data-view="light" aria-pressed="false">Светлая</button>
+      <button type="button" data-view="dark" aria-pressed="false">Темная</button>
+    </div>
+    <nav class="toc" aria-label="Компоненты">
+      <a href="#buttons">Кнопки</a><a href="#composer">Поле ввода</a><a href="#bubbles">Облака</a><a href="#amount">Сумма из банка</a><a href="#understood">Как я поняла</a><a href="#work">Ход работы</a><a href="#clarify">Уточнение</a><a href="#status">Статусы</a><a href="#document">Поручение</a><a href="#warning">Предупреждение</a><a href="#reject">Отказ банка</a><a href="#unsupported">Не умею</a><a href="#toast">Уведомления</a><a href="#desktop-nav">Навигация на компьютере</a><a href="#phone-nav">Навигация на телефоне</a><a href="#sheet">Шторка подписи</a><a href="#a11y">Доступность</a>
+    </nav>
+  </div>
+
+  <!-- Кнопки -->
+  <section class="sec" id="buttons">
+    <div class="sec-head">
+      <h2>Кнопки</h2>
+      <p>Основная графитовая, одна на экран. Второстепенная белая с рамкой, текстовая без подложки. «Подписать» единственная кнопка в чернилах: при наведении под словом прописывается линия-росчерк, после подписи она остается под суммой.</p>
+    </div>
+    <div class="pair">
+      <div class="group">
+        <div class="group-title">Основная</div>
+        <div class="states">
+          <div class="state"><span class="cap">Обычное</span><button class="btn btn-primary" type="button">Подготовить платеж</button></div>
+          <div class="state"><span class="cap">Наведение</span><button class="btn btn-primary is-hover" type="button">Подготовить платеж</button></div>
+          <div class="state"><span class="cap">Нажатие</span><button class="btn btn-primary is-pressed" type="button">Подготовить платеж</button></div>
+          <div class="state"><span class="cap">Фокус</span><button class="btn btn-primary is-focus" type="button">Подготовить платеж</button></div>
+          <div class="state"><span class="cap">Недоступно</span><button class="btn btn-primary" type="button" disabled>Подготовить платеж</button></div>
+          <div class="state"><span class="cap">Загрузка</span><button class="btn btn-primary is-loading" type="button" aria-busy="true"><span class="spinner" aria-hidden="true"></span>Готовлю платеж</button></div>
+        </div>
+      </div>
+      <div class="group">
+        <div class="group-title">Второстепенная и текстовая</div>
+        <div class="states">
+          <div class="state"><span class="cap">Обычное</span><button class="btn btn-secondary" type="button">Изменить</button><button class="btn btn-text" type="button">Открыть выписку</button></div>
+          <div class="state"><span class="cap">Наведение</span><button class="btn btn-secondary is-hover" type="button">Изменить</button><button class="btn btn-text is-hover" type="button">Открыть выписку</button></div>
+          <div class="state"><span class="cap">Нажатие</span><button class="btn btn-secondary is-pressed" type="button">Изменить</button><button class="btn btn-text is-pressed" type="button">Открыть выписку</button></div>
+          <div class="state"><span class="cap">Фокус</span><button class="btn btn-secondary is-focus" type="button">Изменить</button><button class="btn btn-text is-focus" type="button">Открыть выписку</button></div>
+          <div class="state"><span class="cap">Недоступно</span><button class="btn btn-secondary" type="button" disabled>Изменить</button><button class="btn btn-text" type="button" disabled>Открыть выписку</button></div>
+          <div class="state"><span class="cap">Загрузка</span><button class="btn btn-secondary is-loading" type="button" aria-busy="true"><span class="spinner" aria-hidden="true"></span>Отзываю</button><button class="btn btn-text is-loading" type="button" aria-busy="true"><span class="spinner" aria-hidden="true"></span>Скачиваю</button></div>
+        </div>
+      </div>
+      <div class="group">
+        <div class="group-title">«Подписать» с суммой</div>
+        <div class="states wide">
+          <div class="state"><span class="cap">Обычное</span><button class="btn btn-sign" type="button"><span class="sign-word">Подписать 2 платежа</span><span class="sign-sum"><span class="val">1&nbsp;840,00&nbsp;BYN</span></span></button></div>
+          <div class="state"><span class="cap">Наведение: росчерк под словом</span><button class="btn btn-sign is-hover" type="button"><span class="sign-word">Подписать 2 платежа</span><span class="sign-sum"><span class="val">1&nbsp;840,00&nbsp;BYN</span></span></button></div>
+          <div class="state"><span class="cap">Нажатие</span><button class="btn btn-sign is-pressed" type="button"><span class="sign-word">Подписать 2 платежа</span><span class="sign-sum"><span class="val">1&nbsp;840,00&nbsp;BYN</span></span></button></div>
+          <div class="state"><span class="cap">Фокус</span><button class="btn btn-sign is-focus" type="button"><span class="sign-word">Подписать 2 платежа</span><span class="sign-sum"><span class="val">1&nbsp;840,00&nbsp;BYN</span></span></button></div>
+          <div class="state"><span class="cap">Недоступно: код еще не введен</span><button class="btn btn-sign" type="button" disabled><span class="sign-word">Подписать 2 платежа</span><span class="sign-sum"><span class="val">1&nbsp;840,00&nbsp;BYN</span></span></button></div>
+          <div class="state"><span class="cap">Загрузка</span><button class="btn btn-sign is-loading" type="button" aria-busy="true"><span class="sign-word"><span class="spinner" aria-hidden="true"></span>Подписываю</span><span class="sign-sum"><span class="val">1&nbsp;840,00&nbsp;BYN</span></span></button></div>
+          <div class="state"><span class="cap">Готово: росчерк остается под суммой</span><button class="btn btn-sign is-done" type="button" aria-disabled="true"><span class="sign-word"><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg>Подписано</span><span class="sign-sum"><span class="val">1&nbsp;840,00&nbsp;BYN</span></span></button></div>
+        </div>
+      </div>
+      <div class="group">
+        <div class="group-title">Кнопка со значком</div>
+        <div class="states">
+          <div class="state"><span class="cap">Обычное</span><button class="btn btn-text btn-icon" type="button" aria-label="Закрыть"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+          <div class="state"><span class="cap">Наведение</span><button class="btn btn-text btn-icon is-hover" type="button" aria-label="Закрыть"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+          <div class="state"><span class="cap">Нажатие</span><button class="btn btn-text btn-icon is-pressed" type="button" aria-label="Закрыть"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+          <div class="state"><span class="cap">Фокус</span><button class="btn btn-text btn-icon is-focus" type="button" aria-label="Закрыть"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+          <div class="state"><span class="cap">Недоступно</span><button class="btn btn-text btn-icon" type="button" aria-label="Закрыть" disabled><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+        </div>
+      </div>
+      <div class="group mobile">
+        <div class="group-title">На телефоне: высота 50, текст 17, на всю ширину</div>
+        <div class="states wide">
+          <div class="state stretch"><button class="btn btn-sign block" type="button"><span class="sign-word">Подписать 2 платежа</span><span class="sign-sum"><span class="val">1&nbsp;840,00&nbsp;BYN</span></span></button><button class="btn btn-secondary block" type="button">Изменить</button></div>
+          <div class="state stretch"><button class="btn btn-primary block" type="button">Оплатить по плану</button><button class="btn btn-text block" type="button">Оплатить все сейчас</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Поле ввода и подсказки -->
+  <section class="sec" id="composer">
+    <div class="sec-head">
+      <h2>Поле ввода Веры и подсказки</h2>
+      <p>Поле растет до пяти строк, Enter отправляет, Shift и Enter переносят строку. Пока Вера работает, на месте поля кнопка «Остановить». Подсказки показывают, что Вера умеет в этом разделе, и подставляют текст в поле.</p>
+    </div>
+    <div class="pair">
+      <div class="group">
+        <div class="group-title">Живой пример</div>
+        <form class="composer-live" data-live="composer" style="display:flex;flex-direction:column;gap:var(--space-3)">
+          <div class="chips" role="group" aria-label="Подсказки Веры">
+            <button class="chip" type="button" data-fill>Оплатить счета на неделе</button>
+            <button class="chip" type="button" data-fill>Сколько налога в ноябре</button>
+            <button class="chip" type="button" data-fill>Куда ушли деньги в ноябре</button>
+          </div>
+          <div class="composer">
+            <label class="sr" for="cmp-live">Сообщение Вере</label>
+            <textarea id="cmp-live" rows="1" placeholder="Напишите Вере"></textarea>
+            <button class="btn btn-primary send" type="submit" aria-label="Отправить" disabled><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg></button>
+          </div>
+        </form>
+      </div>
+      <div class="group">
+        <div class="group-title">Поле на компьютере</div>
+        <div class="states wide">
+          <div class="state stretch"><span class="cap">Пустое</span><div class="composer"><textarea rows="1" placeholder="Напишите Вере" aria-label="Сообщение Вере"></textarea><button class="btn btn-primary send" type="button" aria-label="Отправить" disabled><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg></button></div></div>
+          <div class="state stretch"><span class="cap">Наведение</span><div class="composer is-hover"><textarea rows="1" placeholder="Напишите Вере" aria-label="Сообщение Вере"></textarea><button class="btn btn-primary send" type="button" aria-label="Отправить" disabled><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg></button></div></div>
+          <div class="state stretch"><span class="cap">Фокус, текст набран</span><div class="composer is-focus"><textarea rows="1" aria-label="Сообщение Вере">Переведи Иванову 300 рублей за доставку</textarea><button class="btn btn-primary send" type="button" aria-label="Отправить"><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg></button></div></div>
+          <div class="state stretch"><span class="cap">Нажатие на отправку</span><div class="composer"><textarea rows="1" aria-label="Сообщение Вере">Выписка за октябрь</textarea><button class="btn btn-primary send is-pressed" type="button" aria-label="Отправить"><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg></button></div></div>
+          <div class="state stretch"><span class="cap">Загрузка: отправляю</span><div class="composer"><textarea rows="1" aria-label="Сообщение Вере" readonly>Выписка за октябрь</textarea><button class="btn btn-primary send is-loading" type="button" aria-label="Отправляю" aria-busy="true"><span class="spinner" aria-hidden="true"></span></button></div></div>
+          <div class="state stretch"><span class="cap">Вера работает: поле уступает место «Остановить»</span><button class="btn btn-secondary block" type="button"><svg class="ico" aria-hidden="true"><use href="#i-stop"/></svg>Остановить</button></div>
+          <div class="state stretch"><span class="cap">Недоступно: модель не отвечает</span><div class="composer is-disabled"><textarea rows="1" aria-label="Сообщение Вере" placeholder="Вера сейчас не отвечает" disabled></textarea><button class="btn btn-primary send" type="button" aria-label="Отправить" disabled><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg></button></div></div>
+        </div>
+      </div>
+      <div class="group mobile">
+        <div class="group-title">Поле на телефоне: капсула, отправка 44 на 44</div>
+        <div class="states wide">
+          <div class="state stretch"><span class="cap">Пустое</span><div class="composer"><textarea rows="1" placeholder="Напишите Вере" aria-label="Сообщение Вере"></textarea><button class="btn btn-primary send" type="button" aria-label="Отправить" disabled><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg></button></div></div>
+          <div class="state stretch"><span class="cap">Фокус, текст набран</span><div class="composer is-focus"><textarea rows="1" aria-label="Сообщение Вере">Оплати счета на неделе</textarea><button class="btn btn-primary send" type="button" aria-label="Отправить"><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg></button></div></div>
+        </div>
+      </div>
+      <div class="group">
+        <div class="group-title">Подсказки</div>
+        <div class="states">
+          <div class="state"><span class="cap">Обычное</span><button class="chip" type="button">Оплатить счета на неделе</button></div>
+          <div class="state"><span class="cap">Наведение</span><button class="chip is-hover" type="button">Оплатить счета на неделе</button></div>
+          <div class="state"><span class="cap">Нажатие</span><button class="chip is-pressed" type="button">Оплатить счета на неделе</button></div>
+          <div class="state"><span class="cap">Фокус</span><button class="chip is-focus" type="button">Оплатить счета на неделе</button></div>
+          <div class="state"><span class="cap">Недоступно: Вера работает</span><button class="chip" type="button" disabled>Оплатить счета на неделе</button></div>
+          <div class="state mobile"><span class="cap">Телефон: высота 44</span><button class="chip" type="button">Оплатить счет № 23</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Облака -->
+  <section class="sec" id="bubbles">
+    <div class="sec-head">
+      <h2>Облака сообщений</h2>
+      <p>Вариант «линия-росчерк»: последнее облако Веры в серии теряет нижний левый угол, и его нижний край уходит линией к знаку Веры. Облако человека графитовое, линия уходит вправо. Облака не нажимаются, нажимаются только суммы и кнопки внутри.</p>
+    </div>
+    <div class="pair">
+      <div class="group">
+        <div class="group-title">Разговор на компьютере</div>
+        <div class="thread" role="log" aria-label="Разговор с Верой">
+          <div class="msg me"><p class="bubble me last">Оплати счета на этой неделе, но чтобы хватило на налог<span class="time">14:05</span></p></div>
+          <div class="gap"></div>
+          <div class="msg"><span class="slot"></span><p class="bubble">Нашла 3 счета на <button class="amt" type="button" aria-expanded="false">2&nbsp;160,00&nbsp;BYN</button>.</p></div>
+          <div class="msg"><span class="mark" aria-hidden="true">В</span><p class="bubble last">Если оплатить все сразу, 25.11 на налог не хватит <button class="amt" type="button" aria-expanded="false">200,00&nbsp;BYN</button>. Предлагаю два счета оплатить сегодня, а № 23 перенести на 28.11, когда придет оплата от клиента<span class="time">14:05</span></p></div>
+        </div>
+      </div>
+      <div class="group">
+        <div class="group-title">Состояния</div>
+        <div class="states wide">
+          <div class="state stretch"><span class="cap">Одно облако Веры</span><div class="thread"><div class="msg"><span class="mark" aria-hidden="true">В</span><p class="bubble last">Готово. Банк исполнил оба платежа</p></div></div></div>
+          <div class="state stretch"><span class="cap">Появление: снизу за 240 мс, при уменьшенном движении только прозрачность</span><div class="thread"><div class="msg appear"><span class="mark" aria-hidden="true">В</span><p class="bubble last">Данных за 2019 год нет, история счета начинается с 01.09.2026</p></div></div></div>
+          <div class="state stretch"><span class="cap">Человек: отправляю</span><div class="thread"><div class="msg me"><p class="bubble me last">Выписка за октябрь</p></div><div class="msg-note"><span class="spinner" aria-hidden="true"></span>Отправляю</div></div></div>
+          <div class="state stretch"><span class="cap">Человек: не отправлено</span><div class="thread"><div class="msg me"><p class="bubble me last">Выписка за октябрь</p></div><div class="msg-note">Не отправлено<button class="btn btn-text" type="button">Повторить</button></div></div></div>
+        </div>
+      </div>
+      <div class="group mobile">
+        <div class="group-title">На телефоне: текст 17, радиус 20</div>
+        <div class="thread">
+          <div class="msg me"><p class="bubble me last">Переведи Иванову 300 рублей за доставку</p></div>
+          <div class="gap"></div>
+          <div class="msg"><span class="mark" aria-hidden="true">В</span><p class="bubble last">В контрагентах два Иванова. Кому перевести <button class="amt" type="button" aria-expanded="false">300,00&nbsp;BYN</button>?</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Сумма из банка -->
+  <section class="sec" id="amount">
+    <div class="sec-head">
+      <h2>Сумма из банка с раскрытием расчета</h2>
+      <p>Каждая сумма, которую Вера взяла из банка или посчитала кодом, набрана чернилами с линией-росчерком и раскрывается до расчета. Сумму, которую нельзя раскрыть, Вера в ответ не ставит, поэтому недоступного состояния нет.</p>
+    </div>
+    <div class="pair">
+      <div class="group">
+        <div class="group-title">Живой пример: нажмите на сумму, Esc закрывает</div>
+        <div class="thread">
+          <div class="msg"><span class="mark" aria-hidden="true">В</span><p class="bubble last">Без счета № 23 после платежей останется <button class="amt" type="button" aria-expanded="false" aria-controls="calc-live" data-calc>2&nbsp;110,00&nbsp;BYN</button>, налог 25.11 покрыт</p></div>
+          <div class="calc-wrap">
+            <div class="calc" id="calc-live" role="region" aria-label="Как посчитано" hidden>
+              <span class="calc-title">Как посчитано</span>
+              <div class="calc-row"><span>Остаток на 24.11, 14:05</span><span>3&nbsp;950,00</span></div>
+              <div class="calc-row"><span>Счет № 17, ООО «Ромашка»</span><span>−1&nbsp;240,00</span></div>
+              <div class="calc-row"><span>Счет № 21, ООО «Вектор»</span><span>−600,00</span></div>
+              <div class="calc-row total"><span>Останется</span><span>2&nbsp;110,00&nbsp;BYN</span></div>
+              <span class="calc-note">Налог 1&nbsp;990,00&nbsp;BYN до 25.11. Остаток взят из банка, расчет сделал код</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="group">
+        <div class="group-title">Состояния</div>
+        <div class="states">
+          <div class="state"><span class="cap">Обычное</span><p class="bubble">Останется <button class="amt" type="button" aria-expanded="false">2&nbsp;110,00&nbsp;BYN</button></p></div>
+          <div class="state"><span class="cap">Наведение</span><p class="bubble">Останется <button class="amt is-hover" type="button" aria-expanded="false">2&nbsp;110,00&nbsp;BYN</button></p></div>
+          <div class="state"><span class="cap">Нажатие</span><p class="bubble">Останется <button class="amt is-pressed" type="button" aria-expanded="false">2&nbsp;110,00&nbsp;BYN</button></p></div>
+          <div class="state"><span class="cap">Фокус</span><p class="bubble">Останется <button class="amt is-focus" type="button" aria-expanded="false">2&nbsp;110,00&nbsp;BYN</button></p></div>
+          <div class="state"><span class="cap">Загрузка: суммы еще нет, облако не показываем</span><div class="busy"><span class="spinner" aria-hidden="true"></span>Считаю</div></div>
+        </div>
+        <div class="states wide">
+          <div class="state stretch"><span class="cap">Раскрыто</span>
+            <p class="bubble">Останется <button class="amt" type="button" aria-expanded="true">2&nbsp;110,00&nbsp;BYN</button></p>
+            <div class="calc">
+              <span class="calc-title">Как посчитано</span>
+              <div class="calc-row"><span>Остаток на 24.11, 14:05</span><span>3&nbsp;950,00</span></div>
+              <div class="calc-row"><span>Счет № 17, ООО «Ромашка»</span><span>−1&nbsp;240,00</span></div>
+              <div class="calc-row"><span>Счет № 21, ООО «Вектор»</span><span>−600,00</span></div>
+              <div class="calc-row total"><span>Останется</span><span>2&nbsp;110,00&nbsp;BYN</span></div>
+              <span class="calc-note">Остаток взят из банка, расчет сделал код</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Как я поняла -->
+  <section class="sec" id="understood">
+    <div class="sec-head">
+      <h2>«Как я поняла»</h2>
+      <p>Пересказ задачи перед любым изменением денег. Человек проверяет пересказ, а не JSON. Под ним то, что код проверил до подписи, со ссылкой на источник правила.</p>
+    </div>
+    <div class="pair">
+      <div class="states cards">
+        <div class="state stretch"><span class="cap">Обычное</span>
+          <article class="card" aria-labelledby="und-1">
+            <h3 class="card-title" id="und-1">Как я поняла</h3>
+            <ol class="plan">
+              <li><span>Оплатить сегодня счета № 17 ООО «Ромашка» и № 21 ООО «Вектор», всего <button class="amt" type="button" aria-expanded="false">1&nbsp;840,00&nbsp;BYN</button></span></li>
+              <li><span>Счет № 23 ООО «Север» оплатить 28.11, когда придет оплата от ООО «Альфа-Сервис»</span></li>
+              <li><span>Оставить на налог <button class="amt" type="button" aria-expanded="false">1&nbsp;990,00&nbsp;BYN</button> до 25.11</span></li>
+            </ol>
+            <dl class="facts">
+              <dt>Период</dt><dd>24.11-30.11, «на этой неделе»</dd>
+              <dt>Со счета</dt><dd><span class="mono">BY88 DEMO 3013 0000 0000 0000 0001</span></dd>
+            </dl>
+            <hr class="rule">
+            <div class="group">
+              <div class="group-title">Проверено перед подписью</div>
+              <ul class="checks">
+                <li><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg><span>Счета получателей в формате IBAN, контрольные цифры сходятся<small>Источник: Структура IBAN в Беларуси</small></span></li>
+                <li><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg><span>Назначение платежа не длиннее 3 строк по 35 знаков<small>Источник: СПР 2.02-2-2018, поле 70</small></span></li>
+                <li><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg><span>После платежей останется <span class="tnum">2&nbsp;110,00&nbsp;BYN</span>, налог <span class="tnum">1&nbsp;990,00&nbsp;BYN</span> покрыт<small>Источник: Календарь бухгалтера на 2026 год</small></span></li>
+              </ul>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-sign" type="button"><span class="sign-word">Подписать 2 платежа</span><span class="sign-sum"><span class="val">1&nbsp;840,00&nbsp;BYN</span></span></button>
+              <button class="btn btn-secondary" type="button">Изменить</button>
+            </div>
+            <a class="link" href="#work"><svg class="ico s" aria-hidden="true"><use href="#i-route"/></svg>Как получен ответ</a>
+          </article>
+        </div>
+        <div class="state stretch"><span class="cap">Загрузка: черновики готовятся</span>
+          <article class="card" aria-busy="true" aria-labelledby="und-2">
+            <h3 class="card-title" id="und-2">Как я поняла</h3>
+            <div class="busy"><span class="spinner" aria-hidden="true"></span>Готовлю черновики и проверяю правила</div>
+            <span class="skel" style="width:92%"></span><span class="skel" style="width:74%"></span><span class="skel" style="width:58%"></span>
+          </article>
+          <span class="cap">План изменился: старые черновики удалены</span>
+          <article class="card" aria-labelledby="und-3">
+            <h3 class="card-title stale" id="und-3">Как я поняла</h3>
+            <p class="stale">Вы изменили задачу, черновики прошлого плана я удалила. Новый план ниже</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ход работы -->
+  <section class="sec" id="work">
+    <div class="sec-head">
+      <h2>Ход работы</h2>
+      <p>Вместо «печатает» человек видит, что Вера делает сейчас. Сделанный шаг с галочкой, текущий в чернилах с кольцом, будущий серый с пустым кружком. Шаг появляется, когда он действительно начался.</p>
+    </div>
+    <div class="pair">
+      <div class="states cards">
+        <div class="state stretch"><span class="cap">Идет работа</span>
+          <article class="card" aria-label="Ход работы">
+            <div class="work-head">
+              <div class="work-row"><span class="card-title">Ход работы</span><span class="cap" aria-live="polite">Шаг 3 из 4</span></div>
+              <div class="track" role="progressbar" aria-label="Ход работы" aria-valuemin="0" aria-valuemax="4" aria-valuenow="3" aria-valuetext="Шаг 3 из 4"><i style="width:62.5%"></i></div>
+            </div>
+            <ol class="steps">
+              <li class="step step-done"><span class="dot"><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg></span><span>Нашла 3 неоплаченных счета<span class="sr">, готово</span></span></li>
+              <li class="step step-done"><span class="dot"><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg></span><span>Проверила остаток на счете<span class="sr">, готово</span></span></li>
+              <li class="step step-now" aria-current="step"><span class="dot"></span><span>Сверяю с налоговым календарем</span></li>
+              <li class="step step-next"><span class="dot"></span><span>Подготовлю платежи<span class="sr">, впереди</span></span></li>
+            </ol>
+            <button class="btn btn-secondary" type="button"><svg class="ico" aria-hidden="true"><use href="#i-stop"/></svg>Остановить</button>
+          </article>
+        </div>
+        <div class="state stretch"><span class="cap">Шаг не удался, Вера повторяет</span>
+          <article class="card" aria-label="Ход работы">
+            <div class="work-row"><span class="card-title">Ход работы</span><span class="cap">Шаг 2 из 4</span></div>
+            <ol class="steps">
+              <li class="step step-done"><span class="dot"><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg></span><span>Нашла 3 неоплаченных счета</span></li>
+              <li class="step step-error"><span class="dot"><svg class="ico s" aria-hidden="true"><use href="#i-alert"/></svg></span><span>Проверяю остаток на счете<small>Банк не ответил, повторяю запрос</small></span></li>
+              <li class="step step-next"><span class="dot"></span><span>Сверю с налоговым календарем</span></li>
+            </ol>
+          </article>
+          <span class="cap">Остановлено человеком</span>
+          <article class="card" aria-label="Ход работы">
+            <p>Остановила на шаге 3 из 4. Черновики не создавала</p>
+            <div class="card-actions"><button class="btn btn-primary" type="button">Продолжить</button><button class="btn btn-text" type="button">Изменить задачу</button></div>
+          </article>
+          <span class="cap">Готово: ход работы свернут</span>
+          <article class="card" aria-label="Ход работы">
+            <div class="work-done"><span>Готово за 4 шага, <span class="tnum">1,2</span> с</span><a class="link" href="#work"><svg class="ico s" aria-hidden="true"><use href="#i-route"/></svg>Как получен ответ</a></div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Уточнение -->
+  <section class="sec" id="clarify">
+    <div class="sec-head">
+      <h2>Уточнение с вариантами</h2>
+      <p>Неоднозначность – вопрос, а не догадка. Вера не выбирает сама, даже если одному из вариантов платили чаще. Выбор отмечается графитовой рамкой и точкой, кнопка «Подготовить платеж» доступна только после выбора.</p>
+    </div>
+    <div class="pair">
+      <div class="group">
+        <div class="group-title">Живой пример: стрелки меняют вариант, Tab ведет к кнопке</div>
+        <form class="thread" data-live="clarify">
+          <div class="msg"><span class="mark" aria-hidden="true">В</span><p class="bubble last" id="clr-q">В контрагентах два Иванова. Кому перевести <button class="amt" type="button" aria-expanded="false">300,00&nbsp;BYN</button>?</p></div>
+          <fieldset class="options calc-wrap" aria-labelledby="clr-q">
+            <label class="option"><input type="radio" name="clr-live" value="cp_31"><span class="option-body"><span class="option-name">ИП Иванов А. С.</span><span class="option-meta">УНП <span class="mono">999000031</span>, 4 платежа, последний 12.11.2026</span></span></label>
+            <label class="option"><input type="radio" name="clr-live" value="cp_32"><span class="option-body"><span class="option-name">ИП Иванова Е. Н.</span><span class="option-meta">УНП <span class="mono">999000032</span>, 1 платеж, 03.10.2026</span></span></label>
+          </fieldset>
+          <div class="calc-wrap"><button class="btn btn-primary" type="submit" disabled>Подготовить платеж</button></div>
+        </form>
+      </div>
+      <div class="group">
+        <div class="group-title">Состояния варианта</div>
+        <div class="states wide">
+          <div class="state stretch"><span class="cap">Обычное</span><label class="option"><input type="radio" name="clr-s1"><span class="option-body"><span class="option-name">ИП Иванов А. С.</span><span class="option-meta">4 платежа, последний 12.11.2026</span></span></label></div>
+          <div class="state stretch"><span class="cap">Наведение</span><label class="option is-hover"><input type="radio" name="clr-s2"><span class="option-body"><span class="option-name">ИП Иванов А. С.</span><span class="option-meta">4 платежа, последний 12.11.2026</span></span></label></div>
+          <div class="state stretch"><span class="cap">Нажатие</span><label class="option is-pressed"><input type="radio" name="clr-s3"><span class="option-body"><span class="option-name">ИП Иванов А. С.</span><span class="option-meta">4 платежа, последний 12.11.2026</span></span></label></div>
+          <div class="state stretch"><span class="cap">Выбрано</span><label class="option"><input type="radio" name="clr-s4" checked><span class="option-body"><span class="option-name">ИП Иванов А. С.</span><span class="option-meta">4 платежа, последний 12.11.2026</span></span></label></div>
+          <div class="state stretch"><span class="cap">Фокус, выбрано</span><label class="option is-focus"><input type="radio" name="clr-s5" checked><span class="option-body"><span class="option-name">ИП Иванов А. С.</span><span class="option-meta">4 платежа, последний 12.11.2026</span></span></label></div>
+          <div class="state stretch"><span class="cap">Недоступно: счет уже в работе</span><label class="option"><input type="radio" name="clr-s6" disabled><span class="option-body"><span class="option-name">Счет № 21, ООО «Вектор»</span><span class="option-meta">Уже в работе: платеж отправлен в банк</span></span></label></div>
+          <div class="state stretch"><span class="cap">Загрузка после выбора</span><button class="btn btn-primary is-loading" type="button" aria-busy="true"><span class="spinner" aria-hidden="true"></span>Готовлю платеж</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Статусы -->
+  <section class="sec" id="status">
+    <div class="sec-head">
+      <h2>Статусы документа</h2>
+      <p>Статус всегда назван словом и имеет свой значок. Цвет только помогает: «Исполнен» зеленый, «Отклонен» янтарный, остальные серые с рамкой. Переходы описаны в <span class="mono">bank/src/documents/status.ts</span>.</p>
+    </div>
+    <div class="pair">
+      <div class="group">
+        <div class="group-title">Все статусы</div>
+        <div class="status-grid">
+          <span class="status draft"><svg class="ico s" aria-hidden="true"><use href="#i-draft"/></svg>Черновик</span>
+          <span class="status"><svg class="ico s" aria-hidden="true"><use href="#i-pen"/></svg>Ждет подписи</span>
+          <span class="status"><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg>Подписан</span>
+          <span class="status"><svg class="ico s" aria-hidden="true"><use href="#i-arrow"/></svg>Отправлен</span>
+          <span class="status"><svg class="ico s" aria-hidden="true"><use href="#i-check2"/></svg>Принят</span>
+          <span class="status executed"><svg class="ico s" aria-hidden="true"><use href="#i-check-circle"/></svg>Исполнен</span>
+          <span class="status rejected"><svg class="ico s" aria-hidden="true"><use href="#i-alert"/></svg>Отклонен</span>
+          <span class="status"><svg class="ico s" aria-hidden="true"><use href="#i-undo"/></svg>Отозван</span>
+        </div>
+      </div>
+      <div class="group">
+        <div class="group-title">Путь документа на экране документа</div>
+        <ol class="path" aria-label="Путь документа">
+          <li class="done"><span class="pd"></span>Черновик</li>
+          <li class="done"><span class="pd"></span>Подписан</li>
+          <li class="now" aria-current="step"><span class="pd"></span>Отправлен</li>
+          <li class="next"><span class="pd"></span>Принят</li>
+          <li class="next"><span class="pd"></span>Исполнен</li>
+        </ol>
+        <ol class="path" aria-label="Путь отклоненного документа">
+          <li class="done"><span class="pd"></span>Черновик</li>
+          <li class="done"><span class="pd"></span>Подписан</li>
+          <li class="done"><span class="pd"></span>Отправлен</li>
+          <li class="fail" aria-current="step"><span class="pd"></span>Отклонен</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- Платежное поручение -->
+  <section class="sec" id="document">
+    <div class="sec-head">
+      <h2>Карточка платежного поручения</h2>
+      <p>Поля по СПР 2.02-2-2018. Реквизиты набраны JetBrains Mono с перечеркнутым нулем. В ответе Веры сумма в чернилах и раскрывается, в разделе банка та же карточка с суммой обычным цветом. Все реквизиты вымышленные.</p>
+    </div>
+    <div class="pair">
+      <div class="states cards">
+        <div class="state stretch"><span class="cap">Обычное</span>
+          <article class="card" aria-labelledby="doc-1">
+            <div class="doc-head">
+              <div><h3 class="card-title" id="doc-1">Платежное поручение № 000215</h3><span class="card-sub">от 24.11.2026</span></div>
+              <span class="status"><svg class="ico s" aria-hidden="true"><use href="#i-arrow"/></svg>Отправлен</span>
+            </div>
+            <div class="doc-sum"><button class="amt" type="button" aria-expanded="false">600,00&nbsp;BYN</button></div>
+            <dl class="facts">
+              <dt>Получатель</dt><dd>ООО «Вектор»</dd>
+              <dt>УНП</dt><dd><span class="mono">999000021</span></dd>
+              <dt>Счет</dt><dd><span class="mono">BY33 DEMO 3013 0000 0000 0000 0021</span></dd>
+              <dt>Банк</dt><dd>Демобанк, БИК <span class="mono">DEMOBY2X</span></dd>
+              <dt>Назначение</dt><dd>Оплата по счету № 21</dd>
+              <dt>Код назначения</dt><dd><span class="mono">OTHR 1 30201</span></dd>
+            </dl>
+            <div class="card-actions">
+              <button class="btn btn-secondary" type="button"><svg class="ico" aria-hidden="true"><use href="#i-undo"/></svg>Отозвать</button>
+              <button class="btn btn-text" type="button"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>Скачать PDF</button>
+            </div>
+          </article>
+        </div>
+        <div class="state stretch"><span class="cap">Отклонен: поле с причиной отмечено</span>
+          <article class="card" aria-labelledby="doc-2">
+            <div class="doc-head">
+              <div><h3 class="card-title" id="doc-2">Платежное поручение № 000216</h3><span class="card-sub">от 24.11.2026</span></div>
+              <span class="status rejected"><svg class="ico s" aria-hidden="true"><use href="#i-alert"/></svg>Отклонен</span>
+            </div>
+            <div class="doc-sum tnum">320,00&nbsp;BYN</div>
+            <dl class="facts">
+              <dt>Получатель</dt><dd>ООО «Север»</dd>
+              <dt>Счет</dt><dd><span class="mono">BY76 DEMO 3013 0000 0000 0000 0023</span><span class="flag"><svg class="ico s" aria-hidden="true"><use href="#i-alert"/></svg>Счет получателя закрыт, банк не принял платеж</span></dd>
+              <dt>Назначение</dt><dd>Оплата по счету № 23</dd>
+            </dl>
+            <div class="card-actions">
+              <button class="btn btn-primary" type="button">Исправить счет</button>
+              <button class="btn btn-text" type="button"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg>Повторить</button>
+            </div>
+          </article>
+        </div>
+        <div class="state stretch"><span class="cap">Строка в ответе Веры: обычное, наведение, нажатие, фокус</span>
+          <a class="card doc-link doc-mini" href="#document"><span class="row"><span class="who">ООО «Ромашка», № 000214</span><span class="num">1&nbsp;240,00&nbsp;BYN</span></span><span class="row"><span class="cap">Счет № 17, 24.11.2026</span><span class="status executed"><svg class="ico s" aria-hidden="true"><use href="#i-check-circle"/></svg>Исполнен</span></span></a>
+          <a class="card doc-link doc-mini is-hover" href="#document"><span class="row"><span class="who">ООО «Ромашка», № 000214</span><span class="num">1&nbsp;240,00&nbsp;BYN</span></span><span class="row"><span class="cap">Счет № 17, 24.11.2026</span><span class="status executed"><svg class="ico s" aria-hidden="true"><use href="#i-check-circle"/></svg>Исполнен</span></span></a>
+          <a class="card doc-link doc-mini is-pressed" href="#document"><span class="row"><span class="who">ООО «Ромашка», № 000214</span><span class="num">1&nbsp;240,00&nbsp;BYN</span></span><span class="row"><span class="cap">Счет № 17, 24.11.2026</span><span class="status executed"><svg class="ico s" aria-hidden="true"><use href="#i-check-circle"/></svg>Исполнен</span></span></a>
+          <a class="card doc-link doc-mini is-focus" href="#document"><span class="row"><span class="who">ООО «Ромашка», № 000214</span><span class="num">1&nbsp;240,00&nbsp;BYN</span></span><span class="row"><span class="cap">Счет № 17, 24.11.2026</span><span class="status executed"><svg class="ico s" aria-hidden="true"><use href="#i-check-circle"/></svg>Исполнен</span></span></a>
+          <span class="cap">Загрузка</span>
+          <div class="card doc-mini" aria-busy="true"><span class="busy"><span class="spinner" aria-hidden="true"></span>Загружаю документ</span><span class="skel" style="width:80%"></span><span class="skel" style="width:46%"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Предупреждение -->
+  <section class="sec" id="warning">
+    <div class="sec-head">
+      <h2>Предупреждение</h2>
+      <p>Предупреждение не запрещает: деньги человека, решает человек. Вариант Веры идет первым и оформлен основной кнопкой. Янтарь только у значка и заголовка, карточка остается белой.</p>
+    </div>
+    <div class="pair">
+      <div class="states cards">
+        <div class="state stretch"><span class="cap">Обычное</span>
+          <article class="card notice" aria-labelledby="warn-1">
+            <span class="notice-icon" aria-hidden="true"><svg class="ico s"><use href="#i-bang"/></svg></span>
+            <div class="notice-body">
+              <h3 class="notice-title" id="warn-1">На налог не хватит <span class="tnum">200,00&nbsp;BYN</span></h3>
+              <p>Если оплатить все сразу, 25.11 на налог не хватит <button class="amt" type="button" aria-expanded="false">200,00&nbsp;BYN</button>. Предлагаю перенести счет № 23 на 28.11, когда придет оплата от ООО «Альфа-Сервис»</p>
+              <div class="card-actions"><button class="btn btn-primary" type="button">Оплатить по плану</button><button class="btn btn-secondary" type="button">Оплатить все сейчас</button></div>
+            </div>
+          </article>
+        </div>
+        <div class="state stretch"><span class="cap">В шторке подписи: без кнопок, напоминание</span>
+          <div class="sheet-block">
+            <div class="notice">
+              <span class="notice-icon" aria-hidden="true"><svg class="ico s"><use href="#i-bang"/></svg></span>
+              <p>После этих платежей на налог 25.11 не хватит <span class="tnum" style="font-weight:600">200,00&nbsp;BYN</span>. Вы выбрали оплатить все сейчас</p>
+            </div>
+          </div>
+          <span class="cap">После выбора</span>
+          <article class="card"><p class="stale">Вы выбрали оплатить по плану: 2 счета сегодня, счет № 23 28.11</p></article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Отказ банка -->
+  <section class="sec" id="reject">
+    <div class="sec-head">
+      <h2>Отказ банка</h2>
+      <p>Первая строка про деньги: это первый вопрос человека. Затем почему и как исправить. Текст причины берется из шаблонов <span class="mono">agent/src/answers/</span>, а не от модели.</p>
+    </div>
+    <div class="pair">
+      <div class="states cards">
+        <div class="state stretch"><span class="cap">Компьютер</span>
+          <article class="card notice" aria-labelledby="rej-1">
+            <span class="notice-icon" aria-hidden="true"><svg class="ico s"><use href="#i-bang"/></svg></span>
+            <div class="notice-body">
+              <h3 class="notice-title" id="rej-1">Банк не принял платеж № 000216</h3>
+              <p class="money-first">Деньги не списаны, остаток прежний</p>
+              <dl class="facts">
+                <dt>Почему</dt><dd>Счет получателя ООО «Север» закрыт</dd>
+                <dt>Как исправить</dt><dd>Попросите у получателя новый счет и исправьте платеж</dd>
+              </dl>
+              <div class="card-actions"><button class="btn btn-primary" type="button">Исправить счет</button><button class="btn btn-secondary" type="button">Открыть документ</button></div>
+            </div>
+          </article>
+        </div>
+        <div class="state stretch mobile"><span class="cap">Телефон</span>
+          <article class="card notice" aria-labelledby="rej-2">
+            <span class="notice-icon" aria-hidden="true"><svg class="ico s"><use href="#i-bang"/></svg></span>
+            <div class="notice-body">
+              <h3 class="notice-title" id="rej-2">Банк не принял платеж № 000216</h3>
+              <p class="money-first">Деньги не списаны, остаток прежний</p>
+              <dl class="facts">
+                <dt>Почему</dt><dd>Счет получателя ООО «Север» закрыт</dd>
+                <dt>Как исправить</dt><dd>Попросите у получателя новый счет и исправьте платеж</dd>
+              </dl>
+              <div class="card-actions"><button class="btn btn-primary" type="button">Исправить счет</button><button class="btn btn-secondary" type="button">Открыть документ</button></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Не умею -->
+  <section class="sec" id="unsupported">
+    <div class="sec-head">
+      <h2>«Не умею» и другие честные ответы</h2>
+      <p>Обычное облако Веры без янтаря: это не ошибка, а граница умений. Всегда с заменой, которую можно нажать.</p>
+    </div>
+    <div class="pair">
+      <div class="states cards">
+        <div class="state stretch"><span class="cap">Есть замена</span>
+          <div class="thread">
+            <div class="msg"><span class="mark" aria-hidden="true">В</span><p class="bubble last">Декларацию я пока не готовлю. Могу показать доходы за квартал, они пригодятся для нее</p></div>
+            <div class="chips calc-wrap"><button class="chip" type="button">Показать доходы за квартал</button></div>
+          </div>
+        </div>
+        <div class="state stretch"><span class="cap">Замены нет: три умения</span>
+          <div class="thread">
+            <div class="msg"><span class="mark" aria-hidden="true">В</span><p class="bubble last">Этого я пока не умею. Вот что могу сделать</p></div>
+            <div class="chips calc-wrap"><button class="chip" type="button">Оплатить счета на неделе</button><button class="chip" type="button">Показать остаток и выписку</button><button class="chip" type="button">Проверить статус платежа</button></div>
+          </div>
+        </div>
+        <div class="state stretch"><span class="cap">Не поняла задачу</span>
+          <div class="thread">
+            <div class="msg"><span class="mark" aria-hidden="true">В</span><p class="bubble last">Не поняла задачу, переформулируйте. Например, так</p></div>
+            <div class="chips calc-wrap"><button class="chip" type="button">Переведи Ромашке 1 240 рублей по счету № 17</button></div>
+          </div>
+        </div>
+        <div class="state stretch"><span class="cap">Модель недоступна, банк на месте</span>
+          <div class="thread">
+            <div class="msg"><span class="mark" aria-hidden="true">В</span><p class="bubble last">Сейчас я не могу разобрать запрос. Банк работает как обычно: платеж можно создать вручную, выписка на месте</p></div>
+            <div class="card-actions calc-wrap"><button class="btn btn-secondary" type="button"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Новый платеж</button><button class="btn btn-secondary" type="button">Открыть выписку</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Уведомления -->
+  <section class="sec" id="toast">
+    <div class="sec-head">
+      <h2>Уведомления</h2>
+      <p>Графитовая плашка внизу справа над панелью Веры, на телефоне сверху. Действие банка набрано светлым, действие Веры чернилами другой темы. Успех уходит сам через 6 секунд, пауза при наведении и фокусе. Отказ остается, пока его не закроют.</p>
+    </div>
+    <div class="pair">
+      <div class="group">
+        <div class="group-title">Виды</div>
+        <div class="states wide" data-live="toasts">
+          <div class="state stretch"><span class="cap">Успех</span>
+            <div class="toast" role="status"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><div class="toast-text"><strong>Платежи отправлены в банк</strong><small>2 платежа, <span class="tnum">1&nbsp;840,00&nbsp;BYN</span></small><button class="toast-action" type="button">Открыть документы</button></div><button class="toast-close" type="button" aria-label="Закрыть уведомление"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+          </div>
+          <div class="state stretch"><span class="cap">Отказ банка</span>
+            <div class="toast" role="status"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><div class="toast-text"><strong>Банк не принял платеж ООО «Север»</strong><small>Деньги не списаны</small><button class="toast-action" type="button">Почему отклонили</button></div><button class="toast-close" type="button" aria-label="Закрыть уведомление"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+          </div>
+          <div class="state stretch"><span class="cap">Предложение Веры</span>
+            <div class="toast" role="status"><span class="mark" aria-hidden="true">В</span><div class="toast-text"><strong>Поступили деньги от ООО «Альфа-Сервис»</strong><small><span class="tnum">2&nbsp;400,00&nbsp;BYN</span>, 28.11.2026</small><button class="toast-action vera" type="button">Оплатить счет № 23</button></div><button class="toast-close" type="button" aria-label="Закрыть уведомление"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+          </div>
+        </div>
+      </div>
+      <div class="group">
+        <div class="group-title">Состояния действия и закрытия</div>
+        <div class="states wide">
+          <div class="state stretch"><span class="cap">Наведение</span><div class="toast"><span class="mark" aria-hidden="true">В</span><div class="toast-text"><strong>Пора платить аренду ИП Лис Д. А.</strong><small><span class="tnum">650,00&nbsp;BYN</span>, 20.12.2026</small><button class="toast-action vera is-hover" type="button">Подготовить платеж</button></div><button class="toast-close is-hover" type="button" aria-label="Закрыть уведомление"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div></div>
+          <div class="state stretch"><span class="cap">Нажатие</span><div class="toast"><span class="mark" aria-hidden="true">В</span><div class="toast-text"><strong>Пора платить аренду ИП Лис Д. А.</strong><small><span class="tnum">650,00&nbsp;BYN</span>, 20.12.2026</small><button class="toast-action vera is-pressed" type="button">Подготовить платеж</button></div><button class="toast-close" type="button" aria-label="Закрыть уведомление"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div></div>
+          <div class="state stretch"><span class="cap">Фокус: кольцо светлое на графите</span><div class="toast"><span class="mark" aria-hidden="true">В</span><div class="toast-text"><strong>Пора платить аренду ИП Лис Д. А.</strong><small><span class="tnum">650,00&nbsp;BYN</span>, 20.12.2026</small><button class="toast-action vera is-focus" type="button">Подготовить платеж</button></div><button class="toast-close" type="button" aria-label="Закрыть уведомление"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div></div>
+          <div class="state stretch mobile"><span class="cap">Телефон: на всю ширину, цели 44</span><div class="toast"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><div class="toast-text"><strong>Платежи отправлены в банк</strong><small>2 платежа, <span class="tnum">1&nbsp;840,00&nbsp;BYN</span></small></div><button class="toast-close" type="button" aria-label="Закрыть уведомление"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Навигация на компьютере -->
+  <section class="sec" id="desktop-nav">
+    <div class="sec-head">
+      <h2>Навигация оболочки на компьютере</h2>
+      <p>Боковое меню 240 с пятью разделами, шапка раздела и голова панели Веры. Текущий раздел отмечен белой подложкой, графитом и весом, а не чернилами. Разделы никогда не бывают недоступны, поэтому такого состояния у пунктов нет.</p>
+    </div>
+    <div class="pair">
+      <div class="desk-nav">
+        <nav class="sidebar" aria-label="Разделы банка" data-live="nav">
+          <div class="brand"><span class="brand-glyph" aria-hidden="true">Д</span>Демобанк</div>
+          <ul class="nav-list">
+            <li><a class="nav-item" href="#desktop-nav" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg>Главная</a></li>
+            <li><a class="nav-item" href="#desktop-nav"><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg>Платежи</a></li>
+            <li><a class="nav-item" href="#desktop-nav"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg>Выписка</a></li>
+            <li><a class="nav-item" href="#desktop-nav"><svg class="ico" aria-hidden="true"><use href="#i-people"/></svg>Контрагенты</a></li>
+            <li><a class="nav-item" href="#desktop-nav"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>Налоги</a></li>
+          </ul>
+          <div class="nav-bottom"><button class="nav-item org" type="button" aria-haspopup="menu"><span class="avatar" aria-hidden="true">АК</span>ИП Котова А. В.</button></div>
+        </nav>
+        <div class="desk-col">
+          <div class="group">
+            <div class="group-title">Пункт меню</div>
+            <div class="states" style="grid-template-columns:repeat(auto-fill,minmax(min(12rem,100%),1fr))">
+              <div class="state stretch"><span class="cap">Обычное</span><a class="nav-item" href="#desktop-nav"><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg>Платежи</a></div>
+              <div class="state stretch"><span class="cap">Наведение</span><a class="nav-item is-hover" href="#desktop-nav"><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg>Платежи</a></div>
+              <div class="state stretch"><span class="cap">Нажатие</span><a class="nav-item is-pressed" href="#desktop-nav"><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg>Платежи</a></div>
+              <div class="state stretch"><span class="cap">Текущий раздел</span><a class="nav-item" href="#desktop-nav" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg>Платежи</a></div>
+              <div class="state stretch"><span class="cap">Фокус</span><a class="nav-item is-focus" href="#desktop-nav"><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg>Платежи</a></div>
+            </div>
+          </div>
+          <div class="group">
+            <div class="group-title">Шапка раздела</div>
+            <header class="appbar">
+              <h3>Главная</h3>
+              <div class="appbar-tools">
+                <span class="badge-wrap"><button class="btn btn-text btn-icon" type="button" aria-label="Письма из банка, 2 новых"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg></button><span class="badge" aria-hidden="true">2</span></span>
+                <button class="btn btn-text" type="button" aria-haspopup="menu"><span class="avatar" aria-hidden="true">АК</span>ИП Котова А. В.<svg class="ico s" aria-hidden="true"><use href="#i-down"/></svg></button>
+              </div>
+            </header>
+          </div>
+          <div class="group">
+            <div class="group-title">Панель Веры: открыта и свернута</div>
+            <div style="display:flex;gap:var(--space-3);align-items:flex-start;flex-wrap:wrap" data-live="panel">
+              <div class="vera-head" style="flex:1 1 16rem">
+                <span class="mark" aria-hidden="true">В</span>
+                <span class="who"><b>Вера</b><span>Помощница в банке</span></span>
+                <button class="btn btn-text btn-icon" type="button" aria-label="Свернуть панель Веры" aria-expanded="true"><svg class="ico" aria-hidden="true"><use href="#i-panel"/></svg></button>
+              </div>
+              <div class="vera-rail">
+                <button class="btn btn-text btn-icon" type="button" aria-label="Открыть панель Веры" aria-expanded="false"><span class="mark" aria-hidden="true">В</span></button>
+                <button class="btn btn-text btn-icon" type="button" aria-label="Открыть панель Веры" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Навигация на телефоне -->
+  <section class="sec" id="phone-nav">
+    <div class="sec-head">
+      <h2>Навигация оболочки на телефоне</h2>
+      <p>Панель вкладок внизу, пять вкладок, Вера в центре под большим пальцем. В чате панель вкладок скрыта, слева «назад» с названием вкладки, откуда пришли. Текущая вкладка: графит, вес 600 и заливка значка.</p>
+    </div>
+    <div class="pair">
+      <div class="phones">
+        <div class="phone mobile" aria-label="Главная на телефоне" role="group">
+          <div class="statusbar" aria-hidden="true"><span>14:05</span><span></span></div>
+          <div class="large-title"><h3>Главная</h3><button class="btn btn-text btn-icon" type="button" aria-label="Профиль и письма"><span class="avatar" aria-hidden="true">АК</span></button></div>
+          <div class="phone-body">
+            <div class="card"><span class="card-sub">Свободно до конца месяца</span><span class="doc-sum tnum">1&nbsp;960,00&nbsp;BYN</span><span class="card-sub">На счете <span class="tnum">3&nbsp;950,00&nbsp;BYN</span>, налог <span class="tnum">1&nbsp;990,00&nbsp;BYN</span> до 25.11</span></div>
+          </div>
+          <nav class="tabbar" aria-label="Вкладки" data-live="tabs">
+            <button class="tab" type="button" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg>Главная</button>
+            <button class="tab" type="button"><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg>Платежи</button>
+            <button class="tab" type="button"><span class="mark" aria-hidden="true">В</span>Вера</button>
+            <button class="tab" type="button"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg>Выписка</button>
+            <button class="tab" type="button"><svg class="ico" aria-hidden="true"><use href="#i-people"/></svg>Контрагенты</button>
+          </nav>
+          <div class="home-ind" aria-hidden="true"><i></i></div>
+        </div>
+        <div class="phone mobile" aria-label="Чат с Верой на телефоне" role="group">
+          <div class="statusbar" aria-hidden="true"><span>14:05</span><span></span></div>
+          <div class="ios-nav">
+            <button class="btn btn-text back" type="button"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg>Главная</button>
+            <span class="title"><span class="mark" aria-hidden="true">В</span>Вера</span>
+            <button class="btn btn-text btn-icon end" type="button" aria-label="Как получен ответ"><svg class="ico" aria-hidden="true"><use href="#i-route"/></svg></button>
+          </div>
+          <div class="phone-body">
+            <div class="thread">
+              <div class="msg me"><p class="bubble me last">Сколько денег на счете</p></div>
+              <div class="gap"></div>
+              <div class="msg"><span class="mark" aria-hidden="true">В</span><p class="bubble last">На счете <button class="amt" type="button" aria-expanded="false">3&nbsp;950,00&nbsp;BYN</button>. Свободно до конца месяца <button class="amt" type="button" aria-expanded="false">1&nbsp;960,00&nbsp;BYN</button></p></div>
+            </div>
+          </div>
+          <div class="phone-body" style="flex:none;padding-top:0">
+            <div class="chips"><button class="chip" type="button">Выписка за октябрь</button></div>
+            <div class="composer"><textarea rows="1" placeholder="Напишите Вере" aria-label="Сообщение Вере"></textarea><button class="btn btn-primary send" type="button" aria-label="Отправить" disabled><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg></button></div>
+          </div>
+          <div class="home-ind plain" aria-hidden="true"><i></i></div>
+        </div>
+      </div>
+      <div class="group mobile">
+        <div class="group-title">Вкладка</div>
+        <div class="states" style="grid-template-columns:repeat(auto-fill,minmax(min(6rem,100%),1fr))">
+          <div class="state"><span class="cap">Обычное</span><button class="tab" type="button"><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg>Платежи</button></div>
+          <div class="state"><span class="cap">Нажатие</span><button class="tab is-pressed" type="button"><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg>Платежи</button></div>
+          <div class="state"><span class="cap">Текущая</span><button class="tab" type="button" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg>Платежи</button></div>
+          <div class="state"><span class="cap">Фокус</span><button class="tab is-focus" type="button"><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg>Платежи</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Шторка подписи -->
+  <section class="sec" id="sheet">
+    <div class="sec-head">
+      <h2>Шторка подписи с кодом</h2>
+      <p>Выезжает снизу за 400 мс, закрывается «Отменить» или свайпом вниз. Код из шести цифр вводится одним полем, клетки только его показывают, поэтому работают автозаполнение из СМС и экранный диктор. На компьютере то же содержимое в окне по центру.</p>
+    </div>
+    <div class="pair">
+      <div class="phones">
+        <div class="phone mobile sheet-phone" role="group" aria-label="Шторка подписи на телефоне">
+          <div class="statusbar" aria-hidden="true"><span>14:05</span><span></span></div>
+          <div class="behind" aria-hidden="true">
+            <div class="msg"><span class="mark">В</span><p class="bubble last">Подготовила 2 платежа. Проверьте и подпишите</p></div>
+          </div>
+          <div class="scrim" aria-hidden="true"></div>
+          <form class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title" data-live="sign">
+            <span class="grabber" aria-hidden="true"></span>
+            <div class="sheet-top"><button class="btn btn-text" type="button">Отменить</button></div>
+            <h3 id="sh-title">Подпись</h3>
+            <ul class="sign-docs">
+              <li><span>Счет № 17, ООО «Ромашка»</span><span>1&nbsp;240,00&nbsp;BYN</span></li>
+              <li><span>Счет № 21, ООО «Вектор»</span><span>600,00&nbsp;BYN</span></li>
+              <li class="total"><span>Всего</span><span class="amt" style="cursor:default">1&nbsp;840,00&nbsp;BYN</span></li>
+            </ul>
+            <div class="code-block">
+              <label class="code-label" for="code-live">Код из СМС. Отправили на номер, который заканчивается на 47</label>
+              <div class="code">
+                <input id="code-live" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" aria-describedby="code-live-msg">
+                <span class="cell cur" aria-hidden="true"></span><span class="cell" aria-hidden="true"></span><span class="cell" aria-hidden="true"></span><span class="cell" aria-hidden="true"></span><span class="cell" aria-hidden="true"></span><span class="cell" aria-hidden="true"></span>
+              </div>
+              <p class="code-msg" id="code-live-msg" aria-live="polite"></p>
+              <button class="btn btn-text resend" type="button" disabled>Отправить код снова через 0:42</button>
+            </div>
+            <div class="sheet-foot">
+              <button class="btn btn-sign block" type="submit" disabled><span class="sign-word">Подписать 2 платежа</span><span class="sign-sum"><span class="val">1&nbsp;840,00&nbsp;BYN</span></span></button>
+            </div>
+            <div class="home-ind plain" aria-hidden="true" style="margin:0 calc(-1 * var(--space-5))"><i></i></div>
+          </form>
+        </div>
+      </div>
+      <div class="group mobile">
+        <div class="group-title">Состояния кода и кнопки</div>
+        <div class="states cards">
+          <div class="state stretch"><span class="cap">Ввод кода</span>
+            <div class="sheet-block"><div class="code"><span class="cell">4</span><span class="cell">8</span><span class="cell">1</span><span class="cell cur"></span><span class="cell"></span><span class="cell"></span></div><button class="btn btn-sign block" type="button" disabled><span class="sign-word">Подписать 2 платежа</span><span class="sign-sum"><span class="val">1&nbsp;840,00&nbsp;BYN</span></span></button></div>
+          </div>
+          <div class="state stretch"><span class="cap">Код введен, фокус на кнопке</span>
+            <div class="sheet-block"><div class="code"><span class="cell">4</span><span class="cell">8</span><span class="cell">1</span><span class="cell">5</span><span class="cell">2</span><span class="cell">9</span></div><button class="btn btn-sign block is-focus" type="button"><span class="sign-word">Подписать 2 платежа</span><span class="sign-sum"><span class="val">1&nbsp;840,00&nbsp;BYN</span></span></button></div>
+          </div>
+          <div class="state stretch"><span class="cap">Подписываю</span>
+            <div class="sheet-block"><div class="code off"><span class="cell">4</span><span class="cell">8</span><span class="cell">1</span><span class="cell">5</span><span class="cell">2</span><span class="cell">9</span></div><button class="btn btn-sign block is-loading" type="button" aria-busy="true"><span class="sign-word"><span class="spinner" aria-hidden="true"></span>Подписываю</span><span class="sign-sum"><span class="val">1&nbsp;840,00&nbsp;BYN</span></span></button></div>
+          </div>
+          <div class="state stretch"><span class="cap">Подписано</span>
+            <div class="sheet-block"><div class="code off"><span class="cell">4</span><span class="cell">8</span><span class="cell">1</span><span class="cell">5</span><span class="cell">2</span><span class="cell">9</span></div><button class="btn btn-sign block is-done" type="button" aria-disabled="true"><span class="sign-word"><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg>Подписано</span><span class="sign-sum"><span class="val">1&nbsp;840,00&nbsp;BYN</span></span></button></div>
+          </div>
+          <div class="state stretch"><span class="cap">Код не подошел</span>
+            <div class="sheet-block"><div class="code err"><span class="cell">4</span><span class="cell">8</span><span class="cell">1</span><span class="cell">5</span><span class="cell">2</span><span class="cell">0</span></div><p class="code-msg"><svg class="ico s" aria-hidden="true"><use href="#i-alert"/></svg>Код не подошел, осталось 2 попытки</p><button class="btn btn-text resend" type="button">Отправить код снова</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Доступность -->
+  <section class="sec" id="a11y">
+    <div class="sec-head">
+      <h2>Проверка доступности</h2>
+      <p>Проверено скриптом в Chromium на этой странице в обеих темах: контраст каждой надписи к ее фону, размер каждой цели нажатия, обход живых примеров клавишей Tab. Пороги: WCAG 2.1 AA и правила Apple для телефона.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Что</th><th>Порог</th><th>Светлая</th><th>Темная</th><th>Итог</th></tr></thead>
+        <tbody id="a11y-rows">
+          <tr><td>Контраст текста, самый низкий из 541 надписи в теме</td><td>4,5:1</td><td class="num">4,52</td><td class="num">4,95</td><td><span class="ok"><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg>Проходит</span></td></tr>
+          <tr><td>Контраст текста недоступных кнопок и полей</td><td>4,5:1, WCAG не требует</td><td class="num">4,57</td><td class="num">6,13</td><td><span class="ok"><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg>Проходит</span></td></tr>
+          <tr><td>Контраст кольца фокуса к фону вокруг</td><td>3:1</td><td class="num">16,22</td><td class="num">13,67</td><td><span class="ok"><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg>Проходит</span></td></tr>
+          <tr><td>Цели нажатия на компьютере</td><td>32 на 32</td><td class="num">от 32</td><td class="num">от 32</td><td><span class="ok"><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg>Проходит</span></td></tr>
+          <tr><td>Цели нажатия на телефоне</td><td>44 на 44</td><td class="num">от 44</td><td class="num">от 44</td><td><span class="ok"><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg>Проходит</span></td></tr>
+          <tr><td>Суммы из банка внутри текста</td><td>исключение для ссылок в строке, WCAG 2.5.8</td><td class="num">22-28 в высоту</td><td class="num">22-28 в высоту</td><td>Проходит, на телефоне область нажатия невидимо расширена до 44 в высоту</td></tr>
+          <tr><td>Обход клавишей Tab: 90 остановок в живых примерах, у каждой кольцо 3 px</td><td>кольцо видно</td><td class="num">да</td><td class="num">да</td><td><span class="ok"><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg>Проходит</span></td></tr>
+          <tr><td>Ширина 390 и текст 200 %: горизонтальной прокрутки нет</td><td>0 px</td><td class="num">0</td><td class="num">0</td><td><span class="ok"><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg>Проходит</span></td></tr>
+          </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+//в исходнике каждый пример описан один раз, а здесь он раскладывается на две панели: светлую и темную
+(function () {
+  const ATTRS = ['id', 'for', 'name', 'aria-controls', 'aria-labelledby', 'aria-describedby'];
+  //у копии для темной панели свои id, иначе подписи и поля перепутаются между темами
+  function suffixIds(root, suffix) {
+    root.querySelectorAll('*').forEach((el) => {
+      ATTRS.forEach((a) => {
+        const v = el.getAttribute(a);
+        if (v) el.setAttribute(a, v.split(' ').map((x) => x + suffix).join(' '));
+      });
+    });
+  }
+  function panel(kind, label) {
+    const el = document.createElement('div');
+    el.className = 'panel t-' + kind + ' panel-' + kind;
+    const cap = document.createElement('span');
+    cap.className = 'panel-label';
+    cap.textContent = label;
+    el.append(cap);
+    return el;
+  }
+  document.querySelectorAll('.pair').forEach((src) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'pair-wrap';
+    const light = panel('light', 'Светлая тема');
+    const dark = panel('dark', 'Темная тема');
+    src.replaceWith(wrap);
+    const copy = src.cloneNode(true);
+    suffixIds(copy, '-d');
+    light.append(src);
+    dark.append(copy);
+    wrap.append(light, dark);
+  });
+  //образцы состояний только показывают вид, поэтому убираем их из обхода Tab: клавиатурой проходят живые примеры
+  document.querySelectorAll('.states').forEach((box) => {
+    box.querySelectorAll('button, a, input, textarea').forEach((el) => el.setAttribute('tabindex', '-1'));
+  });
+})();
+
+//переключатель «Обе темы, светлая, темная», выбор помним в браузере, если он это разрешает
+(function () {
+  const buttons = document.querySelectorAll('.segmented button');
+  function apply(view) {
+    document.body.dataset.view = view;
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+  }
+  let saved = 'both';
+  try { saved = localStorage.getItem('components-view') || 'both'; } catch (e) { saved = 'both'; }
+  apply(saved);
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    apply(b.dataset.view);
+    try {
+      localStorage.setItem('components-view', b.dataset.view);
+    } catch (e) {
+      //хранилище закрыто, выбор живет до перезагрузки
+    }
+  }));
+})();
+
+//живые примеры: все обработчики на документе, чтобы одинаково работали обе копии
+(function () {
+  const live = (el, name) => el.closest('[data-live="' + name + '"]');
+
+  //сумма раскрывает расчет, повторное нажатие и Esc сворачивают
+  document.addEventListener('click', (e) => {
+    const amt = e.target.closest('.amt[data-calc]');
+    if (!amt) return;
+    const box = document.getElementById(amt.getAttribute('aria-controls'));
+    const open = amt.getAttribute('aria-expanded') !== 'true';
+    amt.setAttribute('aria-expanded', String(open));
+    box.hidden = !open;
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll('.amt[data-calc][aria-expanded="true"]').forEach((amt) => {
+      amt.setAttribute('aria-expanded', 'false');
+      document.getElementById(amt.getAttribute('aria-controls')).hidden = true;
+      if (amt.closest('.panel') && amt.closest('.panel').contains(document.activeElement)) amt.focus();
+    });
+  });
+
+  //поле ввода: отправка доступна, только когда есть текст, подсказка подставляет свой текст
+  function syncSend(form) {
+    const ta = form.querySelector('textarea');
+    form.querySelector('.send').disabled = !ta.value.trim();
+  }
+  document.addEventListener('input', (e) => {
+    const form = live(e.target, 'composer');
+    if (form) syncSend(form);
+  });
+  document.addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-fill]');
+    if (!chip) return;
+    const form = live(chip, 'composer');
+    const ta = form.querySelector('textarea');
+    ta.value = chip.textContent;
+    syncSend(form);
+    ta.focus();
+  });
+  document.addEventListener('keydown', (e) => {
+    const form = e.target.matches('textarea') && live(e.target, 'composer');
+    if (!form || e.key !== 'Enter' || e.shiftKey) return;
+    e.preventDefault();
+    form.requestSubmit();
+  });
+  document.addEventListener('submit', (e) => {
+    const form = e.target;
+    e.preventDefault();
+    if (form.dataset.live === 'composer') sendDemo(form);
+    if (form.dataset.live === 'clarify') clarifyDemo(form);
+    if (form.dataset.live === 'sign') signDemo(form);
+  });
+  function sendDemo(form) {
+    const btn = form.querySelector('.send');
+    const ta = form.querySelector('textarea');
+    if (!ta.value.trim()) return;
+    btn.classList.add('is-loading');
+    btn.innerHTML = '<span class="spinner" aria-hidden="true"></span>';
+    btn.setAttribute('aria-label', 'Отправляю');
+    ta.readOnly = true;
+    setTimeout(() => {
+      ta.readOnly = false;
+      ta.value = '';
+      btn.classList.remove('is-loading');
+      btn.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-send"/></svg>';
+      btn.setAttribute('aria-label', 'Отправить');
+      syncSend(form);
+      ta.focus();
+    }, 900);
+  }
+
+  //уточнение: кнопка оживает после выбора, нажатие показывает загрузку
+  document.addEventListener('change', (e) => {
+    const form = live(e.target, 'clarify');
+    if (form) form.querySelector('button[type="submit"]').disabled = false;
+  });
+  function clarifyDemo(form) {
+    const btn = form.querySelector('button[type="submit"]');
+    btn.classList.add('is-loading');
+    btn.innerHTML = '<span class="spinner" aria-hidden="true"></span>Готовлю платеж';
+    setTimeout(() => {
+      btn.classList.remove('is-loading');
+      btn.textContent = 'Подготовить платеж';
+    }, 1200);
+  }
+
+  //меню и вкладки: выбор переходит на нажатый пункт
+  document.addEventListener('click', (e) => {
+    const item = e.target.closest('[data-live="nav"] a.nav-item, [data-live="tabs"] .tab');
+    if (!item) return;
+    e.preventDefault();
+    const box = item.closest('[data-live]');
+    box.querySelectorAll('[aria-current]').forEach((x) => x.removeAttribute('aria-current'));
+    item.setAttribute('aria-current', 'page');
+  });
+
+  //уведомление закрывается и возвращается, чтобы образец не пропал со страницы
+  document.addEventListener('click', (e) => {
+    const close = e.target.closest('[data-live="toasts"] .toast-close');
+    if (!close) return;
+    const toast = close.closest('.toast');
+    toast.hidden = true;
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'btn btn-text';
+    back.textContent = 'Показать уведомление снова';
+    back.addEventListener('click', () => { toast.hidden = false; back.remove(); toast.querySelector('.toast-close').focus(); });
+    toast.after(back);
+    back.focus();
+  });
+
+  //шторка: клетки повторяют поле, кнопка доступна при шести цифрах. Код никуда не уходит, это образец
+  function renderCode(form) {
+    const input = form.querySelector('.code input');
+    input.value = input.value.replace(/\D/g, '').slice(0, 6);
+    const cells = form.querySelectorAll('.cell');
+    cells.forEach((c, i) => {
+      c.textContent = input.value[i] || '';
+      c.classList.toggle('cur', i === Math.min(input.value.length, 5) && input.value.length < 6);
+    });
+    form.querySelector('.code').classList.remove('err');
+    form.querySelector('.code-msg').textContent = '';
+    form.querySelector('.btn-sign').disabled = input.value.length !== 6;
+  }
+  document.addEventListener('input', (e) => {
+    const form = e.target.closest('.code') && live(e.target, 'sign');
+    if (form) renderCode(form);
+  });
+  function signDemo(form) {
+    const btn = form.querySelector('.btn-sign');
+    const input = form.querySelector('.code input');
+    if (input.value.length !== 6 || btn.classList.contains('is-done')) return;
+    btn.classList.add('is-loading');
+    btn.setAttribute('aria-busy', 'true');
+    btn.querySelector('.sign-word').innerHTML = '<span class="spinner" aria-hidden="true"></span>Подписываю';
+    input.disabled = true;
+    form.querySelector('.code').classList.add('off');
+    setTimeout(() => {
+      btn.classList.remove('is-loading');
+      btn.removeAttribute('aria-busy');
+      btn.classList.add('is-done');
+      btn.setAttribute('aria-disabled', 'true');
+      btn.querySelector('.sign-word').innerHTML = '<svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg>Подписано';
+      form.querySelector('.code-msg').textContent = 'Подписано, платежи ушли в банк';
+      form.querySelector('.code-msg').style.color = 'var(--color-text)';
+    }, 1200);
+  }
+})();
+</script>
