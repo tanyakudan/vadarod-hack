@@ -82,6 +82,8 @@ npm run dev
 | `npm run eval` | Прогон тестовых запросов из `eval/cases/` с отчетом |
 | `npm run check` | Типы, ESLint, Prettier и проверка текстов |
 | `npm run check:text` | Только проверка текстов и комментариев по правилам раздела 11 |
+| `npm run check:contrast` | Контраст пар цвет на фоне из `docs/design/tokens.json` в обеих темах, порог 4,5:1 для текста и 3:1 для границ |
+| `npm run design:page` | Обновляет значения токенов на странице с образцами `docs/design/tokens.html` |
 | `npm run seed` | Пересоздает данные имитации банка |
 
 Версия Node закреплена в `.nvmrc`. Секреты и ключи только в `.env`, файл не коммитится.
