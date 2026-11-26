@@ -1,0 +1,609 @@
+<title>Токены Веры и Демобанка</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #F2F3F7;
+  --surface: #FFFFFF;
+  --line: #E3E5EC;
+  --text: #17161C;
+  --text-2: #6B6A73;
+  --ink: #3B2FC9;
+  --focus: #17161C;
+  --sans: Geologica, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E0D12; --surface: #1C1B22; --line: #2C2B33; --text: #F2F3F7; --text-2: #A9ABB8; --ink: #8C84FF; --focus: #F2F3F7;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E0D12; --surface: #1C1B22; --line: #2C2B33; --text: #F2F3F7; --text-2: #A9ABB8; --ink: #8C84FF; --focus: #F2F3F7;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 400 15px/22px var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-block: 48px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+}
+.num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+.mono { font-family: var(--mono); font-feature-settings: "zero" 1; font-size: 13px; line-height: 18px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+h1 { font-size: 40px; line-height: 48px; font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: 28px; line-height: 36px; font-weight: 700; letter-spacing: -0.01em; }
+h3 { font-size: 18px; line-height: 24px; font-weight: 600; }
+p { margin: 0; }
+.lead { color: var(--text-2); font-size: 17px; line-height: 26px; max-width: 680px; }
+.sig { box-shadow: inset 0 -2.5px 0 var(--ink); padding-bottom: 1px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 24px; color: var(--text-2); font-size: 14px; }
+header { display: flex; flex-direction: column; gap: 16px; }
+section { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.sec-head { display: flex; flex-direction: column; gap: 8px; max-width: 720px; }
+.sec-head p { color: var(--text-2); }
+.group { display: flex; flex-direction: column; gap: 12px; }
+.group + .group { margin-top: 12px; }
+
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.panel { border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px; min-width: 0; box-shadow: 0 0 0 1px var(--t-line); background: var(--t-bg); color: var(--t-text); font-family: var(--sans); }
+.panel-name { font-size: 13px; line-height: 18px; color: var(--t-text-secondary); }
+
+.vrow { display: flex; gap: 10px; align-items: flex-end; }
+.mark { width: 28px; height: 28px; border-radius: 50%; background: var(--t-ink); color: var(--t-on-ink); flex: none; display: grid; place-items: center; font-weight: 600; font-size: 16px; line-height: 1; }
+.bub { background: var(--t-surface); border-radius: 16px; padding: 12px 15px; max-width: 88%; }
+.bub.last { border-bottom-left-radius: 4px; }
+.me { align-self: flex-end; background: var(--t-inverse); color: var(--t-on-inverse); border-radius: 16px 16px 4px 16px; padding: 10px 14px; max-width: 80%; }
+.me small { display: block; color: var(--t-on-inverse-secondary); font-size: 13px; line-height: 18px; margin-top: 2px; }
+.amt { font-weight: 600; white-space: nowrap; box-shadow: inset 0 -2.5px 0 var(--t-ink); font-variant-numeric: tabular-nums; }
+.opt { display: flex; gap: 12px; align-items: flex-start; background: var(--t-surface); border-radius: 16px; padding: 12px 14px; border: 1.5px solid var(--t-line); }
+.opt.on { border: 2px solid var(--t-selected); padding: 11.5px 13.5px; }
+.rad { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--t-line-strong); flex: none; margin-top: 1px; }
+.opt.on .rad { border: 7px solid var(--t-selected); }
+.opt b { font-weight: 600; display: block; }
+.opt small { display: block; color: var(--t-text-secondary); font-size: 13px; line-height: 18px; margin-top: 2px; }
+.note { display: flex; gap: 12px; background: var(--t-surface); border-radius: 16px; padding: 12px 14px; }
+.note .i { width: 24px; height: 24px; border-radius: 50%; background: var(--t-signal-soft); color: var(--t-signal); font-weight: 700; flex: none; display: grid; place-items: center; font-size: 14px; }
+.note b { color: var(--t-signal); font-weight: 600; display: block; }
+.statuses { display: flex; flex-wrap: wrap; gap: 8px; }
+.stt { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--t-line-strong); color: var(--t-text-secondary); border-radius: 999px; padding: 4px 12px; font-size: 13px; line-height: 18px; font-weight: 600; background: var(--t-surface); }
+.stt.pos { color: var(--t-positive); border-color: var(--t-positive); }
+.stt.sgn { color: var(--t-signal); border-color: var(--t-signal); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.btn { font: 600 15px/20px var(--sans); border-radius: 12px; min-height: 44px; padding: 0 18px; border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 12px; transition: background-color 160ms cubic-bezier(0.2, 0, 0, 1), transform 100ms cubic-bezier(0.2, 0, 0, 1); }
+.btn:active { transform: scale(0.98); }
+.btn:focus-visible { outline: 3px solid var(--t-focus); outline-offset: 2px; }
+.btn.second { background: var(--t-surface); color: var(--t-text); box-shadow: inset 0 0 0 1.5px var(--t-line); }
+.btn.second:hover { background: var(--t-fill-hover); }
+.btn.second:active { background: var(--t-fill-pressed); }
+.btn.sign { background: var(--t-ink); color: var(--t-on-ink); padding: 8px 20px; min-height: 52px; border-radius: 16px; }
+.btn.sign:hover { background: var(--t-ink-hover); }
+.btn.sign:active { background: var(--t-ink-pressed); }
+.btn.sign .w { position: relative; padding-bottom: 3px; }
+.btn.sign .w::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2.5px; border-radius: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 320ms cubic-bezier(0.2, 0, 0, 1); }
+.btn.sign:hover .w::after, .btn.sign:focus-visible .w::after { transform: scaleX(1); }
+.btn.sign .s { text-align: left; border-left: 1.5px solid currentColor; padding-left: 12px; font-variant-numeric: tabular-nums; }
+.btn.sign .s small { display: block; font-weight: 400; font-size: 13px; line-height: 16px; opacity: 0.85; }
+.btn.prim { background: var(--t-action); color: var(--t-on-action); }
+.btn.prim:hover { background: var(--t-action-hover); }
+.btn.prim:active { background: var(--t-action-pressed); }
+.btn.off { background: var(--t-fill-disabled); color: var(--t-text-secondary); cursor: not-allowed; }
+.toast { display: flex; gap: 12px; align-items: center; background: var(--t-inverse); color: var(--t-on-inverse); border-radius: 16px; padding: 12px 16px; font-size: 14px; line-height: 20px; }
+.toast span { margin-left: auto; color: var(--t-ink-on-inverse); font-weight: 600; white-space: nowrap; }
+
+.sw-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); border-radius: 20px; overflow: hidden; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.sw-grid > div { padding: 14px 16px; min-width: 0; }
+.sw-grid .hd { font-size: 13px; line-height: 18px; font-weight: 600; padding-block: 12px; }
+.sw-grid .info { border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+.sw-grid .info .role { color: var(--text-2); font-size: 13px; line-height: 18px; }
+.sw-grid .info .name { font-family: var(--mono); font-size: 13px; line-height: 18px; font-weight: 600; font-feature-settings: "zero" 1; }
+.cell { background: var(--t-bg); color: var(--t-text-secondary); display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+.cell.top { border-top: 1px solid var(--t-line); }
+.chip { height: 40px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--t-line); position: relative; overflow: hidden; }
+.chip.scrim::before { content: ""; position: absolute; inset: 8px; border-radius: 6px; background: var(--t-surface); }
+.chip.scrim::after { content: ""; position: absolute; inset: 0; background: var(--c); }
+
+.ct { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); border-radius: 20px; overflow: hidden; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.ct > div { padding: 12px 16px; min-width: 0; }
+.ct .info { border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.ct .pair { font-family: var(--mono); font-size: 13px; line-height: 18px; font-weight: 600; overflow-wrap: anywhere; font-feature-settings: "zero" 1; }
+.ct .use { color: var(--text-2); font-size: 13px; line-height: 18px; }
+.ct .cell { flex-direction: row; align-items: center; gap: 12px; }
+.ct .smp { flex: 1; min-width: 0; height: 44px; border-radius: 12px; display: flex; align-items: center; gap: 10px; padding: 0 12px; box-shadow: inset 0 0 0 1px var(--t-line); font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; }
+.ct .smp i { width: 20px; height: 20px; border-radius: 50%; border: 2px solid; flex: none; }
+.ct .smp em { font-style: normal; flex: 1; height: 26px; border-radius: 8px; border: 1.5px solid; }
+.ct .smp hr { flex: 1; border: 0; height: 1px; margin: 0; }
+.ct .r { text-align: right; min-width: 64px; }
+.ct .r b { display: block; font-size: 17px; line-height: 22px; font-weight: 600; color: var(--t-text); font-variant-numeric: tabular-nums; }
+.ct .r small { font-size: 13px; line-height: 18px; }
+.ct .r small.low { color: var(--t-signal); font-weight: 600; }
+.ct-sum { color: var(--text-2); }
+
+.type { display: flex; flex-direction: column; background: var(--surface); border-radius: 20px; box-shadow: 0 0 0 1px var(--line); overflow: hidden; }
+.trow { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px; padding: 14px 20px; border-top: 1px solid var(--line); align-items: baseline; }
+.trow:first-child { border-top: 0; }
+.trow .tm { display: flex; flex-direction: column; gap: 2px; }
+.trow .tm .name { font-family: var(--mono); font-size: 13px; line-height: 18px; font-weight: 600; font-feature-settings: "zero" 1; }
+.trow .tm .spec { color: var(--text-2); font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; }
+.trow .ts { min-width: 0; overflow-wrap: anywhere; }
+.tabs { display: inline-flex; gap: 4px; background: var(--surface); padding: 4px; border-radius: 14px; box-shadow: 0 0 0 1px var(--line); align-self: flex-start; }
+.tabs button { font: 600 14px/20px var(--sans); color: var(--text-2); background: transparent; border: 0; border-radius: 10px; min-height: 36px; padding: 0 14px; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--text); color: var(--bg); }
+.tabs button:focus-visible, .play:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.list { display: flex; flex-direction: column; background: var(--surface); border-radius: 20px; box-shadow: 0 0 0 1px var(--line); overflow: hidden; }
+.lrow { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; padding: 12px 20px; border-top: 1px solid var(--line); align-items: center; }
+.lrow:first-child { border-top: 0; }
+.lrow .name { font-family: var(--mono); font-size: 13px; line-height: 18px; font-weight: 600; font-feature-settings: "zero" 1; }
+.lrow .name small { display: block; font-family: var(--sans); font-weight: 400; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.lrow .what { display: flex; align-items: center; gap: 16px; min-width: 0; color: var(--text-2); font-size: 13px; line-height: 18px; }
+.bar { height: 16px; border-radius: 4px; background: var(--ink); flex: none; opacity: 0.9; }
+.bar.zero { width: 2px !important; background: var(--line); }
+
+.radii { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 12px; }
+.rad-c { background: var(--surface); border-radius: 20px; box-shadow: 0 0 0 1px var(--line); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.rad-c .box { height: 64px; background: var(--bg); border: 1.5px solid var(--text-2); }
+.rad-c .name { font-family: var(--mono); font-size: 13px; line-height: 18px; font-weight: 600; }
+.rad-c small { color: var(--text-2); font-size: 13px; line-height: 18px; display: block; }
+
+.borders { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.bd-c { background: var(--surface); border-radius: 20px; box-shadow: 0 0 0 1px var(--line); padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.bd-c .demo { height: 56px; display: flex; align-items: center; justify-content: center; }
+.bd-c .name { font-family: var(--mono); font-size: 13px; line-height: 18px; font-weight: 600; }
+.bd-c small { color: var(--text-2); font-size: 13px; line-height: 18px; display: block; }
+
+.shadows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.shadows .sh { background: var(--t-surface-raised); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 2px; }
+.shadows .sh.toast-s { background: var(--t-inverse); color: var(--t-on-inverse); }
+.shadows .sh b { font-family: var(--mono); font-size: 13px; line-height: 18px; font-weight: 600; }
+.shadows .sh small { font-size: 13px; line-height: 18px; color: var(--t-text-secondary); }
+.shadows .sh.toast-s small { color: var(--t-on-inverse-secondary); }
+
+.mrow .what { gap: 12px; }
+.track { position: relative; flex: 1; height: 28px; border-radius: 999px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); min-width: 80px; }
+.dot { position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--text); }
+.track.go .dot { left: calc(100% - 24px); }
+.mrow .role { flex: 1.2; min-width: 0; }
+.play { font: 600 15px/20px var(--sans); background: var(--text); color: var(--bg); border: 0; border-radius: 12px; min-height: 44px; padding: 0 18px; cursor: pointer; align-self: flex-start; }
+.hint { color: var(--text-2); font-size: 13px; line-height: 18px; }
+
+@media (max-width: 760px) {
+  h1 { font-size: 34px; line-height: 41px; }
+  .duo, .shadows { grid-template-columns: 1fr; }
+  .sw-grid, .ct { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .sw-grid .info, .ct .info { grid-column: 1 / -1; }
+  .sw-grid .hd.first { display: none; }
+  .sw-grid .hd { grid-column: auto; }
+  .ct .hd.first { display: none; }
+  .ct .cell { flex-direction: column; align-items: stretch; gap: 8px; }
+  .ct .smp { flex: none; }
+  .ct .r { text-align: left; }
+  .trow, .lrow { grid-template-columns: 1fr; gap: 6px; }
+  .mrow .what { flex-wrap: wrap; }
+  .panel { padding: 16px; border-radius: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .btn.sign .w::after { transition: none; }
+  .btn:active { transform: none; }
+}
+</style>
+
+<div class="page">
+  <header>
+    <div class="meta"><span>Демобанк</span><span id="ver"></span></div>
+    <h1>Токены <span class="sig">Веры</span> и Демобанка</h1>
+    <p class="lead">Цвет, шрифт, отступы, радиусы, тени и движение в светлой и темной теме. Источник значений – docs/design/tokens.json, правила – docs/design/design-system.md. Контраст на этой странице считается из тех же значений по формуле WCAG 2.1.</p>
+  </header>
+
+  <section aria-labelledby="s-ctx">
+    <div class="sec-head">
+      <h2 id="s-ctx">Как это выглядит вместе</h2>
+      <p>Чернила только у Веры и подписи: знак, сумма из банка с линией-росчерком, кнопка «Подписать». Выбор отмечен графитом, предупреждение янтарем на белой карточке. Наведите на «Подписать», чтобы увидеть росчерк.</p>
+    </div>
+    <div class="duo" id="ctx"></div>
+  </section>
+
+  <section aria-labelledby="s-color">
+    <div class="sec-head">
+      <h2 id="s-color">Цвет</h2>
+      <p>У каждого токена пара значений. Темная тема не инверсия: слои светлеют по мере подъема, чернила светлее, чтобы не проваливаться в темный фон.</p>
+    </div>
+    <div id="colors"></div>
+  </section>
+
+  <section aria-labelledby="s-contrast">
+    <div class="sec-head">
+      <h2 id="s-contrast">Контраст</h2>
+      <p id="ct-sum" class="ct-sum"></p>
+    </div>
+    <div class="ct" id="contrast"></div>
+  </section>
+
+  <section aria-labelledby="s-type">
+    <div class="sec-head">
+      <h2 id="s-type">Шрифт</h2>
+      <p>Geologica для всего, JetBrains Mono для реквизитов. Суммы с табличными цифрами, иначе столбец сумм пляшет. Капс не используем нигде, иерархию несут размер и вес.</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Шкала">
+      <button role="tab" id="tab-desktop" aria-selected="true" aria-controls="type">Компьютер</button>
+      <button role="tab" id="tab-mobile" aria-selected="false" aria-controls="type">Телефон</button>
+    </div>
+    <div class="type" id="type" role="tabpanel"></div>
+  </section>
+
+  <section aria-labelledby="s-space">
+    <div class="sec-head">
+      <h2 id="s-space">Отступы</h2>
+      <p>Шаг 4. Полоски в настоящую величину.</p>
+    </div>
+    <div class="list" id="space"></div>
+  </section>
+
+  <section aria-labelledby="s-radius">
+    <div class="sec-head">
+      <h2 id="s-radius">Радиусы</h2>
+      <p>Вложенный элемент скругляем меньше внешнего на величину отступа между ними.</p>
+    </div>
+    <div class="radii" id="radii"></div>
+  </section>
+
+  <section aria-labelledby="s-border">
+    <div class="sec-head">
+      <h2 id="s-border">Линии, выбор и фокус</h2>
+      <p>Выбор – графитовая рамка самого элемента. Фокус – графитовое кольцо снаружи с отступом. Нажмите Tab, чтобы увидеть настоящий фокус на кнопках страницы.</p>
+    </div>
+    <div class="borders" id="borders"></div>
+  </section>
+
+  <section aria-labelledby="s-shadow">
+    <div class="sec-head">
+      <h2 id="s-shadow">Тени</h2>
+      <p>Карточки лежат плоско. Тень только у того, что поверх. В темной теме слой отделяет цвет и тонкая линия.</p>
+    </div>
+    <div class="duo" id="shadows"></div>
+  </section>
+
+  <section aria-labelledby="s-motion">
+    <div class="sec-head">
+      <h2 id="s-motion">Движение</h2>
+      <p>Длительности с кривой standard, кривые за 400 мс. При уменьшенном движении в системе точки не едут, а проявляются за 120 мс, как и в интерфейсе.</p>
+    </div>
+    <button class="play" id="play" type="button">Показать движение</button>
+    <div class="list" id="motion"></div>
+  </section>
+</div>
+
+<script type="application/json" id="tokens">
+{"meta":{"name":"Вера и Демобанк","version":"1.0.0","date":"2026-11-26","description":"Основа дизайн-системы. Источник правды для web/. Правила использования в design-system.md, контраст проверяет npm run check:contrast","units":"Размеры в px при корневом шрифте 16. В коде переводим в rem (px / 16), чтобы интерфейс рос вместе с размером шрифта в браузере"},"color":{"bg":{"light":"#F2F3F7","dark":"#0E0D12","role":"Фон страниц и панелей. Холодный светлый, без кремовых и бежевых оттенков"},"surface":{"light":"#FFFFFF","dark":"#1C1B22","role":"Карточки, облака Веры, поля ввода, строки списков"},"surface-raised":{"light":"#FFFFFF","dark":"#26252D","role":"Все, что лежит поверх: окно подписи, шторка, всплывающее меню, расчет суммы. В светлой теме поднимает тень, в темной сам цвет"},"fill-hover":{"light":"#F0F1F5","dark":"#24232A","role":"Наведение на строку, подсказку, второстепенную кнопку"},"fill-pressed":{"light":"#EAECF1","dark":"#2C2B33","role":"Нажатие на строку, подсказку, второстепенную кнопку"},"fill-disabled":{"light":"#ECEDF2","dark":"#2C2B33","role":"Недоступная кнопка. Текст на ней text-secondary, он держит 4,5:1"},"line":{"light":"#E3E5EC","dark":"#2C2B33","role":"Разделители и рамки карточек. Только декор: ничего не должно читаться по одной этой линии"},"line-strong":{"light":"#7D808C","dark":"#6E7080","role":"Граница элемента, который без нее не найти: радиокнопка, флажок, ячейка кода, пустое поле. Не ниже 3:1 к фону"},"text":{"light":"#17161C","dark":"#F2F3F7","role":"Основной текст и заголовки"},"text-secondary":{"light":"#6B6A73","dark":"#A9ABB8","role":"Подписи, пояснения, время, подсказка в поле ввода, будущие шаги. Третьего уровня текста нет: на холодном фоне он не держит 4,5:1"},"action":{"light":"#17161C","dark":"#F2F3F7","role":"Графит. Основная кнопка экрана и кнопка отправки"},"action-hover":{"light":"#2E2C38","dark":"#D5D7E0","role":"Основная кнопка при наведении"},"action-pressed":{"light":"#3A3844","dark":"#C3C5D0","role":"Основная кнопка при нажатии"},"on-action":{"light":"#FFFFFF","dark":"#0E0D12","role":"Текст и значок на графитовой кнопке"},"selected":{"light":"#17161C","dark":"#F2F3F7","role":"Выбор: рамка выбранного варианта, точка радиокнопки, текущий раздел меню. Всегда графит, не чернила"},"focus":{"light":"#17161C","dark":"#F2F3F7","role":"Кольцо фокуса с клавиатуры: 3 px снаружи элемента с отступом 2 px. От выбора отличается отступом"},"ink":{"light":"#3B2FC9","dark":"#8C84FF","role":"Чернила. Только Вера и подпись: знак Веры, суммы из банка с подчеркиванием, кнопка «Подписать», текущий шаг хода работы"},"ink-hover":{"light":"#2D22A8","dark":"#A39DFF","role":"Кнопка «Подписать» при наведении"},"ink-pressed":{"light":"#251C8C","dark":"#B7B2FF","role":"Кнопка «Подписать» при нажатии"},"on-ink":{"light":"#FFFFFF","dark":"#0E0D12","role":"Текст и сумма на кнопке «Подписать»"},"ink-soft":{"light":"#EEEDFF","dark":"#221F3A","role":"Подложка карточки «Вера заметила» и дорожка прогресса хода работы"},"inverse":{"light":"#17161C","dark":"#F2F3F7","role":"Облако сообщения человека и всплывающее уведомление"},"on-inverse":{"light":"#FFFFFF","dark":"#0E0D12","role":"Текст на inverse"},"on-inverse-secondary":{"light":"#B9BBC6","dark":"#55545E","role":"Время и пояснение на inverse"},"ink-on-inverse":{"light":"#8C84FF","dark":"#3B2FC9","role":"Действие Веры в уведомлении: «Оплатить счет № 23». Чернила другой темы, иначе не читаются на inverse"},"signal":{"light":"#8A5300","dark":"#F0B35A","role":"Предупреждения и отказы банка. Вместо красного: спокойно, но заметно"},"signal-soft":{"light":"#FFE7C2","dark":"#3A2D14","role":"Только круг под значком предупреждения. Крупные подложки этим цветом не заливаем, чтобы интерфейс не уходил в бежевый"},"positive":{"light":"#137547","dark":"#4CC38A","role":"Поступления денег и статус «Исполнен». Всегда вместе со знаком «+» или словом, цвет не единственный носитель смысла"},"scrim":{"light":"rgba(23, 22, 28, 0.32)","dark":"rgba(0, 0, 0, 0.56)","role":"Затемнение под окном подписи и шторкой"}},"contrast":{"description":"Пары, которые проверяет scripts/check-contrast.mjs в обеих темах. text – обычный текст, 4,5:1 (WCAG 2.1, 1.4.3). ui – границы и значки, 3:1 (WCAG 2.1, 1.4.11). decor – только для сведения, порога нет","pairs":[{"fg":"text","bg":"bg","kind":"text","use":"Текст на фоне страницы"},{"fg":"text","bg":"surface","kind":"text","use":"Текст в карточке и облаке Веры"},{"fg":"text","bg":"surface-raised","kind":"text","use":"Текст в окне и шторке"},{"fg":"text","bg":"fill-hover","kind":"text","use":"Строка при наведении"},{"fg":"text","bg":"fill-pressed","kind":"text","use":"Строка при нажатии"},{"fg":"text","bg":"ink-soft","kind":"text","use":"Текст в «Вера заметила»"},{"fg":"text-secondary","bg":"bg","kind":"text","use":"Подпись на фоне страницы"},{"fg":"text-secondary","bg":"surface","kind":"text","use":"Подпись в карточке, подсказка в поле"},{"fg":"text-secondary","bg":"surface-raised","kind":"text","use":"Подпись в окне и шторке"},{"fg":"text-secondary","bg":"fill-hover","kind":"text","use":"Подпись в строке при наведении"},{"fg":"text-secondary","bg":"fill-pressed","kind":"text","use":"Подпись в строке при нажатии"},{"fg":"text-secondary","bg":"fill-disabled","kind":"text","use":"Текст недоступной кнопки"},{"fg":"text-secondary","bg":"ink-soft","kind":"text","use":"Пояснение в «Вера заметила»"},{"fg":"on-action","bg":"action","kind":"text","use":"Основная кнопка"},{"fg":"on-action","bg":"action-hover","kind":"text","use":"Основная кнопка, наведение"},{"fg":"on-action","bg":"action-pressed","kind":"text","use":"Основная кнопка, нажатие"},{"fg":"ink","bg":"bg","kind":"text","use":"Сумма из банка на фоне чата"},{"fg":"ink","bg":"surface","kind":"text","use":"Сумма из банка в облаке Веры"},{"fg":"ink","bg":"surface-raised","kind":"text","use":"Сумма в окне подписи"},{"fg":"ink","bg":"ink-soft","kind":"text","use":"Текущий шаг на подложке Веры"},{"fg":"on-ink","bg":"ink","kind":"text","use":"Кнопка «Подписать»"},{"fg":"on-ink","bg":"ink-hover","kind":"text","use":"«Подписать», наведение"},{"fg":"on-ink","bg":"ink-pressed","kind":"text","use":"«Подписать», нажатие"},{"fg":"on-inverse","bg":"inverse","kind":"text","use":"Облако человека, уведомление"},{"fg":"on-inverse-secondary","bg":"inverse","kind":"text","use":"Время в облаке человека"},{"fg":"ink-on-inverse","bg":"inverse","kind":"text","use":"Действие Веры в уведомлении"},{"fg":"signal","bg":"bg","kind":"text","use":"Предупреждение на фоне страницы"},{"fg":"signal","bg":"surface","kind":"text","use":"Предупреждение в карточке, статус «Отклонен»"},{"fg":"signal","bg":"surface-raised","kind":"text","use":"Предупреждение в окне подписи"},{"fg":"signal","bg":"signal-soft","kind":"text","use":"Значок в круге предупреждения"},{"fg":"positive","bg":"bg","kind":"text","use":"Поступление на фоне страницы"},{"fg":"positive","bg":"surface","kind":"text","use":"Поступление в выписке, статус «Исполнен»"},{"fg":"positive","bg":"surface-raised","kind":"text","use":"Поступление в окне"},{"fg":"line-strong","bg":"bg","kind":"ui","use":"Радиокнопка, флажок на фоне"},{"fg":"line-strong","bg":"surface","kind":"ui","use":"Радиокнопка, ячейка кода в карточке"},{"fg":"line-strong","bg":"surface-raised","kind":"ui","use":"Ячейка кода в шторке подписи"},{"fg":"selected","bg":"surface","kind":"ui","use":"Рамка выбранного варианта"},{"fg":"focus","bg":"bg","kind":"ui","use":"Кольцо фокуса на фоне"},{"fg":"focus","bg":"surface","kind":"ui","use":"Кольцо фокуса в карточке"},{"fg":"action","bg":"bg","kind":"ui","use":"Граница основной кнопки"},{"fg":"ink","bg":"ink-soft","kind":"ui","use":"Заполненная часть прогресса на дорожке"},{"fg":"line","bg":"surface","kind":"decor","use":"Разделитель в карточке"},{"fg":"surface","bg":"bg","kind":"decor","use":"Карточка на фоне страницы"}]},"font":{"family":{"sans":{"value":"Geologica, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif","role":"Весь интерфейс и тексты Веры. Вариативный: вес 100-900, оси CRSV и SHRP оставляем по умолчанию"},"mono":{"value":"'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace","role":"Реквизиты: счет, УНП, БИК, код назначения, номер документа, код подтверждения"}},"files":{"sans":"docs/design/drafts/fonts/Geologica.ttf","mono":"docs/design/drafts/fonts/JetBrainsMono.ttf","license":"SIL Open Font License 1.1"},"weight":{"regular":400,"medium":500,"semibold":600,"bold":700},"feature":{"amount":{"value":"\"tnum\" 1","role":"Суммы, даты, время. В Geologica цифры по умолчанию разной ширины, без tnum столбец сумм пляшет"},"requisite":{"value":"\"zero\" 1","role":"Реквизиты в JetBrains Mono: ноль с точкой, чтобы не спутать с буквой О"}}},"type":{"description":"Стиль – размер, высота строки, вес, трекинг. Подзаголовки и метки пишем обычным регистром, капс не используем нигде","desktop":{"title-1":{"size":28,"line":36,"weight":700,"tracking":"-0.01em","role":"Заголовок раздела: «Главная», «Платежи»"},"title-2":{"size":22,"line":28,"weight":600,"tracking":"-0.005em","role":"Заголовок окна и крупной карточки"},"title-3":{"size":18,"line":24,"weight":600,"tracking":"0","role":"Заголовок блока: «Скоро платить», «Как я поняла»"},"body":{"size":15,"line":22,"weight":400,"tracking":"0","role":"Основной текст, облака Веры"},"body-strong":{"size":15,"line":22,"weight":600,"tracking":"0","role":"Выделение в тексте, название контрагента"},"label":{"size":15,"line":20,"weight":600,"tracking":"0","role":"Текст кнопок"},"callout":{"size":14,"line":20,"weight":400,"tracking":"0","role":"Строки таблиц, пункты меню"},"caption":{"size":13,"line":18,"weight":400,"tracking":"0.005em","role":"Время, подписи к полям, статусы. Минимум, мельче не бывает"},"amount-xl":{"size":36,"line":44,"weight":600,"tracking":"-0.01em","feature":"amount","role":"Остаток на главной"},"amount":{"size":15,"line":22,"weight":600,"tracking":"0","feature":"amount","role":"Сумма в строке и в облаке"},"mono":{"size":14,"line":20,"weight":400,"tracking":"0","family":"mono","feature":"requisite","role":"Реквизиты"}},"mobile":{"large-title":{"size":34,"line":41,"weight":700,"tracking":"-0.015em","role":"Заголовок вкладки: «Главная», «Платежи»"},"title-1":{"size":28,"line":34,"weight":700,"tracking":"-0.01em","role":"Заголовок шторки подписи и экрана результата"},"title-2":{"size":22,"line":28,"weight":600,"tracking":"-0.005em","role":"Заголовок карточки"},"title-3":{"size":20,"line":25,"weight":600,"tracking":"0","role":"Заголовок блока"},"headline":{"size":17,"line":22,"weight":600,"tracking":"0","role":"Заголовок в навигации, выделение в тексте"},"body":{"size":17,"line":22,"weight":400,"tracking":"0","role":"Основной текст, облака Веры. Как основной текст iOS"},"label":{"size":17,"line":22,"weight":600,"tracking":"0","role":"Текст кнопок"},"callout":{"size":16,"line":21,"weight":400,"tracking":"0","role":"Строки списков"},"subhead":{"size":15,"line":20,"weight":400,"tracking":"0","role":"Подсказки, пояснения в карточке"},"footnote":{"size":13,"line":18,"weight":400,"tracking":"0.005em","role":"Время, подписи, статусы. Минимум"},"amount-xl":{"size":34,"line":41,"weight":600,"tracking":"-0.015em","feature":"amount","role":"Остаток на главной"},"amount":{"size":17,"line":22,"weight":600,"tracking":"0","feature":"amount","role":"Сумма в строке и в облаке"},"mono":{"size":15,"line":20,"weight":400,"tracking":"0","family":"mono","feature":"requisite","role":"Реквизиты"}}},"space":{"0":0,"1":4,"2":8,"3":12,"4":16,"5":20,"6":24,"8":32,"10":40,"12":48,"16":64,"20":80,"description":"Шаг 4. Имя – множитель шага: space-3 = 12"},"layout":{"gutter-mobile":{"value":16,"role":"Поля экрана телефона"},"gutter-desktop":{"value":32,"role":"Поля центральной колонки"},"sidebar":{"value":240,"role":"Боковое меню банка"},"vera-panel":{"value":400,"role":"Панель Веры справа"},"content-min":{"value":640,"role":"Самая узкая центральная колонка"},"breakpoint-overlay":{"value":1200,"role":"Уже этого панель Веры перекрывает содержимое"},"breakpoint-mobile":{"value":900,"role":"Уже этого работает раскладка телефона"},"text-max":{"value":640,"role":"Предельная ширина абзаца, около 70 знаков"},"card-padding-desktop":{"value":24,"role":"Внутренние поля карточки"},"card-padding-mobile":{"value":16,"role":"Внутренние поля карточки"}},"size":{"touch-min":{"value":44,"role":"Цель касания на телефоне, не меньше 44 на 44"},"pointer-min":{"value":32,"role":"Цель для мыши на компьютере, не меньше 32 на 32"},"control-desktop":{"value":40,"role":"Высота кнопки и поля на компьютере"},"control-mobile":{"value":50,"role":"Высота основной кнопки на телефоне"},"row-mobile":{"value":56,"role":"Строка списка на телефоне"},"icon":{"value":20,"role":"Значок в кнопке и строке"},"icon-small":{"value":16,"role":"Значок в статусе и шаге"},"vera-mark":{"value":28,"role":"Знак Веры у облака"}},"border":{"hairline":{"value":1,"role":"Разделители"},"control":{"value":1.5,"role":"Рамка поля, варианта, ячейки кода"},"selected":{"value":2,"role":"Рамка выбранного варианта"},"focus":{"value":3,"role":"Кольцо фокуса"},"focus-offset":{"value":2,"role":"Отступ кольца фокуса от элемента"},"signature":{"value":2.5,"role":"Линия-росчерк под суммой из банка и под словом «Подписать»"}},"radius":{"xs":{"value":4,"role":"Мелкие метки, значки"},"sm":{"value":8,"role":"Ячейка таблицы при наведении, пункт меню"},"md":{"value":12,"role":"Кнопки, ячейки кода"},"lg":{"value":16,"role":"Поля ввода, варианты выбора, облака на компьютере, всплывающее меню"},"xl":{"value":20,"role":"Облака на телефоне, карточки на телефоне"},"2xl":{"value":24,"role":"Карточки на компьютере, окно подписи"},"3xl":{"value":32,"role":"Верх шторки на телефоне"},"full":{"value":9999,"role":"Подсказки, статусы, поле ввода Веры на телефоне"}},"shadow":{"description":"Карточки лежат плоско: белое на холодном фоне отделяется само. Тень только у того, что поверх. В темной теме тень почти не видна, поэтому слой отделяем цветом surface-raised и линией line","popover":{"light":"0 12px 32px rgba(23, 22, 28, 0.08), 0 0 0 1px #E3E5EC","dark":"0 12px 32px rgba(0, 0, 0, 0.48), 0 0 0 1px #2C2B33","role":"Всплывающее меню, расчет суммы"},"toast":{"light":"0 8px 24px rgba(23, 22, 28, 0.16)","dark":"0 8px 24px rgba(0, 0, 0, 0.56)","role":"Уведомление"},"dialog":{"light":"0 24px 64px rgba(23, 22, 28, 0.16)","dark":"0 24px 64px rgba(0, 0, 0, 0.64), 0 0 0 1px #2C2B33","role":"Окно подписи на компьютере"},"sheet":{"light":"0 -16px 40px rgba(23, 22, 28, 0.12)","dark":"0 -16px 40px rgba(0, 0, 0, 0.56), 0 -1px 0 #2C2B33","role":"Шторка подписи на телефоне"}},"motion":{"description":"Движение объясняет, откуда что взялось, и не задерживает человека. При prefers-reduced-motion сдвиги и масштаб убираем, остается смена прозрачности за 120 мс","duration":{"instant":{"value":100,"role":"Нажатие: кнопка сжимается до 0,98"},"fast":{"value":160,"role":"Наведение, смена цвета, появление фокуса"},"base":{"value":240,"role":"Всплывающее меню, раскрытие расчета, появление шага хода работы"},"slow":{"value":320,"role":"Окно подписи, линия-росчерк под «Подписать»"},"sheet":{"value":400,"role":"Шторка снизу на телефоне"},"step-stagger":{"value":80,"role":"Задержка между облаками и шагами, когда они приходят пачкой"},"spinner":{"value":900,"role":"Один оборот индикатора загрузки"},"reduced":{"value":120,"role":"Единственная анимация при уменьшенном движении: прозрачность"}},"easing":{"standard":{"value":"cubic-bezier(0.2, 0, 0, 1)","role":"Смена состояния на месте"},"enter":{"value":"cubic-bezier(0, 0, 0, 1)","role":"Появление: быстро начинается, мягко останавливается"},"exit":{"value":"cubic-bezier(0.4, 0, 1, 1)","role":"Уход: мягко трогается, быстро исчезает"},"sheet":{"value":"cubic-bezier(0.32, 0.72, 0, 1)","role":"Шторка и окно подписи, близко к пружине iOS"},"linear":{"value":"linear","role":"Только индикатор загрузки"}}}}
+</script>
+
+<script>
+//значения берем из встроенной копии tokens.json, ее обновляет npm run design:page
+const T = JSON.parse(document.getElementById('tokens').textContent);
+const THEMES = [['light', 'Светлая'], ['dark', 'Темная']];
+const NB = ' ';
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, html) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+};
+const comma = (x) => String(x).replace('.', ',');
+
+$('ver').textContent = `Версия ${T.meta.version}, ${T.meta.date.split('-').reverse().join('.')}`;
+
+//каждой теме свой набор переменных --t-*, так обе темы видны рядом при любой теме страницы
+function themeVars(node, theme) {
+  for (const [name, v] of Object.entries(T.color)) node.style.setProperty(`--t-${name}`, v[theme]);
+  return node;
+}
+
+//формула относительной яркости WCAG 2.1, та же, что в scripts/check-contrast.mjs
+function lum(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const ch = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  return 0.2126 * ch((n >> 16) & 255) + 0.7152 * ch((n >> 8) & 255) + 0.0722 * ch(n & 255);
+}
+function ratio(a, b) {
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return Math.floor(((hi + 0.05) / (lo + 0.05)) * 100) / 100;
+}
+
+function renderContext() {
+  for (const [theme, label] of THEMES) {
+    const p = themeVars(el('div', 'panel'), theme);
+    p.innerHTML = `
+      <div class="panel-name">${label}</div>
+      <div class="me">Оплати счета на неделе, чтобы хватило на налог<small>14:05</small></div>
+      <div class="vrow"><div class="mark" aria-hidden="true">в</div>
+        <div class="bub last">Если оплатить все сразу, 25.11 на налог не хватит <span class="amt">200,00${NB}BYN</span>. Предлагаю перенести счет №${NB}23 на 28.11</div></div>
+      <div class="opt on"><span class="rad"></span><div><b>№${NB}17 и №${NB}21 сейчас, №${NB}23 после 28.11</b><small>На налог останется 2${NB}110,00${NB}BYN</small></div></div>
+      <div class="opt"><span class="rad"></span><div><b>Оплатить все сразу</b><small>На налог не хватит 200,00${NB}BYN</small></div></div>
+      <div class="note"><span class="i" aria-hidden="true">!</span><div><b>Налог 25.11</b>1${NB}990,00${NB}BYN. Подписываем только два счета, третий Вера напомнит 28.11</div></div>
+      <div class="statuses"><span class="stt">Ждет подписи</span><span class="stt pos">Исполнен</span><span class="stt sgn">Отклонен</span></div>
+      <div class="actions">
+        <button class="btn sign" type="button"><span class="w">Подписать</span><span class="s">1${NB}840,00${NB}BYN<small>2 платежа</small></span></button>
+        <button class="btn second" type="button">Изменить</button>
+      </div>
+      <div class="toast">Поступили деньги от ООО «Альфа-Сервис»<span>Оплатить №${NB}23</span></div>`;
+    $('ctx').append(p);
+  }
+}
+
+const COLOR_GROUPS = [
+  ['Поверхности и линии', ['bg', 'surface', 'surface-raised', 'fill-hover', 'fill-pressed', 'fill-disabled', 'line', 'line-strong', 'scrim']],
+  ['Текст', ['text', 'text-secondary']],
+  ['Графит: действие, выбор, фокус', ['action', 'action-hover', 'action-pressed', 'on-action', 'selected', 'focus']],
+  ['Чернила: Вера и подпись', ['ink', 'ink-hover', 'ink-pressed', 'on-ink', 'ink-soft']],
+  ['Инверсия: облако человека и уведомление', ['inverse', 'on-inverse', 'on-inverse-secondary', 'ink-on-inverse']],
+  ['Сигналы', ['signal', 'signal-soft', 'positive']],
+];
+
+function themedCell(theme, cls) {
+  return themeVars(el('div', `cell ${cls || ''}`), theme);
+}
+
+function renderColors() {
+  for (const [title, names] of COLOR_GROUPS) {
+    const g = el('div', 'group');
+    g.append(el('h3', '', title));
+    const grid = el('div', 'sw-grid');
+    grid.append(el('div', 'hd first', 'Токен'));
+    for (const [theme, label] of THEMES) {
+      const h = themedCell(theme, 'hd');
+      h.textContent = label;
+      grid.append(h);
+    }
+    for (const name of names) {
+      const c = T.color[name];
+      grid.append(el('div', 'info', `<span class="name">${name}</span><span class="role">${c.role}</span>`));
+      for (const [theme] of THEMES) {
+        const cell = themedCell(theme, 'top');
+        const isScrim = name === 'scrim';
+        const chip = el('div', `chip${isScrim ? ' scrim' : ''}`);
+        if (isScrim) chip.style.setProperty('--c', c[theme]);
+        else chip.style.background = c[theme];
+        cell.append(chip, el('span', 'mono', c[theme]));
+        grid.append(cell);
+      }
+    }
+    g.append(grid);
+    $('colors').append(g);
+  }
+}
+
+const MIN = { text: 4.5, ui: 3, decor: 0 };
+const KIND = { text: 'текст, порог 4,5', ui: 'граница, порог 3', decor: 'декор, без порога' };
+
+function sample(pair, theme) {
+  const fg = T.color[pair.fg][theme];
+  const bg = T.color[pair.bg][theme];
+  const s = el('div', 'smp');
+  s.style.background = bg;
+  if (pair.kind === 'text') {
+    s.style.color = fg;
+    s.innerHTML = `<span class="num">Аа 1${NB}840,00</span>`;
+  } else if (pair.kind === 'ui') {
+    s.innerHTML = `<i style="border-color:${fg}"></i><em style="border-color:${fg}"></em>`;
+  } else {
+    s.innerHTML = `<hr style="background:${fg}">`;
+  }
+  return s;
+}
+
+function renderContrast() {
+  const box = $('contrast');
+  box.append(el('div', 'hd first', ''));
+  for (const [theme, label] of THEMES) {
+    const h = themedCell(theme, 'hd');
+    h.textContent = label;
+    h.style.fontWeight = '600';
+    h.style.fontSize = '13px';
+    box.append(h);
+  }
+  let checked = 0;
+  let low = 0;
+  let minText = Infinity;
+  for (const pair of T.contrast.pairs) {
+    box.append(el('div', 'info', `<span class="pair">${pair.fg} на ${pair.bg}</span><span class="use">${pair.use}, ${KIND[pair.kind]}</span>`));
+    for (const [theme] of THEMES) {
+      const r = ratio(T.color[pair.fg][theme], T.color[pair.bg][theme]);
+      const ok = r >= MIN[pair.kind];
+      if (pair.kind !== 'decor') { checked += 1; if (!ok) low += 1; }
+      if (pair.kind === 'text') minText = Math.min(minText, r);
+      const cell = themedCell(theme, 'top');
+      const verdict = pair.kind === 'decor' ? 'для сведения' : ok ? 'проходит' : 'ниже порога';
+      cell.append(sample(pair, theme), el('div', 'r', `<b>${comma(r.toFixed(2))}</b><small class="${ok ? '' : 'low'}">${verdict}</small>`));
+      box.append(cell);
+    }
+  }
+  $('ct-sum').textContent = `Проверено ${checked} сочетаний в двух темах, ниже порога: ${low}. Текст держит не меньше 4,5:1, самый тонкий запас ${comma(minText.toFixed(2))}. Границы радиокнопок, полей и фокуса не меньше 3:1. Округление вниз до сотых.`;
+}
+
+const TYPE_SAMPLE = {
+  'large-title': 'Платежи',
+  'title-1': 'Главная',
+  'title-2': 'Подпись платежей',
+  'title-3': 'Скоро платить',
+  headline: 'Вера',
+  body: `Если оплатить все сразу, 25.11 на налог не хватит 200,00${NB}BYN. Предлагаю перенести счет №${NB}23 на 28.11`,
+  'body-strong': `ООО «Ромашка», счет №${NB}17`,
+  label: 'Подготовить платеж',
+  callout: `ООО «Вектор», до 27.11, 600,00${NB}BYN`,
+  subhead: 'Оплатить счета на неделе',
+  caption: 'Сегодня, 14:05',
+  footnote: 'Ждет подписи',
+  'amount-xl': `3${NB}950,00${NB}BYN`,
+  amount: `1${NB}240,00${NB}BYN`,
+  mono: 'OTHR 1 30201, DEMOBY2X',
+};
+
+function renderType(device) {
+  const box = $('type');
+  box.replaceChildren();
+  for (const [name, s] of Object.entries(T.type[device])) {
+    const row = el('div', 'trow');
+    const spec = `${s.size}/${s.line}, вес ${s.weight}${s.tracking !== '0' ? `, ${comma(s.tracking)}` : ''}`;
+    row.append(el('div', 'tm', `<span class="name">${name}</span><span class="spec">${spec}</span><span class="spec">${s.role}</span>`));
+    const t = el('div', 'ts');
+    t.textContent = TYPE_SAMPLE[name] || s.role;
+    Object.assign(t.style, {
+      fontSize: `${s.size}px`,
+      lineHeight: `${s.line}px`,
+      fontWeight: String(s.weight),
+      letterSpacing: s.tracking === '0' ? 'normal' : s.tracking,
+      fontFamily: s.family === 'mono' ? 'var(--mono)' : 'var(--sans)',
+    });
+    if (s.feature) t.style.fontFeatureSettings = T.font.feature[s.feature].value;
+    row.append(t);
+    box.append(row);
+  }
+}
+
+function setupTabs() {
+  const tabs = [['tab-desktop', 'desktop'], ['tab-mobile', 'mobile']];
+  for (const [id, device] of tabs) {
+    $(id).addEventListener('click', () => {
+      for (const [other] of tabs) $(other).setAttribute('aria-selected', String(other === id));
+      renderType(device);
+    });
+  }
+  renderType('desktop');
+}
+
+const SPACE_USE = {
+  0: 'Без отступа', 1: 'Значок и подпись в статусе', 2: 'Значок и текст в кнопке, облака одного автора', 3: 'Строки в карточке, облака разных авторов',
+  4: 'Поля экрана телефона и карточки на телефоне', 5: 'Между карточками на телефоне', 6: 'Поля карточки на компьютере', 8: 'Поля центральной колонки, между блоками',
+  10: 'Между разделами', 12: 'Над заголовком раздела', 16: 'Пустые состояния', 20: 'Служебные экраны демо',
+};
+
+function renderSpace() {
+  for (const [key, px] of Object.entries(T.space)) {
+    if (key === 'description') continue;
+    const row = el('div', 'lrow');
+    row.append(el('div', 'name', `space-${key}<small>${px} px</small>`));
+    const what = el('div', 'what');
+    const bar = el('span', `bar${px === 0 ? ' zero' : ''}`);
+    bar.style.width = `${px}px`;
+    what.append(bar, el('span', '', SPACE_USE[key] || ''));
+    row.append(what);
+    $('space').append(row);
+  }
+}
+
+function renderRadii() {
+  for (const [name, r] of Object.entries(T.radius)) {
+    const c = el('div', 'rad-c');
+    const box = el('div', 'box');
+    box.style.borderRadius = `${Math.min(r.value, 9999)}px`;
+    c.append(box, el('div', '', `<span class="name">${name}</span><small>${r.value === 9999 ? 'полное' : `${r.value} px`}</small><small>${r.role}</small>`));
+    $('radii').append(c);
+  }
+}
+
+function renderBorders() {
+  const b = T.border;
+  const demos = {
+    hairline: `<div style="width:100%;height:${b.hairline.value}px;background:var(--line)"></div>`,
+    control: `<div style="width:100%;height:44px;border-radius:16px;border:${b.control.value}px solid var(--line);background:var(--surface);display:flex;align-items:center;padding:0 14px;color:var(--text-2)">Напишите Вере</div>`,
+    selected: `<div style="width:100%;height:44px;border-radius:16px;border:${b.selected.value}px solid var(--text);background:var(--surface);display:flex;align-items:center;padding:0 14px;font-weight:600">Выбрано</div>`,
+    focus: `<div style="width:calc(100% - 10px);height:40px;border-radius:12px;background:var(--text);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:600;outline:${b.focus.value}px solid var(--focus);outline-offset:${b['focus-offset'].value}px">Продолжить</div>`,
+    'focus-offset': `<div style="width:calc(100% - 10px);height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);display:flex;align-items:center;justify-content:center;font-weight:600;outline:${b.focus.value}px solid var(--focus);outline-offset:${b['focus-offset'].value}px">Изменить</div>`,
+    signature: `<span style="font-weight:600;font-size:22px;line-height:28px;box-shadow:inset 0 -${b.signature.value}px 0 var(--ink);font-variant-numeric:tabular-nums">1${NB}840,00${NB}BYN</span>`,
+  };
+  for (const [name, v] of Object.entries(b)) {
+    const c = el('div', 'bd-c');
+    c.append(el('div', 'demo', demos[name] || ''), el('div', '', `<span class="name">${name}, ${comma(v.value)} px</span><small>${v.role}</small>`));
+    $('borders').append(c);
+  }
+}
+
+function renderShadows() {
+  for (const [theme, label] of THEMES) {
+    const p = themeVars(el('div', 'panel'), theme);
+    p.append(el('div', 'panel-name', label));
+    const grid = el('div', 'shadows');
+    for (const [name, s] of Object.entries(T.shadow)) {
+      if (name === 'description') continue;
+      const card = el('div', `sh${name === 'toast' ? ' toast-s' : ''}`, `<b>${name}</b><small>${s.role}</small>`);
+      card.style.boxShadow = s[theme];
+      grid.append(card);
+    }
+    p.append(grid);
+    $('shadows').append(p);
+  }
+}
+
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+const tracks = [];
+
+function motionRow(name, sub, role, ms, easing) {
+  const row = el('div', 'lrow mrow');
+  row.append(el('div', 'name', `${name}<small>${sub}</small>`));
+  const what = el('div', 'what');
+  const track = el('div', 'track');
+  track.append(el('span', 'dot'));
+  what.append(el('span', 'role', role), track);
+  row.append(what);
+  tracks.push({ track, ms, easing });
+  return row;
+}
+
+function renderMotion() {
+  const box = $('motion');
+  const std = T.motion.easing.standard.value;
+  for (const [name, d] of Object.entries(T.motion.duration)) {
+    box.append(motionRow(name, `${d.value} мс`, d.role, d.value, name === 'spinner' ? 'linear' : std));
+  }
+  for (const [name, e] of Object.entries(T.motion.easing)) {
+    box.append(motionRow(name, e.value, e.role, T.motion.duration.sheet.value, e.value));
+  }
+}
+
+//при уменьшенном движении точка не едет, а проявляется на новом месте, как требует design-system.md
+function play() {
+  const r = T.motion.duration.reduced.value;
+  for (const { track, ms, easing } of tracks) {
+    const dot = track.firstChild;
+    const going = !track.classList.contains('go');
+    if (reduced.matches) {
+      dot.style.transition = 'none';
+      dot.style.opacity = '0';
+      track.classList.toggle('go', going);
+      requestAnimationFrame(() => {
+        dot.style.transition = `opacity ${r}ms linear`;
+        dot.style.opacity = '1';
+      });
+    } else {
+      dot.style.transition = `left ${ms}ms ${easing}`;
+      track.classList.toggle('go', going);
+    }
+  }
+}
+
+renderContext();
+renderColors();
+renderContrast();
+setupTabs();
+renderSpace();
+renderRadii();
+renderBorders();
+renderShadows();
+renderMotion();
+$('play').addEventListener('click', play);
+</script>
