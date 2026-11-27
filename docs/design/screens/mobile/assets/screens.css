@@ -1,0 +1,299 @@
+/* Оболочка Демобанка на телефоне: экран 390 на 844, строка состояния, навигация iOS, разговор с Верой, нижняя панель, шторка подписи.
+   Только раскладка экранов. Кнопки, облака, карточки и статусы берутся из components.css (С3), своих цветов здесь нет.
+   Исключение одно: клавиатура iOS, это системный элемент, его цвета повторяют систему и в палитру продукта не входят */
+
+/* Шрифты: сначала с Google Fonts (страница открывается и с диска), иначе из репозитория (работает через локальный сервер) */
+@font-face { font-family: 'Geologica Local'; src: url('../../../drafts/fonts/Geologica.ttf') format('truetype'); font-weight: 100 900; font-display: block; }
+@font-face { font-family: 'JetBrains Mono Local'; src: url('../../../drafts/fonts/JetBrainsMono.ttf') format('truetype'); font-weight: 100 800; font-display: block; }
+:root {
+  --font-sans: Geologica, 'Geologica Local', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'JetBrains Mono Local', ui-monospace, 'SF Mono', Menlo, monospace;
+  /* Безопасные зоны iPhone 390 на 844: сверху строка состояния, снизу полоска «домой». Системные размеры, с текстом не растут */
+  --safe-top: 47px;
+  --safe-bottom: 34px;
+  --gutter: 16px;
+  --navbar: 44px;
+  --keyboard: 291px;
+}
+
+html, body { height: 100%; }
+body { overflow: hidden; }
+button { font: inherit; }
+p { margin: 0; }
+
+/* Экран телефона. На самом телефоне занимает все окно, в браузере компьютера стоит по центру в рамке */
+.device {
+  position: relative; width: min(100vw, 390px); height: min(100dvh, 844px); margin: 0 auto; overflow: hidden;
+  background: var(--color-bg); display: flex; flex-direction: column;
+}
+@media (min-width: 480px) and (min-height: 900px) {
+  body { display: grid; place-items: center; background: var(--color-fill-pressed); }
+  .device { border-radius: 48px; box-shadow: 0 0 0 var(--border-hairline) var(--color-line-strong), var(--shadow-dialog); }
+}
+
+/* Под шторкой подписи экран разговора недоступен целиком: inert убирает его из фокуса и от диктора */
+.device-in { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+/* Строка состояния: системная, размер в px и с крупным текстом не растет */
+.sb {
+  flex: none; height: var(--safe-top); display: flex; align-items: center; justify-content: space-between;
+  padding: 0 26px 0 46px; font-size: 17px; line-height: 22px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em;
+  position: relative; z-index: 3;
+}
+.sb-icons { display: inline-flex; align-items: center; gap: 6px; color: var(--color-text); }
+.sb-icons svg { display: block; fill: currentColor; }
+
+/* Навигация iOS: «назад» слева с названием вкладки, заголовок по центру, одно действие справа (toolbars.md › Navigation) */
+.nav {
+  flex: none; position: relative; z-index: 3; min-height: var(--navbar);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-2);
+  padding: 0 6px; background: var(--color-bg); --focus-gap: var(--color-bg);
+}
+/* Подписи в навигации, как в iOS, растут только до 23 px: дальше система показывает их крупно по долгому нажатию */
+.nav .back {
+  justify-self: start; min-height: var(--size-touch-min); max-width: 100%; padding: 0; gap: 0;
+  font-weight: 400; font-size: min(var(--type-body-size), 23px); line-height: 1.3;
+}
+.nav .back .ico { width: 30px; height: 30px; stroke-width: 2.25; flex: none; }
+.nav .back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav .title {
+  display: flex; align-items: center; gap: var(--space-2); min-width: 0;
+  font-size: min(var(--type-headline-size, var(--type-body-strong-size)), 23px); line-height: 1.3; font-weight: 600;
+}
+.nav .title .mark { width: 24px; height: 24px; font-size: 13px; }
+.nav .title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav .end { justify-self: end; display: flex; }
+.nav .end .ico { width: 24px; height: 24px; }
+
+/* Прокручиваемое содержимое. Верх мягко уходит под навигацию, как край прокрутки в iOS */
+.scroll {
+  flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none;
+  display: flex; flex-direction: column;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--space-4));
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--space-4));
+}
+.scroll::-webkit-scrollbar { display: none; }
+
+/* Разговор с Верой: последнее сообщение у поля ввода, как в любом мессенджере */
+.thread { padding: var(--space-4) var(--gutter) var(--space-4); gap: var(--space-3); flex: 1 0 auto; }
+.thread > :first-child { margin-top: auto; }
+.thread .card { --focus-gap: var(--color-surface); }
+.thread .card-actions .btn { width: 100%; }
+.thread .stack { display: flex; flex-direction: column; gap: var(--space-2); }
+.thread .notice-title { font-size: var(--type-title-3-size); line-height: var(--type-title-3-line); }
+.thread .facts dd:last-child { margin-bottom: 0; }
+.thread .card .row-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+.day { align-self: center; font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.choice { font-size: var(--type-sub-size); line-height: var(--type-sub-line); color: var(--color-text-secondary); padding-left: calc(var(--size-vera-mark) + 0.625rem); }
+/* Готовый ход работы свернут в строку: итог слева, путь к журналу справа */
+.work-line { display: flex; align-items: center; justify-content: space-between; gap: 0 var(--space-3); flex-wrap: wrap; padding-left: calc(var(--size-vera-mark) + 0.625rem); font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); }
+.work-line > span { display: inline-flex; align-items: center; gap: var(--space-1); font-variant-numeric: tabular-nums; }
+.work-line .link { font-size: var(--type-caption-size); }
+
+/* Расчет суммы на телефоне раскрывается под текстом, а не всплывает: палец не закрывает его.
+   Сумма всегда справа в той же строке, длинная подпись переносится сама */
+.calc.inline { width: 100%; box-shadow: none; background: var(--color-bg); border-radius: var(--radius-md); }
+.calc.inline { font-size: var(--type-sub-size); line-height: var(--type-sub-line); margin-top: var(--space-2); }
+.calc.inline .calc-row { flex-wrap: nowrap; align-items: baseline; }
+.calc.inline .calc-row span:first-child { min-width: 0; }
+
+/* Предупреждение и отказ в разговоре: значок в строке заголовка, текст во всю ширину карточки */
+.thread .notice { gap: var(--space-3); }
+.notice-head { display: flex; align-items: flex-start; gap: var(--space-3); }
+.notice-head .notice-icon { margin-top: 0; }
+.notice-head .notice-title { padding-top: 0.0625rem; }
+
+/* На крупном тексте строка про ИИ стоит в начале разговора, а не под полем: внизу остаются действие и поле */
+.thread-note { display: none; }
+.ax .thread-note { display: block; order: -1; margin-bottom: var(--space-2); }
+.ax .dock .composer-note { display: none; }
+
+/* Знакомство на пустом разговоре: кто такая Вера и что она не тратит деньги сама */
+.intro { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); text-align: center; padding: var(--space-6) var(--space-4) var(--space-4); }
+.intro .mark { width: 56px; height: 56px; font-size: 1.5rem; }
+.intro h2 { font-size: var(--type-title-2-size); line-height: var(--type-title-2-line); font-weight: 600; letter-spacing: -0.005em; margin-top: var(--space-2); }
+.intro p { color: var(--color-text-secondary); font-size: var(--type-sub-size); line-height: var(--type-sub-line); max-width: 19rem; }
+
+/* Нижняя панель разговора: действие текущего шага, подсказки, поле ввода, строка про ИИ. Все в зоне большого пальца */
+.dock {
+  flex: none; position: relative; z-index: 2; display: flex; flex-direction: column; gap: var(--space-2);
+  padding: var(--space-2) var(--gutter) var(--space-2); background: var(--color-bg); --focus-gap: var(--color-bg);
+}
+.dock::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--space-4); background: linear-gradient(to top, var(--color-bg), transparent); pointer-events: none; }
+.dock .btn { width: 100%; }
+.dock-pair { display: flex; flex-direction: column; gap: var(--space-2); }
+.dock .btn-sign { min-height: var(--size-control-mobile); }
+.dock .composer-note { padding-inline: var(--space-1); }
+/* Подсказки в одну строку с прокруткой вбок: обрезанная справа подсказка показывает, что их больше */
+.dock .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--gutter)); padding: 2px var(--gutter); }
+.dock .chips::-webkit-scrollbar { display: none; }
+.dock .chip { flex: none; white-space: nowrap; }
+.home-ind { flex: none; height: var(--safe-bottom); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; position: relative; z-index: 2; }
+.home-ind i { width: 134px; height: 5px; border-radius: var(--radius-full); background: var(--color-text); }
+.dock + .home-ind, .bar + .home-ind { background: var(--color-bg); }
+
+/* Корневой экран вкладки: крупный заголовок слева, действия справа (toolbars.md › iOS) */
+.root .scroll { -webkit-mask-image: none; mask-image: none; }
+.large-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--gutter) var(--space-3); }
+.large-head .eyebrow { display: block; font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.large-head h1 { font-size: var(--type-title-1-size); line-height: var(--type-title-1-line); font-weight: 700; letter-spacing: -0.015em; }
+.mobile .large-head h1 { font-size: 2.125rem; line-height: 2.5625rem; }
+.large-head .tools { display: flex; align-items: center; gap: var(--space-2); }
+.avatar { display: grid; place-items: center; width: var(--size-touch-min); height: var(--size-touch-min); border-radius: var(--radius-full); background: var(--color-surface); box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line); font-size: var(--type-caption-size); font-weight: 600; }
+.round { width: var(--size-touch-min); height: var(--size-touch-min); min-height: var(--size-touch-min); padding: 0; border-radius: var(--radius-full); background: var(--color-surface); box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line); }
+.page-body { padding: 0 var(--gutter) calc(var(--safe-bottom) + 6.5rem); display: flex; flex-direction: column; gap: var(--space-5); }
+
+/* Счет на главной */
+.account { gap: var(--space-3); }
+.account-label { font-weight: 400; font-size: var(--type-sub-size); line-height: var(--type-sub-line); color: var(--color-text-secondary); }
+.balance { font-size: var(--type-amount-xl-size); line-height: var(--type-amount-xl-line); font-weight: 600; letter-spacing: -0.015em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.balance .cur { font-size: var(--type-title-3-size); color: var(--color-text-secondary); letter-spacing: 0; }
+/* Шкала: свободная часть графитом, деньги на налог штриховкой. Смысл несет подпись под шкалой, цвет только помогает */
+.meter { display: flex; height: 0.5rem; border-radius: var(--radius-full); overflow: hidden; gap: 0.125rem; margin-top: var(--space-1); }
+.meter .m-free { background: var(--color-action); border-radius: var(--radius-full); min-width: 0.25rem; }
+.meter .m-keep { flex: 1; border-radius: var(--radius-full); background: repeating-linear-gradient(-45deg, var(--color-line-strong) 0 0.125rem, transparent 0.125rem 0.3125rem); box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line-strong); }
+/* Подписи под шкалой в две колонки: свободные деньги под графитом слева, деньги на налог под штриховкой справа */
+.legend { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-4); font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); }
+.legend li { display: flex; flex-direction: column; gap: 0.125rem; min-width: 0; }
+.legend li + li { align-items: flex-end; text-align: right; }
+.legend li > span:first-child { display: block; }
+.legend .key { display: inline-block; vertical-align: -0.0625rem; margin-right: var(--space-2); }
+.legend b { font-weight: 600; color: var(--color-text); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: var(--type-amount-size); line-height: var(--type-amount-line); }
+.key { width: 0.75rem; height: 0.75rem; border-radius: var(--radius-full); flex: none; }
+.key.k-free { background: var(--color-action); }
+.key.k-keep { background: repeating-linear-gradient(-45deg, var(--color-line-strong) 0 0.125rem, transparent 0.125rem 0.3125rem); box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line-strong); }
+.account-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); padding-top: var(--space-2); border-top: var(--border-hairline) solid var(--color-line); margin-bottom: calc(-1 * var(--space-2)); }
+.account-foot .mono { color: var(--color-text-secondary); font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
+.account-foot .btn-icon { margin-right: calc(-1 * var(--space-3)); color: var(--color-text-secondary); }
+
+/* «Вера заметила»: подложка Веры, единственное место чернил в разделе банка */
+.noticed { background: var(--color-ink-soft); --focus-gap: var(--color-ink-soft); gap: var(--space-3); }
+.noticed-top { display: flex; align-items: center; gap: var(--space-3); }
+.noticed-title { font-size: var(--type-headline-size, var(--type-body-strong-size)); line-height: var(--type-body-strong-line); font-weight: 600; }
+.noticed .btn { align-self: flex-start; }
+
+/* Строки в карточках банка */
+.card.flush { padding-inline: 0; padding-bottom: var(--space-1); gap: var(--space-1); }
+.block-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding-inline: var(--space-4); }
+.block-head .card-title { font-size: var(--type-title-3-size); line-height: var(--type-title-3-line); }
+.block-head .link { font-size: var(--type-sub-size); }
+.rows { list-style: none; display: flex; flex-direction: column; }
+.rows > li > .row-in { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--size-row-mobile); padding: var(--space-2) var(--space-4); color: inherit; text-decoration: none; }
+.rows > li + li > .row-in { box-shadow: inset 0 var(--border-hairline) 0 var(--color-line); }
+a.row-in:active { background: var(--color-fill-pressed); }
+.r-main { display: flex; flex-direction: column; min-width: 0; }
+.r-title { font-size: var(--type-callout-size); line-height: var(--type-callout-line); font-weight: 500; }
+.r-sub { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); }
+.r-end { display: flex; align-items: center; gap: var(--space-1); flex: none; text-align: right; }
+.r-end-text { display: flex; flex-direction: column; align-items: flex-end; }
+.r-end .chev { color: var(--color-text-secondary); margin-right: calc(-1 * var(--space-1)); }
+.sum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; font-weight: 600; white-space: nowrap; font-size: var(--type-callout-size); line-height: var(--type-callout-line); }
+.sum.in { color: var(--color-positive); }
+.rows .sep { padding: var(--space-3) var(--space-4) var(--space-1); font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); box-shadow: inset 0 var(--border-hairline) 0 var(--color-line); }
+
+/* Плавающая панель вкладок на стекле над содержимым (tab-bars.md › Phone). Под ней безопасная зона */
+.tabdock { position: absolute; left: 0; right: 0; bottom: var(--safe-bottom); z-index: 3; }
+.tabdock .tabbar { margin: 0 var(--gutter); }
+.tab { text-decoration: none; }
+.tab .mark { width: 26px; height: 26px; font-size: 13px; }
+.root .home-ind { position: absolute; left: 0; right: 0; bottom: 0; background: transparent; }
+/* Низ содержимого мягко уходит под панель вкладок */
+.root .scroll::after { content: ""; position: sticky; bottom: 0; display: block; flex: none; height: calc(var(--safe-bottom) + 5rem); margin-top: calc(-1 * (var(--safe-bottom) + 5rem)); background: linear-gradient(to top, var(--color-bg) 30%, transparent); pointer-events: none; }
+
+/* Уведомление внутри приложения: сверху во всю ширину, под строкой состояния (components.md, «Уведомления») */
+.banner { position: absolute; top: calc(var(--safe-top) + var(--space-1)); left: 8px; right: 8px; z-index: 6; }
+.banner .toast { border-radius: var(--radius-xl); padding-left: var(--space-4); }
+
+/* Экран платежа: сумма крупно, путь платежа, поля по СПР подписью над значением */
+.doc { gap: var(--space-4); }
+.doc .doc-sum { font-size: var(--type-amount-xl-size); line-height: var(--type-amount-xl-line); letter-spacing: -0.015em; white-space: nowrap; }
+.doc .doc-sum .cur { font-size: var(--type-title-3-size); color: var(--color-text-secondary); letter-spacing: 0; }
+.doc-title { font-size: var(--type-headline-size, var(--type-body-strong-size)); line-height: var(--type-body-strong-line); font-weight: 600; }
+.part-title { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); font-weight: 500; }
+.doc .facts dt { font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
+.doc .facts dd { font-size: var(--type-callout-size); line-height: var(--type-callout-line); }
+.doc .facts dd:last-child { margin-bottom: 0; }
+.doc .flag { font-size: var(--type-sub-size); line-height: var(--type-sub-line); }
+/* Путь платежа на телефоне сверху вниз: в строку пять шагов не помещаются, а перенос рвет линию между ними */
+.doc .path { flex-direction: column; align-items: flex-start; gap: 0; font-size: var(--type-sub-size); line-height: var(--type-sub-line); }
+.doc .path li { position: relative; gap: var(--space-3); min-height: 1.75rem; }
+.doc .path li + li::before { content: none; }
+.doc .path li:not(:last-child)::after { content: ""; position: absolute; left: 0.28125rem; top: calc(50% + 0.5rem); height: calc(100% - 1rem); width: var(--border-hairline); background: var(--color-line-strong); }
+.doc .path li.done:not(:last-child)::after { background: var(--color-text); }
+
+/* Нижняя панель экрана банка: действия над полоской «домой» */
+.bar { flex: none; position: relative; z-index: 2; display: flex; gap: var(--space-3); padding: var(--space-3) var(--gutter) var(--space-2); background: var(--color-bg); --focus-gap: var(--color-bg); }
+.bar::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--space-4); background: linear-gradient(to top, var(--color-bg), transparent); pointer-events: none; }
+.bar.stack { flex-direction: column; gap: var(--space-2); }
+.bar .btn { flex: 1 1 0; }
+
+/* Как получен ответ: короткие карточки по шагам, журнал списком */
+.trace-body { padding: var(--space-2) var(--gutter) var(--space-6); display: flex; flex-direction: column; gap: var(--space-5); }
+.trace-body .card-title { font-size: var(--type-title-3-size); line-height: var(--type-title-3-line); }
+.trace-sum { display: flex; flex-direction: column; gap: var(--space-1); }
+.trace-sum .r-sub { font-variant-numeric: tabular-nums; }
+.calc.flat { box-shadow: none; padding: 0; width: 100%; background: transparent; }
+.log { list-style: none; display: flex; flex-direction: column; }
+.log li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0 var(--space-2); padding: var(--space-3) var(--space-4); box-shadow: inset 0 var(--border-hairline) 0 var(--color-line); }
+.log li:first-child { box-shadow: none; }
+.log .no { font-size: var(--type-caption-size); line-height: var(--type-callout-line); color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.log .what { display: flex; flex-direction: column; gap: 0.125rem; min-width: 0; }
+.log .top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.log .name { font-weight: 500; font-size: var(--type-callout-size); line-height: var(--type-callout-line); }
+.log .meta { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.log .meta .mono { font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
+.who-chip { display: inline-flex; align-items: center; flex: none; min-height: 1.5rem; padding: 0 var(--space-2); border-radius: var(--radius-full); font-size: var(--type-caption-size); line-height: var(--type-caption-line); font-weight: 500; color: var(--color-text-secondary); box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line-strong); white-space: nowrap; }
+.chain { display: inline-flex; align-items: center; gap: var(--space-1); padding-inline: var(--space-4); font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); }
+
+/* Шторка подписи поверх всего: затемнение, шторка по высоте содержимого, без граббера (decisions.md, 49) */
+.inert { pointer-events: none; user-select: none; }
+.scrim { position: absolute; inset: 0; z-index: 7; background: var(--color-scrim); }
+.sheet {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; max-height: calc(100% - var(--safe-top) - var(--space-3));
+  display: flex; flex-direction: column; gap: 0; padding: 0;
+  background: var(--color-surface-raised); border-radius: var(--radius-3xl) var(--radius-3xl) 0 0; box-shadow: var(--shadow-sheet);
+}
+.sheet .sheet-top { flex: none; padding: var(--space-2) var(--space-2) 0; margin: 0; }
+.sheet .sheet-top h2 { font-size: min(var(--type-body-strong-size), 23px); line-height: 1.3; font-weight: 600; text-align: center; }
+.sheet .sheet-top .btn-text { font-size: min(var(--type-body-size), 23px); padding-inline: var(--space-3); }
+.sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: var(--space-3) var(--space-5) var(--space-2); display: flex; flex-direction: column; gap: var(--space-5); }
+.sheet-body::-webkit-scrollbar { display: none; }
+.sheet .sign-docs li { padding-block: var(--space-1); }
+.sheet .code { justify-content: space-between; }
+.sheet .cell { max-width: 3.25rem; }
+.sheet .resend { min-height: var(--size-touch-min); }
+.sheet .sheet-foot { flex: none; padding: var(--space-2) var(--space-5) var(--space-3); }
+.sheet .btn-sign { min-height: var(--size-control-mobile); }
+.sheet.with-kb { padding-bottom: var(--keyboard); }
+.sheet:not(.with-kb) { padding-bottom: var(--safe-bottom); }
+
+/* Клавиатура iOS для кода: цифры и строка автозаполнения «Из Сообщений». Системный элемент, размеры в px */
+.kb { position: absolute; left: 0; right: 0; bottom: 0; z-index: 9; height: var(--keyboard); padding: 0 6px var(--safe-bottom); display: flex; flex-direction: column; background: #D1D3D9; color: #000; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.kb-bar { height: 45px; display: flex; align-items: center; justify-content: center; }
+.kb-suggest { display: flex; flex-direction: column; align-items: center; line-height: 1.15; padding: 2px 24px; border-radius: 8px; }
+.kb-suggest small { font-size: 12px; color: #3C3C43; }
+.kb-suggest b { font-size: 16px; font-weight: 500; letter-spacing: 0.04em; }
+.kb-keys { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 7px 6px; padding-bottom: 6px; }
+.kb-key { display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3); font-size: 25px; line-height: 1; }
+.kb-key small { font-size: 10px; font-weight: 600; letter-spacing: 0.16em; margin-top: 1px; }
+.kb-key.blank, .kb-key.del { background: transparent; box-shadow: none; }
+.kb-key.del svg { width: 26px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .kb { background: #2B2B2D; color: #FFF; } :root:not([data-theme="light"]) .kb-key { background: #6B6B6D; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4); } :root:not([data-theme="light"]) .kb-suggest small { color: #EBEBF5; } }
+:root[data-theme="dark"] .kb { background: #2B2B2D; color: #FFF; }
+:root[data-theme="dark"] .kb-key { background: #6B6B6D; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4); }
+:root[data-theme="dark"] .kb-suggest small { color: #EBEBF5; }
+.kb-key.blank, .kb-key.del { background: transparent !important; box-shadow: none !important; }
+
+/* Длинный экран целиком для галереи: ?full=1 снимает ограничение высоты, содержимое идет одной лентой */
+.full body { overflow: visible; height: auto; display: block; background: var(--color-bg); }
+.full .device { height: auto; border-radius: 0; box-shadow: none; overflow: visible; }
+.full .scroll { overflow: visible; flex: none; -webkit-mask-image: none; mask-image: none; }
+
+@media (prefers-reduced-motion: reduce) { .appear { animation: none; } }
+
+/* Крупный текст. Кнопка подписи: слово и сумма друг под другом слева, так сумма не повисает отдельно.
+   Значки растут вместе с текстом (typography.md, Supporting Dynamic Type) */
+.ax .btn-sign { flex-direction: column; align-items: flex-start; justify-content: center; text-align: left; padding-block: var(--space-3); }
+.ax .ico.s { width: 1em; height: 1em; }
+.ax .btn .ico, .ax .link .ico, .ax .chip .ico { width: 1.1em; height: 1.1em; }
+.ax .row-actions .btn { flex: 1 1 100%; }

@@ -2,58 +2,10 @@
 //компоненты и значки берутся из docs/design/components.html (С3), поэтому экраны не расходятся с библиотекой
 //запуск: npm run design:screens. Цифры и имена из сида (AGENTS.md, раздел 7), тексты из docs/product/copy.md
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { createHash } from 'node:crypto';
+import { join } from 'node:path';
+import { ROOT, componentsCss, sprite, nb, byn, ico, mark, amt, status, ACCOUNT, LOG, chainJournal } from './screens-lib.mjs';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'docs/design/screens/desktop');
-const LIB = readFileSync(join(ROOT, 'docs/design/components.html'), 'utf8');
-
-//CSS компонентов: весь блок стилей С3, кроме таблицы проверки доступности, она задает стиль всем table на странице
-function componentsCss() {
-  const style = LIB.slice(LIB.indexOf('<style>') + 7, LIB.indexOf('</style>'));
-  const start = style.indexOf('/* tokens:begin */');
-  const a11y = style.indexOf('/* Проверка доступности */');
-  const after = style.indexOf('/* Зазор кольца фокуса');
-  const head =
-    '/* Собрано из docs/design/components.html командой npm run design:screens. Здесь не править: меняем компоненты в С3 и собираем заново */\n';
-  return head + style.slice(start, a11y) + style.slice(after);
-}
-
-//значки С3 плюс три, которых не хватало экранам банка: поиск, «еще» у строки, копирование
-const EXTRA_ICONS = [
-  '<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>',
-  '<symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.25" style="fill:currentColor"/><circle cx="12" cy="12" r="1.25" style="fill:currentColor"/><circle cx="18" cy="12" r="1.25" style="fill:currentColor"/></symbol>',
-  '<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></symbol>',
-];
-function sprite() {
-  const svg = LIB.match(/<svg width="0" height="0"[\s\S]*?<\/svg>/)[0];
-  return svg.replace('</svg>', EXTRA_ICONS.map((s) => '  ' + s).join('\n') + '\n</svg>');
-}
-
-//деньги пишем строкой из сида, а пробелы делаем неразрывными, чтобы сумма не рвалась (AGENTS.md, раздел 11)
-const nb = (s) => s.replace(/ /g, '&nbsp;');
-const byn = (s) => nb(s) + '&nbsp;BYN';
-const ico = (id, small = false) => `<svg class="ico${small ? ' s' : ''}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
-const mark = '<span class="mark" aria-hidden="true">В</span>';
-const amt = (s, id = '', open = false) =>
-  `<button class="amt" type="button"${id ? ` id="${id}"` : ''} aria-expanded="${open}">${byn(s)}</button>`;
-
-//статусы платежа: слова из ui.json, значки из С3
-const STATUS = {
-  draft: ['draft', 'draft', 'Черновик'],
-  signed: ['', 'check', 'Подписан'],
-  sent: ['', 'arrow', 'Отправлен в банк'],
-  accepted: ['', 'check2', 'Принят банком'],
-  executed: ['executed', 'check-circle', 'Исполнен'],
-  rejected: ['rejected', 'alert', 'Отклонен'],
-  revoked: ['', 'undo', 'Отозван'],
-};
-const status = (key) => {
-  const [cls, icon, label] = STATUS[key];
-  return `<span class="status${cls ? ' ' + cls : ''}">${ico(icon, true)}${label}</span>`;
-};
 
 //каркас окна: меню слева, раздел в центре, Вера справа
 const SECTIONS = [
@@ -173,7 +125,6 @@ const done = (steps, time) =>
   `<div class="work-line" aria-label="Ход работы"><span>${ico('check', true)}Готово за ${steps} шага, <span class="tnum">${time}</span> с</span><a class="link" href="#">${ico('route', true)}Как получен ответ</a></div>`;
 
 //главная: счет, «Вера заметила», скоро платить, последние операции
-const ACCOUNT = 'BY88 DEMO 3013 0000 0000 0000 0001';
 function accountCard({ balance, free, keep, freeShare, time }) {
   return `<section class="card account" aria-labelledby="acc">
       <div class="account-top">
@@ -926,42 +877,13 @@ screens.push(
 );
 
 //16. Как получен ответ: экран строится из журнала главного сценария (flows.md, операция 1)
-const LOG = JSON.parse(readFileSync(join(ROOT, 'agent/src/answers/templates.json'), 'utf8')).log;
 const ACTOR = LOG.actors;
-const JOURNAL = [
-  ['1', '14:05:02.104', 'user', 'request_received', 'Запрос с главной, 54 знака'],
-  ['2', '14:05:02.109', 'rules', 'anonymize', 'Меток нет: в запросе нет имен и реквизитов'],
-  ['3', '14:05:02.731', 'llm', 'parse_plan', 'draft_batch, период «на этой неделе», 618 мс'],
-  ['4', '14:05:02.735', 'rules', 'check_schema', 'в порядке'],
-  ['5', '14:05:02.737', 'rules', 'check_numbers', 'в плане нет чисел, которых нет в запросе'],
-  ['6', '14:05:03.302', 'llm', 'parse_plan_second', 'draft_batch, 562 мс'],
-  ['7', '14:05:03.304', 'rules', 'compare_parses', 'совпали'],
-  ['8', '14:05:03.341', 'bank', 'list_invoices', 'inv_17, inv_21, inv_23'],
-  ['9', '14:05:03.366', 'bank', 'get_balance', '395000 коп.'],
-  ['10', '14:05:03.390', 'bank', 'get_tax_calendar', 'tax_11, 199000 коп., 25.11'],
-  ['11', '14:05:03.396', 'rules', 'select_batch', 'сейчас inv_17, inv_21, перенос inv_23'],
-  ['12', '14:05:03.428', 'bank', 'create_draft', 'd_17, d_21'],
-  ['13', '14:05:03.431', 'rules', 'check_iban', 'в порядке'],
-  ['14', '14:05:03.432', 'rules', 'check_purpose_length', 'в порядке'],
-  ['15', '14:05:03.434', 'rules', 'check_duplicate', 'в порядке'],
-  ['16', '14:05:03.437', 'rules', 'check_tax_reserve', 'все три: предупреждение, два: в порядке'],
-  ['17', '14:05:03.441', 'rules', 'render_answer', 'draft_batch.proposePlan'],
-  ['18', '14:05:03.443', 'rules', 'verify_answer', 'в порядке, чисел вне меток 0'],
-  ['19', '14:05:03.460', 'ui', 'answer_shown', 'предупреждение, «Как я поняла»'],
-  ['S1', '14:06:10.212', 'ui', 'sign_requested', 'd_17, d_21 и хеш каждого'],
-  ['S2', '14:06:10.380', 'bank', 'code_sent', 'канал СМС, номера телефона в журнале нет'],
-  ['S3', '14:06:24.905', 'user', 'code_entered', 'только факт ввода, самого кода в журнале нет'],
-  ['S4', '14:06:25.034', 'bank', 'sign_verified', 'хеши совпали'],
-  ['S5', '14:06:25.051', 'bank', 'status_changed', 'черновик, подписан, отправлен в банк'],
-];
-//цепочка хешей: каждая запись хранит хеш предыдущей, поэтому подмену одной строки видно по всем следующим
-let prev = '00000000';
-const journalRows = JOURNAL.map(([step, time, actor, action, result]) => {
-  const hash = createHash('sha256').update(prev + step + time + action + result).digest('hex').slice(0, 8);
-  const row = `<div class="t-row log-row"><span class="t-cell tnum r-sub">${step}</span><span class="t-cell tnum">${time}</span><span class="t-cell"><span class="who-chip ${actor}">${ACTOR[actor]}</span></span><span class="t-cell"><span class="t-name">${LOG.actions[action]}</span><span class="r-sub" style="display:block">${result}</span></span><span class="t-cell mono r-sub">${prev}<br>${hash}</span></div>`;
-  prev = hash;
-  return row;
-}).join('\n          ');
+const journalRows = chainJournal()
+  .map(
+    ({ step, time, actor, action, result, prev, hash }) =>
+      `<div class="t-row log-row"><span class="t-cell tnum r-sub">${step}</span><span class="t-cell tnum">${time}</span><span class="t-cell"><span class="who-chip ${actor}">${ACTOR[actor]}</span></span><span class="t-cell"><span class="t-name">${LOG.actions[action]}</span><span class="r-sub" style="display:block">${result}</span></span><span class="t-cell mono r-sub">${prev}<br>${hash}</span></div>`,
+  )
+  .join('\n          ');
 const LOG_COLS = '--cols: 2rem 7.5rem 7rem minmax(0, 1fr) 5.5rem';
 const rule = (ok, text, src) =>
   `<li>${ico(ok ? 'check' : 'alert', true)}<span>${text}<small>${src}</small></span></li>`;
