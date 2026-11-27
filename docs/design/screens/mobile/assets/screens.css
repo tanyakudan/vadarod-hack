@@ -46,8 +46,8 @@ p { margin: 0; }
 /* Навигация iOS: «назад» слева с названием вкладки, заголовок по центру, одно действие справа (toolbars.md › Navigation) */
 .nav {
   flex: none; position: relative; z-index: 3; min-height: var(--navbar);
-  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-2);
-  padding: 0 6px; background: var(--color-bg); --focus-gap: var(--color-bg);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-1);
+  padding: 0 8px; background: var(--color-bg); --focus-gap: var(--color-bg);
 }
 /* Подписи в навигации, как в iOS, растут только до 23 px: дальше система показывает их крупно по долгому нажатию */
 .nav .back {
@@ -55,6 +55,13 @@ p { margin: 0; }
   font-weight: 400; font-size: min(var(--type-body-size), 23px); line-height: 1.3;
 }
 .nav .back .ico { width: 30px; height: 30px; stroke-width: 2.25; flex: none; }
+/* Подсветка кнопок навигации – капсула с полями вокруг надписи, она не сдвигает раскладку и не прижата к тексту */
+.nav .btn-text { position: relative; isolation: isolate; background: transparent; }
+.nav .btn-text::after { content: ""; position: absolute; inset: 0.25rem -0.625rem 0.25rem -0.25rem; z-index: -1; border-radius: var(--radius-full); background: transparent; transition: background-color var(--duration-fast) var(--easing-standard); }
+.nav .btn-icon::after { inset: 0; }
+.nav .btn-text:hover, .nav .btn-text:active { background: transparent; transform: none; }
+.nav .btn-text:active::after { background: color-mix(in srgb, var(--color-text) 12%, transparent); }
+@media (hover: hover) { .nav .btn-text:hover::after { background: color-mix(in srgb, var(--color-text) 7%, transparent); } }
 .nav .back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav .title {
   display: flex; align-items: center; gap: var(--space-2); min-width: 0;
@@ -202,7 +209,10 @@ a.row-in:active { background: var(--color-fill-pressed); }
 
 /* Уведомление внутри приложения: сверху во всю ширину, под строкой состояния (components.md, «Уведомления») */
 .banner { position: absolute; top: calc(var(--safe-top) + var(--space-1)); left: 8px; right: 8px; z-index: 6; }
-.banner .toast { border-radius: var(--radius-xl); padding-left: var(--space-4); }
+.banner .toast { width: 100%; border-radius: var(--radius-2xl); padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3); color: var(--color-text); }
+.banner .toast:active { transform: scale(0.98); }
+.banner .toast-text { font-size: var(--type-sub-size); line-height: var(--type-sub-line); }
+.banner .toast-text small { font-size: var(--type-sub-size); line-height: var(--type-sub-line); }
 
 /* Экран платежа: сумма крупно, путь платежа, поля по СПР подписью над значением */
 .doc { gap: var(--space-4); }
@@ -256,6 +266,8 @@ a.row-in:active { background: var(--color-fill-pressed); }
 .sheet .sheet-top { flex: none; padding: var(--space-2) var(--space-2) 0; margin: 0; }
 .sheet .sheet-top h2 { font-size: min(var(--type-body-strong-size), 23px); line-height: 1.3; font-weight: 600; text-align: center; }
 .sheet .sheet-top .btn-text { font-size: min(var(--type-body-size), 23px); padding-inline: var(--space-3); }
+/* В строке шторки подписи растут до 20, иначе на крупном тексте «Отменить» упирается в заголовок */
+.ax .sheet .sheet-top h2, .ax .sheet .sheet-top .btn-text { font-size: 20px; }
 .sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: var(--space-3) var(--space-5) var(--space-2); display: flex; flex-direction: column; gap: var(--space-5); }
 .sheet-body::-webkit-scrollbar { display: none; }
 .sheet .sign-docs li { padding-block: var(--space-1); }
@@ -283,6 +295,21 @@ a.row-in:active { background: var(--color-fill-pressed); }
 :root[data-theme="dark"] .kb-key { background: #6B6B6D; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4); }
 :root[data-theme="dark"] .kb-suggest small { color: #EBEBF5; }
 .kb-key.blank, .kb-key.del { background: transparent !important; box-shadow: none !important; }
+
+/* На касание наведения нет: после отпускания кнопка не должна оставаться подсвеченной, как бывает в браузере телефона.
+   Подсветку при нажатии дает :active, а подсветка наведения работает только у мыши */
+@media (hover: none) {
+  .btn-text:hover { background: transparent; }
+  .btn-secondary:hover, .chip:hover, .option:hover, a.doc-link:hover { background: var(--color-surface); }
+  .btn-primary:hover { background: var(--color-action); }
+  .btn-sign:hover { background: var(--color-ink); }
+  .btn-sign:hover .sign-word::after { transform: scaleX(0); }
+  .amt:hover:not([aria-expanded="true"]) { background: transparent; }
+  .toast-close:hover { background: transparent; }
+  .btn-text:active, .btn-secondary:active, .chip:active, .option:active, a.doc-link:active { background: var(--color-fill-pressed); }
+}
+/* Текстовая кнопка внизу экрана и в шторке – капсула, а не прямоугольник у края текста */
+.bar .btn-text, .sheet-top .btn-text, .resend { border-radius: var(--radius-full); }
 
 /* Длинный экран целиком для галереи: ?full=1 снимает ограничение высоты, содержимое идет одной лентой */
 .full body { overflow: visible; height: auto; display: block; background: var(--color-bg); }
