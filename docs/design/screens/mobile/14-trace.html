@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Как получен ответ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/components.css">
+<link rel="stylesheet" href="assets/screens.css">
+<script src="assets/screens.js"></script>
+</head>
+<body class="mobile">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.2 12 4l8 6.2V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9.5 12.5h5M9.5 16.5h5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 12.5h8M8 16h5"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.6-3.6 3.4-5.5 7-5.5s6.4 1.9 7 5.5z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.5 7 7.5 6 7.5-6"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" style="fill:currentColor;stroke:none"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-check2" viewBox="0 0 24 24"><path d="m2.5 12.5 4.5 4.5 9-9.5M12.5 16.5l.5.5 9-9.5"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" style="fill:currentColor;stroke:none"/><path d="m8 12.3 2.8 2.8 5.4-5.6" style="stroke:var(--color-surface)"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.1"/></symbol>
+  <symbol id="i-bang" viewBox="0 0 24 24"><path d="M12 6v8M12 18v.1"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/></symbol>
+  <symbol id="i-draft" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 6.5 4.5 11 9 15.5M5 11h9.5a5 5 0 0 1 0 10H12"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M14.5 4.5v15"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2"/><circle cx="18" cy="18.5" r="2"/><path d="M8 5.5h6.5a3.5 3.5 0 0 1 0 7h-5a3.5 3.5 0 0 0 0 7H16"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 3.5l3 3-3 3M4 11V9.5a3 3 0 0 1 3-3h13M7 20.5l-3-3 3-3M20 13v1.5a3 3 0 0 1-3 3H4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.25" style="fill:currentColor"/><circle cx="12" cy="12" r="1.25" style="fill:currentColor"/><circle cx="18" cy="12" r="1.25" style="fill:currentColor"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></symbol>
+</svg>
+<div class="device pushed">
+  <div class="sb" aria-hidden="true"><span>14:07</span><span class="sb-icons"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 2.3c2.3 0 4.4.9 6 2.4l1.3-1.3A10.5 10.5 0 0 0 8 .4C5.2.4 2.6 1.5.7 3.4L2 4.7a8.6 8.6 0 0 1 6-2.4Zm0 3.6c1.3 0 2.5.5 3.4 1.3l1.3-1.3A6.8 6.8 0 0 0 8 4.1c-1.8 0-3.5.7-4.7 1.9l1.3 1.3c.9-.8 2.1-1.4 3.4-1.4Zm0 3.5c-.6 0-1.1.2-1.5.6L8 11.6l1.5-1.6c-.4-.4-.9-.6-1.5-.6Z"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity="0.4"/><rect x="2" y="2" width="20" height="9" rx="2"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2Z" opacity="0.5"/></svg></span></div>
+  <header class="nav">
+    <a class="btn btn-text back" href="08-sent.html"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg><span>Вера</span></a>
+    <h1 class="title"><span>Как получен ответ</span></h1>
+    <span class="end"><button class="btn btn-text btn-icon" type="button" aria-label="Скачать журнал"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg></button></span>
+  </header>
+  <main class="scroll">
+    <div class="trace-body">
+      <section class="trace-sum" aria-label="Запрос">
+        <p>«Оплати счета на этой неделе, но чтобы хватило на налог»</p>
+        <span class="r-sub">Запрос <span class="mono">r_7f3a91c2</span>, 24.11.2026, 14:05, 24 записи журнала</span>
+      </section>
+      <section class="card" aria-labelledby="tr-verify">
+        <h2 class="card-title" id="tr-verify">Проверка ответа</h2>
+        <ul class="checks">
+          <li><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg><span>В ответе нет чисел и реквизитов, которых нет в данных банка<small>Шаг 18, чисел вне меток 0</small></span></li>
+          <li><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg><span>В плане нет чисел, которых нет в вашем запросе<small>Шаг 5, сверка чисел с текстом</small></span></li>
+          <li><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg><span>Два разбора разными промптами совпали<small>Шаги 3, 6 и 7</small></span></li>
+          <li><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg><span>Модель видела запрос без имен и реквизитов<small>Шаг 2, обезличивание</small></span></li>
+        </ul>
+      </section>
+      <section class="card" aria-labelledby="tr-data">
+        <h2 class="card-title" id="tr-data">Данные из банка</h2>
+        <dl class="facts">
+          <dt>Остаток</dt><dd><span class="tnum">3&nbsp;950,00&nbsp;BYN</span>, 14:05:03</dd>
+          <dt>Счета к оплате</dt><dd>№&nbsp;17, №&nbsp;21, №&nbsp;23 на <span class="tnum">2&nbsp;160,00&nbsp;BYN</span></dd>
+          <dt>Обязательные</dt><dd>Налог <span class="tnum">1&nbsp;990,00&nbsp;BYN</span> до 25.11</dd>
+          <dt>Ожидается</dt><dd><span class="tnum">2&nbsp;400,00&nbsp;BYN</span> 28.11</dd>
+        </dl>
+      </section>
+      <section class="card" aria-labelledby="tr-calc">
+        <h2 class="card-title" id="tr-calc">Расчет</h2>
+        <div class="calc flat">
+          <span class="calc-row"><span>Остаток</span><span>3&nbsp;950,00&nbsp;BYN</span></span>
+          <span class="calc-row"><span>Все три счета</span><span>−2&nbsp;160,00&nbsp;BYN</span></span>
+          <span class="calc-row total"><span>Осталось бы</span><span>1&nbsp;790,00&nbsp;BYN</span></span>
+          <span class="calc-row"><span>Не хватило бы на налог</span><span>200,00&nbsp;BYN</span></span>
+          <span class="calc-row total"><span>По плану: №&nbsp;17 и №&nbsp;21</span><span>−1&nbsp;840,00&nbsp;BYN</span></span>
+          <span class="calc-row"><span>Останется</span><span>2&nbsp;110,00&nbsp;BYN</span></span>
+          <span class="calc-note">Считал код, модель чисел не подставляла</span>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="tr-rules">
+        <h2 class="card-title" id="tr-rules">Сработавшие правила</h2>
+        <ul class="checks">
+          <li><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg><span>Счет получателя без ошибок, оба платежа<small>Источник: Структура IBAN в Беларуси</small></span></li>
+          <li><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg><span>Назначение помещается в поручение<small>Источник: СПР 2.02-2-2018, поле 70</small></span></li>
+          <li><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg><span>Похожих платежей за 30 дней не было<small>Источник не найден, сверим на лекции 1 декабря</small></span></li>
+          <li><svg class="ico s" aria-hidden="true"><use href="#i-alert"/></svg><span>Все три счета сразу: 25.11 на налог не хватит 200,00&nbsp;BYN. По плану из двух счетов хватит<small>Источник: Календарь бухгалтера на 2026 год</small></span></li>
+          <li><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg><span>Подпись: хеши черновиков совпали с подписанными<small>Код из СМС, 14:06:25</small></span></li>
+        </ul>
+      </section>
+      <section class="card flush" aria-labelledby="tr-log">
+        <div class="block-head"><h2 class="card-title" id="tr-log">Журнал</h2></div>
+        <span class="chain"><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg>Цепочка записей не прерывается</span>
+        <ol class="log">
+          <li><span class="no">1</span><span class="what"><span class="top"><span class="name">Пришел запрос</span><span class="who-chip">Вы</span></span><span class="r-sub">Запрос с главной, 54 знака</span><span class="meta"><span>14:05:02.104</span><span class="mono">00000000 → e9715900</span></span></span></li>
+          <li><span class="no">2</span><span class="what"><span class="top"><span class="name">Имена и реквизиты заменены метками</span><span class="who-chip">Код Веры</span></span><span class="r-sub">Меток нет: в запросе нет имен и реквизитов</span><span class="meta"><span>14:05:02.109</span><span class="mono">e9715900 → 5009a1e6</span></span></span></li>
+          <li><span class="no">3</span><span class="what"><span class="top"><span class="name">Модель разобрала запрос</span><span class="who-chip">Модель</span></span><span class="r-sub">draft_batch, период «на этой неделе», 618 мс</span><span class="meta"><span>14:05:02.731</span><span class="mono">5009a1e6 → ea0c5d72</span></span></span></li>
+          <li><span class="no">4</span><span class="what"><span class="top"><span class="name">Команда проверена по схеме</span><span class="who-chip">Код Веры</span></span><span class="r-sub">в порядке</span><span class="meta"><span>14:05:02.735</span><span class="mono">ea0c5d72 → b5b5fc70</span></span></span></li>
+          <li><span class="no">5</span><span class="what"><span class="top"><span class="name">Числа сверены с текстом запроса</span><span class="who-chip">Код Веры</span></span><span class="r-sub">в плане нет чисел, которых нет в запросе</span><span class="meta"><span>14:05:02.737</span><span class="mono">b5b5fc70 → ca50649d</span></span></span></li>
+          <li><span class="no">6</span><span class="what"><span class="top"><span class="name">Второй разбор другим промптом</span><span class="who-chip">Модель</span></span><span class="r-sub">draft_batch, 562 мс</span><span class="meta"><span>14:05:03.302</span><span class="mono">ca50649d → 9fea4e71</span></span></span></li>
+          <li><span class="no">7</span><span class="what"><span class="top"><span class="name">Два разбора сравнены</span><span class="who-chip">Код Веры</span></span><span class="r-sub">совпали</span><span class="meta"><span>14:05:03.304</span><span class="mono">9fea4e71 → 2d12faf5</span></span></span></li>
+          <li><span class="no">8</span><span class="what"><span class="top"><span class="name">Счета к оплате получены из банка</span><span class="who-chip">Банк</span></span><span class="r-sub">inv_17, inv_21, inv_23</span><span class="meta"><span>14:05:03.341</span><span class="mono">2d12faf5 → f11441e8</span></span></span></li>
+          <li><span class="no">9</span><span class="what"><span class="top"><span class="name">Остаток получен из банка</span><span class="who-chip">Банк</span></span><span class="r-sub">395000 коп.</span><span class="meta"><span>14:05:03.366</span><span class="mono">f11441e8 → a32128f6</span></span></span></li>
+          <li><span class="no">10</span><span class="what"><span class="top"><span class="name">Налоговый календарь получен из банка</span><span class="who-chip">Банк</span></span><span class="r-sub">tax_11, 199000 коп., 25.11</span><span class="meta"><span>14:05:03.390</span><span class="mono">a32128f6 → 587131f0</span></span></span></li>
+          <li><span class="no">11</span><span class="what"><span class="top"><span class="name">Подобраны счета к оплате</span><span class="who-chip">Код Веры</span></span><span class="r-sub">сейчас inv_17, inv_21, перенос inv_23</span><span class="meta"><span>14:05:03.396</span><span class="mono">587131f0 → ca6738f7</span></span></span></li>
+          <li><span class="no">12</span><span class="what"><span class="top"><span class="name">Подготовлен черновик</span><span class="who-chip">Банк</span></span><span class="r-sub">d_17, d_21</span><span class="meta"><span>14:05:03.428</span><span class="mono">ca6738f7 → 7aa78090</span></span></span></li>
+          <li><span class="no">13</span><span class="what"><span class="top"><span class="name">Проверка счета получателя</span><span class="who-chip">Код Веры</span></span><span class="r-sub">в порядке</span><span class="meta"><span>14:05:03.431</span><span class="mono">7aa78090 → aa2a729b</span></span></span></li>
+          <li><span class="no">14</span><span class="what"><span class="top"><span class="name">Проверка длины назначения</span><span class="who-chip">Код Веры</span></span><span class="r-sub">в порядке</span><span class="meta"><span>14:05:03.432</span><span class="mono">aa2a729b → c8a3db88</span></span></span></li>
+          <li><span class="no">15</span><span class="what"><span class="top"><span class="name">Проверка на повтор</span><span class="who-chip">Код Веры</span></span><span class="r-sub">в порядке</span><span class="meta"><span>14:05:03.434</span><span class="mono">c8a3db88 → 895fc638</span></span></span></li>
+          <li><span class="no">16</span><span class="what"><span class="top"><span class="name">Проверка денег на налоги</span><span class="who-chip">Код Веры</span></span><span class="r-sub">все три: предупреждение, два: в порядке</span><span class="meta"><span>14:05:03.437</span><span class="mono">895fc638 → 16b63587</span></span></span></li>
+          <li><span class="no">17</span><span class="what"><span class="top"><span class="name">Ответ собран по шаблону</span><span class="who-chip">Код Веры</span></span><span class="r-sub">draft_batch.proposePlan</span><span class="meta"><span>14:05:03.441</span><span class="mono">16b63587 → 695c3192</span></span></span></li>
+          <li><span class="no">18</span><span class="what"><span class="top"><span class="name">Ответ проверен: числа только из банка</span><span class="who-chip">Код Веры</span></span><span class="r-sub">в порядке, чисел вне меток 0</span><span class="meta"><span>14:05:03.443</span><span class="mono">695c3192 → 1ea732be</span></span></span></li>
+          <li><span class="no">19</span><span class="what"><span class="top"><span class="name">Ответ показан</span><span class="who-chip">Интерфейс</span></span><span class="r-sub">предупреждение, «Как я поняла»</span><span class="meta"><span>14:05:03.460</span><span class="mono">1ea732be → d172bb01</span></span></span></li>
+          <li><span class="no">S1</span><span class="what"><span class="top"><span class="name">Запрошена подпись</span><span class="who-chip">Интерфейс</span></span><span class="r-sub">d_17, d_21 и хеш каждого</span><span class="meta"><span>14:06:10.212</span><span class="mono">d172bb01 → 9c670d41</span></span></span></li>
+          <li><span class="no">S2</span><span class="what"><span class="top"><span class="name">Код отправлен в СМС</span><span class="who-chip">Банк</span></span><span class="r-sub">канал СМС, номера телефона в журнале нет</span><span class="meta"><span>14:06:10.380</span><span class="mono">9c670d41 → 4966f3a0</span></span></span></li>
+          <li><span class="no">S3</span><span class="what"><span class="top"><span class="name">Код введен</span><span class="who-chip">Вы</span></span><span class="r-sub">только факт ввода, самого кода в журнале нет</span><span class="meta"><span>14:06:24.905</span><span class="mono">4966f3a0 → d87ba4ac</span></span></span></li>
+          <li><span class="no">S4</span><span class="what"><span class="top"><span class="name">Подпись проверена банком</span><span class="who-chip">Банк</span></span><span class="r-sub">хеши совпали</span><span class="meta"><span>14:06:25.034</span><span class="mono">d87ba4ac → 1223ab60</span></span></span></li>
+          <li><span class="no">S5</span><span class="what"><span class="top"><span class="name">Статус платежа изменился</span><span class="who-chip">Банк</span></span><span class="r-sub">черновик, подписан, отправлен в банк</span><span class="meta"><span>14:06:25.051</span><span class="mono">1223ab60 → 9f343d10</span></span></span></li>
+        </ol>
+      </section>
+      <p class="r-sub">В журнале нет имен, УНП, счетов, телефонов и кодов подтверждения: только идентификаторы и суммы в копейках</p>
+    </div>
+  </main>
+  
+  <div class="home-ind" aria-hidden="true"><i></i></div>
+</div>
+</body>
+</html>
