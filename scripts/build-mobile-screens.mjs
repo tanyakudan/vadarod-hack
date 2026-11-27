@@ -365,7 +365,7 @@ function understood({ signed = false, calc = false } = {}) {
               <span class="calc-row"><span>Счет № 21</span><span>−${byn('600,00')}</span></span>
               <span class="calc-row total"><span>Останется</span><span>${byn('2 110,00')}</span></span>
               <span class="calc-row"><span>Налог до 25.11</span><span>${byn('1 990,00')}</span></span>
-              <span class="calc-note">Остаток взят из банка, расчет сделал код</span>
+              <span class="calc-note">Остаток взят из банка, расчет сделал алгоритм</span>
             </div>`
     : '';
   const tail = signed
@@ -731,7 +731,7 @@ screens.push(
           <span class="calc-row"><span>Не хватило бы на налог</span><span>${byn('200,00')}</span></span>
           <span class="calc-row total"><span>По плану: № 17 и № 21</span><span>−${byn('1 840,00')}</span></span>
           <span class="calc-row"><span>Останется</span><span>${byn('2 110,00')}</span></span>
-          <span class="calc-note">Считал код, модель чисел не подставляла</span>
+          <span class="calc-note">Считал алгоритм, модель чисел не подставляла</span>
         </div>
       </section>
       <section class="card" aria-labelledby="tr-rules">
