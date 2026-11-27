@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Налоги и взносы</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/components.css">
+<link rel="stylesheet" href="assets/screens.css">
+<script src="assets/screens.js"></script>
+</head>
+<body class="mobile">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.2 12 4l8 6.2V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9.5 12.5h5M9.5 16.5h5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 12.5h8M8 16h5"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.6-3.6 3.4-5.5 7-5.5s6.4 1.9 7 5.5z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.5 7 7.5 6 7.5-6"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" style="fill:currentColor;stroke:none"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-check2" viewBox="0 0 24 24"><path d="m2.5 12.5 4.5 4.5 9-9.5M12.5 16.5l.5.5 9-9.5"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" style="fill:currentColor;stroke:none"/><path d="m8 12.3 2.8 2.8 5.4-5.6" style="stroke:var(--color-surface)"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.1"/></symbol>
+  <symbol id="i-bang" viewBox="0 0 24 24"><path d="M12 6v8M12 18v.1"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/></symbol>
+  <symbol id="i-draft" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 6.5 4.5 11 9 15.5M5 11h9.5a5 5 0 0 1 0 10H12"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M14.5 4.5v15"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2"/><circle cx="18" cy="18.5" r="2"/><path d="M8 5.5h6.5a3.5 3.5 0 0 1 0 7h-5a3.5 3.5 0 0 0 0 7H16"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 3.5l3 3-3 3M4 11V9.5a3 3 0 0 1 3-3h13M7 20.5l-3-3 3-3M20 13v1.5a3 3 0 0 1-3 3H4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.25" style="fill:currentColor"/><circle cx="12" cy="12" r="1.25" style="fill:currentColor"/><circle cx="18" cy="12" r="1.25" style="fill:currentColor"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></symbol>
+</svg>
+<div class="device pushed">
+  <div class="sb" aria-hidden="true"><span class="sb-time">14:05</span><span class="sb-icons"><svg class="sb-signal" width="17" height="11" viewBox="0 0 17 11" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx="0.9"/><rect x="4.67" y="5" width="3" height="6" rx="0.9"/><rect x="9.33" y="2.5" width="3" height="8.5" rx="0.9"/><rect x="14" y="0" width="3" height="11" rx="0.9"/></svg><svg class="sb-wifi" width="16" height="11" viewBox="0 0 16 11.5" aria-hidden="true"><path d="M8 2.3c2.3 0 4.5.9 6.1 2.4.1.1.3.1.5 0l1.2-1.2c.1-.1.1-.3 0-.5A10.7 10.7 0 0 0 8 0C5.1 0 2.3 1.1.3 3c-.1.1-.1.3 0 .5l1.2 1.2c.1.1.3.1.5 0A8.8 8.8 0 0 1 8 2.3Zm0 3.9c1.3 0 2.5.5 3.4 1.3.1.1.3.1.5 0l1.2-1.2c.1-.1.1-.3 0-.5a7.1 7.1 0 0 0-10 0c-.1.1-.1.3 0 .5l1.2 1.2c.1.1.3.1.5 0 .8-.8 2-1.3 3.2-1.3Zm2.4 2.6c.1-.1.1-.3 0-.5a3.5 3.5 0 0 0-4.8 0c-.1.1-.1.3 0 .5l2.1 2.1c.1.1.3.1.5 0l2.2-2.1Z"/></svg><svg class="sb-battery" width="27" height="13" viewBox="0 0 27.3 13" aria-hidden="true"><rect x="0.5" y="0.5" width="24" height="12" rx="3.8" fill="none" stroke="currentColor" stroke-opacity="0.35"/><rect x="2" y="2" width="21" height="9" rx="2.5"/><path d="M25.8 4.4v4.2c.8-.3 1.4-1.2 1.4-2.1s-.6-1.8-1.4-2.1Z" fill-opacity="0.4"/></svg></span></div>
+  <div class="device-in">
+  <header class="nav">
+    <a class="btn btn-text back" href="01-home.html"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg><span>Главная</span></a>
+    <h1 class="title"><span>Налоги и взносы</span></h1>
+    <span class="end"></span>
+  </header>
+  <main class="scroll">
+    <div class="page-body doc-body">
+      <section class="card account" aria-labelledby="keep">
+        <h2 class="account-label" id="keep">Оставить до конца месяца</h2>
+        <p class="balance">1&nbsp;990,00<span class="cur">&nbsp;BYN</span></p>
+        <p class="r-sub">Остаток <span class="tnum">3&nbsp;950,00&nbsp;BYN</span> на 24.11, 14:05. Эти деньги Вера не трогает, когда подбирает платежи</p>
+      </section>
+      <section class="card flush" aria-labelledby="tx">
+        <div class="block-head"><h2 class="card-title" id="tx">Ноябрь</h2></div>
+        <ul class="rows">
+          <li><a class="row-in" href="#"><span class="r-main"><span class="r-title">Налог</span><span class="r-sub">Срок 25.11.2026, завтра</span></span><span class="r-end"><span class="r-end-text"><span class="sum">1&nbsp;990,00&nbsp;BYN</span><span class="r-sub">Обязательный</span></span><svg class="ico s chev" aria-hidden="true"><use href="#i-right"/></svg></span></a></li>
+        </ul>
+        <p class="src">Источник: Календарь бухгалтера на 2026&nbsp;год</p>
+      </section>
+      <section class="card" aria-labelledby="tx2">
+        <h2 class="card-title" id="tx2">Декабрь</h2>
+        <p class="r-sub">Обязательных платежей в календаре пока нет. Когда появятся, Вера учтет их в «Свободно до конца месяца».</p>
+      </section>
+    </div>
+  </main>
+  <div class="bar stack"><button class="btn btn-primary" type="button">Подготовить платеж</button><a class="btn btn-text" href="02-greeting.html">Спросить Веру</a></div>
+  <div class="home-ind" aria-hidden="true"><i></i></div>
+  </div>
+  
+</div>
+</body>
+</html>

@@ -48,19 +48,20 @@
   <div class="device-in">
   <header class="nav">
     <a class="btn btn-text back" href="01-home.html"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg><span>Главная</span></a>
-    <h1 class="title"><span class="mark" aria-hidden="true">В</span><span>Вера</span></h1>
+    <h1 class="title"><span class="mark" aria-hidden="true">В</span><span class="title-text"><span>Вера</span><small>ИИ-помощница</small></span></h1>
     <span class="end"><a class="btn btn-text btn-icon" href="14-trace.html" aria-label="Как получен ответ"><svg class="ico" aria-hidden="true"><use href="#i-route"/></svg></a></span>
   </header>
+  
   <div class="scroll" data-scroll-to="check-left">
     <div class="thread" role="log" aria-label="Разговор с Верой">
       <div class="msg me"><p class="bubble me last">Оплати счета на этой неделе, но чтобы хватило на налог<span class="time">14:05</span></p></div>
-      <div class="work-line" aria-label="Ход работы"><span><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg>Готово за 4 шага, <span class="tnum">1,2</span> с</span><a class="link" href="14-trace.html"><svg class="ico s" aria-hidden="true"><use href="#i-route"/></svg>Как получен ответ</a></div>
-      <p class="choice">Вы выбрали оплатить по плану: 2 счета сегодня, счет №&nbsp;23 28.11</p>
+      <div class="work-line" aria-label="Ход работы"><span><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg>Готово за 4&nbsp;шага, <span class="tnum">1,2</span> с</span><a class="link" href="14-trace.html"><svg class="ico s" aria-hidden="true"><use href="#i-route"/></svg>Как получен ответ</a></div>
+      <p class="choice">Вы выбрали оплатить по плану: 2&nbsp;счета сегодня, счет №&nbsp;23 28.11</p>
       <article class="card" id="und-card" aria-labelledby="und">
         <h2 class="card-title" id="und">Как я поняла</h2>
         <ol class="plan">
-          <li><span>Оплатить сегодня счета №&nbsp;17 и №&nbsp;21, всего <button class="amt" type="button" aria-expanded="false">1&nbsp;840,00&nbsp;BYN</button></span></li>
-          <li><span>Счет №&nbsp;23 оплатить 28.11, когда придет оплата. Отправитель: ООО «Альфа-Сервис»</span></li>
+          <li><span>Оплатить сегодня счета №&nbsp;17&nbsp;и №&nbsp;21, всего <button class="amt" type="button" aria-expanded="false">1&nbsp;840,00&nbsp;BYN</button></span></li>
+          <li><span>Счет №&nbsp;23&nbsp;оплатить 28.11, когда придет оплата. Отправитель: ООО «Альфа-Сервис»</span></li>
           <li><span>Оставить на налог <button class="amt" type="button" aria-expanded="false">1&nbsp;990,00&nbsp;BYN</button> до 25.11</span></li>
         </ol>
         <dl class="facts">
@@ -72,8 +73,10 @@
           <div class="group-title">Проверено перед подписью</div>
           <ul class="checks">
             <li><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg><span>Счета получателей в формате IBAN, контрольные цифры сходятся<small>Источник: Структура IBAN в Беларуси</small></span></li>
-            <li><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg><span>Назначение платежа не длиннее 3 строк по 35 знаков<small>Источник: СПР 2.02-2-2018, поле 70</small></span></li>
-            <li id="check-left"><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg><span>После платежей останется <button class="amt" type="button" aria-expanded="true" aria-controls="calc-left">2&nbsp;110,00&nbsp;BYN</button>, налог 1&nbsp;990,00&nbsp;BYN покрыт<small>Источник: Календарь бухгалтера на 2026 год</small><div class="calc inline" id="calc-left" role="group" aria-label="Как посчитано">
+            <li><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg><span>Назначение платежа не длиннее 3&nbsp;строк по 35&nbsp;знаков<small>Источник: СПР 2.02-2-2018, поле 70</small></span></li>
+            <li id="check-left"><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg><span>Налог 1&nbsp;990,00&nbsp;BYN покрыт: после платежей останется <button class="amt" type="button" aria-expanded="true" aria-controls="calc-left">2&nbsp;110,00&nbsp;BYN</button><small>Источник: Календарь бухгалтера на 2026&nbsp;год</small></span></li>
+          </ul>
+          <div class="calc inline" id="calc-left" role="group" aria-label="Как посчитано">
               <span class="calc-title">Как посчитано</span>
               <span class="calc-row"><span>Остаток на 24.11,&nbsp;14:05</span><span>3&nbsp;950,00&nbsp;BYN</span></span>
               <span class="calc-row"><span>Счет №&nbsp;17</span><span>−1&nbsp;240,00&nbsp;BYN</span></span>
@@ -81,8 +84,7 @@
               <span class="calc-row total"><span>Останется</span><span>2&nbsp;110,00&nbsp;BYN</span></span>
               <span class="calc-row"><span>Налог до 25.11</span><span>1&nbsp;990,00&nbsp;BYN</span></span>
               <span class="calc-note">Остаток взят из банка, расчет сделал код</span>
-            </div></span></li>
-          </ul>
+            </div>
         </div>
         <div class="row-actions"><button class="btn btn-secondary" type="button">Изменить</button><a class="link" href="14-trace.html"><svg class="ico s" aria-hidden="true"><use href="#i-route"/></svg>Как получен ответ</a></div>
       </article>
@@ -90,9 +92,9 @@
     </div>
   </div>
   <div class="dock">
-      <button class="btn btn-sign" type="button" aria-describedby="und"><span class="sign-word">Подписать 2 платежа</span><span class="sign-sum"><span class="val">1&nbsp;840,00&nbsp;BYN</span></span></button>
+      <button class="btn btn-sign" type="button" aria-describedby="und"><span class="sign-word">Подписать 2&nbsp;платежа</span><span class="sign-sum"><span class="val">1&nbsp;840,00&nbsp;BYN</span></span></button>
       <div class="composer"><label class="sr" for="cmp">Сообщение Вере</label><textarea id="cmp" rows="1" placeholder="Напишите Вере"></textarea><button class="btn btn-primary send" type="button" aria-label="Отправить" disabled><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg></button></div>
-      <p class="composer-note">Вера – ИИ-помощница и может ошибаться. Деньги уходят только после вашей подписи</p>
+      
     </div>
   <div class="home-ind" aria-hidden="true"><i></i></div>
   </div>
