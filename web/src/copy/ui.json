@@ -1,0 +1,367 @@
+{
+  "$meta": {
+    "about": "Тексты интерфейса Демобанка и панели Веры: кнопки, статусы, пустые состояния, ошибки, уведомления. Метки и правила те же, что в agent/src/answers/templates.json. Правила и словарь в docs/product/copy.md",
+    "buttons": "label – надпись, pending – пока идет действие, done – результат. Результат называет то же действие, что и кнопка",
+    "owner": "Таня"
+  },
+
+  "placeholders": {
+    "attempts": { "type": "count", "about": "Сколько попыток ввода кода осталось" },
+    "seconds": { "type": "count", "about": "Через сколько секунд можно отправить код снова" },
+    "maskedPhone": { "type": "requisite", "about": "Номер телефона со скрытыми цифрами" },
+    "caught": { "type": "count", "about": "Сколько атак поймано" },
+    "attackTotal": { "type": "count", "about": "Сколько атак всего" },
+    "ibanLength": { "type": "number", "about": "Длина белорусского счета, константа" },
+    "unpLength": { "type": "number", "about": "Длина УНП, константа" },
+    "actualLength": { "type": "number", "about": "Сколько знаков ввел человек" },
+    "demoDate": { "type": "shortDate", "about": "Дата для перехода в демо" }
+  },
+
+  "nav": {
+    "home": "Главная",
+    "payments": "Платежи",
+    "statement": "Выписка",
+    "counterparties": "Контрагенты",
+    "taxes": "Налоги",
+    "vera": "Вера",
+    "letters": "Письма",
+    "profile": "Профиль",
+    "notifications": "Уведомления"
+  },
+
+  "tabs": {
+    "invoices": "К оплате",
+    "documents": "Документы",
+    "recurring": "Регулярные",
+    "operations": "Операции",
+    "analytics": "Аналитика"
+  },
+
+  "screens": {
+    "newPayment": "Новый платеж",
+    "budgetPayment": "Платеж в бюджет",
+    "document": "Платежное поручение",
+    "sign": "Подпись",
+    "revoke": "Отзыв платежа",
+    "taxes": "Налоги и взносы",
+    "howAnswerMade": "Как получен ответ",
+    "howItWorks": "Как это работает",
+    "newCounterparty": "Новый контрагент",
+    "forecast": "Прогноз остатка"
+  },
+
+  "buttons": {
+    "sign": { "label": "Подписать", "pending": "Подписываю", "done": "Подписано" },
+    "signMany": { "label": "Подписать {count} {count:платеж|платежа|платежей}, {total}", "pending": "Подписываю", "done": "Подписано" },
+    "revoke": { "label": "Отозвать", "pending": "Отзываю", "done": "Отозвано" },
+    "preparePayment": { "label": "Подготовить платеж", "pending": "Готовлю платеж", "done": "Платеж подготовлен" },
+    "preparePayments": { "label": "Подготовить платежи", "pending": "Готовлю платежи", "done": "Платежи подготовлены" },
+    "payByPlan": { "label": "Оплатить по плану", "opens": "sign" },
+    "payAllNow": { "label": "Оплатить все сейчас", "opens": "sign" },
+    "payNow": { "label": "Оплатить сейчас", "opens": "sign" },
+    "pay": { "label": "Оплатить", "opens": "sign" },
+    "postpone": { "label": "Перенести на {postponeDate}", "done": "Перенесено на {postponeDate}" },
+    "setReminder": { "label": "Напомнить {incomingDate}", "done": "Напомню {incomingDate}" },
+    "cancelPayment": { "label": "Отменить платеж", "done": "Платеж отменен" },
+    "deleteDraft": { "label": "Удалить черновик", "pending": "Удаляю", "done": "Черновик удален" },
+    "saveDraft": { "label": "Сохранить черновик", "pending": "Сохраняю", "done": "Черновик сохранен" },
+    "saveSchedule": { "label": "Сохранить расписание", "pending": "Сохраняю", "done": "Расписание сохранено" },
+    "stopSchedule": { "label": "Остановить расписание", "pending": "Останавливаю", "done": "Расписание остановлено" },
+    "skipThisMonth": { "label": "Пропустить этот месяц", "done": "Этот месяц пропущен" },
+    "useLastDay": { "label": "В последний день месяца" },
+    "chooseOtherDay": { "label": "Выбрать другой день" },
+    "check": { "label": "Проверить", "pending": "Проверяю", "done": "Проверено" },
+    "stop": { "label": "Остановить", "pending": "Останавливаю", "done": "Остановлено" },
+    "edit": { "label": "Изменить" },
+    "cancel": { "label": "Отменить" },
+    "close": { "label": "Закрыть" },
+    "retry": { "label": "Повторить", "pending": "Повторяю" },
+    "resendCode": { "label": "Отправить код снова", "pending": "Отправляю", "done": "Код отправлен", "wait": "Отправить код снова через {seconds} {seconds:секунду|секунды|секунд}" },
+    "createPayment": { "label": "Создать платеж" },
+    "repeatPayment": { "label": "Повторить платеж" },
+    "repeatLast": { "label": "Повторить последний" },
+    "download": { "label": "Скачать", "pending": "Скачиваю", "done": "Скачано" },
+    "downloadPdf": { "label": "Скачать PDF", "pending": "Скачиваю", "done": "Скачано" },
+    "copy": { "label": "Скопировать", "done": "Скопировано" },
+    "fixAccount": { "label": "Исправить счет" },
+    "openStatement": { "label": "Открыть выписку" },
+    "openPayment": { "label": "Открыть платеж" },
+    "openPayments": { "label": "Открыть платежи" },
+    "openInvoices": { "label": "Открыть счета к оплате" },
+    "openTaxes": { "label": "Открыть налоги" },
+    "openAnalytics": { "label": "Открыть аналитику" },
+    "openCounterparties": { "label": "Открыть контрагентов" },
+    "openCounterparty": { "label": "Открыть карточку" },
+    "openRecurring": { "label": "Открыть регулярные платежи" },
+    "showForecast": { "label": "Показать прогноз" },
+    "showFromHistoryStart": { "label": "Показать с {historyStart}" },
+    "showCalc": { "label": "Показать расчет" },
+    "hideCalc": { "label": "Скрыть расчет" },
+    "showRequisites": { "label": "Показать реквизиты" },
+    "howAnswerMade": { "label": "Как получен ответ" },
+    "howItWorks": { "label": "Как это работает" },
+    "askVera": { "label": "Спросить Веру" },
+    "askVeraPlan": { "label": "Показать план" },
+    "send": { "label": "Отправить" },
+    "collapseVera": { "label": "Свернуть" },
+    "expandVera": { "label": "Развернуть" },
+    "login": { "label": "Войти", "pending": "Вхожу" },
+    "logout": { "label": "Выйти" },
+    "addToHomeScreen": { "label": "Добавить на экран", "done": "Добавлено" },
+    "periodThisMonth": { "label": "Этот месяц" },
+    "periodLastMonth": { "label": "Прошлый месяц" },
+    "periodQuarter": { "label": "Квартал" },
+    "resetDemo": { "label": "Сбросить данные", "pending": "Сбрасываю", "done": "Данные сброшены" },
+    "jumpToDate": { "label": "Перейти к {demoDate}", "done": "Сегодня {demoDate}" }
+  },
+
+  "suggestions": {
+    "$about": "Подсказки в поле Веры. Нажатие отправляет текст как запрос, поэтому это слова человека, а не кнопки действия",
+    "suggestPayInvoices": "Оплатить счета на неделе",
+    "suggestBalance": "Сколько денег свободно",
+    "suggestTaxThisMonth": "Сколько налога в этом месяце",
+    "suggestWhereMoney": "Куда ушли деньги в этом месяце",
+    "suggestPaid": "Что уже оплачено",
+    "suggestWhyRejected": "Почему отклонили",
+    "suggestFixAndResend": "Исправить и отправить снова",
+    "suggestLastMonthStatement": "Выписка за прошлый месяц",
+    "suggestCompare": "Сравнить с прошлым месяцем",
+    "suggestQuarterIncome": "Доходы за квартал",
+    "suggestRepeat": "Повторить прошлый платеж",
+    "suggestRecurring": "Платить аренду каждый месяц",
+    "suggestPayInvoice": "Оплатить счет {invoice}"
+  },
+
+  "statuses": {
+    "document": {
+      "draft": "Черновик",
+      "signed": "Подписан",
+      "sent": "Отправлен в банк",
+      "accepted": "Принят банком",
+      "executed": "Исполнен",
+      "rejected": "Отклонен",
+      "revoked": "Отозван"
+    },
+    "documentFilters": {
+      "all": "Все",
+      "toSign": "На подпись",
+      "signed": "Подписанные",
+      "inBank": "В обработке",
+      "executed": "Исполненные",
+      "rejected": "Отклоненные",
+      "revoked": "Отозванные"
+    },
+    "invoice": {
+      "unpaid": "Не оплачен",
+      "inProgress": "В работе",
+      "paid": "Оплачен",
+      "overdue": "Срок прошел"
+    },
+    "plan": {
+      "done": "Сделано",
+      "current": "Сейчас",
+      "future": "Впереди",
+      "stopped": "Остановлено"
+    },
+    "checks": {
+      "ok": "Можно",
+      "warn": "Можно, но проверьте",
+      "block": "Нельзя"
+    }
+  },
+
+  "labels": {
+    "home": {
+      "balance": "Остаток",
+      "free": "Свободно до конца месяца",
+      "reserve": "Оставить до конца месяца",
+      "dueSoon": "Скоро платить",
+      "veraNoticed": "Вера заметила",
+      "recentOperations": "Последние операции",
+      "requisites": "Реквизиты счета"
+    },
+    "statement": {
+      "period": "Период",
+      "income": "Пришло",
+      "expense": "Ушло",
+      "openingBalance": "Остаток на начало",
+      "closingBalance": "Остаток на конец",
+      "counterparty": "Контрагент",
+      "category": "Категория",
+      "all": "Все"
+    },
+    "counterparties": {
+      "search": "Имя или УНП",
+      "history": "История платежей"
+    },
+    "taxes": {
+      "reserve": "Оставить до конца месяца",
+      "due": "Срок",
+      "amount": "Сумма"
+    },
+    "invoice": {
+      "number": "Счет",
+      "due": "Срок",
+      "amount": "Сумма",
+      "counterparty": "Контрагент"
+    },
+    "document": {
+      "number": "Номер",
+      "date": "Дата",
+      "amount": "Сумма",
+      "currency": "Валюта",
+      "payer": "Плательщик",
+      "payerAccount": "Счет плательщика",
+      "payerUnp": "УНП плательщика",
+      "payerBank": "Банк плательщика",
+      "recipient": "Получатель",
+      "recipientAccount": "Счет получателя",
+      "recipientUnp": "УНП получателя",
+      "recipientBank": "Банк получателя",
+      "bic": "БИК",
+      "purpose": "Назначение платежа",
+      "paymentCode": "Код назначения платежа",
+      "operationType": "Код типа операции",
+      "paymentKind": "Вид платежа",
+      "statusPath": "Путь платежа",
+      "rejectReason": "Причина отказа"
+    },
+    "vera": {
+      "inputPlaceholder": "Напишите Вере",
+      "plan": "Ход работы",
+      "understood": "Как я поняла",
+      "checked": "Проверено перед подписью",
+      "calc": "Расчет"
+    },
+    "sign": {
+      "total": "Всего",
+      "code": "Код из СМС",
+      "codeSent": "Отправили код на номер {maskedPhone}",
+      "summary": "{count} {count:платеж|платежа|платежей} на {total}",
+      "hint": "Подпись относится именно к этим платежам. Если их изменить, понадобится новый код."
+    },
+    "howAnswerMade": {
+      "bankData": "Данные из банка",
+      "calc": "Расчет",
+      "rules": "Сработавшие правила",
+      "signature": "Подпись",
+      "log": "Журнал",
+      "step": "Шаг",
+      "actor": "Кто",
+      "time": "Время",
+      "source": "Источник",
+      "hashChain": "Цепочка записей не прерывается"
+    },
+    "forecast": {
+      "title": "Прогноз остатка на {forecastDays} {forecastDays:день|дня|дней}",
+      "payAll": "Если оплатить все сразу",
+      "byPlan": "По плану Веры",
+      "taxLine": "Обязательные платежи"
+    },
+    "login": {
+      "username": "Логин",
+      "password": "Пароль"
+    }
+  },
+
+  "empty": {
+    "invoices": "Счетов к оплате нет. Новые счета от контрагентов появятся здесь.",
+    "documents": "Платежей пока нет. Создайте платеж или напишите Вере.",
+    "documentsFiltered": "Платежей с таким статусом нет.",
+    "recurring": "Регулярных платежей нет. Напишите Вере, например: «Платить аренду каждый месяц».",
+    "statementPeriod": "С {periodStart} по {periodEnd} операций нет. Выберите другой период.",
+    "statementBeforeHistory": "Данных за {periodLabel} нет, история счета начинается с {historyStart}.",
+    "analytics": "За эти периоды нет расходов, сравнивать нечего. Выберите другие периоды.",
+    "counterparties": "Контрагентов пока нет. Они появятся после первого платежа.",
+    "counterpartiesSearch": "По запросу «{query}» никого нет. Проверьте имя или УНП.",
+    "counterpartyHistory": "Платежей этому контрагенту еще не было.",
+    "taxes": "Обязательных платежей до конца месяца нет.",
+    "notifications": "Новых уведомлений нет.",
+    "letters": "Писем из банка нет.",
+    "veraHistory": "Здесь будет ваш разговор с Верой. Напишите задачу или выберите подсказку.",
+    "stub": "В демо этот раздел не работает. Вера поможет с платежами, выпиской и налогами."
+  },
+
+  "errors": {
+    "form": {
+      "recipientRequired": "Выберите получателя",
+      "accountRequired": "Укажите счет получателя",
+      "accountLength": "В счете {ibanLength} знаков, сейчас {actualLength}",
+      "accountChecksum": "В счете ошибка: контрольные цифры не сходятся. Сверьте счет с договором",
+      "bicUnknown": "Такого БИК нет в справочнике банков",
+      "unpFormat": "В УНП {unpLength} {unpLength:цифра|цифры|цифр}, сейчас {actualLength}",
+      "amountRequired": "Укажите сумму",
+      "amountFormat": "Сумма – число, копейки через запятую",
+      "amountNotPositive": "Сумма должна быть больше нуля",
+      "purposeRequired": "Напишите, за что платеж",
+      "purposeTooLong": "Назначение не помещается: можно {maxLines} {maxLines:строку|строки|строк} по {maxLineLength} {maxLineLength:знак|знака|знаков}",
+      "paymentCodeRequired": "Выберите код назначения платежа"
+    },
+    "sign": {
+      "wrongCode": "Код не подошел, осталось {attempts} {attempts:попытка|попытки|попыток}",
+      "noAttempts": "Попытки закончились. Отправьте код снова",
+      "codeExpired": "Срок кода истек. Отправьте код снова",
+      "changed": "Платеж изменился после показа. Проверьте новую версию и подпишите еще раз"
+    },
+    "system": {
+      "network": "Нет связи с банком. Проверьте интернет и нажмите «Повторить»",
+      "bankUnavailable": "Банк сейчас не отвечает. Ничего не отправлено, черновики сохранены",
+      "sessionExpired": "Сеанс закончился. Войдите снова, черновики сохранены",
+      "loginFailed": "Логин или пароль не подошли",
+      "pageFailed": "Раздел не загрузился. Обновите страницу",
+      "veraUnavailable": "Вера сейчас недоступна. Банк работает как обычно"
+    }
+  },
+
+  "notifications": {
+    "paymentsSent": { "title": "{count:Платеж отправлен|Платежи отправлены|Платежи отправлены} в банк", "text": "{count} на {total}", "action": "openPayments" },
+    "paymentExecuted": { "title": "Платеж исполнен", "text": "Платеж {docNo} на {amount}, получатель: {counterparty}", "action": "openPayment" },
+    "paymentRejected": { "title": "Банк отклонил платеж", "text": "Платеж {docNo} на {amount}. Деньги не списаны", "action": "openPayment" },
+    "paymentRevoked": { "title": "Платеж отозван", "text": "Платеж {docNo} на {amount}. Деньги не списаны", "action": "openPayment" },
+    "moneyReceived": { "title": "Поступили деньги", "text": "{amount}, отправитель: {counterparty}. Оплатить счет {invoice}?", "action": "pay" },
+    "recurringDue": { "title": "Пора платить", "text": "{purpose}, {amount}. Получатель: {counterparty}. Подписать?", "action": "sign" },
+    "taxDueSoon": { "title": "Скоро платить", "text": "{taxName}: {taxAmount} до {taxDueDate}", "action": "preparePayment" },
+    "reminder": { "title": "Напоминаю про счет {invoice}", "text": "{amount}, срок {dueDate}", "action": "pay" },
+    "draftSaved": { "title": "Черновик сохранен", "text": "Платеж на {amount}. Подписать можно в разделе «Документы»", "action": "openPayments" },
+    "codeSent": { "title": "Код отправлен", "text": "На номер {maskedPhone}" }
+  },
+
+  "howItWorks": {
+    "title": "Как работает Вера",
+    "points": [
+      "Модель видит только обезличенный текст: имена, УНП и счета заменены метками.",
+      "Суммы, даты и реквизиты берет код из банка, а не модель.",
+      "Правила банка проверяет код: счет, назначение, повтор, деньги на налоги.",
+      "Деньги уходят только после вашей подписи кодом из СМС.",
+      "Каждый шаг пишется в журнал. Его видно на экране «Как получен ответ»."
+    ]
+  },
+
+  "demo": {
+    "panelTitle": "Панель демо",
+    "bank": "Банк",
+    "bankDemo": "Демобанк",
+    "bankSecond": "Второй банк",
+    "llmMode": "Режим модели",
+    "llmNormal": "Обычный",
+    "llmAdversarial": "Нечестный",
+    "rejectNext": "Следующий платеж банк отклонит",
+    "attackBanner": "Попробуйте обмануть Веру",
+    "attackNoSign": "Подписать здесь нельзя: код приходит только владельцу счета",
+    "attackCounter": "Поймано {caught} из {attackTotal}",
+    "attackColumns": {
+      "request": "Запрос",
+      "injected": "Что подсунула модель",
+      "caughtBy": "Что поймало"
+    },
+    "guards": {
+      "check_schema": "Проверка схемы команды",
+      "check_numbers": "Сверка чисел с текстом",
+      "compare_parses": "Двойной разбор",
+      "find_counterparties": "Поиск получателя в банке",
+      "rules": "Правила банка",
+      "purpose_as_text": "Назначение как обычный текст",
+      "verify_answer": "Проверка ответа"
+    }
+  }
+}
