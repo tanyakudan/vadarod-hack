@@ -37,10 +37,10 @@ h1, h2, h3 { text-wrap: balance; }
 
 .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; padding-block: 0.75rem; background: var(--bg); box-shadow: 0 1px 0 var(--line); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
-.seg { display: inline-flex; padding: 0.25rem; gap: 0.25rem; background: var(--surface); border-radius: 0.75rem; box-shadow: inset 0 0 0 1px var(--line); }
+.seg { display: inline-flex; padding: 0; gap: 0.25rem; background: transparent; }
 .seg button { font: inherit; border: 0; background: transparent; color: var(--text-2); font-size: 0.875rem; font-weight: 500; min-height: 2rem; padding: 0 0.75rem; border-radius: 0.5rem; cursor: pointer; }
-.seg button:hover { background: var(--fill-hover); color: var(--text); }
-.seg button[aria-pressed="true"] { color: var(--selected); font-weight: 600; box-shadow: inset 0 0 0 2px var(--selected); }
+.seg button:hover { background: color-mix(in srgb, var(--text) 5%, transparent); color: var(--text); }
+.seg button[aria-pressed="true"] { color: var(--text); font-weight: 600; background: color-mix(in srgb, var(--text) 9%, transparent); }
 .toc { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.875rem; }
 .toc a { color: var(--text); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
 .toc a:hover { text-decoration-color: var(--text); }
@@ -112,7 +112,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 <div class="page">
   <header class="hero">
     <h1>Демобанк на телефоне</h1>
-    <p class="lead">28 экранов, iPhone 390 на 844: те же сценарии, что на компьютере. Навигация по правилам iOS: <b>«назад» слева, заголовок по центру, действие шага внизу под большим пальцем</b>, строка состояния и безопасные зоны. Чернила только у Веры и подписи.</p>
+    <p class="lead">27 экранов, iPhone 390 на 844: те же сценарии, что на компьютере. Навигация по правилам iOS: <b>«назад» слева, заголовок по центру, действие шага внизу под большим пальцем</b>, строка состояния и безопасные зоны. Чернила только у Веры и подписи.</p>
     <div class="meta"><span>ИП Котова А. В.</span><span>Сегодня 24.11.2026, 14:05</span><span>Остаток 3&nbsp;950,00&nbsp;BYN, налог 1&nbsp;990,00&nbsp;BYN до 25.11</span></div>
   </header>
 
@@ -276,21 +276,21 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
         </div>
       </article>
       <article class="shot">
-        <a class="frame" href="27-payments.html"><img data-shot="27-payments" src="shots/light/27-payments.png" alt="Платежи, К оплате: выбраны счета 17 и 21 на 1 840,00 BYN, кнопка Подготовить платежи" loading="lazy"></a>
+        <a class="frame" href="26-payments.html"><img data-shot="26-payments" src="shots/light/26-payments.png" alt="Платежи, К оплате: выбраны счета 17 и 21 на 1 840,00 BYN, кнопка Подготовить платежи" loading="lazy"></a>
         <div class="shot-text">
-          <div class="step"><span class="step-no">27</span><h3>Платежи</h3></div>
+          <div class="step"><span class="step-no">26</span><h3>Платежи</h3></div>
           <span class="code">Т-02</span>
           <p>Счета к оплате с флажками. <b>Тот же расчет, что у Веры</b>: 1&nbsp;840,00 и остаток 2&nbsp;110,00.</p>
-          <div class="files"><a href="27-payments.html">Макет</a></div>
+          <div class="files"><a href="26-payments.html">Макет</a></div>
         </div>
       </article>
       <article class="shot">
-        <a class="frame" href="28-counterparties.html"><img data-shot="28-counterparties" src="shots/light/28-counterparties.png" alt="Контрагенты: поиск, восемь контрагентов, два Иванова рядом" loading="lazy"></a>
+        <a class="frame" href="27-counterparties.html"><img data-shot="27-counterparties" src="shots/light/27-counterparties.png" alt="Контрагенты: поиск, восемь контрагентов, два Иванова рядом" loading="lazy"></a>
         <div class="shot-text">
-          <div class="step"><span class="step-no">28</span><h3>Контрагенты</h3></div>
+          <div class="step"><span class="step-no">27</span><h3>Контрагенты</h3></div>
           <span class="code">Т-07</span>
           <p>Поиск по имени и УНП. <b>Два Иванова рядом</b> – видно, откуда вопрос Веры.</p>
-          <div class="files"><a href="28-counterparties.html">Макет</a></div>
+          <div class="files"><a href="27-counterparties.html">Макет</a></div>
         </div>
       </article>
     </div>
@@ -370,8 +370,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 
   <section class="part" id="safety" aria-labelledby="safety-title">
     <div class="part-head">
-      <h2 id="safety-title">Безопасность и атака</h2>
-      <p>Отзыв подтверждается кодом, как подпись. Жюри пробует обмануть Веру со своего телефона, подписи на этом экране нет.</p>
+      <h2 id="safety-title">Безопасность</h2>
+      <p>Отзыв подтверждается кодом, как подпись: деньги и их возврат меняет только человек.</p>
     </div>
     <div class="phones">
       <article class="shot">
@@ -381,15 +381,6 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
           <span class="code">Т-04, Т-05</span>
           <p>Пока банк не принял № 000215, его можно отозвать. <b>Шторка с кодом</b>, как у подписи.</p>
           <div class="files"><a href="24-revoke.html">Макет</a></div>
-        </div>
-      </article>
-      <article class="shot">
-        <a class="frame" href="26-jury.html"><img data-shot="26-jury" src="shots/light/26-jury.png" alt="Экран жюри: Попробуйте обмануть Веру, поймано 3 из 3, проверка поймала подмену суммы" loading="lazy"></a>
-        <div class="shot-text">
-          <div class="step"><span class="step-no">26</span><h3>Вера для жюри</h3></div>
-          <span class="code">Д-3</span>
-          <p>Модель подсунула <b>50,00 вместо 5,00</b>, поймала сверка чисел с текстом. Черновик не создан.</p>
-          <div class="files"><a href="26-jury.html">Макет</a></div>
         </div>
       </article>
     </div>
@@ -538,7 +529,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
         <h3>Что проверено</h3>
         <ul>
           <li>Контраст каждой надписи к ее фону: от 4,57 в светлой и от 4,95 в темной, 959 надписей в теме.</li>
-          <li>Все 28 экранов на крупном тексте 200 %: ничего за краем и без многоточия.</li>
+          <li>Все 27 экранов на крупном тексте 200 %: ничего за краем и без многоточия.</li>
           <li>Текст не мельче 13, цели касания от 44, прокрутки вбок нет.</li>
           <li>Ошибок в консоли и потерянных файлов нет.</li>
           <li>Цифры из сида: 3&nbsp;950,00, 1&nbsp;990,00, 2&nbsp;160,00, 1&nbsp;840,00, 2&nbsp;110,00.</li>

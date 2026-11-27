@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="shot-width" content="1440">
-<title>Скачать PDF</title>
+<title>Платежное поручение</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -45,7 +45,7 @@
   <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.25" style="fill:currentColor"/><circle cx="12" cy="12" r="1.25" style="fill:currentColor"/><circle cx="18" cy="12" r="1.25" style="fill:currentColor"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></symbol>
 </svg>
-<div inert class="app inert">
+<div class="app">
   <nav class="sidebar" aria-label="Разделы банка">
     <div class="brand"><span class="brand-glyph" aria-hidden="true">Д</span>Демобанк</div>
     <ul class="nav-list">
@@ -68,17 +68,25 @@
     <div class="content">
       <div class="toolbar-row">
         <a class="btn btn-text back" href="../desktop/07-documents.html"><svg class="ico s" aria-hidden="true"><use href="#i-left"/></svg>Документы</a>
-        <div class="doc-tools"><label class="switch"><input type="checkbox" role="switch" checked>Показать проверки</label><a class="btn btn-secondary" href="03-document-pdf.html"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>Скачать PDF</a></div>
+        <div class="doc-tools"><label class="switch"><input type="checkbox" role="switch" checked>Показать проверки</label><a class="btn btn-secondary" href="02-document-pdf.html"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>Скачать PDF</a></div>
       </div>
       <article class="card flush" aria-labelledby="doc">
         <div class="block-head"><div><h2 class="card-title" id="doc">Платежное поручение №&nbsp;000215</h2><span class="r-sub">от 24.11.2026, подписано в 14:06, исполнено в 14:52</span></div><span class="status executed"><svg class="ico s" aria-hidden="true"><use href="#i-check-circle"/></svg>Исполнен</span></div>
+        <div class="doc-summary">
+          <span class="ok-pill"><svg class="ico s" aria-hidden="true"><use href="#i-check-circle"/></svg>8&nbsp;проверок из 8&nbsp;пройдены до подписи</span>
+          <ol class="path" aria-label="Путь платежа"><li class="done"><span class="pd"></span>Черновик</li><li class="done"><span class="pd"></span>Подписан</li><li class="done"><span class="pd"></span>Отправлен в банк</li><li class="done"><span class="pd"></span>Принят банком</li><li class="ok" aria-current="step"><span class="pd"></span>Исполнен</li></ol>
+        </div>
         <div class="spr" role="table" aria-label="Поля платежного поручения">
+          <div class="spr-group" role="row">Документ</div>
           <div class="spr-row is-checked"><span class="tag">21</span><div><span class="spr-label">Референс операции</span><div class="spr-value"><span class="mono">000215</span></div></div><div class="spr-check"><svg class="ico s" aria-hidden="true"><use href="#i-check-circle"/></svg><p><b>Формат 16x</b><span>СПР 2.02-2-2018, таблица 5.1, поле 21</span></p></div></div>
           <div class="spr-row is-checked"><span class="tag">32B</span><div><span class="spr-label">Сумма и код валюты</span><div class="spr-value"><span class="big">600,00&nbsp;BYN</span> <span class="r-sub">код валюты <span class="tnum">933</span></span></div></div><div class="spr-check"><svg class="ico s" aria-hidden="true"><use href="#i-check-circle"/></svg><p><b>Сумма из счета №&nbsp;21</b><span>СПР 2.02-2-2018, таблица 5.1, поле 32B, формат 3a19d</span></p></div></div>
+          <div class="spr-group" role="row">Плательщик</div>
           <div class="spr-row is-checked"><span class="tag">50K</span><div><span class="spr-label">Плательщик</span><div class="spr-value"><span class="mono">BY88 DEMO 3013 0000 0000 0000 0001</span><br>УНП <span class="mono">999000001</span>, ИП Котова А.&nbsp;В.</div></div><div class="spr-check"><svg class="ico s" aria-hidden="true"><use href="#i-check-circle"/></svg><p><b>Счет в формате IBAN, контрольные цифры сходятся</b><span>Структура IBAN в Беларуси, раздел 4</span></p></div></div>
           <div class="spr-row is-checked"><span class="tag">52D</span><div><span class="spr-label">Банк плательщика</span><div class="spr-value">Демобанк, БИК <span class="mono">DEMOBY2X</span></div></div><div class="spr-check"><svg class="ico s" aria-hidden="true"><use href="#i-check-circle"/></svg><p><b>БИК есть в справочнике</b><span>Справочник БИК банков, демо-запись</span></p></div></div>
+          <div class="spr-group" role="row">Получатель</div>
           <div class="spr-row is-checked"><span class="tag">59</span><div><span class="spr-label">Бенефициар</span><div class="spr-value"><span class="mono">BY33 DEMO 3013 0000 0000 0000 0021</span><br>УНП <span class="mono">999000021</span>, ООО «Вектор»</div></div><div class="spr-check"><svg class="ico s" aria-hidden="true"><use href="#i-check-circle"/></svg><p><b>Счет в формате IBAN, УНП из 9&nbsp;цифр</b><span>Алгоритма контрольной цифры УНП в источниках нет, проверяем формат</span></p></div></div>
           <div class="spr-row is-checked"><span class="tag">57D</span><div><span class="spr-label">Банк бенефициара</span><div class="spr-value">Демобанк, БИК <span class="mono">DEMOBY2X</span></div></div><div class="spr-check"><svg class="ico s" aria-hidden="true"><use href="#i-check-circle"/></svg><p><b>БИК есть в справочнике</b><span>Справочник БИК банков, демо-запись</span></p></div></div>
+          <div class="spr-group" role="row">Назначение</div>
           <div class="spr-row is-checked"><span class="tag">70</span><div><span class="spr-label">Назначение платежа</span><div class="spr-value">Оплата по счету №&nbsp;21</div></div><div class="spr-check"><svg class="ico s" aria-hidden="true"><use href="#i-check-circle"/></svg><p><b>1&nbsp;строка из 3, 20&nbsp;знаков из 35</b><span>СПР 2.02-2-2018, таблица 5.1, поле 70, формат 35x [3*35x]</span></p></div></div>
           <div class="spr-row is-checked"><span class="tag">–</span><div><span class="spr-label">Код назначения платежа</span><div class="spr-value"><span class="mono">OTHR 1 30201</span></div></div><div class="spr-check"><svg class="ico s" aria-hidden="true"><use href="#i-check-circle"/></svg><p><b>Код есть в кодификаторе</b><span>Кодификатор назначения платежа, пример из приложения</span></p></div></div>
           <div class="spr-row"><span class="tag">26T</span><div><span class="spr-label">Код типа операции</span><div class="spr-value"><span class="r-sub">Не заполняется: платеж не в бюджет</span></div></div><div class="spr-check muted"><svg class="ico s" aria-hidden="true"><use href="#i-draft"/></svg><p><b>Поле только для платежей в бюджет</b><span>СПР 2.02-2-2018, таблица 5.2</span></p></div></div>
@@ -107,30 +115,6 @@
   </aside>
 </div>
 
-<div class="overlay">
-  <section class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="pdf-t">
-    <div class="dialog-top"><h2 id="pdf-t">Платежное поручение, PDF</h2><button class="btn btn-text" type="button">Закрыть</button></div>
-    <div class="paper-wrap t-light">
-      <div class="paper">
-        <h3>ПЛАТЕЖНОЕ ПОРУЧЕНИЕ №&nbsp;000215</h3>
-        <p class="sub">от 24.11.2026</p>
-        <table>
-          <tr><td>Референс операции:</td><td><span class="mono">000215</span></td></tr>
-          <tr><td>Сумма:</td><td><b class="tnum">600,00</b></td></tr>
-          <tr><td>Код валюты:</td><td><span class="tnum">933</span></td></tr>
-          <tr><td>Плательщик:</td><td><span class="mono">BY88 DEMO 3013 0000 0000 0000 0001</span><br>УНП <span class="mono">999000001</span><br>ИП Котова А.&nbsp;В.</td></tr>
-          <tr><td>Банк плательщика:</td><td>Демобанк, <span class="mono">DEMOBY2X</span></td></tr>
-          <tr><td>Бенефициар:</td><td><span class="mono">BY33 DEMO 3013 0000 0000 0000 0021</span><br>УНП <span class="mono">999000021</span><br>ООО «Вектор»</td></tr>
-          <tr><td>Банк бенефициара:</td><td>Демобанк, <span class="mono">DEMOBY2X</span></td></tr>
-          <tr><td>Назначение платежа:</td><td>Оплата по счету №&nbsp;21</td></tr>
-          <tr><td>Код назначения платежа:</td><td><span class="mono">OTHR 1 30201</span></td></tr>
-        </table>
-        <div class="sign"><span>Подписано кодом из СМС 24.11.2026, 14:06</span><span>Исполнено 24.11.2026, 14:52</span></div>
-      </div>
-    </div>
-    <p class="hint">Подписи полей – как в форме воспроизведения на бумаге, СПР 2.02-2-2018, раздел 7</p>
-    <button class="btn btn-primary block" type="button"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>Скачать PDF</button>
-  </section>
-</div>
+
 </body>
 </html>

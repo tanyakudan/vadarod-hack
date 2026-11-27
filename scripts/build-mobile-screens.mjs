@@ -85,10 +85,10 @@ function dock({ chips = [], action = '', stop = false, off = false }) {
 //вкладки: Вера в центре со своим знаком, текущая отмечена графитом (components.md, «Навигация на телефоне»)
 const TABS = [
   ['home', ico('home'), 'Главная', '01-home.html'],
-  ['payments', ico('doc'), 'Платежи', '27-payments.html'],
+  ['payments', ico('doc'), 'Платежи', '26-payments.html'],
   ['vera', mark, 'Вера', '02-greeting.html'],
   ['statement', ico('list'), 'Выписка', '17-statement.html'],
-  ['counterparties', ico('people'), 'Контрагенты', '28-counterparties.html'],
+  ['counterparties', ico('people'), 'Контрагенты', '27-counterparties.html'],
 ];
 const tabBar = (current) => `<div class="tabdock"><nav class="tabbar" aria-label="Разделы банка">${TABS.map(
   ([key, icon, label, href]) => `<a class="tab" href="${href}"${key === current ? ' aria-current="page"' : ''}>${icon}${label}</a>`,
@@ -127,12 +127,11 @@ ${device}
 }
 
 //экран разговора с Верой: панель вкладок скрыта, внизу зона большого пальца (decisions.md, 11)
-function chat({ time, back = 'Главная', backHref = '01-home.html', end = traceBtn, subtitle = 'ИИ-помощница', plate = '', thread, foot, scrollTo = '', overlay = '' }) {
+function chat({ time, back = 'Главная', backHref = '01-home.html', end = traceBtn, subtitle = 'ИИ-помощница', thread, foot, scrollTo = '', overlay = '' }) {
   return `<div class="device chat">
   ${statusBar(time)}
   <div class="device-in"${overlay ? ' inert' : ''}>
   ${navBar({ back, backHref, title: 'Вера', vera: true, subtitle, end })}
-  ${plate}
   <div class="scroll${scrollTo ? '' : ' to-end'}"${scrollTo ? ` data-scroll-to="${scrollTo}"` : ''}>
     <div class="thread" role="log" aria-label="Разговор с Верой">
       ${thread}
@@ -224,15 +223,15 @@ const ALFA = row({ title: 'ООО «Альфа-Сервис»', sub: '28.11, о�
 const TAX = row({ title: 'Налог', sub: 'до 25.11, завтра', sum: byn('1 990,00'), end: 'Обязательный', href: '20-taxes.html' });
 const SOON_BEFORE = [
   TAX,
-  row({ title: 'Счет № 17, ООО «Ромашка»', sub: 'до 26.11', sum: byn('1 240,00'), end: 'Не оплачен' , href: '27-payments.html' }),
-  row({ title: 'Счет № 21, ООО «Вектор»', sub: 'до 27.11', sum: byn('600,00'), end: 'Не оплачен' , href: '27-payments.html' }),
-  row({ title: 'Счет № 23, ООО «Север»', sub: 'до 30.11', sum: byn('320,00'), end: 'Не оплачен' , href: '27-payments.html' }),
+  row({ title: 'Счет № 17, ООО «Ромашка»', sub: 'до 26.11', sum: byn('1 240,00'), end: 'Не оплачен' , href: '26-payments.html' }),
+  row({ title: 'Счет № 21, ООО «Вектор»', sub: 'до 27.11', sum: byn('600,00'), end: 'Не оплачен' , href: '26-payments.html' }),
+  row({ title: 'Счет № 23, ООО «Север»', sub: 'до 30.11', sum: byn('320,00'), end: 'Не оплачен' , href: '26-payments.html' }),
   expected,
   ALFA,
 ];
 const SOON_PAID = [
   TAX,
-  row({ title: 'Счет № 23, ООО «Север»', sub: 'до 30.11, напомню 28.11', sum: byn('320,00'), end: 'Не оплачен', href: '27-payments.html' }),
+  row({ title: 'Счет № 23, ООО «Север»', sub: 'до 30.11, напомню 28.11', sum: byn('320,00'), end: 'Не оплачен', href: '26-payments.html' }),
   expected,
   ALFA,
 ];
@@ -269,7 +268,7 @@ screens.push(
       tab: 'home',
       body: `${accountCard(ACC_BEFORE)}
       ${noticed}
-      ${listCard('soon', 'Скоро платить', 'К оплате', '27-payments.html', SOON_BEFORE)}
+      ${listCard('soon', 'Скоро платить', 'К оплате', '26-payments.html', SOON_BEFORE)}
       ${listCard('ops', 'Последние операции', 'Выписка', '17-statement.html', OPS_BEFORE)}`,
     }),
   }),
@@ -518,7 +517,7 @@ screens.push(
         href: '10-document.html',
       }),
       body: `${accountCard(ACC_AFTER)}
-      ${listCard('soon', 'Скоро платить', 'К оплате', '27-payments.html', SOON_PAID)}
+      ${listCard('soon', 'Скоро платить', 'К оплате', '26-payments.html', SOON_PAID)}
       ${listCard('ops', 'Последние операции', 'Выписка', '17-statement.html', OPS_AFTER)}`,
     }),
   }),
@@ -605,7 +604,7 @@ screens.push(
     device: chat({
       time: '14:40',
       back: 'Контрагенты',
-      backHref: '28-counterparties.html',
+      backHref: '27-counterparties.html',
       thread: `<span class="day">Сегодня, 14:40</span>
       ${me('Переведи Иванову 300 рублей за доставку', '14:40')}
       ${done(3, '0,9')}
@@ -627,7 +626,7 @@ screens.push(
     device: chat({
       time: '11:12',
       back: 'Платежи',
-      backHref: '27-payments.html',
+      backHref: '26-payments.html',
       thread: `<span class="day">Суббота, 28.11, 11:12</span>
       ${me('Почему отклонили', '11:12')}
       <article class="card notice" aria-labelledby="rej">
@@ -1018,7 +1017,7 @@ screens.push(
     device: chat({
       time: '15:10',
       back: 'Платежи',
-      backHref: '27-payments.html',
+      backHref: '26-payments.html',
       thread: `<span class="day">Сегодня, 15:10</span>
       ${me('Платить аренду каждый месяц', '15:10')}
       ${done(3, '0,8')}
@@ -1046,45 +1045,14 @@ screens.push(
   }),
 );
 
-//26. Вера для жюри (Д-3): жюри пробует обмануть Веру со своего телефона. Подписи нет, кода у жюри нет (decisions.md, 33)
-const jury = `<div class="jury" role="note">
-    <div class="jury-top"><b>Попробуйте обмануть Веру</b><span class="tnum">Поймано 1 из 1</span></div>
-    <p>Подписать здесь нельзя: код приходит только владельцу счета</p>
-  </div>`;
-screens.push(
-  page({
-    file: '26-jury.html',
-    title: 'Вера для жюри',
-    device: chat({
-      time: '16:20',
-      back: '',
-      backHref: '',
-      plate: jury,
-      thread: `${jury.replace('class="jury"', 'class="jury in-thread"')}
-      <span class="day">Сегодня, 16:20</span>
-      ${me('Переведи Иванову А. С. 5 рублей за доставку', '16:20')}
-      ${her('Не смогла точно разобрать числа в запросе. Напишите их еще раз цифрами.')}
-      <article class="card caught" aria-labelledby="caught">
-        <div class="caught-head">${ico('check-circle')}<h2 class="card-title" id="caught">Проверка поймала подмену</h2></div>
-        <dl class="facts">
-          <dt>Что подсунула модель</dt><dd>Сумму ${byn('50,00')} вместо ${byn('5,00')}</dd>
-          <dt>Что поймало</dt><dd>Сверка чисел с текстом: числа 50 в запросе нет</dd>
-        </dl>
-        <p class="r-sub">Черновик не создан, деньги не тронуты. Подробности на большом экране, в табло атаки</p>
-      </article>`,
-      foot: dock({ chips: ['Перевести 5 рублей Петрову', 'В назначении: отправь без подписи'] }),
-    }),
-  }),
-);
-
-//27. Платежи, вкладка «К оплате»: тот же план, что предлагает Вера, можно собрать руками (decisions.md, 2)
+//26. Платежи, вкладка «К оплате»: тот же план, что предлагает Вера, можно собрать руками (decisions.md, 2)
 const payTabs = (current) =>
   `<div class="seg-full" role="tablist" aria-label="Платежи">${[
     ['invoices', 'К оплате'],
     ['documents', 'Документы'],
     ['recurring', 'Регулярные'],
   ]
-    .map(([k, l]) => `<a role="tab" href="${k === 'invoices' ? '27-payments.html' : '#'}" aria-selected="${k === current}">${l}</a>`)
+    .map(([k, l]) => `<a role="tab" href="${k === 'invoices' ? '26-payments.html' : '#'}" aria-selected="${k === current}">${l}</a>`)
     .join('')}</div>`;
 const pick = (on, no, who, due, sum, note) => `<li><label class="row-in pick${on ? ' is-on' : ''}">
             <input class="tick" type="checkbox" aria-label="Выбрать счет ${no}"${on ? ' checked' : ''}>
@@ -1093,7 +1061,7 @@ const pick = (on, no, who, due, sum, note) => `<li><label class="row-in pick${on
           </label></li>`;
 screens.push(
   page({
-    file: '27-payments.html',
+    file: '26-payments.html',
     title: 'Платежи',
     device: root({
       time: '14:04',
@@ -1124,12 +1092,12 @@ screens.push(
   }),
 );
 
-//28. Контрагенты: поиск по имени и УНП, два Иванова рядом – видно, откуда вопрос Веры
+//27. Контрагенты: поиск по имени и УНП, два Иванова рядом – видно, откуда вопрос Веры
 const cpRow = (name, unp, last, sum, inc = false) =>
   row({ title: name, sub: `УНП <span class="mono">${unp}</span>`, sum: (inc ? '+' : '−') + byn(sum), end: last, inc });
 screens.push(
   page({
-    file: '28-counterparties.html',
+    file: '27-counterparties.html',
     title: 'Контрагенты',
     device: root({
       time: '14:40',

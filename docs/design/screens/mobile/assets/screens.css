@@ -383,11 +383,11 @@ a.row-in:active { background: var(--color-fill-pressed); }
 /* Текст в шторке отзыва */
 .sheet-text { font-size: var(--type-sub-size); line-height: var(--type-sub-line); color: var(--color-text-secondary); }
 
-/* Вкладки раздела под крупным заголовком – сегменты во всю ширину, выбор графитом, цель 44 */
-.seg-full { display: flex; padding: var(--space-1); gap: var(--space-1); background: var(--color-fill-hover); box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line); border-radius: var(--radius-md); }
+/* Вкладки раздела под крупным заголовком – сегменты во всю ширину, серые без рамки, цель 44 */
+.seg-full { display: flex; padding: 0; gap: var(--space-1); background: transparent; border-radius: var(--radius-md); }
 .seg-full a { flex: 1; display: grid; place-items: center; min-height: 36px; border-radius: var(--radius-sm); color: var(--color-text-secondary); text-decoration: none; font-size: var(--type-sub-size); line-height: var(--type-sub-line); font-weight: 500; position: relative; }
 .seg-full a::before { content: ""; position: absolute; inset: -0.25rem 0; }
-.seg-full a[aria-selected="true"] { background: var(--color-surface); color: var(--color-selected); font-weight: 600; box-shadow: 0 1px 2px rgba(23, 22, 28, 0.08), inset 0 0 0 var(--border-hairline) var(--color-line); }
+.seg-full a[aria-selected="true"] { background: color-mix(in srgb, var(--color-text) 9%, transparent); color: var(--color-text); font-weight: 600; }
 .page-body > .seg-full { margin-bottom: calc(var(--space-2) - var(--space-5)); }
 .filters { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .btn-filter { min-height: var(--size-touch-min) !important; padding: 0 var(--space-3) 0 var(--space-4) !important; gap: var(--space-1); font-size: var(--type-sub-size); line-height: var(--type-sub-line); font-weight: 500; border-radius: var(--radius-full); }
@@ -425,13 +425,6 @@ a.row-in:active { background: var(--color-fill-pressed); }
 .bar-val { text-align: right; font-size: var(--type-caption-size); line-height: var(--type-caption-line); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bar-val.prev { font-weight: 400; color: var(--color-text-secondary); }
 
-/* Плашка жюри под навигацией: что можно и чего нельзя. Подложка Веры, без янтаря – это не ошибка */
-.jury { flex: none; margin: 0 var(--gutter) var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--color-ink-soft); display: flex; flex-direction: column; gap: 0.125rem; }
-.jury-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); flex-wrap: wrap; font-size: var(--type-sub-size); line-height: var(--type-sub-line); }
-.jury-top span { color: var(--color-text-secondary); font-size: var(--type-caption-size); }
-.jury p { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); }
-.caught-head { display: flex; align-items: center; gap: var(--space-2); color: var(--color-positive); }
-.caught-head .card-title { color: var(--color-text); }
 
 /* Крупный текст в новых экранах: обороты в один столбец, столбцы аналитики с подписью под полосой */
 .ax .stats2 { grid-template-columns: minmax(0, 1fr); }
@@ -445,13 +438,7 @@ a.row-in:active { background: var(--color-fill-pressed); }
 /* Кнопки панели заголовка с крупным текстом не растут, как кнопки панели в iOS */
 .ax .large-head .tools .btn-icon { font-size: 15px; line-height: 1; }
 .ax .large-head .tools .ico { width: 20px; height: 20px; }
-/* Плашка жюри на крупном тексте уходит в начало разговора: прибитая, она закрыла бы половину экрана */
-.jury.in-thread { display: none; margin: 0; }
-.ax .jury.in-thread { display: flex; }
-.ax .jury:not(.in-thread) { display: none; }
 
-/* Выбранный сегмент отмечен графитом, как любой выбор (design-system.md, принцип 3): так он виден и в темной теме */
-.seg-full a[aria-selected="true"] { box-shadow: inset 0 0 0 var(--border-selected) var(--color-selected); }
 
 /* Расчет раскрывается прямо под строкой с суммой, но занимает всю ширину карточки: сдвиг на ширину значка и зазора */
 .checks li .calc.inline { margin-left: calc(-1 * (var(--size-icon-small) + var(--space-2))); width: calc(100% + var(--size-icon-small) + var(--space-2)); }
