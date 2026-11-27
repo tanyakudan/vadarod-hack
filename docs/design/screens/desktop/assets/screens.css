@@ -1,0 +1,220 @@
+/* Оболочка Демобанка на компьютере: три колонки, шапка раздела, панель Веры, таблицы банка.
+   Только раскладка экранов. Кнопки, облака, карточки и статусы берутся из components.css (С3), своих цветов здесь нет */
+
+/* Шрифты: сначала с Google Fonts (страница открывается и с диска), иначе из репозитория (работает через локальный сервер) */
+@font-face { font-family: 'Geologica Local'; src: url('../../../drafts/fonts/Geologica.ttf') format('truetype'); font-weight: 100 900; font-display: block; }
+@font-face { font-family: 'JetBrains Mono Local'; src: url('../../../drafts/fonts/JetBrainsMono.ttf') format('truetype'); font-weight: 100 800; font-display: block; }
+:root {
+  --font-sans: Geologica, 'Geologica Local', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'JetBrains Mono Local', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+html, body { height: 100%; }
+body { overflow: hidden; }
+button { font: inherit; }
+p { margin: 0; }
+
+/* Окно: меню 240, содержимое от 640, Вера 400 (app-map.md) */
+.app {
+  display: grid;
+  grid-template-columns: var(--layout-sidebar) minmax(var(--layout-content-min), 1fr) var(--layout-vera-panel);
+  height: 100vh; min-height: 40rem;
+}
+
+/* Боковое меню: компонент С3, на всю высоту окна и без рамки карточки */
+.app > .sidebar { width: auto; min-height: 0; border-radius: 0; box-shadow: inset calc(-1 * var(--border-hairline)) 0 0 var(--color-line); padding: var(--space-6) var(--space-3) var(--space-4); }
+.app > .sidebar .brand { padding-bottom: var(--space-6); }
+.org-unp { display: block; font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); font-weight: 400; }
+.org .org-text { display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-width: 0; }
+.org { min-height: 3.25rem; }
+
+/* Центральная колонка */
+.main { min-width: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; scrollbar-gutter: stable; }
+.main > .appbar {
+  position: sticky; top: 0; z-index: 2;
+  border-radius: 0; box-shadow: none; flex-wrap: nowrap;
+  padding: var(--space-6) var(--space-8) var(--space-4);
+  background: var(--color-bg);
+}
+.appbar .heading { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.appbar h1 { font-size: var(--type-title-1-size); line-height: var(--type-title-1-line); font-weight: 700; letter-spacing: -0.01em; }
+.appbar .date { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.content { padding: var(--space-2) var(--space-8) var(--space-12); display: flex; flex-direction: column; gap: var(--space-6); max-width: 60rem; width: 100%; }
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); align-items: start; }
+
+/* Карточка банка: заголовок блока, ссылка в банк справа */
+.block-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height: var(--size-pointer-min); }
+.block-head .link { font-size: var(--type-callout-size); }
+.card.flush { padding-inline: 0; padding-bottom: var(--space-2); gap: var(--space-2); }
+.card.flush > .block-head, .card.flush > .card-title, .card.flush > .card-sub { padding-inline: var(--space-5); }
+
+/* Счет на главной */
+.account { gap: var(--space-5); padding: var(--space-6); }
+.account-top { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-6); flex-wrap: wrap; }
+.account-label { font-size: var(--type-callout-size); line-height: var(--type-callout-line); color: var(--color-text-secondary); font-weight: 400; }
+.balance { font-size: var(--type-amount-xl-size); line-height: var(--type-amount-xl-line); font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.balance .cur { font-size: var(--type-title-2-size); color: var(--color-text-secondary); font-weight: 600; letter-spacing: 0; }
+.free { text-align: right; }
+.free-sum { font-size: var(--type-title-2-size); line-height: var(--type-title-2-line); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Шкала: свободная часть графитом, деньги на налог штриховкой. Смысл несет подпись под шкалой, цвет только помогает */
+.meter { display: flex; height: 0.5rem; border-radius: var(--radius-full); overflow: hidden; gap: 0.125rem; }
+.meter .m-free { background: var(--color-action); border-radius: var(--radius-full); }
+.meter .m-keep { flex: 1; border-radius: var(--radius-full); background: repeating-linear-gradient(-45deg, var(--color-line-strong) 0 0.125rem, transparent 0.125rem 0.3125rem); box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line-strong); }
+.legend { display: flex; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; font-size: var(--type-callout-size); line-height: var(--type-callout-line); color: var(--color-text-secondary); }
+.legend span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.legend b { font-weight: 600; color: var(--color-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.key { width: 0.75rem; height: 0.75rem; border-radius: var(--radius-full); flex: none; }
+.key.k-free { background: var(--color-action); }
+.key.k-keep { background: repeating-linear-gradient(-45deg, var(--color-line-strong) 0 0.125rem, transparent 0.125rem 0.3125rem); box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line-strong); }
+.account-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding-top: var(--space-4); border-top: var(--border-hairline) solid var(--color-line); }
+.account-foot .mono { color: var(--color-text-secondary); }
+
+/* «Вера заметила»: подложка Веры в центре банка, единственное место чернил вне панели */
+.noticed { background: var(--color-ink-soft); flex-direction: row; align-items: flex-start; gap: var(--space-4); --focus-gap: var(--color-ink-soft); }
+.noticed .noticed-body { display: flex; flex-direction: column; gap: var(--space-1); flex: 1; min-width: 0; }
+.noticed .noticed-title { font-size: var(--type-body-strong-size); line-height: var(--type-body-strong-line); font-weight: 600; }
+.noticed .btn { flex: none; align-self: center; }
+
+/* Строки списков в карточках банка */
+.rows { list-style: none; display: flex; flex-direction: column; }
+.rows > li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: var(--size-row-mobile); padding: var(--space-2) var(--space-5); border-top: var(--border-hairline) solid var(--color-line); }
+.rows > li:first-child { border-top: 0; }
+.rows .r-main { display: flex; flex-direction: column; min-width: 0; }
+.rows .r-title { font-size: var(--type-callout-size); line-height: var(--type-callout-line); font-weight: 500; }
+.rows .r-sub, .r-sub { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); }
+.rows .r-end { display: flex; flex-direction: column; align-items: flex-end; flex: none; text-align: right; }
+.sum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; font-weight: 600; white-space: nowrap; font-size: var(--type-callout-size); line-height: var(--type-callout-line); }
+.sum.in { color: var(--color-positive); }
+.rows .sep { min-height: 0; padding-top: var(--space-3); padding-bottom: var(--space-1); }
+.rows .sep span { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); }
+
+/* Вкладки раздела: сегменты С3, выбор графитом */
+.segmented [aria-selected="true"] { color: var(--color-selected); font-weight: 600; box-shadow: inset 0 0 0 var(--border-selected) var(--color-selected); }
+.segmented button { min-height: var(--size-pointer-min); }
+.toolbar-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.toolbar-row .group-btns { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; }
+.btn-filter { gap: var(--space-1); padding-inline: var(--space-3) var(--space-2); font-weight: 500; font-size: var(--type-callout-size); }
+.btn-filter .f-label { color: var(--color-text-secondary); }
+
+/* Поле поиска: рамка line-strong, как у пустого поля */
+.field {
+  display: flex; align-items: center; gap: var(--space-2); min-height: var(--size-control-desktop); padding: 0 var(--space-3);
+  background: var(--color-surface); border-radius: var(--radius-md); box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line-strong);
+  color: var(--color-text-secondary); min-width: 20rem; font-size: var(--type-callout-size);
+}
+.field input { border: 0; background: transparent; outline: none; flex: 1; min-width: 0; color: var(--color-text); }
+.field input::placeholder { color: var(--color-text-secondary); opacity: 1; }
+
+/* Таблица банка на сетке: заголовки колонок существительными, без точки (lists-and-tables.md) */
+.table { display: flex; flex-direction: column; font-size: var(--type-callout-size); line-height: var(--type-callout-line); }
+.t-row { display: grid; grid-template-columns: var(--cols); align-items: center; gap: var(--space-4); min-height: 3.75rem; padding: var(--space-2) var(--space-5); border-top: var(--border-hairline) solid var(--color-line); color: inherit; text-decoration: none; transition: background-color var(--duration-fast) var(--easing-standard); }
+.t-row:first-child { border-top: 0; }
+a.t-row:hover, .t-row.is-hover { background: var(--color-fill-hover); }
+.t-head { min-height: 2.5rem; font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); font-weight: 500; }
+.t-cell { min-width: 0; }
+.t-cell.end, .t-head .end { text-align: right; justify-self: end; }
+.t-name { font-weight: 500; }
+.t-day { min-height: 2.25rem; padding-top: var(--space-3); grid-template-columns: 1fr; font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); font-weight: 600; }
+.more { width: var(--size-pointer-min); height: var(--size-pointer-min); color: var(--color-text-secondary); }
+.more:hover, .more.is-hover { color: var(--color-text); }
+.anchor { position: relative; }
+
+/* Сводка выписки */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.stat { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-5); border-left: var(--border-hairline) solid var(--color-line); }
+.stat:first-child { border-left: 0; }
+.stat .s-label { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); }
+.stat .s-value { font-size: var(--type-title-3-size); line-height: var(--type-title-3-line); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stat .s-value.in { color: var(--color-positive); }
+
+/* Всплывающее меню строки: та же поверхность и тень, что у расчета суммы */
+.menu { position: absolute; right: 0; top: calc(100% + var(--space-1)); z-index: 3; min-width: 15rem; padding: var(--space-1); background: var(--color-surface-raised); border-radius: var(--radius-lg); box-shadow: var(--shadow-popover); display: flex; flex-direction: column; --focus-gap: var(--color-surface-raised); }
+.menu .nav-item { min-height: var(--size-pointer-min); color: var(--color-text); font-weight: 400; font-size: var(--type-callout-size); border-radius: var(--radius-sm); padding: 0 var(--space-3); }
+
+/* Платежное поручение на весь экран */
+.doc-page { gap: var(--space-5); padding: var(--space-6); }
+.doc-page .doc-sum { font-size: var(--type-amount-xl-size); line-height: var(--type-amount-xl-line); letter-spacing: -0.01em; }
+.doc-page .doc-sum .cur { font-size: var(--type-title-2-size); color: var(--color-text-secondary); }
+/* Стороны платежа одна под другой: счет из 28 знаков и пометка об ошибке должны стоять в одну строку */
+.doc-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.doc-part { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.doc-part .group-title { color: var(--color-text-secondary); font-weight: 500; font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
+.doc-page .facts { grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr); }
+.back { align-self: flex-start; padding-left: var(--space-1); gap: var(--space-1); font-weight: 500; font-size: var(--type-callout-size); min-height: var(--size-pointer-min); }
+
+/* Панель Веры: голова, разговор, поле ввода */
+.vera { display: flex; flex-direction: column; min-height: 0; height: 100vh; background: var(--color-bg); box-shadow: inset var(--border-hairline) 0 0 var(--color-line); }
+.vera > .vera-head { border-radius: 0; background: transparent; padding: var(--space-4) var(--space-3) var(--space-4) var(--space-5); box-shadow: inset 0 calc(-1 * var(--border-hairline)) 0 var(--color-line); --focus-gap: var(--color-bg); }
+.vera-head .who span.off { color: var(--color-text-secondary); }
+.vera-thread { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: var(--space-6) var(--space-4) var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); scrollbar-width: none; }
+.vera-thread::-webkit-scrollbar { display: none; }
+/* Верх разговора мягко уходит под голову панели, чтобы обрезанная строка не выглядела ошибкой */
+.vera-thread { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--space-6)); mask-image: linear-gradient(to bottom, transparent 0, #000 var(--space-6)); }
+.vera-thread > :first-child { margin-top: auto; }
+.vera-thread .card { --focus-gap: var(--color-surface); }
+.vera-thread .card-actions { flex-direction: column; align-items: stretch; }
+.vera-thread .card-actions .btn { width: 100%; }
+.vera-thread .btn-sign { justify-content: space-between; }
+.vera-thread .card .row-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+.vera-thread .stack { display: flex; flex-direction: column; gap: var(--space-2); }
+.vera-thread .doc-mini { padding: var(--space-3) var(--space-4); gap: var(--space-1); }
+.vera-thread .doc-mini .who { font-size: var(--type-callout-size); line-height: var(--type-callout-line); }
+.vera-thread .doc-mini .num { font-size: var(--type-callout-size); line-height: var(--type-callout-line); }
+.vera-thread .notice-title { font-size: var(--type-body-strong-size); line-height: var(--type-body-strong-line); }
+.vera-thread .facts { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.vera-thread .facts dd { margin-bottom: var(--space-2); }
+.vera-thread .facts dd:last-child { margin-bottom: 0; }
+.day { align-self: center; font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.choice { font-size: var(--type-callout-size); line-height: var(--type-callout-line); color: var(--color-text-secondary); padding-left: calc(var(--size-vera-mark) + 0.625rem); }
+.vera-foot { padding: var(--space-3) var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+.vera-foot .composer-note { padding-inline: var(--space-1); }
+.vera-foot .btn-stop { width: 100%; min-height: 2.75rem; }
+.chip .ico { width: var(--size-icon-small); height: var(--size-icon-small); }
+
+/* Ход работы и карточки в разговоре идут чуть плотнее, чем в разделе банка */
+.vera-thread .card { padding: var(--space-4) var(--space-5) var(--space-5); }
+.vera-thread .card-title { font-size: var(--type-body-strong-size); line-height: var(--type-body-strong-line); }
+
+/* Расчет суммы: всплывает у суммы поверх облака */
+.calc.pop { position: absolute; z-index: 4; }
+
+/* Уведомление внизу справа, у края панели Веры (components.md, «Уведомления»). Разговор оно не закрывает */
+.toast-dock { position: fixed; right: calc(var(--layout-vera-panel) + var(--space-6)); bottom: var(--space-6); z-index: 5; width: 23rem; }
+.toast-dock .toast { width: 100%; }
+
+/* Подпись поверх всего экрана: затемнение и окно по центру */
+.overlay { position: fixed; inset: 0; z-index: 10; background: var(--color-scrim); display: grid; place-items: center; padding: var(--space-8); }
+.dialog {
+  width: min(100%, 27.5rem); background: var(--color-surface-raised); border-radius: var(--radius-2xl); box-shadow: var(--shadow-dialog);
+  padding: var(--space-5) var(--space-6) var(--space-6); display: flex; flex-direction: column; gap: var(--space-5);
+  --focus-gap: var(--color-surface-raised);
+}
+.dialog-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-right: calc(-1 * var(--space-3)); }
+.dialog-top h2 { font-size: var(--type-title-2-size); line-height: var(--type-title-2-line); font-weight: 600; letter-spacing: -0.005em; }
+.dialog .sign-docs li { padding-block: var(--space-1); }
+.dialog .sign-docs .r-sub { display: block; }
+.dialog .code { justify-content: space-between; }
+.dialog .cell { max-width: 3.25rem; }
+.dialog .hint { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); }
+.dialog .btn-sign { justify-content: space-between; min-height: 3rem; }
+.dialog .resend { min-height: var(--size-pointer-min); }
+
+/* Затемненный фон под окном не должен ловить фокус и мышь */
+.inert { pointer-events: none; user-select: none; }
+
+/* Пустое место под содержимым, чтобы последний блок не прилипал к краю */
+.spacer { height: var(--space-4); flex: none; }
+
+@media (prefers-reduced-motion: reduce) { .appear { animation: none; } }
+
+/* Кнопки под облаком Веры по ширине текста, как подсказки. Во всю ширину только кнопки внутри карточек */
+.vera-thread .card-actions.calc-wrap { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.vera-thread .card-actions.calc-wrap .btn { width: auto; }
+
+/* Таблица без строки заголовков начинается с даты, лишний верхний отступ карточки ей не нужен */
+.card.flush > .table:first-child { margin-top: calc(-1 * var(--space-3)); }
+
+/* Свернутый ход работы: строка под облаком человека, слева итог, справа путь к журналу */
+.work-line { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-left: calc(var(--size-vera-mark) + 0.625rem); font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); }
+.work-line > span { display: inline-flex; align-items: center; gap: var(--space-1); font-variant-numeric: tabular-nums; }
+.work-line .link { font-size: var(--type-caption-size); }

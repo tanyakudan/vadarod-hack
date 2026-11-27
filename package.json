@@ -6,6 +6,8 @@
   "scripts": {
     "check:text": "node scripts/check-text.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
-    "design:page": "node scripts/sync-tokens-page.mjs"
+    "design:page": "node scripts/sync-tokens-page.mjs",
+    "design:screens": "node scripts/build-desktop-screens.mjs",
+    "design:shots": "node scripts/shoot-desktop-screens.mjs"
   }
 }
