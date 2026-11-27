@@ -229,7 +229,7 @@
 | С1. Продукт | Готово | `docs/product/app-map.md`, `flows.md`, `decisions.md`, схема `app-map.html` |
 | С2. Дизайн-система: основа | Готово | `docs/design/tokens.json`, `design-system.md`, образцы `tokens.html` |
 | С3. Компоненты | | |
-| С4. Тексты Веры | | |
+| С4. Тексты Веры | Готово | `docs/product/copy.md`, `agent/src/answers/templates.json`, `web/src/copy/ui.json`, проверка `check:copy` |
 | С5. Экраны: компьютер | | |
 | С6. Экраны: телефон | | |
 | С7. Пять ходов | | |
