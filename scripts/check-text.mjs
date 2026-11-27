@@ -18,7 +18,8 @@ const rules = [
 //ловим комментарий с пробелом после двойного слэша, адреса сайтов не считаем
 const spacedComment = /(^|[^:])\/\/ \S/;
 
-const files = execSync('git ls-files', { encoding: 'utf8' })
+//берем и новые файлы, которые еще не добавлены в git: иначе проверка молча пропускает свежую работу
+const files = execSync('git ls-files --cached --others --exclude-standard', { encoding: 'utf8' })
   .split('\n')
   .filter((f) => f && TEXT_EXT.test(f) && !SKIP.some((s) => s.test(f)));
 

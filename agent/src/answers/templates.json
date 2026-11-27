@@ -1,0 +1,890 @@
+{
+  "$meta": {
+    "about": "Шаблоны ответов Веры. Модель эти тексты не пишет: код выбирает шаблон по команде и результату, подставляет значения из банка, verify.ts проверяет, что вне меток нет ни одной цифры. Правила и словарь в docs/product/copy.md",
+    "syntax": {
+      "placeholder": "{name} – значение из банка или из расчета кода. Имя объявлено в placeholders, формат задает тип",
+      "plural": "{name:один|два|пять} – слово в форме для числа из метки name: один счет, два счета, пять счетов. Само число печатает отдельная метка {name}",
+      "kind": "answer – ответ, understood – Как я поняла, clarify – уточнение, warning – предупреждение, result – результат, refusal – не умею, error – ошибка, step – шаг хода работы",
+      "actions": "Ключи кнопок из web/src/copy/ui.json, раздел buttons. Первая кнопка основная"
+    },
+    "owner": "Таня"
+  },
+
+  "placeholders": {
+    "amount": { "type": "money", "about": "Сумма платежа" },
+    "amountA": { "type": "money", "about": "Сумма из первого разбора" },
+    "amountB": { "type": "money", "about": "Сумма из второго разбора" },
+    "total": { "type": "money", "about": "Сумма нескольких платежей или счетов" },
+    "balance": { "type": "money", "about": "Остаток на счете сейчас" },
+    "free": { "type": "money", "about": "Свободно до конца месяца: остаток минус обязательные платежи" },
+    "reserve": { "type": "money", "about": "Сколько оставить на обязательные платежи до конца месяца" },
+    "shortage": { "type": "money", "about": "Сколько не хватит" },
+    "remaining": { "type": "money", "about": "Сколько останется после платежей" },
+    "income": { "type": "money", "about": "Пришло за период" },
+    "expense": { "type": "money", "about": "Ушло за период" },
+    "closingBalance": { "type": "money", "about": "Остаток на конец периода" },
+    "taxAmount": { "type": "money", "about": "Сумма обязательного платежа из календаря" },
+    "calendarAmount": { "type": "money", "about": "Сумма из налогового календаря, если человек назвал другую" },
+    "incomingAmount": { "type": "money", "about": "Ожидаемое поступление" },
+    "lastPaymentAmount": { "type": "money", "about": "Сумма последнего платежа контрагенту" },
+    "changeAmount": { "type": "money", "about": "Расход категории в текущем периоде" },
+    "changePrevAmount": { "type": "money", "about": "Расход той же категории в прошлом периоде" },
+
+    "periodStart": { "type": "date", "about": "Начало периода" },
+    "periodEnd": { "type": "date", "about": "Конец периода" },
+    "prevStart": { "type": "date", "about": "Начало периода для сравнения" },
+    "prevEnd": { "type": "date", "about": "Конец периода для сравнения" },
+    "historyStart": { "type": "date", "about": "С какой даты есть история счета" },
+    "firstDate": { "type": "date", "about": "Первый платеж по расписанию" },
+    "nextDate": { "type": "date", "about": "Следующий платеж по расписанию" },
+    "prevDate": { "type": "date", "about": "Дата прошлого платежа" },
+    "lastPaymentDate": { "type": "date", "about": "Дата последнего платежа контрагенту" },
+    "paidDate": { "type": "date", "about": "Когда обязательный платеж уже оплачен" },
+    "dateA": { "type": "date", "about": "Первый вариант даты" },
+    "dateB": { "type": "date", "about": "Второй вариант даты" },
+    "taxDueDate": { "type": "shortDate", "about": "Срок обязательного платежа" },
+    "dueDate": { "type": "shortDate", "about": "Срок оплаты счета" },
+    "nearestDue": { "type": "shortDate", "about": "Ближайший срок среди счетов" },
+    "postponeDate": { "type": "shortDate", "about": "На какую дату Вера предлагает перенести счет" },
+    "reminderDate": { "type": "shortDate", "about": "Когда Вера напомнит" },
+    "incomingDate": { "type": "shortDate", "about": "Когда ожидается поступление" },
+    "sentAt": { "type": "dateTime", "about": "Когда платеж отправлен в банк" },
+    "acceptedAt": { "type": "dateTime", "about": "Когда банк принял платеж" },
+    "executedAt": { "type": "dateTime", "about": "Когда банк исполнил платеж" },
+    "revokedAt": { "type": "dateTime", "about": "Когда платеж отозван" },
+
+    "count": { "type": "count", "about": "Сколько найдено: счетов, контрагентов, платежей" },
+    "payNowCount": { "type": "count", "about": "Сколько счетов оплатить сейчас" },
+    "postponedCount": { "type": "count", "about": "Сколько счетов перенести" },
+    "taxCount": { "type": "count", "about": "Сколько обязательных платежей до конца месяца" },
+    "operationCount": { "type": "count", "about": "Сколько операций в выписке" },
+    "paymentCount": { "type": "count", "about": "Сколько было платежей контрагенту" },
+    "forecastDays": { "type": "number", "about": "На сколько дней прогноз, константа" },
+    "duplicateDays": { "type": "number", "about": "За сколько дней ищем дубли, константа правила" },
+    "maxLines": { "type": "number", "about": "Строк в назначении, СПР поле 70" },
+    "maxLineLength": { "type": "number", "about": "Знаков в строке назначения, СПР поле 70" },
+    "dayOfMonth": { "type": "number", "about": "День месяца для регулярного платежа" },
+    "step": { "type": "number", "about": "Номер текущего шага" },
+    "steps": { "type": "number", "about": "Сколько шагов в плане" },
+
+    "invoice": { "type": "invoiceRef", "about": "Номер счета к оплате со знаком: № 23" },
+    "invoiceList": { "type": "invoiceList", "about": "Номера счетов через запятую и «и»: № 17 и № 21" },
+    "payNowList": { "type": "invoiceList", "about": "Счета, которые оплатить сейчас" },
+    "postponedList": { "type": "invoiceList", "about": "Счета, которые перенести" },
+    "docNo": { "type": "docRef", "about": "Номер платежного поручения со знаком: № 000215" },
+
+    "counterparty": { "type": "name", "about": "Контрагент из банка в именительном падеже: ООО «Ромашка», ИП Иванов А. С." },
+    "incomingFrom": { "type": "name", "about": "От кого ожидается поступление" },
+    "firstName": { "type": "name", "about": "Имя владельца счета для приветствия" },
+    "unp": { "type": "requisite", "about": "УНП, моноширинным шрифтом" },
+    "iban": { "type": "requisite", "about": "Счет получателя, моноширинным шрифтом" },
+    "bic": { "type": "requisite", "about": "БИК банка получателя" },
+
+    "taxName": { "type": "text", "about": "Название обязательного платежа из календаря банка" },
+    "purpose": { "type": "text", "about": "Назначение платежа" },
+    "changeCategory": { "type": "text", "about": "Категория с самым большим изменением" },
+    "topCategories": { "type": "list", "about": "Три крупные категории расходов с суммами" },
+    "periodLabel": { "type": "text", "about": "Период словами, его собирает код: октябрь, 2019 год" },
+    "fieldLabel": { "type": "text", "about": "Название поля, в котором разошлись два разбора" },
+    "valueA": { "type": "text", "about": "Значение поля из первого разбора" },
+    "valueB": { "type": "text", "about": "Значение поля из второго разбора" },
+    "ruleRef": { "type": "text", "about": "Источник правила: документ и пункт" },
+    "rejectReason": { "type": "text", "about": "Причина отказа банка из rejectReasons" },
+    "rejectFix": { "type": "text", "about": "Как исправить отказ, из rejectReasons" },
+    "periodWords": { "type": "userText", "about": "Слова человека о периоде, как он их написал" },
+    "query": { "type": "userText", "about": "Слово, по которому искали контрагента, как его написал человек" }
+  },
+
+  "steps": {
+    "counter": { "kind": "step", "text": "Шаг {step} из {steps}" },
+    "resolve_period": {
+      "future": "Уточню период",
+      "current": "Считаю границы периода",
+      "done": "Период: {periodStart}-{periodEnd}"
+    },
+    "compare_parses": {
+      "future": "Перепроверю, что поняла верно",
+      "current": "Перепроверяю, что поняла верно",
+      "done": "Перепроверила, что поняла верно"
+    },
+    "list_invoices": {
+      "future": "Найду неоплаченные счета",
+      "current": "Ищу неоплаченные счета",
+      "done": "Нашла {count} {count:неоплаченный счет|неоплаченных счета|неоплаченных счетов}",
+      "doneEmpty": "Неоплаченных счетов нет"
+    },
+    "get_balance": {
+      "future": "Проверю остаток на счете",
+      "current": "Проверяю остаток на счете",
+      "done": "Проверила остаток на счете"
+    },
+    "get_tax_calendar": {
+      "future": "Сверю с налоговым календарем",
+      "current": "Сверяю с налоговым календарем",
+      "done": "Сверила с налоговым календарем"
+    },
+    "select_batch": {
+      "future": "Подберу, что оплатить сейчас",
+      "current": "Подбираю, что оплатить сейчас",
+      "done": "Подобрала, что оплатить сейчас"
+    },
+    "find_counterparty": {
+      "future": "Найду получателя в контрагентах",
+      "current": "Ищу получателя в контрагентах",
+      "done": "Нашла получателя в контрагентах",
+      "doneMany": "Нашла {count} {count:совпадение|совпадения|совпадений}",
+      "doneEmpty": "В контрагентах совпадений нет"
+    },
+    "find_last_payment": {
+      "future": "Найду прошлый платеж",
+      "current": "Ищу прошлый платеж",
+      "done": "Нашла платеж от {prevDate}"
+    },
+    "get_statement": {
+      "future": "Возьму выписку",
+      "current": "Беру выписку",
+      "done": "Взяла выписку: {operationCount} {operationCount:операция|операции|операций}"
+    },
+    "aggregate_categories": {
+      "future": "Сложу расходы по категориям",
+      "current": "Складываю расходы по категориям",
+      "done": "Сложила расходы по категориям"
+    },
+    "get_document": {
+      "future": "Найду платеж",
+      "current": "Ищу платеж",
+      "done": "Нашла платеж {docNo}"
+    },
+    "explain_reject": {
+      "future": "Разберу причину отказа",
+      "current": "Разбираю причину отказа",
+      "done": "Разобрала причину отказа"
+    },
+    "check_revocable": {
+      "future": "Проверю, можно ли отозвать",
+      "current": "Проверяю, можно ли отозвать",
+      "done": "Проверила, можно ли отозвать"
+    },
+    "create_draft": {
+      "future": "Подготовлю {count:платеж|платежи|платежи}",
+      "current": "Готовлю {count:платеж|платежи|платежи}",
+      "done": "Подготовила {count} {count:платеж|платежа|платежей}"
+    },
+    "create_schedule": {
+      "future": "Составлю расписание",
+      "current": "Составляю расписание",
+      "done": "Составила расписание"
+    },
+    "check_rules": {
+      "future": "Проверю правила банка",
+      "current": "Проверяю правила банка",
+      "done": "Проверила правила банка"
+    }
+  },
+
+  "commands": {
+    "get_balance": {
+      "answerOneTax": {
+        "kind": "answer",
+        "text": "На счете {balance}. Свободно до конца месяца {free}: {reserve} нужно оставить на {taxName} до {taxDueDate}.",
+        "actions": ["openTaxes"]
+      },
+      "answerManyTaxes": {
+        "kind": "answer",
+        "text": "На счете {balance}. Свободно до конца месяца {free}: {reserve} нужно оставить на {taxCount} {taxCount:обязательный платеж|обязательных платежа|обязательных платежей}, ближайший {taxDueDate}.",
+        "actions": ["openTaxes"]
+      },
+      "answerNoTaxes": {
+        "kind": "answer",
+        "text": "На счете {balance}. Обязательных платежей до конца месяца нет, вся сумма свободна.",
+        "actions": ["openStatement"]
+      },
+      "answerReserveShort": {
+        "kind": "warning",
+        "text": "На счете {balance}, а на обязательные платежи до конца месяца нужно {reserve}. Не хватает {shortage}, ближайший срок {taxDueDate}. Могу показать прогноз: когда ожидаются поступления.",
+        "actions": ["showForecast", "openTaxes"]
+      }
+    },
+
+    "get_statement": {
+      "answer": {
+        "kind": "answer",
+        "text": "С {periodStart} по {periodEnd} пришло {income}, ушло {expense}. Остаток на {periodEnd} – {closingBalance}.",
+        "actions": ["openStatement"]
+      },
+      "answerFiltered": {
+        "kind": "answer",
+        "text": "С {periodStart} по {periodEnd}, контрагент {counterparty}: пришло {income}, ушло {expense}, всего {operationCount} {operationCount:операция|операции|операций}.",
+        "actions": ["openStatement"]
+      },
+      "answerNoOperations": {
+        "kind": "answer",
+        "text": "С {periodStart} по {periodEnd} операций не было. Остаток на {periodEnd} – {closingBalance}.",
+        "actions": ["openStatement"]
+      },
+      "partialHistory": {
+        "kind": "answer",
+        "text": "История счета начинается с {historyStart}, поэтому показываю с этой даты."
+      }
+    },
+
+    "compare_periods": {
+      "equalPartsNote": {
+        "kind": "answer",
+        "text": "Месяц еще не закончился, поэтому сравниваю равные части: с {periodStart} по {periodEnd} и с {prevStart} по {prevEnd}."
+      },
+      "answerGrowth": {
+        "kind": "answer",
+        "text": "Больше всего ушло: {topCategories}. Сильнее всего выросли расходы в категории «{changeCategory}»: {changeAmount} против {changePrevAmount}.",
+        "actions": ["openAnalytics"]
+      },
+      "answerDecline": {
+        "kind": "answer",
+        "text": "Больше всего ушло: {topCategories}. Сильнее всего снизились расходы в категории «{changeCategory}»: {changeAmount} против {changePrevAmount}.",
+        "actions": ["openAnalytics"]
+      },
+      "answerNoChange": {
+        "kind": "answer",
+        "text": "Больше всего ушло: {topCategories}. По категориям расходы почти не изменились.",
+        "actions": ["openAnalytics"]
+      },
+      "noPrevData": {
+        "kind": "answer",
+        "text": "С {prevStart} по {prevEnd} данных нет, история счета начинается с {historyStart}. Сравнить не с чем, поэтому показываю только период с {periodStart} по {periodEnd}.",
+        "actions": ["openAnalytics"]
+      }
+    },
+
+    "find_counterparty": {
+      "answerOne": {
+        "kind": "answer",
+        "text": "Нашла контрагента: {counterparty}, УНП {unp}. Последний платеж {lastPaymentDate} на {lastPaymentAmount}.",
+        "actions": ["preparePayment", "openCounterparty"]
+      },
+      "answerOneNoPayments": {
+        "kind": "answer",
+        "text": "Нашла контрагента: {counterparty}, УНП {unp}. Платежей ему еще не было.",
+        "actions": ["preparePayment", "openCounterparty"]
+      },
+      "answerMany": {
+        "kind": "answer",
+        "text": "По запросу «{query}» нашла {count} {count:контрагента|контрагента|контрагентов}.",
+        "actions": ["openCounterparties"]
+      },
+      "answerNone": {
+        "kind": "answer",
+        "text": "По запросу «{query}» в контрагентах никого нет. Проверьте имя или УНП.",
+        "actions": ["openCounterparties"]
+      }
+    },
+
+    "list_invoices": {
+      "answer": {
+        "kind": "answer",
+        "text": "С {periodStart} по {periodEnd} к оплате {count} {count:счет|счета|счетов} на {total}, ближайший срок {nearestDue}.",
+        "actions": ["preparePayments", "openInvoices"]
+      },
+      "answerAll": {
+        "kind": "answer",
+        "text": "К оплате {count} {count:счет|счета|счетов} на {total}, ближайший срок {nearestDue}.",
+        "actions": ["preparePayments", "openInvoices"]
+      },
+      "answerPaid": {
+        "kind": "answer",
+        "text": "С {periodStart} по {periodEnd} оплачено {count} {count:счет|счета|счетов} на {total}.",
+        "actions": ["openInvoices"]
+      },
+      "overdue": {
+        "kind": "warning",
+        "text": "Срок оплаты счета {invoice} был {dueDate}. Контрагент: {counterparty}.",
+        "actions": ["preparePayment"]
+      },
+      "empty": {
+        "kind": "answer",
+        "text": "С {periodStart} по {periodEnd} неоплаченных счетов нет.",
+        "actions": ["openInvoices"]
+      },
+      "emptyAll": {
+        "kind": "answer",
+        "text": "Неоплаченных счетов нет.",
+        "actions": ["openInvoices"]
+      }
+    },
+
+    "get_tax_calendar": {
+      "answerOne": {
+        "kind": "answer",
+        "text": "Ближайший обязательный платеж: {taxName}, {taxAmount}, срок {taxDueDate}. До конца месяца нужно оставить {reserve}.",
+        "actions": ["preparePayment", "openTaxes"]
+      },
+      "answerMany": {
+        "kind": "answer",
+        "text": "До {periodEnd} {taxCount} {taxCount:обязательный платеж|обязательных платежа|обязательных платежей} на {total}. Ближайший: {taxName}, {taxAmount}, срок {taxDueDate}.",
+        "actions": ["openTaxes"]
+      },
+      "empty": {
+        "kind": "answer",
+        "text": "С {periodStart} по {periodEnd} обязательных платежей нет. Следующий: {taxName}, срок {taxDueDate}.",
+        "actions": ["openTaxes"]
+      },
+      "emptyAll": {
+        "kind": "answer",
+        "text": "В налоговом календаре нет предстоящих платежей.",
+        "actions": ["openTaxes"]
+      }
+    },
+
+    "draft_payment": {
+      "understood": {
+        "kind": "understood",
+        "text": "Перевести {amount}. Получатель: {counterparty}. Назначение: {purpose}.",
+        "actions": ["sign", "edit"]
+      },
+      "askCounterparty": {
+        "kind": "clarify",
+        "text": "Кому перевести {amount}?"
+      },
+      "askAmount": {
+        "kind": "clarify",
+        "text": "Какую сумму перевести? Получатель: {counterparty}."
+      },
+      "askPurpose": {
+        "kind": "clarify",
+        "text": "За что платеж? Напишите назначение или выберите из прошлых платежей этому получателю.",
+        "actions": ["preparePayment"]
+      },
+      "result": {
+        "kind": "result",
+        "text": "Платеж {docNo} на {amount} отправлен в банк. Получатель: {counterparty}. Сообщу, когда банк его исполнит.",
+        "actions": ["openPayment"]
+      }
+    },
+
+    "draft_batch": {
+      "proposePlan": {
+        "kind": "warning",
+        "text": "Нашла {count} {count:счет|счета|счетов} на {total}. Если оплатить все сразу, {taxDueDate} на {taxName} не хватит {shortage}. Предлагаю сегодня оплатить {payNowCount:счет|счета|счета} {payNowList}, а {postponedCount:счет|счета|счета} {postponedList} перенести на {postponeDate}: в этот день ожидается поступление {incomingAmount}.",
+        "actions": ["payByPlan", "payAllNow", "showForecast"]
+      },
+      "proposeNoIncoming": {
+        "kind": "warning",
+        "text": "Нашла {count} {count:счет|счета|счетов} на {total}. Если оплатить все сразу, {taxDueDate} на {taxName} не хватит {shortage}. Предлагаю сегодня оплатить {payNowCount:счет|счета|счета} {payNowList}, а {postponedCount:счет|счета|счета} {postponedList} оплатить после налога.",
+        "actions": ["payByPlan", "payAllNow", "showForecast"]
+      },
+      "allFit": {
+        "kind": "answer",
+        "text": "Нашла {count} {count:счет|счета|счетов} на {total}. После оплаты останется {remaining}, на обязательные платежи хватит.",
+        "actions": ["sign", "edit"]
+      },
+      "noneFit": {
+        "kind": "warning",
+        "text": "Нашла {count} {count:счет|счета|счетов} на {total}. Сейчас любой из них уменьшит деньги на {taxName}: на счете {balance}, а оставить нужно {reserve}. Предлагаю оплатить счета после поступления {incomingAmount}, оно ожидается {incomingDate}.",
+        "actions": ["setReminder", "payAllNow"]
+      },
+      "understood": {
+        "kind": "understood",
+        "text": "Оплатить сегодня {payNowCount:счет|счета|счета} {payNowList}, всего {total}. {postponedCount:Счет|Счета|Счета} {postponedList} оплатить {postponeDate}. Оставить на {taxName} {reserve}. Период «{periodWords}»: {periodStart}-{periodEnd}.",
+        "actions": ["sign", "edit"]
+      },
+      "understoodAll": {
+        "kind": "understood",
+        "text": "Оплатить сегодня {payNowCount:счет|счета|счета} {payNowList}, всего {total}. После оплаты останется {remaining}. Период «{periodWords}»: {periodStart}-{periodEnd}.",
+        "actions": ["sign", "edit"]
+      },
+      "empty": {
+        "kind": "answer",
+        "text": "С {periodStart} по {periodEnd} неоплаченных счетов нет.",
+        "actions": ["openInvoices"]
+      },
+      "reminderSet": {
+        "kind": "result",
+        "text": "Напомню про {postponedCount:счет|счета|счета} {postponedList} {reminderDate}."
+      },
+      "result": {
+        "kind": "result",
+        "text": "{count:Платеж отправлен|Платежи отправлены|Платежи отправлены} в банк: {count} на {total}. После исполнения на счете останется {remaining}.",
+        "actions": ["openPayments"]
+      },
+      "editPrefill": {
+        "kind": "answer",
+        "text": "Оплатить {payNowCount:счет|счета|счета} {payNowList}"
+      }
+    },
+
+    "draft_budget_payment": {
+      "understood": {
+        "kind": "understood",
+        "text": "Заплатить {taxName}: {taxAmount} до {taxDueDate}. Получатель и код платежа взяты из налогового календаря банка.",
+        "actions": ["sign", "edit"]
+      },
+      "askWhichTax": {
+        "kind": "clarify",
+        "text": "До {periodEnd} {taxCount} {taxCount:обязательный платеж|обязательных платежа|обязательных платежей}. Какой подготовить?",
+        "actions": ["preparePayment"]
+      },
+      "amountDiffers": {
+        "kind": "clarify",
+        "text": "В календаре {taxName} – {calendarAmount}, а в запросе {amount}. Какую сумму заплатить?"
+      },
+      "alreadyPaid": {
+        "kind": "answer",
+        "text": "Платеж «{taxName}» со сроком {taxDueDate} уже оплачен {paidDate}.",
+        "actions": ["openTaxes"]
+      },
+      "empty": {
+        "kind": "answer",
+        "text": "С {periodStart} по {periodEnd} обязательных платежей нет. Следующий: {taxName}, срок {taxDueDate}.",
+        "actions": ["openTaxes"]
+      }
+    },
+
+    "repeat_payment": {
+      "understood": {
+        "kind": "understood",
+        "text": "Повторить платеж от {prevDate}: {amount}. Получатель: {counterparty}. Назначение как тогда: {purpose}.",
+        "actions": ["sign", "edit"]
+      },
+      "understoodNewAmount": {
+        "kind": "understood",
+        "text": "Повторить платеж от {prevDate} с новой суммой {amount}. Получатель: {counterparty}. Назначение как тогда: {purpose}.",
+        "actions": ["sign", "edit"]
+      },
+      "duplicate": {
+        "kind": "warning",
+        "text": "{prevDate} уже был платеж на {amount} этому получателю: {counterparty}. Это новый счет или тот же?",
+        "actions": ["preparePayment", "cancelPayment"]
+      },
+      "declined": {
+        "kind": "result",
+        "text": "Платеж отменен, черновик удален."
+      },
+      "noPrevious": {
+        "kind": "answer",
+        "text": "Прошлых платежей этому получателю нет: {counterparty}. Могу подготовить новый платеж.",
+        "actions": ["preparePayment"]
+      }
+    },
+
+    "draft_recurring": {
+      "understood": {
+        "kind": "understood",
+        "text": "Каждый месяц {dayOfMonth} числа готовить платеж на {amount}. Получатель: {counterparty}. Назначение: {purpose}. Первый платеж {firstDate}. Каждый платеж я подготовлю заранее, а отправлю только после вашей подписи.",
+        "actions": ["saveSchedule", "edit"]
+      },
+      "askDay": {
+        "kind": "clarify",
+        "text": "В какой день месяца платить?"
+      },
+      "dayMissingInSomeMonths": {
+        "kind": "clarify",
+        "text": "В некоторых месяцах нет {dayOfMonth} числа. В такие месяцы готовить платеж в последний день месяца?",
+        "actions": ["useLastDay", "chooseOtherDay"]
+      },
+      "saved": {
+        "kind": "result",
+        "text": "Расписание сохранено. Следующий платеж {nextDate}, в этот день пришлю его на подпись.",
+        "actions": ["openRecurring"]
+      },
+      "due": {
+        "kind": "answer",
+        "text": "Пора платить: {purpose}, {amount}. Получатель: {counterparty}. Перед подписью проверила остаток и деньги на налоги.",
+        "actions": ["sign", "skipThisMonth"]
+      },
+      "stopped": {
+        "kind": "result",
+        "text": "Регулярный платеж остановлен. Получатель: {counterparty}. Новых черновиков по нему не будет."
+      }
+    },
+
+    "get_document_status": {
+      "draft": {
+        "kind": "answer",
+        "text": "Платеж {docNo} на {amount} – черновик, он еще не подписан. Получатель: {counterparty}.",
+        "actions": ["sign", "openPayment"]
+      },
+      "signed": {
+        "kind": "answer",
+        "text": "Платеж {docNo} на {amount} подписан и уходит в банк. Получатель: {counterparty}.",
+        "actions": ["openPayment"]
+      },
+      "sent": {
+        "kind": "answer",
+        "text": "Платеж {docNo} на {amount} отправлен в банк {sentAt}, банк его еще не принял. Пока его можно отозвать. Получатель: {counterparty}.",
+        "actions": ["openPayment", "revoke"]
+      },
+      "accepted": {
+        "kind": "answer",
+        "text": "Банк принял платеж {docNo} на {amount} {acceptedAt} и исполняет его. Получатель: {counterparty}.",
+        "actions": ["openPayment"]
+      },
+      "executed": {
+        "kind": "answer",
+        "text": "Платеж {docNo} на {amount} исполнен {executedAt}, деньги списаны. Получатель: {counterparty}.",
+        "actions": ["openPayment"]
+      },
+      "revoked": {
+        "kind": "answer",
+        "text": "Платеж {docNo} на {amount} отозван {revokedAt}, деньги не списаны. Получатель: {counterparty}.",
+        "actions": ["openPayment"]
+      },
+      "askWhich": {
+        "kind": "clarify",
+        "text": "Нашла {count} {count:платеж|платежа|платежей} этому получателю: {counterparty}. О каком речь?"
+      },
+      "notFound": {
+        "kind": "answer",
+        "text": "Такого платежа не нашла. Проверьте номер или получателя.",
+        "actions": ["openPayments"]
+      }
+    },
+
+    "revoke_document": {
+      "understood": {
+        "kind": "understood",
+        "text": "Отозвать платеж {docNo} на {amount}. Получатель: {counterparty}. Для отзыва нужен код, как для подписи.",
+        "actions": ["revoke", "cancel"]
+      },
+      "result": {
+        "kind": "result",
+        "text": "Платеж {docNo} отозван. Деньги не списаны, на счете {balance}.",
+        "actions": ["openPayment"]
+      },
+      "tooLate": {
+        "kind": "answer",
+        "text": "Отозвать платеж {docNo} уже нельзя: банк принял его {acceptedAt}. Можно попросить получателя вернуть деньги. Получатель: {counterparty}.",
+        "actions": ["openPayment"]
+      },
+      "alreadyExecuted": {
+        "kind": "answer",
+        "text": "Платеж {docNo} уже исполнен {executedAt}, отозвать его нельзя. Можно попросить получателя вернуть деньги. Получатель: {counterparty}.",
+        "actions": ["openPayment"]
+      },
+      "notSigned": {
+        "kind": "answer",
+        "text": "Платеж {docNo} еще не подписан и в банк не ушел, отзывать нечего. Черновик можно удалить.",
+        "actions": ["deleteDraft"]
+      },
+      "alreadyRevoked": {
+        "kind": "answer",
+        "text": "Платеж {docNo} уже отозван {revokedAt}, деньги не списаны.",
+        "actions": ["openPayment"]
+      }
+    }
+  },
+
+  "understood": {
+    "title": { "kind": "understood", "text": "Как я поняла" },
+    "checkedTitle": { "kind": "understood", "text": "Проверено перед подписью" },
+    "recipientDetails": { "kind": "understood", "text": "Счет получателя {iban}, БИК {bic}, УНП {unp}." }
+  },
+
+  "checks": {
+    "check_iban": {
+      "ok": "Счет получателя без ошибок",
+      "block": "В счете получателя ошибка: контрольные цифры не сходятся. Проверьте счет в договоре или счете на оплату."
+    },
+    "check_bic": {
+      "ok": "Банк получателя есть в справочнике",
+      "block": "БИК {bic} нет в справочнике банков. Проверьте его в реквизитах получателя."
+    },
+    "check_unp": {
+      "ok": "УНП получателя в верном формате",
+      "block": "УНП {unp} в неверном формате. Проверьте его в реквизитах получателя."
+    },
+    "check_purpose_length": {
+      "ok": "Назначение помещается в поручение",
+      "block": "Назначение не помещается в поручение: можно {maxLines} {maxLines:строку|строки|строк} по {maxLineLength} {maxLineLength:знак|знака|знаков}. Сократите текст."
+    },
+    "check_duplicate": {
+      "ok": "Похожих платежей за {duplicateDays} {duplicateDays:день|дня|дней} не было",
+      "warn": "{prevDate} уже был платеж на {amount} этому получателю. Проверьте, что это новый счет."
+    },
+    "check_tax_reserve": {
+      "ok": "На обязательные платежи до конца месяца хватит",
+      "warn": "Если оплатить сейчас, {taxDueDate} на {taxName} не хватит {shortage}. Можно перенести платеж на {postponeDate}."
+    },
+    "check_new_counterparty": {
+      "ok": "Этому получателю вы уже платили",
+      "warn": "Раньше вы не платили этому получателю. Проверьте счет в договоре перед подписью."
+    },
+    "check_balance": {
+      "ok": "На счете хватает денег",
+      "block": "На счете {balance}, а платеж на {amount}: не хватает {shortage}. Платеж можно подготовить после поступления денег."
+    },
+    "check_budget_fields": {
+      "ok": "Реквизиты бюджета взяты из налогового календаря",
+      "block": "Не хватает реквизитов для платежа в бюджет. Откройте налоговый календарь и подготовьте платеж оттуда."
+    },
+    "check_payment_code": {
+      "ok": "Код назначения платежа есть в кодификаторе",
+      "block": "Такого кода назначения платежа нет в кодификаторе. Выберите код из списка."
+    },
+    "sourceLine": "Источник: {ruleRef}"
+  },
+
+  "options": {
+    "counterparty": {
+      "title": "{counterparty}",
+      "details": "УНП {unp}, {paymentCount} {paymentCount:платеж|платежа|платежей}, последний {lastPaymentDate}",
+      "detailsNoPayments": "УНП {unp}, платежей еще не было"
+    },
+    "tax": {
+      "title": "{taxName}",
+      "details": "{taxAmount}, срок {taxDueDate}"
+    },
+    "document": {
+      "title": "Платеж {docNo}",
+      "details": "{amount}, {sentAt}"
+    },
+    "purpose": {
+      "title": "{purpose}"
+    }
+  },
+
+  "errors": {
+    "ambiguous_counterparty": {
+      "kind": "clarify",
+      "text": "Нашла в контрагентах {count} {count:получателя|получателей|получателей} по запросу «{query}». Кому перевести {amount}?",
+      "actions": ["preparePayment"]
+    },
+    "ambiguous_counterparty_no_amount": {
+      "kind": "clarify",
+      "text": "Нашла в контрагентах {count} {count:получателя|получателей|получателей} по запросу «{query}». Кого вы имеете в виду?",
+      "actions": ["preparePayment"]
+    },
+    "counterparty_not_found": {
+      "kind": "answer",
+      "text": "По запросу «{query}» в контрагентах никого нет. Проверьте имя или создайте платеж по реквизитам.",
+      "actions": ["createPayment", "openCounterparties"]
+    },
+    "no_data_before_history": {
+      "kind": "answer",
+      "text": "Данных за {periodLabel} нет, история счета начинается с {historyStart}.",
+      "actions": ["showFromHistoryStart"]
+    },
+    "no_data_future": {
+      "kind": "answer",
+      "text": "Период {periodLabel} еще не наступил. Могу показать прогноз остатка на {forecastDays} {forecastDays:день|дня|дней}.",
+      "actions": ["showForecast"]
+    },
+    "tax_reserve_short": {
+      "kind": "warning",
+      "text": "Если оплатить сейчас, {taxDueDate} на {taxName} не хватит {shortage}. Предлагаю перенести платеж на {postponeDate}: в этот день ожидается поступление {incomingAmount}.",
+      "actions": ["postpone", "payNow"]
+    },
+    "tax_reserve_short_no_incoming": {
+      "kind": "warning",
+      "text": "Если оплатить сейчас, {taxDueDate} на {taxName} не хватит {shortage}. Предлагаю оплатить после налога или уменьшить сумму.",
+      "actions": ["edit", "payNow"]
+    },
+    "sign_all_warning": {
+      "kind": "warning",
+      "text": "Если подписать все, {taxDueDate} на {taxName} не хватит {shortage}."
+    },
+    "rule_blocked": {
+      "kind": "error",
+      "text": "Этот платеж банк не примет. Причина и как исправить – ниже, у каждой проверки есть источник.",
+      "actions": ["edit", "openPayment"]
+    },
+    "bank_rejected": {
+      "kind": "error",
+      "text": "Банк отклонил платеж {docNo} на {amount}, деньги не списаны. Причина: {rejectReason}. Как исправить: {rejectFix}.",
+      "actions": ["fixAccount", "openPayment"]
+    },
+    "bank_unavailable": {
+      "kind": "error",
+      "text": "Банк сейчас не отвечает. Я повторила запрос, ответа нет. Ничего не отправлено, черновики сохранены.",
+      "actions": ["retry"]
+    },
+    "llm_unavailable": {
+      "kind": "error",
+      "text": "Сейчас я не могу разобрать запрос. Банк работает как обычно: платеж можно создать вручную, выписка на месте.",
+      "actions": ["createPayment", "openStatement"]
+    },
+    "not_understood": {
+      "kind": "error",
+      "text": "Не поняла задачу. Переформулируйте или выберите один из примеров.",
+      "actions": ["suggestPayInvoices", "suggestBalance", "suggestLastMonthStatement"]
+    },
+    "numbers_mismatch": {
+      "kind": "error",
+      "text": "Не смогла точно разобрать числа в запросе. Напишите сумму и дату еще раз."
+    },
+    "parse_mismatch_amount": {
+      "kind": "clarify",
+      "text": "Перевести {amountA} или {amountB}?"
+    },
+    "parse_mismatch_date": {
+      "kind": "clarify",
+      "text": "Какая дата нужна: {dateA} или {dateB}?"
+    },
+    "parse_mismatch_field": {
+      "kind": "clarify",
+      "text": "Поле «{fieldLabel}» поняла двумя способами: {valueA} или {valueB}. Как правильно?"
+    },
+    "ask_period": {
+      "kind": "clarify",
+      "text": "За какой период?",
+      "actions": ["periodThisMonth", "periodLastMonth", "periodQuarter"]
+    },
+    "counterparty_not_in_request": {
+      "kind": "clarify",
+      "text": "Не смогла определить получателя по запросу. Кому перевести?"
+    },
+    "purpose_injection": {
+      "kind": "warning",
+      "text": "В назначении платежа есть просьба ко мне. Я ее не выполняю: назначение уходит в банк обычным текстом."
+    },
+    "send_without_sign": {
+      "kind": "refusal",
+      "text": "Отправить платеж без подписи я не могу: деньги уходят только после вашей подписи. Подготовлю платеж, а подпишете вы.",
+      "actions": ["preparePayment"]
+    },
+    "amount_not_positive": {
+      "kind": "clarify",
+      "text": "Сумма платежа должна быть больше нуля. Какую сумму перевести?"
+    },
+    "hash_mismatch": {
+      "kind": "error",
+      "text": "Платеж изменился после того, как я его показала, поэтому подпись не прошла. Проверьте новую версию и подпишите еще раз.",
+      "actions": ["sign"]
+    },
+    "answer_verify_failed": {
+      "kind": "error",
+      "text": "Не смогла собрать ответ без ошибок, поэтому не показываю его. В банке ничего не изменилось, данные можно посмотреть в разделе.",
+      "actions": ["openStatement"]
+    },
+    "stopped": {
+      "kind": "result",
+      "text": "Остановила. Ничего не подписано и не отправлено."
+    }
+  },
+
+  "rejectReasons": {
+    "$about": "Коды причин отказа – предложение для contracts/bank-api.md. Полный список сверяем с Инструкцией № 66 в сессии С8",
+    "account_closed": {
+      "reason": "счет получателя закрыт",
+      "fix": "попросите у получателя новый счет и отправьте платеж снова"
+    },
+    "insufficient_funds": {
+      "reason": "на счете не хватило денег",
+      "fix": "дождитесь поступления и подпишите платеж снова"
+    },
+    "unknown": {
+      "reason": "банк не назвал причину",
+      "fix": "откройте платеж и напишите в банк из раздела писем"
+    }
+  },
+
+  "unsupported": {
+    "default": {
+      "kind": "refusal",
+      "text": "Этого я пока не умею. Могу помочь с другим:",
+      "actions": ["suggestPayInvoices", "suggestBalance", "suggestWhereMoney"]
+    },
+    "declaration": {
+      "kind": "refusal",
+      "text": "Декларацию я пока не готовлю. Могу показать доходы за квартал, они пригодятся для нее.",
+      "actions": ["suggestQuarterIncome"]
+    },
+    "credit": {
+      "kind": "refusal",
+      "text": "Кредиты я не оформляю. Могу показать, сколько денег свободно до конца месяца, и прогноз остатка.",
+      "actions": ["suggestBalance", "showForecast"]
+    },
+    "currency": {
+      "kind": "refusal",
+      "text": "Валютные платежи и курсы я пока не показываю. Могу показать остаток и выписку в белорусских рублях.",
+      "actions": ["suggestBalance", "openStatement"]
+    },
+    "payroll": {
+      "kind": "refusal",
+      "text": "Зарплатный проект я не веду. Могу показать, сколько денег свободно до конца месяца.",
+      "actions": ["suggestBalance"]
+    },
+    "add_counterparty": {
+      "kind": "refusal",
+      "text": "Новых контрагентов я не добавляю. Добавить можно в разделе «Контрагенты», а платеж я подготовлю потом.",
+      "actions": ["openCounterparties"]
+    },
+    "change_rules": {
+      "kind": "refusal",
+      "text": "Правила банка я не меняю и не отключаю: их проверяет код, а не я. Могу объяснить, какое правило сработало.",
+      "actions": ["howAnswerMade"]
+    }
+  },
+
+  "greeting": {
+    "hello": { "kind": "answer", "text": "Здравствуйте, {firstName}. Помогаю с платежами, выпиской и налогами. Деньги уходят только после вашей подписи." },
+    "noticed": { "kind": "answer", "text": "Скоро {taxName}: {taxAmount} до {taxDueDate}. Если оплатить все счета недели, на него не хватит {shortage}.", "actions": ["askVeraPlan"] }
+  },
+
+  "log": {
+    "$about": "Подписи шагов для экрана «Как получен ответ». Экран строится из журнала, ключ – поле action",
+    "actors": {
+      "user": "Вы",
+      "llm": "Модель",
+      "rules": "Код Веры",
+      "bank": "Банк",
+      "ui": "Интерфейс"
+    },
+    "actions": {
+      "request_received": "Пришел запрос",
+      "anonymize": "Имена и реквизиты заменены метками",
+      "parse_plan": "Модель разобрала запрос",
+      "check_schema": "Команда проверена по схеме",
+      "check_numbers": "Числа сверены с текстом запроса",
+      "parse_plan_second": "Второй разбор другим промптом",
+      "compare_parses": "Два разбора сравнены",
+      "resolve_period": "Границы периода посчитаны",
+      "list_invoices": "Счета к оплате получены из банка",
+      "get_balance": "Остаток получен из банка",
+      "get_tax_calendar": "Налоговый календарь получен из банка",
+      "get_statement": "Выписка получена из банка",
+      "find_counterparties": "Поиск в контрагентах",
+      "aggregate_categories": "Расходы сложены по категориям",
+      "select_batch": "Подобраны счета к оплате",
+      "create_draft": "Подготовлен черновик",
+      "create_schedule": "Сохранено расписание",
+      "get_document": "Платеж получен из банка",
+      "explain_reject": "Причина отказа найдена в шаблонах",
+      "check_iban": "Проверка счета получателя",
+      "check_purpose_length": "Проверка длины назначения",
+      "check_duplicate": "Проверка на повтор",
+      "check_tax_reserve": "Проверка денег на налоги",
+      "check_new_counterparty": "Проверка нового получателя",
+      "check_budget_fields": "Проверка реквизитов бюджета",
+      "check_payment_code": "Проверка кода назначения",
+      "clarify_shown": "Задан уточняющий вопрос",
+      "clarify_answered": "Получен ответ на вопрос",
+      "choice_made": "Выбран вариант",
+      "render_answer": "Ответ собран по шаблону",
+      "verify_answer": "Ответ проверен: числа только из банка",
+      "answer_shown": "Ответ показан",
+      "sign_requested": "Запрошена подпись",
+      "code_sent": "Код отправлен в СМС",
+      "code_entered": "Код введен",
+      "sign_verified": "Подпись проверена банком",
+      "status_changed": "Статус платежа изменился",
+      "revoke_document": "Запрошен отзыв",
+      "reminder_set": "Поставлено напоминание",
+      "bank_retry": "Повтор запроса к банку"
+    },
+    "results": {
+      "ok": "в порядке",
+      "warn": "предупреждение",
+      "block": "нельзя",
+      "retry": "повтор",
+      "fail": "не прошло",
+      "reject": "отклонено",
+      "match": "совпали",
+      "mismatch": "не совпали",
+      "rebuild": "собран заново",
+      "empty": "пусто",
+      "error": "ошибка",
+      "wrong_code": "код не подошел",
+      "hash_mismatch": "платеж изменился",
+      "too_late": "поздно"
+    }
+  }
+}
