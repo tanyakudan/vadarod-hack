@@ -449,3 +449,33 @@ a.row-in:active { background: var(--color-fill-pressed); }
 .jury.in-thread { display: none; margin: 0; }
 .ax .jury.in-thread { display: flex; }
 .ax .jury:not(.in-thread) { display: none; }
+
+/* Выбранный сегмент отмечен графитом, как любой выбор (design-system.md, принцип 3): так он виден и в темной теме */
+.seg-full a[aria-selected="true"] { box-shadow: inset 0 0 0 var(--border-selected) var(--color-selected); }
+
+/* Расчет раскрывается прямо под строкой с суммой, но занимает всю ширину карточки: сдвиг на ширину значка и зазора */
+.checks li .calc.inline { margin-left: calc(-1 * (var(--size-icon-small) + var(--space-2))); width: calc(100% + var(--size-icon-small) + var(--space-2)); }
+
+/* Обещание Веры в карточке – обычный абзац, а не пройденная проверка */
+.promise { font-size: var(--type-sub-size); line-height: var(--type-sub-line); }
+
+/* «Как это работает» – кнопка, которая выглядит как ссылка */
+button.link { border: 0; background: transparent; padding: 0; cursor: pointer; font: inherit; font-weight: 500; }
+
+/* Счета к оплате: флажок слева, выбор графитом, вся строка – цель касания */
+.rows .pick { cursor: pointer; }
+.tick { appearance: none; margin: 0; flex: none; width: 1.375rem; height: 1.375rem; border-radius: var(--radius-xs); box-shadow: inset 0 0 0 var(--border-control) var(--color-line-strong); background: var(--color-surface); display: grid; place-items: center; }
+.tick:checked { background: var(--color-selected); box-shadow: none; }
+.tick:checked::after { content: ""; width: 0.375rem; height: 0.6875rem; border: solid var(--color-surface); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+.pick .r-main { flex: 1; }
+.pickbar { gap: var(--space-2); }
+.pickbar .btn { margin-top: var(--space-2); }
+
+/* Поиск: рамка line-strong, как у пустого поля, высота 44 */
+.search { display: flex; align-items: center; gap: var(--space-2); min-height: var(--size-touch-min); padding: 0 var(--space-4); border-radius: var(--radius-full); background: var(--color-surface); box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line-strong); color: var(--color-text-secondary); }
+.search input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; color: var(--color-text); font-size: var(--type-callout-size); }
+.search input::placeholder { color: var(--color-text-secondary); opacity: 1; }
+.ax .rows .pick { flex-wrap: nowrap; }
+.ax .rows .pick .r-main { flex: 1 1 auto; }
+/* Сегменты – системный элемент: как UISegmentedControl в iOS, с крупным текстом не растут, иначе три сегмента не помещаются */
+.ax .seg-full a { font-size: 15px; line-height: 20px; }

@@ -112,7 +112,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 <div class="page">
   <header class="hero">
     <h1>Демобанк на телефоне</h1>
-    <p class="lead">26 экранов, iPhone 390 на 844: те же сценарии, что на компьютере. Навигация по правилам iOS: <b>«назад» слева, заголовок по центру, действие шага внизу под большим пальцем</b>, строка состояния и безопасные зоны. Чернила только у Веры и подписи.</p>
+    <p class="lead">28 экранов, iPhone 390 на 844: те же сценарии, что на компьютере. Навигация по правилам iOS: <b>«назад» слева, заголовок по центру, действие шага внизу под большим пальцем</b>, строка состояния и безопасные зоны. Чернила только у Веры и подписи.</p>
     <div class="meta"><span>ИП Котова А. В.</span><span>Сегодня 24.11.2026, 14:05</span><span>Остаток 3&nbsp;950,00&nbsp;BYN, налог 1&nbsp;990,00&nbsp;BYN до 25.11</span></div>
   </header>
 
@@ -273,6 +273,24 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
           <span class="code">Т-02.2</span>
           <p>Расписание, а не подписанные вперед деньги. <b>Сумма из прошлого платежа</b>, ее взял код, каждый месяц нужна подпись.</p>
           <div class="files"><a href="25-recurring.html">Макет</a></div>
+        </div>
+      </article>
+      <article class="shot">
+        <a class="frame" href="27-payments.html"><img data-shot="27-payments" src="shots/light/27-payments.png" alt="Платежи, К оплате: выбраны счета 17 и 21 на 1 840,00 BYN, кнопка Подготовить платежи" loading="lazy"></a>
+        <div class="shot-text">
+          <div class="step"><span class="step-no">27</span><h3>Платежи</h3></div>
+          <span class="code">Т-02</span>
+          <p>Счета к оплате с флажками. <b>Тот же расчет, что у Веры</b>: 1&nbsp;840,00 и остаток 2&nbsp;110,00.</p>
+          <div class="files"><a href="27-payments.html">Макет</a></div>
+        </div>
+      </article>
+      <article class="shot">
+        <a class="frame" href="28-counterparties.html"><img data-shot="28-counterparties" src="shots/light/28-counterparties.png" alt="Контрагенты: поиск, восемь контрагентов, два Иванова рядом" loading="lazy"></a>
+        <div class="shot-text">
+          <div class="step"><span class="step-no">28</span><h3>Контрагенты</h3></div>
+          <span class="code">Т-07</span>
+          <p>Поиск по имени и УНП. <b>Два Иванова рядом</b> – видно, откуда вопрос Веры.</p>
+          <div class="files"><a href="28-counterparties.html">Макет</a></div>
         </div>
       </article>
     </div>
@@ -519,8 +537,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       <div class="note">
         <h3>Что проверено</h3>
         <ul>
-          <li>Контраст каждой надписи к ее фону: от 4,57 в светлой и от 4,95 в темной, 870 надписей в теме.</li>
-          <li>Все 26 экранов на крупном тексте 200 %: ничего за краем и без многоточия.</li>
+          <li>Контраст каждой надписи к ее фону: от 4,57 в светлой и от 4,95 в темной, 959 надписей в теме.</li>
+          <li>Все 28 экранов на крупном тексте 200 %: ничего за краем и без многоточия.</li>
           <li>Текст не мельче 13, цели касания от 44, прокрутки вбок нет.</li>
           <li>Ошибок в консоли и потерянных файлов нет.</li>
           <li>Цифры из сида: 3&nbsp;950,00, 1&nbsp;990,00, 2&nbsp;160,00, 1&nbsp;840,00, 2&nbsp;110,00.</li>
@@ -530,7 +548,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
         <h3>Что дальше</h3>
         <ul>
           <li>С7: табло атаки на большом экране, прогноз денег, переключатель банка.</li>
-          <li>Корни вкладок «Платежи» и «Контрагенты» на телефоне.</li>
+          <li>Вкладки «Документы» и «Регулярные» внутри «Платежей» на телефоне.</li>
           <li>VoiceOver и автозаполнение кода проверить на настоящем iPhone в С12.</li>
         </ul>
       </div>

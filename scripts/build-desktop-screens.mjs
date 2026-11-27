@@ -13,7 +13,7 @@ const SECTIONS = [
   ['payments', 'doc', 'Платежи', '07-documents.html'],
   ['statement', 'list', 'Выписка', '08-statement.html'],
   ['counterparties', 'people', 'Контрагенты', '09-counterparties.html'],
-  ['taxes', 'calendar', 'Налоги', '#'],
+  ['taxes', 'calendar', 'Налоги', '14-taxes.html'],
 ];
 function sidebar(current) {
   const items = SECTIONS.map(
@@ -990,6 +990,52 @@ screens.push(
       thread: `<span class="day">Сегодня, 14:05</span>
       ${her('Здравствуйте, Анна. Помогаю с платежами, выпиской и налогами. Деньги уходят только после вашей подписи.')}`,
       footer: foot('normal', ['Оплатить счета на неделе', 'Сколько налога в этом месяце', 'Куда ушли деньги в этом месяце']),
+    }),
+  }),
+);
+
+//19. Регулярный платеж: «Платежи», вкладка «Регулярные» пуста, Вера составляет расписание. Это расписание,
+//а не подписанные вперед деньги: каждый месяц черновик и подпись (decisions.md, 22)
+screens.push(
+  page({
+    file: '19-recurring.html',
+    title: 'Регулярные платежи',
+    section: 'payments',
+    main: `${appbar('Платежи', 'Вторник, 24.11.2026, 15:10', createBtn)}
+    <div class="content">
+      <div class="toolbar-row">
+        ${payTabs('recurring')}
+      </div>
+      <section class="card empty-card" aria-label="Регулярные платежи">
+        <p class="empty-line">Регулярных платежей нет. Напишите Вере, например: «Платить аренду каждый месяц».</p>
+      </section>
+      <p class="r-sub">Регулярный платеж – это расписание. Каждый месяц Вера готовит черновик, проверяет правила на тот день и просит подпись.</p>
+    </div>`,
+    panel: vera({
+      thread: `<span class="day">Сегодня, 15:10</span>
+      ${me('Платить аренду каждый месяц', '15:10')}
+      ${done(3, '0,8')}
+      <article class="card" aria-labelledby="rec">
+        <h3 class="card-title" id="rec">Как я поняла</h3>
+        <p>Каждый месяц 20 числа готовить платеж на ${amt('650,00')}. Получатель: ИП Лис Д. А.</p>
+        <dl class="facts">
+          <dt>Назначение</dt><dd>Аренда офиса за месяц</dd>
+          <dt>Первый платеж</dt><dd>20.12.2026</dd>
+          <dt>Сумма и получатель</dt><dd>Как в платеже № 000213 от 20.11.2026</dd>
+        </dl>
+        <p>Каждый платеж я подготовлю заранее, а отправлю только после вашей подписи.</p>
+        <hr class="rule">
+        <div class="group">
+          <div class="group-title">Проверено перед сохранением</div>
+          <ul class="checks">
+            <li>${ico('check', true)}<span>Счет получателя в формате IBAN, контрольные цифры сходятся<small>Источник: Структура IBAN в Беларуси</small></span></li>
+            <li>${ico('check', true)}<span>Назначение платежа не длиннее 3 строк по 35 знаков<small>Источник: СПР 2.02-2-2018, поле 70</small></span></li>
+          </ul>
+        </div>
+        <div class="card-actions"><button class="btn btn-primary" type="button">Сохранить расписание</button></div>
+        <div class="row-actions"><button class="btn btn-secondary" type="button">Изменить</button><a class="link" href="16-answer-trace.html">${ico('route', true)}Как получен ответ</a></div>
+      </article>`,
+      footer: foot('normal', ['Что уже оплачено', 'Оплатить счета на неделе']),
     }),
   }),
 );

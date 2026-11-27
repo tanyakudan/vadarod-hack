@@ -309,3 +309,11 @@ label.t-row:hover { background: var(--color-fill-hover); }
 
 /* Облака одного автора подряд стоят ближе, чем облака разных авторов: 8 и 12 (design-system.md, «Отступы») */
 .vera-thread > .msg:not(.me) + .msg:not(.me), .vera-thread > .msg.me + .msg.me { margin-top: calc(var(--space-2) - var(--space-3)); }
+
+/* Подсказки в панели Веры – ровный столбец во всю ширину: по две в строку они не помещаются, а разной длины ряд выглядит рваным */
+.vera-foot .chips { flex-direction: column; align-items: stretch; }
+.vera-foot .chip { justify-content: flex-start; }
+
+/* Пустой раздел: одна спокойная строка с примером запроса */
+.empty-card { padding-block: var(--space-8) !important; }
+.empty-card .empty-line { padding: 0; }

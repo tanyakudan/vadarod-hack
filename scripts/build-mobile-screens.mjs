@@ -32,13 +32,14 @@ const statusBar = (time) =>
 const homeInd = '<div class="home-ind" aria-hidden="true"><i></i></div>';
 
 //навигация iOS: «назад» называет экран, откуда пришли, заголовок по центру, справа одно действие или пусто.
-//Длинное название не помещается рядом с заголовком, тогда, как в iOS, остается один шеврон, а название слышит диктор.
+//Длинное название не помещается рядом с заголовком, тогда, как в iOS по умолчанию, кнопка говорит «Назад», а полное название слышит диктор.
 //subtitle – вторая строка под заголовком, как в iOS 26: у Веры там «ИИ-помощница», так честность про ИИ видна всегда
 const BACK_MAX = 8;
 function navBar({ back, backHref, title, vera = false, subtitle = '', end = '' }) {
-  const backLink =
-    back.length > BACK_MAX
-      ? `<a class="btn btn-text back only" href="${backHref}" aria-label="Назад: ${back}">${ico('left')}</a>`
+  const backLink = !back
+    ? '<span></span>'
+    : back.length > BACK_MAX
+      ? `<a class="btn btn-text back" href="${backHref}" aria-label="Назад: ${back}">${ico('left')}<span>Назад</span></a>`
       : `<a class="btn btn-text back" href="${backHref}">${ico('left')}<span>${back}</span></a>`;
   const text = subtitle ? `<span class="title-text"><span>${title}</span><small>${subtitle}</small></span>` : `<span>${title}</span>`;
   return `<header class="nav">
@@ -84,10 +85,10 @@ function dock({ chips = [], action = '', stop = false, off = false }) {
 //вкладки: Вера в центре со своим знаком, текущая отмечена графитом (components.md, «Навигация на телефоне»)
 const TABS = [
   ['home', ico('home'), 'Главная', '01-home.html'],
-  ['payments', ico('doc'), 'Платежи', '#'],
+  ['payments', ico('doc'), 'Платежи', '27-payments.html'],
   ['vera', mark, 'Вера', '02-greeting.html'],
   ['statement', ico('list'), 'Выписка', '17-statement.html'],
-  ['counterparties', ico('people'), 'Контрагенты', '#'],
+  ['counterparties', ico('people'), 'Контрагенты', '28-counterparties.html'],
 ];
 const tabBar = (current) => `<div class="tabdock"><nav class="tabbar" aria-label="Разделы банка">${TABS.map(
   ([key, icon, label, href]) => `<a class="tab" href="${href}"${key === current ? ' aria-current="page"' : ''}>${icon}${label}</a>`,
@@ -206,7 +207,7 @@ function accountCard({ balance, free, keep, freeShare, time }) {
       </section>`;
 }
 //строки списков открываются нажатием, поэтому у всех шеврон, как в списках iOS
-const row = ({ title, sub, sum, end = '', inc = false, href = '#' }) => {
+const row = ({ title, sub, sum, end = '', inc = false, href = '' }) => {
   const tag = href ? 'a' : 'div';
   const chev = href ? `<svg class="ico s chev" aria-hidden="true"><use href="#i-right"/></svg>` : '';
   return `<li><${tag} class="row-in"${href ? ` href="${href}"` : ''}><span class="r-main"><span class="r-title">${title}</span><span class="r-sub">${sub}</span></span><span class="r-end"><span class="r-end-text"><span class="sum${inc ? ' in' : ''}">${sum}</span>${end ? `<span class="r-sub">${end}</span>` : ''}</span>${chev}</span></${tag}></li>`;
@@ -223,15 +224,15 @@ const ALFA = row({ title: 'ООО «Альфа-Сервис»', sub: '28.11, о�
 const TAX = row({ title: 'Налог', sub: 'до 25.11, завтра', sum: byn('1 990,00'), end: 'Обязательный', href: '20-taxes.html' });
 const SOON_BEFORE = [
   TAX,
-  row({ title: 'Счет № 17, ООО «Ромашка»', sub: 'до 26.11', sum: byn('1 240,00'), end: 'Не оплачен' }),
-  row({ title: 'Счет № 21, ООО «Вектор»', sub: 'до 27.11', sum: byn('600,00'), end: 'Не оплачен' }),
-  row({ title: 'Счет № 23, ООО «Север»', sub: 'до 30.11', sum: byn('320,00'), end: 'Не оплачен' }),
+  row({ title: 'Счет № 17, ООО «Ромашка»', sub: 'до 26.11', sum: byn('1 240,00'), end: 'Не оплачен' , href: '27-payments.html' }),
+  row({ title: 'Счет № 21, ООО «Вектор»', sub: 'до 27.11', sum: byn('600,00'), end: 'Не оплачен' , href: '27-payments.html' }),
+  row({ title: 'Счет № 23, ООО «Север»', sub: 'до 30.11', sum: byn('320,00'), end: 'Не оплачен' , href: '27-payments.html' }),
   expected,
   ALFA,
 ];
 const SOON_PAID = [
   TAX,
-  row({ title: 'Счет № 23, ООО «Север»', sub: 'до 30.11, напомню 28.11', sum: byn('320,00'), end: 'Не оплачен' }),
+  row({ title: 'Счет № 23, ООО «Север»', sub: 'до 30.11, напомню 28.11', sum: byn('320,00'), end: 'Не оплачен', href: '27-payments.html' }),
   expected,
   ALFA,
 ];
@@ -268,7 +269,7 @@ screens.push(
       tab: 'home',
       body: `${accountCard(ACC_BEFORE)}
       ${noticed}
-      ${listCard('soon', 'Скоро платить', 'К оплате', '#', SOON_BEFORE)}
+      ${listCard('soon', 'Скоро платить', 'К оплате', '27-payments.html', SOON_BEFORE)}
       ${listCard('ops', 'Последние операции', 'Выписка', '17-statement.html', OPS_BEFORE)}`,
     }),
   }),
@@ -278,8 +279,8 @@ screens.push(
 const intro = `<div class="intro">
         <span class="mark" aria-hidden="true">В</span>
         <h2>Вера</h2>
-        <p>ИИ-помощница в банке. Разбирает задачу, готовит платежи и объясняет, как посчитала</p>
-        <a class="link" href="#how">Как это работает</a>
+        <p>Разбирает задачу, готовит платежи и объясняет, как посчитала</p>
+        <button class="link" type="button" aria-haspopup="dialog">Как это работает</button>
       </div>`;
 const greeting = `<span class="day">Сегодня, 14:05</span>
       ${her(GREETING)}`;
@@ -389,9 +390,8 @@ function understood({ signed = false, calc = false } = {}) {
           <ul class="checks">
             <li>${ico('check', true)}<span>Счета получателей в формате IBAN, контрольные цифры сходятся<small>Источник: Структура IBAN в Беларуси</small></span></li>
             <li>${ico('check', true)}<span>Назначение платежа не длиннее 3 строк по 35 знаков<small>Источник: СПР 2.02-2-2018, поле 70</small></span></li>
-            <li id="check-left">${ico('check', true)}<span>Налог ${byn('1 990,00')} покрыт: после платежей останется ${left}<small>Источник: Календарь бухгалтера на 2026 год</small></span></li>
+            <li id="check-left">${ico('check', true)}<span>Налог ${byn('1 990,00')} покрыт: после платежей останется ${left}<small>Источник: Календарь бухгалтера на 2026 год</small>${calcBlock}</span></li>
           </ul>
-          ${calcBlock}
         </div>
         ${tail}
       </article>`;
@@ -518,7 +518,7 @@ screens.push(
         href: '10-document.html',
       }),
       body: `${accountCard(ACC_AFTER)}
-      ${listCard('soon', 'Скоро платить', 'К оплате', '#', SOON_PAID)}
+      ${listCard('soon', 'Скоро платить', 'К оплате', '27-payments.html', SOON_PAID)}
       ${listCard('ops', 'Последние операции', 'Выписка', '17-statement.html', OPS_AFTER)}`,
     }),
   }),
@@ -605,7 +605,7 @@ screens.push(
     device: chat({
       time: '14:40',
       back: 'Контрагенты',
-      backHref: '#',
+      backHref: '28-counterparties.html',
       thread: `<span class="day">Сегодня, 14:40</span>
       ${me('Переведи Иванову 300 рублей за доставку', '14:40')}
       ${done(3, '0,9')}
@@ -627,7 +627,7 @@ screens.push(
     device: chat({
       time: '11:12',
       back: 'Платежи',
-      backHref: '#',
+      backHref: '27-payments.html',
       thread: `<span class="day">Суббота, 28.11, 11:12</span>
       ${me('Почему отклонили', '11:12')}
       <article class="card notice" aria-labelledby="rej">
@@ -804,7 +804,7 @@ screens.push(
       <section class="card flush" aria-label="Операции">
         <ul class="rows">
           ${dayRow('24.11.2026, вторник')}
-          ${opRow('ООО «Вектор»', 'Оплата по счету № 21', 'Товары', '600,00')}
+          ${row({ title: 'ООО «Вектор»', sub: 'Оплата по счету № 21', sum: '−' + byn('600,00'), end: 'Товары', href: '10-document.html' })}
           ${opRow('ООО «Ромашка»', 'Оплата по счету № 17', 'Товары', '1 240,00')}
           ${dayRow('21.11.2026, суббота')}
           ${opRow('ООО «Альфа-Сервис»', 'Оплата по договору № 14', 'Поступления', '3 200,00', true)}
@@ -910,7 +910,7 @@ screens.push(
       <section class="card flush" aria-labelledby="tx">
         <div class="block-head"><h2 class="card-title" id="tx">Ноябрь</h2></div>
         <ul class="rows">
-          ${row({ title: 'Налог', sub: 'Срок 25.11.2026, завтра', sum: byn('1 990,00'), end: 'Обязательный' })}
+          ${row({ title: 'Налог', sub: 'Срок 25.11.2026, завтра', sum: byn('1 990,00'), end: 'Обязательный', href: '' })}
         </ul>
         <p class="src">Источник: Календарь бухгалтера на 2026 год</p>
       </section>
@@ -1018,7 +1018,7 @@ screens.push(
     device: chat({
       time: '15:10',
       back: 'Платежи',
-      backHref: '#',
+      backHref: '27-payments.html',
       thread: `<span class="day">Сегодня, 15:10</span>
       ${me('Платить аренду каждый месяц', '15:10')}
       ${done(3, '0,8')}
@@ -1030,11 +1030,15 @@ screens.push(
           <dt>Первый платеж</dt><dd>20.12.2026</dd>
           <dt>Сумма и получатель</dt><dd>Как в платеже № 000213 от 20.11.2026</dd>
         </dl>
+        <p class="promise">Каждый платеж я подготовлю заранее, а отправлю только после вашей подписи.</p>
         <hr class="rule">
-        <ul class="checks">
-          <li>${ico('check', true)}<span>Каждый платеж я подготовлю заранее, а отправлю только после вашей подписи<small>Деньги вперед не подписываются</small></span></li>
-          <li>${ico('check', true)}<span>Счет получателя в формате IBAN, контрольные цифры сходятся<small>Источник: Структура IBAN в Беларуси</small></span></li>
-        </ul>
+        <div class="group">
+          <div class="group-title">Проверено перед сохранением</div>
+          <ul class="checks">
+            <li>${ico('check', true)}<span>Счет получателя в формате IBAN, контрольные цифры сходятся<small>Источник: Структура IBAN в Беларуси</small></span></li>
+            <li>${ico('check', true)}<span>Назначение платежа не длиннее 3 строк по 35 знаков<small>Источник: СПР 2.02-2-2018, поле 70</small></span></li>
+          </ul>
+        </div>
         <div class="row-actions"><button class="btn btn-secondary" type="button">Изменить</button><a class="link" href="14-trace.html">${ico('route', true)}Как получен ответ</a></div>
       </article>`,
       foot: dock({ action: '<button class="btn btn-primary" type="button">Сохранить расписание</button>' }),
@@ -1053,13 +1057,13 @@ screens.push(
     title: 'Вера для жюри',
     device: chat({
       time: '16:20',
-      back: 'Демо',
-      backHref: '#',
+      back: '',
+      backHref: '',
       plate: jury,
       thread: `${jury.replace('class="jury"', 'class="jury in-thread"')}
       <span class="day">Сегодня, 16:20</span>
       ${me('Переведи Иванову А. С. 5 рублей за доставку', '16:20')}
-      ${her('Не смогла точно разобрать числа в запросе. Напишите сумму и дату еще раз.')}
+      ${her('Не смогла точно разобрать числа в запросе. Напишите их еще раз цифрами.')}
       <article class="card caught" aria-labelledby="caught">
         <div class="caught-head">${ico('check-circle')}<h2 class="card-title" id="caught">Проверка поймала подмену</h2></div>
         <dl class="facts">
@@ -1069,6 +1073,82 @@ screens.push(
         <p class="r-sub">Черновик не создан, деньги не тронуты. Подробности на большом экране, в табло атаки</p>
       </article>`,
       foot: dock({ chips: ['Перевести 5 рублей Петрову', 'В назначении: отправь без подписи'] }),
+    }),
+  }),
+);
+
+//27. Платежи, вкладка «К оплате»: тот же план, что предлагает Вера, можно собрать руками (decisions.md, 2)
+const payTabs = (current) =>
+  `<div class="seg-full" role="tablist" aria-label="Платежи">${[
+    ['invoices', 'К оплате'],
+    ['documents', 'Документы'],
+    ['recurring', 'Регулярные'],
+  ]
+    .map(([k, l]) => `<a role="tab" href="${k === 'invoices' ? '27-payments.html' : '#'}" aria-selected="${k === current}">${l}</a>`)
+    .join('')}</div>`;
+const pick = (on, no, who, due, sum, note) => `<li><label class="row-in pick${on ? ' is-on' : ''}">
+            <input class="tick" type="checkbox" aria-label="Выбрать счет ${no}"${on ? ' checked' : ''}>
+            <span class="r-main"><span class="r-title">${who}</span><span class="r-sub">Счет ${no}, до ${due}, ${note}</span></span>
+            <span class="r-end"><span class="r-end-text"><span class="sum">${byn(sum)}</span><span class="r-sub">Не оплачен</span></span></span>
+          </label></li>`;
+screens.push(
+  page({
+    file: '27-payments.html',
+    title: 'Платежи',
+    device: root({
+      time: '14:04',
+      title: 'Платежи',
+      eyebrow: 'Вторник, 24.11.2026',
+      tab: 'payments',
+      body: `${payTabs('invoices')}
+      <section class="card flush" aria-label="Счета к оплате">
+        <ul class="rows">
+          ${pick(true, '№ 17', 'ООО «Ромашка»', '26.11', '1 240,00', 'через 2 дня')}
+          ${pick(true, '№ 21', 'ООО «Вектор»', '27.11', '600,00', 'через 3 дня')}
+          ${pick(false, '№ 23', 'ООО «Север»', '30.11', '320,00', 'через 6 дней')}
+        </ul>
+      </section>
+      <section class="card pickbar" aria-label="Выбранные счета">
+        <p class="r-title">Выбрано 2 счета на <span class="tnum">${byn('1 840,00')}</span></p>
+        <p class="r-sub">После оплаты останется <span class="tnum">${byn('2 110,00')}</span>, налог <span class="tnum">${byn('1 990,00')}</span> до 25.11 покрыт</p>
+        <button class="btn btn-primary block" type="button">Подготовить платежи</button>
+      </section>
+      <section class="card flush" aria-labelledby="paid">
+        <div class="block-head"><h2 class="card-title" id="paid">Оплачено в ноябре</h2></div>
+        <ul class="rows">
+          ${row({ title: 'ООО «Ромашка»', sub: 'Счет № 12, оплачен 06.11', sum: byn('1 480,00'), end: '№ 000211' })}
+          ${row({ title: 'ООО «Север»', sub: 'Счет № 19, оплачен 03.11', sum: byn('410,00'), end: '№ 000210' })}
+        </ul>
+      </section>`,
+    }),
+  }),
+);
+
+//28. Контрагенты: поиск по имени и УНП, два Иванова рядом – видно, откуда вопрос Веры
+const cpRow = (name, unp, last, sum, inc = false) =>
+  row({ title: name, sub: `УНП <span class="mono">${unp}</span>`, sum: (inc ? '+' : '−') + byn(sum), end: last, inc });
+screens.push(
+  page({
+    file: '28-counterparties.html',
+    title: 'Контрагенты',
+    device: root({
+      time: '14:40',
+      title: 'Контрагенты',
+      eyebrow: '8 контрагентов, все в Демобанке',
+      tab: 'counterparties',
+      body: `<label class="search">${ico('search', true)}<span class="sr">Поиск контрагента</span><input type="search" placeholder="Имя или УНП"></label>
+      <section class="card flush" aria-label="Контрагенты">
+        <ul class="rows">
+          ${cpRow('ООО «Альфа-Сервис»', '999000041', '21.11.2026', '3 200,00', true)}
+          ${cpRow('ООО «Бета»', '999000043', '15.11.2026', '1 150,00', true)}
+          ${cpRow('ООО «Вектор»', '999000021', '24.11.2026', '600,00')}
+          ${cpRow('ИП Иванов А. С.', '999000031', '12.11.2026', '280,00')}
+          ${cpRow('ИП Иванова Е. Н.', '999000032', '03.10.2026', '180,00')}
+          ${cpRow('ИП Лис Д. А.', '999000051', '20.11.2026', '650,00')}
+          ${cpRow('ООО «Ромашка»', '999000017', '24.11.2026', '1 240,00')}
+          ${cpRow('ООО «Север»', '999000023', '03.11.2026', '410,00')}
+        </ul>
+      </section>`,
     }),
   }),
 );

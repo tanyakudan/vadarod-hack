@@ -230,8 +230,8 @@
 | С2. Дизайн-система: основа | Готово | `docs/design/tokens.json`, `design-system.md`, образцы `tokens.html` |
 | С3. Компоненты | Готово | `docs/design/components.md`, `components.html` |
 | С4. Тексты Веры | Готово | `docs/product/copy.md`, `agent/src/answers/templates.json`, `web/src/copy/ui.json`, проверка `check:copy` |
-| С5. Экраны: компьютер | Готово | `docs/design/screens/desktop/`: 18 экранов, снимки в двух темах, галерея `index.html` |
-| С6. Экраны: телефон | Готово | `docs/design/screens/mobile/`: 26 экранов 390 на 844, снимки в двух темах, галерея `index.html` |
+| С5. Экраны: компьютер | Готово | `docs/design/screens/desktop/`: 19 экранов, снимки в двух темах, галерея `index.html` |
+| С6. Экраны: телефон | Готово | `docs/design/screens/mobile/`: 28 экранов 390 на 844, снимки в двух темах, галерея `index.html` |
 | С7. Пять ходов | | |
 | С8. Контракты | | |
 | С9. Тестовые запросы | | |
