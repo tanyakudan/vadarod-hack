@@ -218,3 +218,87 @@ a.t-row:hover, .t-row.is-hover { background: var(--color-fill-hover); }
 .work-line { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-left: calc(var(--size-vera-mark) + 0.625rem); font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); }
 .work-line > span { display: inline-flex; align-items: center; gap: var(--space-1); font-variant-numeric: tabular-nums; }
 .work-line .link { font-size: var(--type-caption-size); }
+
+/* Флажок выбора счета: рамка line-strong, выбор графитом, как у радиокнопки С3 */
+.tick { appearance: none; margin: 0; width: 1.25rem; height: 1.25rem; border-radius: var(--radius-xs); box-shadow: inset 0 0 0 var(--border-control) var(--color-line-strong); background: var(--color-surface); cursor: pointer; display: grid; place-items: center; }
+.tick:checked { background: var(--color-selected); box-shadow: none; }
+.tick:checked::after { content: ""; width: 0.375rem; height: 0.625rem; border: solid var(--color-surface); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+label.t-row { cursor: pointer; }
+label.t-row:hover { background: var(--color-fill-hover); }
+
+/* Итог выбора и одно действие: тот же расчет, что делает Вера, видно до подготовки платежей */
+.pickbar { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) var(--space-5); }
+.pick-text { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+
+/* Форма платежа: подпись слева, поле справа, ошибка под полем словами */
+.form-card { gap: var(--space-5); padding: var(--space-6); }
+.form-group { display: flex; flex-direction: column; gap: var(--space-4); }
+.form-row { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.form-label { font-size: var(--type-callout-size); line-height: var(--type-callout-line); font-weight: 500; padding-top: 0.625rem; }
+.form-control { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; max-width: 28rem; }
+.input {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); width: 100%;
+  min-height: var(--size-control-desktop); padding: 0.5rem var(--space-3); border: 0; border-radius: var(--radius-md);
+  background: var(--color-surface); color: var(--color-text); text-align: left; font-size: var(--type-body-size); line-height: var(--type-body-line);
+  box-shadow: inset 0 0 0 var(--border-control) var(--color-line-strong); resize: none; outline: none; cursor: text;
+}
+.input.mono { font-family: var(--font-mono); font-feature-settings: "zero" 1; font-size: var(--type-mono-size); }
+.input-select { cursor: pointer; }
+.input-select .ico { color: var(--color-text-secondary); }
+.input.is-readonly { background: var(--color-bg); box-shadow: none; color: var(--color-text); }
+.input-sum input { border: 0; background: transparent; outline: none; flex: 1; min-width: 0; color: inherit; font-weight: 600; }
+.input-sum .unit { color: var(--color-text-secondary); }
+.input.is-error { box-shadow: inset 0 0 0 var(--border-selected) var(--color-signal); }
+.input.is-error.is-focus { box-shadow: inset 0 0 0 var(--border-selected) var(--color-signal), 0 0 0 var(--border-focus-offset) var(--color-surface), 0 0 0 calc(var(--border-focus-offset) + var(--border-focus)) var(--color-focus); animation: none; }
+.form-hint { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); }
+.form-error { display: flex; align-items: flex-start; gap: var(--space-1); font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-signal); font-weight: 500; }
+.form-error .ico { margin-top: 0.0625rem; }
+
+/* Налоги */
+.tax-row { min-height: 4.5rem; }
+.tax-end { display: flex; align-items: center; gap: var(--space-5); flex: none; }
+.empty-line { padding: 0 var(--space-5) var(--space-3); color: var(--color-text-secondary); font-size: var(--type-callout-size); line-height: var(--type-callout-line); max-width: var(--layout-text-max); }
+
+/* Аналитика: столбцы двух периодов. Временная палитра: текущий период графитом, прошлый штриховкой line-strong.
+   Смысл несут подписи сумм и легенда, цвет только помогает. Цвета графиков подбираем в С7 */
+.stats.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.chart { gap: var(--space-3); padding: var(--space-5) var(--space-6) var(--space-6); }
+.legend-inline { display: inline-flex; gap: var(--space-4); font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.legend-inline span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.key.k-now { background: var(--color-action); border-radius: var(--radius-xs); }
+.key.k-prev { border-radius: var(--radius-xs); background: repeating-linear-gradient(-45deg, var(--color-line-strong) 0 0.125rem, transparent 0.125rem 0.3125rem); box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line-strong); }
+.bars { display: flex; flex-direction: column; margin-top: var(--space-2); }
+.bar-row { display: grid; grid-template-columns: 6rem minmax(0, 1fr) 8rem; gap: var(--space-4); align-items: center; padding: var(--space-3) 0; border-top: var(--border-hairline) solid var(--color-line); }
+.bar-row:first-child { border-top: 0; }
+.bar-name { font-size: var(--type-callout-size); font-weight: 500; }
+.bar-pair { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+.bar-line { display: grid; grid-template-columns: minmax(0, 1fr) 7rem; align-items: center; gap: var(--space-3); min-width: 0; }
+/* Все столбики меряются от одной дорожки: самая большая категория занимает ее целиком, остальные в том же масштабе */
+.bar-track { display: block; min-width: 0; }
+.bar-line i { display: block; height: 0.75rem; min-width: 0.25rem; border-radius: 0 var(--radius-xs) var(--radius-xs) 0; }
+.b-now { background: var(--color-action); }
+.b-prev { background: repeating-linear-gradient(-45deg, var(--color-line-strong) 0 0.125rem, transparent 0.125rem 0.3125rem); box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line-strong); }
+.bar-val { text-align: right; font-size: var(--type-caption-size); line-height: var(--type-caption-line); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar-val.prev { font-weight: 400; color: var(--color-text-secondary); }
+.bar-diff { font-size: var(--type-callout-size); text-align: right; font-weight: 600; white-space: nowrap; }
+
+/* Как получен ответ */
+.trace-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); align-items: start; }
+.calc.flat { box-shadow: none; padding: 0; width: 100%; background: transparent; }
+.who-chip { display: inline-flex; align-items: center; min-height: 1.5rem; padding: 0 var(--space-2); border-radius: var(--radius-full); font-size: var(--type-caption-size); line-height: var(--type-caption-line); font-weight: 500; color: var(--color-text-secondary); box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line-strong); white-space: nowrap; }
+.log-row { min-height: 3.25rem; align-items: start; padding-block: var(--space-2); }
+.log-row .mono { font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
+.chain { display: inline-flex; align-items: center; gap: var(--space-1); }
+
+/* Свернутая панель Веры: полоса 56 со знаком, раздел получает всю ширину */
+.app.collapsed { grid-template-columns: var(--layout-sidebar) minmax(var(--layout-content-min), 1fr) 3.5rem; }
+.vera-collapsed { align-items: center; gap: var(--space-2); padding-top: var(--space-4); }
+.vera-collapsed .rail-btn { width: 2.5rem; height: 2.5rem; min-height: 2.5rem; }
+.app.collapsed .content { max-width: 68rem; }
+
+/* Окно уже 1200: панель Веры лежит поверх раздела с тенью, раздел не сжимается */
+.app.narrow { grid-template-columns: var(--layout-sidebar) minmax(0, 1fr); }
+.app.narrow > .vera { position: fixed; top: 0; right: 0; width: var(--layout-vera-panel); z-index: 6; background: var(--color-bg); box-shadow: calc(-1 * var(--border-hairline)) 0 0 var(--color-line), var(--shadow-dialog); }
+.app.narrow .content { max-width: none; }
+.pickbar .btn { flex: none; white-space: nowrap; }
+.input.is-readonly { justify-content: flex-start; gap: 0.3em; }

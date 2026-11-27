@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="shot-width" content="1440">
+<title>К оплате</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/components.css">
+<link rel="stylesheet" href="assets/screens.css">
+<script src="assets/screens.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.2 12 4l8 6.2V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9.5 12.5h5M9.5 16.5h5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 12.5h8M8 16h5"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.6-3.6 3.4-5.5 7-5.5s6.4 1.9 7 5.5z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.5 7 7.5 6 7.5-6"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" style="fill:currentColor;stroke:none"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-check2" viewBox="0 0 24 24"><path d="m2.5 12.5 4.5 4.5 9-9.5M12.5 16.5l.5.5 9-9.5"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" style="fill:currentColor;stroke:none"/><path d="m8 12.3 2.8 2.8 5.4-5.6" style="stroke:var(--color-surface)"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.1"/></symbol>
+  <symbol id="i-bang" viewBox="0 0 24 24"><path d="M12 6v8M12 18v.1"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/></symbol>
+  <symbol id="i-draft" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 6.5 4.5 11 9 15.5M5 11h9.5a5 5 0 0 1 0 10H12"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M14.5 4.5v15"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2"/><circle cx="18" cy="18.5" r="2"/><path d="M8 5.5h6.5a3.5 3.5 0 0 1 0 7h-5a3.5 3.5 0 0 0 0 7H16"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 3.5l3 3-3 3M4 11V9.5a3 3 0 0 1 3-3h13M7 20.5l-3-3 3-3M20 13v1.5a3 3 0 0 1-3 3H4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.25" style="fill:currentColor"/><circle cx="12" cy="12" r="1.25" style="fill:currentColor"/><circle cx="18" cy="12" r="1.25" style="fill:currentColor"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></symbol>
+</svg>
+<div class="app">
+  <nav class="sidebar" aria-label="Разделы банка">
+    <div class="brand"><span class="brand-glyph" aria-hidden="true">Д</span>Демобанк</div>
+    <ul class="nav-list">
+      <li><a class="nav-item" href="01-home.html"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg>Главная</a></li>
+      <li><a class="nav-item" href="07-documents.html" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg>Платежи</a></li>
+      <li><a class="nav-item" href="08-statement.html"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg>Выписка</a></li>
+      <li><a class="nav-item" href="09-counterparties.html"><svg class="ico" aria-hidden="true"><use href="#i-people"/></svg>Контрагенты</a></li>
+      <li><a class="nav-item" href="#"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>Налоги</a></li>
+    </ul>
+    <div class="nav-bottom"><button class="nav-item org" type="button" aria-haspopup="menu"><span class="avatar" aria-hidden="true">АК</span><span class="org-text">ИП Котова А. В.<span class="org-unp">УНП <span class="tnum">999000001</span></span></span></button></div>
+  </nav>
+  <main class="main">
+    <header class="appbar">
+      <div class="heading"><h1>Платежи</h1><span class="date">Вторник, 24.11.2026, 14:04</span></div>
+      <div class="appbar-tools">
+        <button class="btn btn-secondary" type="button"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Создать платеж</button>
+        <span class="badge-wrap"><button class="btn btn-text btn-icon" type="button" aria-label="Письма из банка, 2 новых"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg></button><span class="badge" aria-hidden="true">2</span></span>
+      </div>
+    </header>
+    <div class="content">
+      <div class="toolbar-row">
+        <div class="segmented" role="tablist" aria-label="Платежи"><button type="button" role="tab" aria-selected="true">К оплате</button><button type="button" role="tab" aria-selected="false">Документы</button><button type="button" role="tab" aria-selected="false">Регулярные</button></div>
+        <div class="group-btns"><button class="btn btn-secondary btn-filter" type="button" aria-haspopup="listbox"><span class="f-label">Статус:</span>Не оплачен<svg class="ico s" aria-hidden="true"><use href="#i-down"/></svg></button><button class="btn btn-secondary btn-filter" type="button" aria-haspopup="listbox"><span class="f-label">Срок:</span>до 30.11<svg class="ico s" aria-hidden="true"><use href="#i-down"/></svg></button></div>
+      </div>
+      <section class="card flush" aria-label="Счета к оплате">
+        <div class="table" role="table" style="--cols: 2.25rem minmax(0, 1fr) 7rem 8rem 9.5rem">
+          <div class="t-row t-head" role="row"><span></span><span>Счет и контрагент</span><span>Срок</span><span class="end">Сумма</span><span>Статус</span></div>
+          <label class="t-row is-picked"><span class="t-cell"><input class="tick" type="checkbox" aria-label="Выбрать счет №&nbsp;17" checked></span><span class="t-cell"><span class="t-name">Счет №&nbsp;17</span><span class="r-sub" style="display:block">ООО «Ромашка»</span></span><span class="t-cell"><span class="tnum">26.11.2026</span><span class="r-sub" style="display:block">через 2 дня</span></span><span class="t-cell end sum">1&nbsp;240,00&nbsp;BYN</span><span class="t-cell"><span class="status"><svg class="ico s" aria-hidden="true"><use href="#i-draft"/></svg>Не оплачен</span></span></label>
+          <label class="t-row is-picked"><span class="t-cell"><input class="tick" type="checkbox" aria-label="Выбрать счет №&nbsp;21" checked></span><span class="t-cell"><span class="t-name">Счет №&nbsp;21</span><span class="r-sub" style="display:block">ООО «Вектор»</span></span><span class="t-cell"><span class="tnum">27.11.2026</span><span class="r-sub" style="display:block">через 3 дня</span></span><span class="t-cell end sum">600,00&nbsp;BYN</span><span class="t-cell"><span class="status"><svg class="ico s" aria-hidden="true"><use href="#i-draft"/></svg>Не оплачен</span></span></label>
+          <label class="t-row"><span class="t-cell"><input class="tick" type="checkbox" aria-label="Выбрать счет №&nbsp;23"></span><span class="t-cell"><span class="t-name">Счет №&nbsp;23</span><span class="r-sub" style="display:block">ООО «Север»</span></span><span class="t-cell"><span class="tnum">30.11.2026</span><span class="r-sub" style="display:block">через 6 дней</span></span><span class="t-cell end sum">320,00&nbsp;BYN</span><span class="t-cell"><span class="status"><svg class="ico s" aria-hidden="true"><use href="#i-draft"/></svg>Не оплачен</span></span></label>
+        </div>
+      </section>
+      <section class="card pickbar" aria-label="Выбранные счета">
+        <div class="pick-text">
+          <span class="t-name">Выбрано 2 счета на <span class="tnum">1&nbsp;840,00&nbsp;BYN</span></span>
+          <span class="r-sub">После оплаты останется <span class="tnum">2&nbsp;110,00&nbsp;BYN</span>, налог <span class="tnum">1&nbsp;990,00&nbsp;BYN</span> до 25.11 покрыт</span>
+        </div>
+        <button class="btn btn-primary" type="button">Подготовить платежи</button>
+      </section>
+      <section class="card flush" aria-label="Оплаченные счета">
+        <div class="block-head"><h2 class="card-title">Оплачено в ноябре</h2></div>
+        <div class="table" role="table" style="--cols: 2.25rem minmax(0, 1fr) 7rem 8rem 9.5rem">
+          <label class="t-row"><span class="t-cell"></span><span class="t-cell"><span class="t-name">Счет №&nbsp;12</span><span class="r-sub" style="display:block">ООО «Ромашка», №&nbsp;000211</span></span><span class="t-cell"><span class="tnum">06.11.2026</span></span><span class="t-cell end sum">1&nbsp;480,00&nbsp;BYN</span><span class="t-cell"><span class="status executed"><svg class="ico s" aria-hidden="true"><use href="#i-check-circle"/></svg>Оплачен</span></span></label>
+          <label class="t-row"><span class="t-cell"></span><span class="t-cell"><span class="t-name">Счет №&nbsp;19</span><span class="r-sub" style="display:block">ООО «Север», №&nbsp;000210</span></span><span class="t-cell"><span class="tnum">03.11.2026</span></span><span class="t-cell end sum">410,00&nbsp;BYN</span><span class="t-cell"><span class="status executed"><svg class="ico s" aria-hidden="true"><use href="#i-check-circle"/></svg>Оплачен</span></span></label>
+        </div>
+      </section>
+    </div>
+  </main>
+  <aside class="vera" aria-label="Вера">
+    <div class="vera-head">
+      <span class="mark" aria-hidden="true">В</span>
+      <span class="who"><b>Вера</b><span>ИИ-помощница в банке</span></span>
+      <button class="btn btn-text btn-icon" type="button" aria-label="Свернуть панель Веры" aria-expanded="true"><svg class="ico" aria-hidden="true"><use href="#i-panel"/></svg></button>
+    </div>
+    <div class="vera-thread" role="log" aria-label="Разговор с Верой">
+      <span class="day">Сегодня, 14:04</span>
+      <div class="msg"><span class="mark" aria-hidden="true">В</span><p class="bubble last">Здравствуйте, Анна. Помогаю с платежами, выпиской и налогами. Деньги уходят только после вашей подписи.</p></div>
+    </div>
+    <div class="vera-foot">
+      <div class="chips" role="group" aria-label="Подсказки Веры"><button class="chip" type="button">Оплатить счета на неделе</button><button class="chip" type="button">Что уже оплачено</button></div>
+      <div class="composer"><label class="sr" for="cmp">Сообщение Вере</label><textarea id="cmp" rows="1" placeholder="Напишите Вере"></textarea><button class="btn btn-primary send" type="button" aria-label="Отправить" disabled><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg></button></div>
+      <p class="composer-note">Вера – ИИ-помощница и может ошибаться. Деньги уходят только после вашей подписи</p>
+    </div>
+  </aside>
+</div>
+
+
+</body>
+</html>

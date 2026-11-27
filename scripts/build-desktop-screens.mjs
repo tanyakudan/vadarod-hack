@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'docs/design/screens/desktop');
@@ -124,13 +125,16 @@ function vera({ thread, footer, off = false }) {
   </aside>`;
 }
 
-function page({ file, title, section, main, panel, overlay = '', toast = '' }) {
-  const inert = overlay ? ' inert class="app inert"' : ' class="app"';
+//mode: обычное окно, «collapsed» – панель Веры свернута в полосу, «narrow» – окно уже 1200 и панель лежит поверх раздела
+function page({ file, title, section, main, panel, overlay = '', toast = '', mode = '', width = 1440 }) {
+  const cls = ['app', mode, overlay ? 'inert' : ''].filter(Boolean).join(' ');
+  const inert = `${overlay ? ' inert' : ''} class="${cls}"`;
   const html = `<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="shot-width" content="${width}">
 <title>${title}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -715,6 +719,346 @@ screens.push(
       footer: foot('off'),
     }),
     toast: `<div class="toast-dock"><div class="toast" role="status">${ico('check')}<div class="toast-text"><strong>Платеж исполнен</strong><small>Платеж № 000215 на <span class="tnum">${byn('600,00')}</span>, получатель: ООО «Вектор»</small><button class="toast-action" type="button">Открыть платеж</button></div><button class="toast-close" type="button" aria-label="Закрыть уведомление">${ico('close')}</button></div></div>`,
+  }),
+);
+
+//12. Платежи, «К оплате»: тот же план, что предлагает Вера, можно собрать руками
+const INV_COLS = '--cols: 2.25rem minmax(0, 1fr) 7rem 8rem 9.5rem';
+const check = (on, label) =>
+  `<span class="t-cell"><input class="tick" type="checkbox" aria-label="${label}"${on ? ' checked' : ''}></span>`;
+const inv = (on, no, who, due, sum, st, dueNote = '') =>
+  `<label class="t-row${on ? ' is-picked' : ''}">${check(on, `Выбрать счет ${no}`)}<span class="t-cell"><span class="t-name">Счет ${no}</span><span class="r-sub" style="display:block">${who}</span></span><span class="t-cell"><span class="tnum">${due}</span>${dueNote ? `<span class="r-sub" style="display:block">${dueNote}</span>` : ''}</span><span class="t-cell end sum">${byn(sum)}</span><span class="t-cell">${st}</span></label>`;
+const invStatus = (paid) =>
+  paid ? `<span class="status executed">${ico('check-circle', true)}Оплачен</span>` : `<span class="status">${ico('draft', true)}Не оплачен</span>`;
+screens.push(
+  page({
+    file: '12-invoices.html',
+    title: 'К оплате',
+    section: 'payments',
+    main: `${appbar('Платежи', 'Вторник, 24.11.2026, 14:04', createBtn)}
+    <div class="content">
+      <div class="toolbar-row">
+        ${payTabs('invoices')}
+        <div class="group-btns">${filter('Статус', 'Не оплачен')}${filter('Срок', 'до 30.11')}</div>
+      </div>
+      <section class="card flush" aria-label="Счета к оплате">
+        <div class="table" role="table" style="${INV_COLS}">
+          <div class="t-row t-head" role="row"><span></span><span>Счет и контрагент</span><span>Срок</span><span class="end">Сумма</span><span>Статус</span></div>
+          ${inv(true, '№ 17', 'ООО «Ромашка»', '26.11.2026', '1 240,00', invStatus(false), 'через 2 дня')}
+          ${inv(true, '№ 21', 'ООО «Вектор»', '27.11.2026', '600,00', invStatus(false), 'через 3 дня')}
+          ${inv(false, '№ 23', 'ООО «Север»', '30.11.2026', '320,00', invStatus(false), 'через 6 дней')}
+        </div>
+      </section>
+      <section class="card pickbar" aria-label="Выбранные счета">
+        <div class="pick-text">
+          <span class="t-name">Выбрано 2 счета на <span class="tnum">${byn('1 840,00')}</span></span>
+          <span class="r-sub">После оплаты останется <span class="tnum">${byn('2 110,00')}</span>, налог <span class="tnum">${byn('1 990,00')}</span> до 25.11 покрыт</span>
+        </div>
+        <button class="btn btn-primary" type="button">Подготовить платежи</button>
+      </section>
+      <section class="card flush" aria-label="Оплаченные счета">
+        <div class="block-head"><h2 class="card-title">Оплачено в ноябре</h2></div>
+        <div class="table" role="table" style="${INV_COLS}">
+          ${inv(false, '№ 12', 'ООО «Ромашка», № 000211', '06.11.2026', '1 480,00', invStatus(true)).replace('<input class="tick" type="checkbox" aria-label="Выбрать счет № 12">', '')}
+          ${inv(false, '№ 19', 'ООО «Север», № 000210', '03.11.2026', '410,00', invStatus(true)).replace('<input class="tick" type="checkbox" aria-label="Выбрать счет № 19">', '')}
+        </div>
+      </section>
+    </div>`,
+    panel: vera({
+      thread: `<span class="day">Сегодня, 14:04</span>
+      ${her('Здравствуйте, Анна. Помогаю с платежами, выпиской и налогами. Деньги уходят только после вашей подписи.')}`,
+      footer: foot('normal', ['Оплатить счета на неделе', 'Что уже оплачено']),
+    }),
+  }),
+);
+
+//13. Новый платеж: копия отклоненного № 000216, счет получателя проверяется до подписи
+const fieldRow = (label, control, hint = '', id = '') =>
+  `<div class="form-row"><label class="form-label"${id ? ` for="${id}"` : ''}>${label}</label><div class="form-control">${control}${hint}</div></div>`;
+screens.push(
+  page({
+    file: '13-new-payment.html',
+    title: 'Новый платеж',
+    section: 'payments',
+    main: `${appbar('Платежи', 'Суббота, 28.11.2026, 11:15', '')}
+    <div class="content">
+      <a class="btn btn-text back" href="10-rejected.html">${ico('left', true)}Платеж № 000216</a>
+      <form class="card form-card" aria-labelledby="np">
+        <div class="doc-head">
+          <div><h2 class="card-title" id="np">Новый платеж</h2><span class="card-sub">Копия платежа № 000216. Банк отклонил его: счет получателя закрыт</span></div>
+        </div>
+        <div class="form-group">
+          ${fieldRow('Получатель', `<button class="input input-select" type="button" id="f-who" aria-haspopup="listbox"><span>ООО «Север»</span>${ico('down', true)}</button>`, '<span class="form-hint">Из контрагентов, УНП <span class="mono">999000023</span></span>', 'f-who')}
+          ${fieldRow('Счет получателя', `<input class="input mono is-error is-focus" id="f-acc" value="BY49 DEMO 3013 0000 0000 0000 002" aria-invalid="true" aria-describedby="f-acc-err">`, `<span class="form-error" id="f-acc-err">${ico('alert', true)}В счете 28 знаков, сейчас 27</span>`, 'f-acc')}
+          ${fieldRow('Банк получателя', '<span class="input is-readonly">Демобанк, БИК <span class="mono">DEMOBY2X</span></span>', '<span class="form-hint">Подставлен по коду банка в счете</span>')}
+        </div>
+        <hr class="rule">
+        <div class="form-group">
+          ${fieldRow('Сумма', `<span class="input input-sum"><input id="f-sum" class="tnum" value="320,00" aria-describedby="f-sum-hint"><span class="unit">BYN</span></span>`, '<span class="form-hint" id="f-sum-hint">Как в счете № 23</span>', 'f-sum')}
+          ${fieldRow('Назначение платежа', '<textarea class="input" id="f-purpose" rows="2">Оплата по счету № 23</textarea>', '<span class="form-hint">1 строка из 3, до 35 знаков в строке</span>', 'f-purpose')}
+          ${fieldRow('Код назначения', `<button class="input input-select" type="button" id="f-code" aria-haspopup="listbox"><span class="mono">OTHR 1 30201</span>${ico('down', true)}</button>`, '<span class="form-hint">Из кодификатора назначения платежа</span>', 'f-code')}
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary" type="submit">Проверить</button>
+          <button class="btn btn-text" type="button">Сохранить черновик</button>
+        </div>
+        <p class="form-hint">Подписать можно после проверки: банк получит платеж только с правильным счетом</p>
+      </form>
+    </div>`,
+    panel: vera({
+      thread: `<span class="day">Сегодня, 11:12</span>
+      ${me('Почему отклонили', '11:12')}
+      <article class="card notice" aria-labelledby="rej2">
+        <span class="notice-icon" aria-hidden="true">${ico('bang', true)}</span>
+        <div class="notice-body">
+          <h3 class="notice-title" id="rej2">Банк отклонил платеж № 000216</h3>
+          <p class="money-first">Деньги не списаны, остаток прежний</p>
+          <dl class="facts">
+            <dt class="r-sub">Почему</dt><dd>Счет получателя закрыт. Получатель: ООО «Север»</dd>
+            <dt class="r-sub">Как исправить</dt><dd>Попросите у получателя новый счет и отправьте платеж снова</dd>
+          </dl>
+        </div>
+      </article>
+      ${me('Исправить и отправить снова', '11:15')}
+      ${her('Открыла копию платежа. Впишите новый счет получателя из письма или договора, остальное перенесла как было. Перед подписью проверю счет.')}`,
+      footer: foot('normal', ['Что уже оплачено', 'Сколько денег свободно']),
+    }),
+  }),
+);
+
+//14. Налоги и взносы: один обязательный платеж из календаря, сумма к резерву до конца месяца
+screens.push(
+  page({
+    file: '14-taxes.html',
+    title: 'Налоги и взносы',
+    section: 'taxes',
+    main: `${appbar('Налоги', DATE, '')}
+    <div class="content">
+      <section class="card account" aria-labelledby="keep">
+        <div class="account-top">
+          <div>
+            <h2 class="account-label" id="keep">Оставить до конца месяца</h2>
+            <p class="balance">${nb('1 990,00')}<span class="cur">&nbsp;BYN</span></p>
+          </div>
+          <div class="free">
+            <span class="account-label">Остаток на 24.11, 14:05</span>
+            <p class="free-sum">${byn('3 950,00')}</p>
+          </div>
+        </div>
+        <p class="r-sub">Эти деньги Вера не трогает, когда подбирает платежи. Список берем из налогового календаря банка</p>
+      </section>
+      <section class="card flush" aria-labelledby="tx">
+        <div class="block-head"><h2 class="card-title" id="tx">Ноябрь</h2><span class="r-sub">Источник: Календарь бухгалтера на 2026 год</span></div>
+        <ul class="rows">
+          <li class="tax-row"><span class="r-main"><span class="r-title">Налог</span><span class="r-sub">Срок 25.11.2026, завтра</span></span><span class="tax-end"><span class="sum">${byn('1 990,00')}</span><button class="btn btn-primary" type="button">Подготовить платеж</button></span></li>
+        </ul>
+      </section>
+      <section class="card flush" aria-labelledby="tx2">
+        <div class="block-head"><h2 class="card-title" id="tx2">Декабрь</h2></div>
+        <p class="empty-line">Обязательных платежей в календаре пока нет. Когда появятся, Вера учтет их в «Свободно до конца месяца».</p>
+      </section>
+    </div>`,
+    panel: vera({
+      thread: `${me('Сколько налога в этом месяце', '14:05')}
+      ${done(2, '0,6')}
+      ${her(`Ближайший обязательный платеж: налог, ${amt('1 990,00')}, срок 25.11. До конца месяца нужно оставить ${amt('1 990,00')}.`)}
+      ${after('<button class="btn btn-secondary" type="button">Подготовить платеж</button>')}`,
+      footer: foot('normal', ['Оплатить счета на неделе', 'Сколько денег свободно']),
+    }),
+  }),
+);
+
+//15. Аналитика: равные части месяца, расходы по категориям. Цвета графика временные, графит и серый: палитру графиков подбираем в С7
+const CATS = [
+  ['Товары', '3 730,00', 3730, '2 150,00', 2150, '+1 580,00'],
+  ['Аренда', '650,00', 650, '650,00', 650, '0,00'],
+  ['Доставка', '280,00', 280, '180,00', 180, '+100,00'],
+  ['Связь', '42,90', 42.9, '42,90', 42.9, '0,00'],
+  ['Банк', '35,00', 35, '35,00', 35, '0,00'],
+];
+const MAX = 3730;
+const bars = CATS.map(
+  ([name, now, n, prev, p, diff]) => `<div class="bar-row">
+          <span class="bar-name">${name}</span>
+          <span class="bar-pair">
+            <span class="bar-line"><span class="bar-track"><i class="b-now" style="width:${((n / MAX) * 100).toFixed(1)}%" title="С 01.11 по 24.11: ${nb(now)} BYN"></i></span><span class="bar-val">${byn(now)}</span></span>
+            <span class="bar-line"><span class="bar-track"><i class="b-prev" style="width:${((p / MAX) * 100).toFixed(1)}%" title="С 01.10 по 24.10: ${nb(prev)} BYN"></i></span><span class="bar-val prev">${byn(prev)}</span></span>
+          </span>
+          <span class="bar-diff tnum">${diff === '0,00' ? 'без изменений' : byn(diff)}</span>
+        </div>`,
+).join('\n        ');
+screens.push(
+  page({
+    file: '15-analytics.html',
+    title: 'Аналитика',
+    section: 'statement',
+    main: `${appbar('Выписка', 'Вторник, 24.11.2026, 14:45', '')}
+    <div class="content">
+      <div class="toolbar-row">
+        <div class="segmented" role="tablist" aria-label="Выписка"><button type="button" role="tab" aria-selected="false">Операции</button><button type="button" role="tab" aria-selected="true">Аналитика</button></div>
+        <div class="group-btns">${filter('Сравнить', '<span class="tnum">01.11-24.11 и 01.10-24.10</span>')}</div>
+      </div>
+      <section class="card flush stats three" aria-label="Расходы за два периода" style="padding:0">
+        <div class="stat"><span class="s-label">Ушло с 01.11 по 24.11</span><span class="s-value">${byn('4 737,90')}</span></div>
+        <div class="stat"><span class="s-label">Ушло с 01.10 по 24.10</span><span class="s-value">${byn('3 057,90')}</span></div>
+        <div class="stat"><span class="s-label">Разница</span><span class="s-value">+${byn('1 680,00')}</span></div>
+      </section>
+      <section class="card chart" aria-labelledby="ch">
+        <div class="block-head" style="padding:0">
+          <h2 class="card-title" id="ch">Расходы по категориям</h2>
+          <span class="legend-inline"><span><i class="key k-now"></i>01.11-24.11</span><span><i class="key k-prev"></i>01.10-24.10</span></span>
+        </div>
+        <p class="r-sub">Ноябрь еще не закончился, поэтому сравниваем равные части месяцев</p>
+        <div class="bars" role="table" aria-label="Расходы по категориям, два периода">
+        ${bars}
+        </div>
+      </section>
+    </div>`,
+    panel: vera({
+      thread: `${me('Куда ушли деньги в этом месяце', '14:45')}
+      ${done(4, '1,1')}
+      ${her('Месяц еще не закончился, поэтому сравниваю равные части: с 01.11 по 24.11 и с 01.10 по 24.10.', false)}
+      ${her(`Больше всего ушло: товары ${amt('3 730,00')}, аренда ${amt('650,00')}, доставка ${amt('280,00')}. Сильнее всего выросли расходы в категории «Товары»: ${amt('3 730,00')} против ${amt('2 150,00')}.`)}
+      ${after('<button class="btn btn-secondary" type="button">Открыть выписку</button>')}`,
+      footer: foot('normal', ['Выписка за прошлый месяц', 'Доходы за квартал']),
+    }),
+  }),
+);
+
+//16. Как получен ответ: экран строится из журнала главного сценария (flows.md, операция 1)
+const LOG = JSON.parse(readFileSync(join(ROOT, 'agent/src/answers/templates.json'), 'utf8')).log;
+const ACTOR = LOG.actors;
+const JOURNAL = [
+  ['1', '14:05:02.104', 'user', 'request_received', 'Запрос с главной, 54 знака'],
+  ['2', '14:05:02.109', 'rules', 'anonymize', 'Меток нет: в запросе нет имен и реквизитов'],
+  ['3', '14:05:02.731', 'llm', 'parse_plan', 'draft_batch, период «на этой неделе», 618 мс'],
+  ['4', '14:05:02.735', 'rules', 'check_schema', 'в порядке'],
+  ['5', '14:05:02.737', 'rules', 'check_numbers', 'в плане нет чисел, которых нет в запросе'],
+  ['6', '14:05:03.302', 'llm', 'parse_plan_second', 'draft_batch, 562 мс'],
+  ['7', '14:05:03.304', 'rules', 'compare_parses', 'совпали'],
+  ['8', '14:05:03.341', 'bank', 'list_invoices', 'inv_17, inv_21, inv_23'],
+  ['9', '14:05:03.366', 'bank', 'get_balance', '395000 коп.'],
+  ['10', '14:05:03.390', 'bank', 'get_tax_calendar', 'tax_11, 199000 коп., 25.11'],
+  ['11', '14:05:03.396', 'rules', 'select_batch', 'сейчас inv_17, inv_21, перенос inv_23'],
+  ['12', '14:05:03.428', 'bank', 'create_draft', 'd_17, d_21'],
+  ['13', '14:05:03.431', 'rules', 'check_iban', 'в порядке'],
+  ['14', '14:05:03.432', 'rules', 'check_purpose_length', 'в порядке'],
+  ['15', '14:05:03.434', 'rules', 'check_duplicate', 'в порядке'],
+  ['16', '14:05:03.437', 'rules', 'check_tax_reserve', 'все три: предупреждение, два: в порядке'],
+  ['17', '14:05:03.441', 'rules', 'render_answer', 'draft_batch.proposePlan'],
+  ['18', '14:05:03.443', 'rules', 'verify_answer', 'в порядке, чисел вне меток 0'],
+  ['19', '14:05:03.460', 'ui', 'answer_shown', 'предупреждение, «Как я поняла»'],
+  ['S1', '14:06:10.212', 'ui', 'sign_requested', 'd_17, d_21 и хеш каждого'],
+  ['S2', '14:06:10.380', 'bank', 'code_sent', 'канал СМС, номера телефона в журнале нет'],
+  ['S3', '14:06:24.905', 'user', 'code_entered', 'только факт ввода, самого кода в журнале нет'],
+  ['S4', '14:06:25.034', 'bank', 'sign_verified', 'хеши совпали'],
+  ['S5', '14:06:25.051', 'bank', 'status_changed', 'черновик, подписан, отправлен в банк'],
+];
+//цепочка хешей: каждая запись хранит хеш предыдущей, поэтому подмену одной строки видно по всем следующим
+let prev = '00000000';
+const journalRows = JOURNAL.map(([step, time, actor, action, result]) => {
+  const hash = createHash('sha256').update(prev + step + time + action + result).digest('hex').slice(0, 8);
+  const row = `<div class="t-row log-row"><span class="t-cell tnum r-sub">${step}</span><span class="t-cell tnum">${time}</span><span class="t-cell"><span class="who-chip ${actor}">${ACTOR[actor]}</span></span><span class="t-cell"><span class="t-name">${LOG.actions[action]}</span><span class="r-sub" style="display:block">${result}</span></span><span class="t-cell mono r-sub">${prev}<br>${hash}</span></div>`;
+  prev = hash;
+  return row;
+}).join('\n          ');
+const LOG_COLS = '--cols: 2rem 7.5rem 7rem minmax(0, 1fr) 5.5rem';
+const rule = (ok, text, src) =>
+  `<li>${ico(ok ? 'check' : 'alert', true)}<span>${text}<small>${src}</small></span></li>`;
+screens.push(
+  page({
+    file: '16-answer-trace.html',
+    title: 'Как получен ответ',
+    section: 'home',
+    main: `${appbar('Как получен ответ', 'Запрос r_7f3a91c2, 24.11.2026, 14:05', `<button class="btn btn-secondary" type="button">${ico('download')}Скачать журнал</button>`)}
+    <div class="content">
+      <a class="btn btn-text back" href="06-result.html">${ico('left', true)}Главная</a>
+      <div class="trace-grid">
+        <section class="card" aria-labelledby="tr-data">
+          <h2 class="card-title" id="tr-data">Данные из банка</h2>
+          <dl class="facts">
+            <dt>Остаток</dt><dd><span class="tnum">${byn('3 950,00')}</span>, 14:05:03</dd>
+            <dt>Счета к оплате</dt><dd>№ 17, № 21, № 23 на <span class="tnum">${byn('2 160,00')}</span></dd>
+            <dt>Обязательные</dt><dd>Налог <span class="tnum">${byn('1 990,00')}</span> до 25.11</dd>
+            <dt>Ожидается</dt><dd><span class="tnum">${byn('2 400,00')}</span> 28.11</dd>
+          </dl>
+        </section>
+        <section class="card" aria-labelledby="tr-calc">
+          <h2 class="card-title" id="tr-calc">Расчет</h2>
+          <div class="calc flat">
+            <span class="calc-row"><span>Остаток</span><span>${byn('3 950,00')}</span></span>
+            <span class="calc-row"><span>Все три счета</span><span>−${byn('2 160,00')}</span></span>
+            <span class="calc-row total"><span>Осталось бы</span><span>${byn('1 790,00')}</span></span>
+            <span class="calc-row"><span>Не хватило бы на налог</span><span>${byn('200,00')}</span></span>
+            <span class="calc-row total"><span>По плану: № 17 и № 21</span><span>−${byn('1 840,00')}</span></span>
+            <span class="calc-row"><span>Останется</span><span>${byn('2 110,00')}</span></span>
+            <span class="calc-note">Считал код, модель чисел не подставляла</span>
+          </div>
+        </section>
+      </div>
+      <section class="card" aria-labelledby="tr-rules">
+        <h2 class="card-title" id="tr-rules">Сработавшие правила</h2>
+        <ul class="checks">
+          ${rule(true, 'Счет получателя без ошибок, оба платежа', 'Источник: Структура IBAN в Беларуси')}
+          ${rule(true, 'Назначение помещается в поручение', 'Источник: СПР 2.02-2-2018, поле 70')}
+          ${rule(true, 'Похожих платежей за 30 дней не было', 'Источник не найден, сверим на лекции 1 декабря')}
+          ${rule(false, 'Все три счета сразу: 25.11 на налог не хватит 200,00 BYN. По плану из двух счетов хватит', 'Источник: Календарь бухгалтера на 2026 год')}
+          ${rule(true, 'Подпись: хеши черновиков совпали с подписанными', 'Код из СМС, 14:06:25')}
+        </ul>
+      </section>
+      <section class="card flush" aria-labelledby="tr-log">
+        <div class="block-head"><h2 class="card-title" id="tr-log">Журнал</h2><span class="r-sub chain">${ico('check', true)}Цепочка записей не прерывается</span></div>
+        <div class="table" role="table" style="${LOG_COLS}">
+          <div class="t-row t-head" role="row"><span>Шаг</span><span>Время</span><span>Кто</span><span>Что сделано</span><span>Хеш</span></div>
+          ${journalRows}
+        </div>
+      </section>
+      <p class="r-sub">В журнале нет имен, УНП, счетов, телефонов и кодов подтверждения: только идентификаторы и суммы в копейках</p>
+    </div>`,
+    panel: vera({
+      thread: `${me(REQUEST, '14:05')}
+      ${done(4, '1,2')}
+      ${choice}
+      ${her(`Платежи отправлены в банк: 2 на ${amt('1 840,00')}. После исполнения на счете останется ${amt('2 110,00')}.`, false)}
+      ${her('Напомню про счет № 23 28.11.')}`,
+      footer: foot('normal', ['Что уже оплачено', 'Сколько денег свободно']),
+    }),
+  }),
+);
+
+//17. Панель Веры свернута: полоса со знаком, выписке достается вся ширина
+const rail = `<aside class="vera vera-collapsed" aria-label="Вера">
+    <button class="btn btn-text btn-icon rail-btn" type="button" aria-label="Открыть панель Веры" aria-expanded="false">${mark}</button>
+    <button class="btn btn-text btn-icon rail-btn" type="button" aria-label="Открыть панель Веры" aria-expanded="false">${ico('panel')}</button>
+  </aside>`;
+//берем раздел выписки из уже собранного экрана 8, чтобы свернутая панель показывала тот же раздел
+const statementMain = readFileSync(join(OUT, '08-statement.html'), 'utf8');
+const mainOf = (html) => html.slice(html.indexOf('<main class="main">') + 19, html.indexOf('</main>'));
+screens.push(
+  page({
+    file: '17-panel-collapsed.html',
+    title: 'Панель свернута',
+    section: 'statement',
+    mode: 'collapsed',
+    main: mainOf(statementMain).replace(' is-hover', '').replace(opMenu, '').replace(' aria-expanded="true"', ''),
+    panel: rail,
+  }),
+);
+
+//18. Окно 1180: уже 1200 панель Веры не сжимает раздел, а ложится поверх него (app-map.md)
+screens.push(
+  page({
+    file: '18-narrow-window.html',
+    title: 'Узкое окно',
+    section: 'home',
+    mode: 'narrow',
+    width: 1180,
+    main: home({ account: ACC_BEFORE }),
+    panel: vera({
+      thread: `<span class="day">Сегодня, 14:05</span>
+      ${her('Здравствуйте, Анна. Помогаю с платежами, выпиской и налогами. Деньги уходят только после вашей подписи.')}`,
+      footer: foot('normal', ['Оплатить счета на неделе', 'Сколько налога в этом месяце', 'Куда ушли деньги в этом месяце']),
+    }),
   }),
 );
 
