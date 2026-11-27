@@ -72,11 +72,12 @@ body, .panel { --focus-gap: var(--color-bg); }
 .toc { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--type-callout-size); line-height: var(--type-callout-line); }
 .toc a { color: var(--color-text); text-decoration: underline; text-decoration-color: var(--color-line-strong); text-underline-offset: 3px; border-radius: var(--radius-xs); padding-block: var(--space-1); }
 .toc a:hover { text-decoration-color: var(--color-text); }
-.segmented { display: inline-flex; flex-wrap: wrap; max-width: 100%; padding: var(--space-1); gap: var(--space-1); background: var(--color-surface); border-radius: var(--radius-md); box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line); }
+/* Сегменты: серые без рамки. Подложки нет, выбранный – серая подложка из цвета текста 9 %, она видна на любой поверхности и в обеих темах */
+.segmented { display: inline-flex; flex-wrap: wrap; max-width: 100%; padding: 0; gap: var(--space-1); background: transparent; border-radius: var(--radius-md); }
 .segmented button { border: 0; background: transparent; min-height: var(--size-pointer-min); padding: 0 var(--space-3); border-radius: var(--radius-sm); font-size: var(--type-callout-size); font-weight: 500; color: var(--color-text-secondary); cursor: pointer; }
-.segmented button:hover { background: var(--color-fill-hover); color: var(--color-text); }
-.segmented button[aria-pressed="true"] { color: var(--color-selected); font-weight: 600; box-shadow: inset 0 0 0 var(--border-selected) var(--color-selected); }
-.segmented button[aria-pressed="true"]:focus-visible { box-shadow: inset 0 0 0 var(--border-selected) var(--color-selected), 0 0 0 var(--focus-gap-w) var(--focus-gap), 0 0 0 var(--focus-ring-w) var(--color-focus), 0 0 var(--focus-glow) var(--focus-ring-w) color-mix(in srgb, var(--color-focus) 24%, transparent); }
+.segmented button:hover { background: color-mix(in srgb, var(--color-text) 5%, transparent); color: var(--color-text); }
+.segmented button[aria-pressed="true"] { color: var(--color-text); font-weight: 600; background: color-mix(in srgb, var(--color-text) 9%, transparent); box-shadow: none; }
+.segmented button[aria-pressed="true"]:focus-visible { box-shadow: 0 0 0 var(--focus-gap-w) var(--focus-gap), 0 0 0 var(--focus-ring-w) var(--color-focus), 0 0 var(--focus-glow) var(--focus-ring-w) color-mix(in srgb, var(--color-focus) 24%, transparent); }
 
 .sec { display: flex; flex-direction: column; gap: var(--space-6); scroll-margin-top: var(--space-6); }
 .sec-head { display: flex; flex-direction: column; gap: var(--space-2); max-width: 46rem; }
