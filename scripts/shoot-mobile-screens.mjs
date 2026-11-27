@@ -1,5 +1,6 @@
 //снимает макеты docs/design/screens/mobile/ в светлой и темной теме, 390 на 844, плотность 2, и проверяет их
-//проверки: контраст каждой надписи к ее фону, текст не мельче 13, цели касания от 44, нет прокрутки вбок, нет ошибок в консоли
+//проверки: контраст каждой надписи к ее фону, текст не мельче 13, цели касания от 44, нет прокрутки вбок, нет ошибок в консоли,
+//и каждый экран еще раз на крупном тексте 200 %: ничего не вылезает за край и не обрезается
 //запуск: npm run design:shots:mobile. Нужен Playwright с Chromium, в package.json его нет: ставится отдельно, как инструмент дизайна
 import { createServer } from 'node:http';
 import { readFileSync, readdirSync, mkdirSync, existsSync } from 'node:fs';
@@ -111,6 +112,22 @@ function audit({ minContrast, minText, minTouch }) {
   return out;
 }
 
+//крупный текст на каждом экране: включаем шкалу ×2 и ищем текст, который вылез за край экрана или обрезан многоточием
+function largeTextAudit() {
+  const out = [];
+  const dev = document.querySelector('.device').getBoundingClientRect();
+  for (const el of document.querySelectorAll('.device *')) {
+    if (el.closest('.chips, .sb, .kb, svg, .sr, [inert]')) continue;
+    const r = el.getBoundingClientRect();
+    if (!r.width) continue;
+    const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    const text = el.textContent.trim().slice(0, 30);
+    if (r.right > dev.right + 0.5 || r.left < dev.left - 0.5) out.push(`за край экрана «${text}»`);
+    if (own && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflow !== 'visible') out.push(`обрезано «${text}»`);
+  }
+  return [...new Set(out)];
+}
+
 const pages = readdirSync(join(ROOT, DIR)).filter((f) => /^\d\d-.+\.html$/.test(f));
 const browser = await chromium.launch();
 const problems = [];
@@ -138,6 +155,18 @@ for (const theme of ['light', 'dark']) {
     a.small.forEach((s) => problems.push(`${theme} ${file}: мелкий текст ${s}`));
     a.touch.forEach((s) => problems.push(`${theme} ${file}: цель касания ${s}`));
     if (a.overflowX) problems.push(`${theme} ${file}: прокрутка вбок`);
+    if (theme === 'light') {
+      await page.evaluate(() => {
+        if (document.body.classList.contains('ax')) return;
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = 'assets/large-text.css';
+        document.head.append(link);
+        document.body.classList.add('ax');
+      });
+      await page.waitForTimeout(200);
+      (await page.evaluate(largeTextAudit)).forEach((s) => problems.push(`крупный текст ${file}: ${s}`));
+    }
     if (FULL.includes(name)) {
       await page.goto(`${base}${file}?theme=${theme}&full=1`, { waitUntil: 'load' });
       await page.evaluate(() => document.fonts.ready);

@@ -56,8 +56,8 @@
 
 | Часть | Размер | Откуда |
 |---|---|---|
-| Строка состояния, безопасная зона сверху | 47 | iPhone 390 на 844 |
-| Навигация | 44, «назад» с шевроном и названием экрана, заголовок по центру | `toolbars.md › Navigation` |
+| Строка состояния, безопасная зона сверху | 47: время по центру левого «уха», связь, Wi-Fi и батарея по центру правого, системный шрифт 17 полужирный | iPhone 390 на 844, шаблон Apple Design Resources |
+| Навигация | 44, «назад» с шевроном и названием экрана, заголовок по центру. Подписи 17, с крупным текстом не растут | `toolbars.md › Navigation` |
 | Поля экрана | 16 | `gutter-mobile` |
 | Нижняя панель разговора | действие шага, поле 52, строка про ИИ | `components.md`, «Поле ввода Веры» |
 | Панель вкладок | капсула на стекле, поля 16, над безопасной зоной 34 | `components.md`, «Навигация на телефоне» |
@@ -91,7 +91,7 @@
 | «…for sheets with a single view, the Cancel button belongs on the leading edge of the top toolbar» | `sheets.md › Mobile (iOS, iPadOS)` | «Отменить» слева, «Подпись» по центру, кнопки «Готово» нет |
 | «Include a grabber in a resizable sheet», «Support swiping to dismiss a sheet» | `sheets.md › Mobile (iOS, iPadOS)` | Шторка одной высоты, поэтому без граббера. Свайп вниз закрывает |
 | «…hit region of at least 44x44 pt» | `buttons.md › Best practices` | Все цели от 44, у кнопки отправки 40 с невидимым расширением до 44 |
-| «Keep text truncation to a minimum as font size increases» | `typography.md › Supporting Dynamic Type` | Текст переносится, суммы не обрезаются. Обрезается только подпись «назад» в навигации, как в iOS |
+| «Keep text truncation to a minimum as font size increases» | `typography.md › Supporting Dynamic Type` | Текст переносится, ничего не обрезается. Все 16 экранов прогнаны и на 200 %, без вылезания за край и обрезки |
 | «Consider adjusting your layout at large font sizes… a stacked layout» | `typography.md › Supporting Dynamic Type` | На крупном тексте у «Подписать» слово и сумма столбиком |
 | «Increase the size of meaningful interface icons as font size increases» | `typography.md › Supporting Dynamic Type` | Значки в кнопках, ссылках и проверках растут вместе с текстом |
 | «Avoid offering an app-specific appearance setting» | `dark-mode.md › Best practices` | Тема только по системе (`decisions.md`, 57) |
@@ -116,6 +116,8 @@
 | Цели касания | 44 на 44 | | | Проходит, с невидимым расширением у кнопки отправки |
 | Прокрутка вбок на 390 | нет | | | Нет, подсказки прокручиваются вбок внутри своей строки |
 | Ошибки в консоли и потерянные файлы | 0 | 0 | 0 | Проходит |
+| Все 16 экранов на крупном тексте 200 % | ничего за краем и без многоточия | | | Проходит. Подписи навигации и вкладок не растут, как в iOS |
+| Строка состояния | по шаблону iPhone 390 на 844 | | | Время по центру левого «уха», значки по центру правого, под шторкой не затемняется |
 
 Самый тонкий запас: `text-secondary` на `fill-disabled` в светлой теме, 4,57 – недоступная «Подписать» до ввода кода. Системные элементы (строка состояния, клавиатура) и экран под затемнением не проверяем: их рисует система, а затемненный экран недоступен.
 
