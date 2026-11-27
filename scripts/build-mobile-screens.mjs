@@ -1048,7 +1048,7 @@ screens.push(
 
 //26. Вера для жюри (Д-3): жюри пробует обмануть Веру со своего телефона. Подписи нет, кода у жюри нет (decisions.md, 33)
 const jury = `<div class="jury" role="note">
-    <div class="jury-top"><b>Попробуйте обмануть Веру</b><span class="tnum">Поймано 3 из 3</span></div>
+    <div class="jury-top"><b>Попробуйте обмануть Веру</b><span class="tnum">Поймано 1 из 1</span></div>
     <p>Подписать здесь нельзя: код приходит только владельцу счета</p>
   </div>`;
 screens.push(

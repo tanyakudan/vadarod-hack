@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="shot-width" content="1440">
+<title>Ход выполнения</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../desktop/assets/components.css">
+<link rel="stylesheet" href="../desktop/assets/screens.css">
+<link rel="stylesheet" href="assets/moves.css">
+<script src="../desktop/assets/screens.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.2 12 4l8 6.2V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9.5 12.5h5M9.5 16.5h5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 12.5h8M8 16h5"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.6-3.6 3.4-5.5 7-5.5s6.4 1.9 7 5.5z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.5 7 7.5 6 7.5-6"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" style="fill:currentColor;stroke:none"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-check2" viewBox="0 0 24 24"><path d="m2.5 12.5 4.5 4.5 9-9.5M12.5 16.5l.5.5 9-9.5"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" style="fill:currentColor;stroke:none"/><path d="m8 12.3 2.8 2.8 5.4-5.6" style="stroke:var(--color-surface)"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.1"/></symbol>
+  <symbol id="i-bang" viewBox="0 0 24 24"><path d="M12 6v8M12 18v.1"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/></symbol>
+  <symbol id="i-draft" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 6.5 4.5 11 9 15.5M5 11h9.5a5 5 0 0 1 0 10H12"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M14.5 4.5v15"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2"/><circle cx="18" cy="18.5" r="2"/><path d="M8 5.5h6.5a3.5 3.5 0 0 1 0 7h-5a3.5 3.5 0 0 0 0 7H16"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 3.5l3 3-3 3M4 11V9.5a3 3 0 0 1 3-3h13M7 20.5l-3-3 3-3M20 13v1.5a3 3 0 0 1-3 3H4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.25" style="fill:currentColor"/><circle cx="12" cy="12" r="1.25" style="fill:currentColor"/><circle cx="18" cy="12" r="1.25" style="fill:currentColor"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></symbol>
+</svg>
+<div class="app">
+  <nav class="sidebar" aria-label="Разделы банка">
+    <div class="brand"><span class="brand-glyph" aria-hidden="true">Д</span>Демобанк</div>
+    <ul class="nav-list">
+      <li><a class="nav-item" href="../desktop/01-home.html" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg>Главная</a></li>
+      <li><a class="nav-item" href="../desktop/07-documents.html"><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg>Платежи</a></li>
+      <li><a class="nav-item" href="../desktop/08-statement.html"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg>Выписка</a></li>
+      <li><a class="nav-item" href="../desktop/09-counterparties.html"><svg class="ico" aria-hidden="true"><use href="#i-people"/></svg>Контрагенты</a></li>
+      <li><a class="nav-item" href="../desktop/14-taxes.html"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>Налоги</a></li>
+    </ul>
+    <div class="nav-bottom"><button class="nav-item org" type="button" aria-haspopup="menu"><span class="avatar" aria-hidden="true">АК</span><span class="org-text">ИП Котова А.&nbsp;В.<span class="org-unp">УНП <span class="tnum">999000001</span></span></span></button></div>
+  </nav>
+  <main class="main">
+    <header class="appbar">
+      <div class="heading"><h1>Ход выполнения</h1><span class="date">Запрос r_7f3a91c2, идет 1,3&nbsp;с</span></div>
+      <div class="appbar-tools">
+        <span class="pill live"><span class="dot" aria-hidden="true"></span>Вера работает</span>
+        <span class="badge-wrap"><button class="btn btn-text btn-icon" type="button" aria-label="Письма из банка, 2&nbsp;новых"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg></button><span class="badge" aria-hidden="true">2</span></span>
+      </div>
+    </header>
+    <div class="content">
+      <div class="run-head"><div class="segmented" role="tablist" aria-label="Какие шаги показать"><button type="button" role="tab" aria-selected="true">Все 19</button><button type="button" role="tab" aria-selected="false">Код Веры 11</button><button type="button" role="tab" aria-selected="false">Модель 2</button><button type="button" role="tab" aria-selected="false">Банк 4</button></div><span class="r-sub">Время от начала запроса, новые шаги снизу</span></div>
+      <section class="card run" aria-label="Шаги" aria-live="polite">
+          <button class="run-group is-collapsed" type="button" aria-expanded="false"><span><svg class="ico s" aria-hidden="true"><use href="#i-right"/></svg>Разбор запроса</span><span>7&nbsp;из 7, все в порядке</span></button>
+          <div class="run-group"><span>Данные из банка</span><span>3&nbsp;из 3</span></div>
+          <div class="run-row"><span class="t">+1,237&nbsp;с</span><span><span class="who-chip">Банк</span></span><span class="what"><b>Счета к оплате получены из банка</b><span class="r-sub">inv_17, inv_21, inv_23</span></span><span class="h">f11441e8</span></div>
+          <div class="run-row"><span class="t">+1,262&nbsp;с</span><span><span class="who-chip">Банк</span></span><span class="what"><b>Остаток получен из банка</b><span class="r-sub">395000&nbsp;коп.</span></span><span class="h">a32128f6</span></div>
+          <div class="run-row"><span class="t">+1,286&nbsp;с</span><span><span class="who-chip">Банк</span></span><span class="what"><b>Налоговый календарь получен из банка</b><span class="r-sub">tax_11, 199000&nbsp;коп., 25.11</span></span><span class="h">587131f0</span></div>
+          <div class="run-group"><span>Подбор и правила</span><span>6&nbsp;из 6</span></div>
+          <div class="run-row"><span class="t">+1,292&nbsp;с</span><span><span class="who-chip">Код Веры</span></span><span class="what"><b>Подобраны счета к оплате</b><span class="r-sub">сейчас inv_17, inv_21, перенос inv_23</span></span><span class="h">ca6738f7</span></div>
+          <div class="run-row"><span class="t">+1,324&nbsp;с</span><span><span class="who-chip">Банк</span></span><span class="what"><b>Подготовлен черновик</b><span class="r-sub">d_17, d_21</span></span><span class="h">7aa78090</span></div>
+          <div class="run-row"><span class="t">+1,327&nbsp;с</span><span><span class="who-chip">Код Веры</span></span><span class="what"><b>Проверка счета получателя</b><span class="r-sub">в порядке</span><a class="link rule-ref" href="#"><svg class="ico s" aria-hidden="true"><use href="#i-doc"/></svg>Структура IBAN в Беларуси, раздел 4</a></span><span class="h">aa2a729b</span></div>
+          <div class="run-row"><span class="t">+1,328&nbsp;с</span><span><span class="who-chip">Код Веры</span></span><span class="what"><b>Проверка длины назначения</b><span class="r-sub">в порядке</span><a class="link rule-ref" href="#"><svg class="ico s" aria-hidden="true"><use href="#i-doc"/></svg>СПР 2.02-2-2018, таблица 5.1, поле 70</a></span><span class="h">c8a3db88</span></div>
+          <div class="run-row"><span class="t">+1,330&nbsp;с</span><span><span class="who-chip">Код Веры</span></span><span class="what"><b>Проверка на повтор</b><span class="r-sub">в порядке</span><a class="link rule-ref warn" href="#"><svg class="ico s" aria-hidden="true"><use href="#i-alert"/></svg>Источник не найден, сверим на лекции 1&nbsp;декабря</a></span><span class="h">895fc638</span></div>
+          <div class="run-row now" aria-current="step"><span class="t">+1,333&nbsp;с</span><span><span class="who-chip">Код Веры</span></span><span class="what"><b>Проверяю деньги на налоги</b><span class="r-sub">Сверяю с налоговым календарем</span><a class="link rule-ref" href="#"><svg class="ico s" aria-hidden="true"><use href="#i-doc"/></svg>Календарь бухгалтера на 2026&nbsp;год</a></span><span class="h"></span></div>
+          
+        <div class="run-foot"><span><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg> 15&nbsp;записей, цепочка хешей не прерывается</span><span>Модель видит только обезличенный текст</span></div>
+      </section>
+    </div>
+  </main>
+  <aside class="vera" aria-label="Вера">
+    <div class="vera-head">
+      <span class="mark" aria-hidden="true">В</span>
+      <span class="who"><b>Вера</b><span>ИИ-помощница в банке</span></span>
+      <button class="btn btn-text btn-icon" type="button" aria-label="Свернуть панель Веры" aria-expanded="true"><svg class="ico" aria-hidden="true"><use href="#i-panel"/></svg></button>
+    </div>
+    <div class="vera-thread" role="log" aria-label="Разговор с Верой">
+      <span class="day">Сегодня, 14:05</span>
+      <div class="msg me"><p class="bubble me last">Оплати счета на этой неделе, но чтобы хватило на налог<span class="time">14:05</span></p></div>
+      <article class="card" aria-label="Ход работы">
+        <div class="work-head">
+          <div class="work-row"><span class="card-title">Ход работы</span><span class="cap" aria-live="polite">Шаг 3&nbsp;из 4</span></div>
+          <div class="track" role="progressbar" aria-label="Ход работы" aria-valuemin="0" aria-valuemax="4" aria-valuenow="3" aria-valuetext="Шаг 3&nbsp;из 4"><i style="width:62.5%"></i></div>
+        </div>
+        <ol class="steps">
+          <li class="step step-done"><span class="dot"><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg></span><span>Нашла 3&nbsp;неоплаченных счета<span class="sr">, готово</span></span></li>
+          <li class="step step-done"><span class="dot"><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg></span><span>Проверила остаток на счете<span class="sr">, готово</span></span></li>
+          <li class="step step-now" aria-current="step"><span class="dot"></span><span>Сверяю с налоговым календарем</span></li>
+          <li class="step step-next"><span class="dot"></span><span>Подготовлю платежи<span class="sr">, впереди</span></span></li>
+        </ol>
+      </article>
+    </div>
+    <div class="vera-foot">
+      <button class="btn btn-secondary btn-stop" type="button"><svg class="ico" aria-hidden="true"><use href="#i-stop"/></svg>Остановить</button>
+      <p class="composer-note">Вера – ИИ-помощница и может ошибаться. Деньги уходят только после вашей подписи</p>
+    </div>
+  </aside>
+</div>
+
+
+</body>
+</html>

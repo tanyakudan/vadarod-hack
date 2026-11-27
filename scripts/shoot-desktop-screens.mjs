@@ -1,4 +1,4 @@
-//снимает макеты docs/design/screens/desktop/ в светлой и темной теме, 1440 на 900, плотность 2
+//снимает макеты docs/design/screens/desktop/ или другой папки в светлой и темной теме, 1440 на 900, плотность 2
 //запуск: npm run design:shots. Нужен Playwright с Chromium, в package.json его нет: ставится отдельно, как инструмент дизайна
 import { createServer } from 'node:http';
 import { readFileSync, readdirSync, mkdirSync, existsSync } from 'node:fs';
@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const DIR = 'docs/design/screens/desktop';
+//папку можно передать первым аргументом: так же снимаются макеты пяти ходов
+const DIR = process.argv[2] || 'docs/design/screens/desktop';
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.ttf': 'font/ttf', '.png': 'image/png' };
 
 let chromium;
