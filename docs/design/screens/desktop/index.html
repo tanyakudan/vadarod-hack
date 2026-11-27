@@ -61,6 +61,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .files a { color: var(--text-2); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
 .frame { display: block; min-width: 0; border-radius: 1rem; overflow: hidden; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 12px 32px rgba(23, 22, 28, 0.06); }
 .frame img { display: block; width: 100%; height: auto; aspect-ratio: 1440 / 900; max-width: 100%; }
+.frame.narrow img { aspect-ratio: 1180 / 900; }
+.frame.narrow { max-width: 82%; }
 
 .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; }
 .note { background: var(--surface); border-radius: 1.25rem; padding: 1.25rem 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
@@ -77,7 +79,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 <div class="page">
   <header class="hero">
     <h1>Демобанк на компьютере</h1>
-    <p class="lead">Окно 1440 на 900: меню банка слева, раздел в центре, <b>Вера справа</b>. Главный сценарий от запроса до подписи по шагам, документы, выписка, контрагенты, отказ банка и работа без Веры. Чернила только у Веры и подписи: знак, суммы из банка с росчерком вроде <span class="ink">1&nbsp;840,00&nbsp;BYN</span> и кнопка «Подписать».</p>
+    <p class="lead">18 экранов, окно 1440 на 900: меню банка слева, раздел в центре, <b>Вера справа</b>. Главный сценарий от запроса до подписи по шагам, документы, выписка, контрагенты, отказ банка и работа без Веры. Чернила только у Веры и подписи: знак, суммы из банка с росчерком вроде <span class="ink">1&nbsp;840,00&nbsp;BYN</span> и кнопка «Подписать».</p>
     <div class="meta"><span>ИП Котова А. В.</span><span>Сегодня 24.11.2026, 14:05</span><span>Остаток 3&nbsp;950,00&nbsp;BYN, налог 1&nbsp;990,00&nbsp;BYN до 25.11</span></div>
   </header>
 
@@ -87,13 +89,13 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       <button type="button" data-shots="light" aria-pressed="false">Светлая</button>
       <button type="button" data-shots="dark" aria-pressed="false">Темная</button>
     </div>
-    <nav class="toc" aria-label="Разделы"><a href="#main">Главный сценарий</a><a href="#bank">Разделы банка</a><a href="#errors">Ошибки</a><a href="#notes">Решения и проверка</a></nav>
+    <nav class="toc" aria-label="Разделы"><a href="#main">Главный сценарий</a><a href="#bank">Разделы банка</a><a href="#errors">Ошибки</a><a href="#window">Окно</a><a href="#notes">Решения и проверка</a></nav>
   </div>
 
   <section class="part" id="main" aria-labelledby="main-title">
     <div class="part-head">
       <h2 id="main-title">Главный сценарий: счета на неделе, чтобы хватило на налог</h2>
-      <p>Шесть шагов по порядку. Центр остается на главной, вся работа идет в панели Веры, поэтому ответ можно сверить с разделом банка рядом.</p>
+      <p>Семь шагов по порядку. Центр остается на главной, вся работа идет в панели Веры, поэтому ответ можно сверить с разделом банка рядом.</p>
     </div>
 
     <article class="shot">
@@ -155,6 +157,16 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       </div>
       <a class="frame" href="06-result.html"><img data-shot="06-result" src="shots/light/06-result.png" alt="Результат: два платежа отправлены в банк, уведомление Платежи отправлены в банк" loading="lazy"></a>
     </article>
+
+    <article class="shot">
+      <div class="shot-text">
+        <div class="step"><span class="step-no">7</span><h3>Как получен ответ</h3></div>
+        <span class="code">К-11</span>
+        <p>Экран строится из журнала: данные из банка, расчет, сработавшие правила с источником, подпись и <b>цепочка хешей</b>. В журнале нет имен, счетов и кодов.</p>
+        <div class="files"><a href="16-answer-trace.html">Макет</a></div>
+      </div>
+      <a class="frame" href="16-answer-trace.html"><img data-shot="16-answer-trace" src="shots/light/16-answer-trace.png" alt="Как получен ответ: данные из банка, расчет, правила, журнал с цепочкой хешей" loading="lazy"></a>
+    </article>
   </section>
 
   <section class="part" id="bank" aria-labelledby="bank-title">
@@ -163,6 +175,16 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       <p>Все, что делает Вера, можно сделать руками. Ответ Веры в панели всегда ведет в раздел слева.</p>
     </div>
 
+
+    <article class="shot">
+      <div class="shot-text">
+        <h3>Платежи, к оплате</h3>
+        <span class="code">К-02</span>
+        <p>Тот же план можно собрать руками: выбраны счета № 17 и № 21, под списком <b>тот же расчет, что делает Вера</b>, и одна кнопка «Подготовить платежи».</p>
+        <div class="files"><a href="12-invoices.html">Макет</a></div>
+      </div>
+      <a class="frame" href="12-invoices.html"><img data-shot="12-invoices" src="shots/light/12-invoices.png" alt="Счета к оплате: выбраны № 17 и № 21 на 1 840,00 BYN, кнопка Подготовить платежи" loading="lazy"></a>
+    </article>
     <article class="shot">
       <div class="shot-text">
         <h3>Платежи, документы и статусы</h3>
@@ -183,6 +205,26 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       <a class="frame" href="08-statement.html"><img data-shot="08-statement" src="shots/light/08-statement.png" alt="Выписка за ноябрь: остаток на 01.11 2 497,90 BYN, на 24.11 2 110,00 BYN, открыто меню операции" loading="lazy"></a>
     </article>
 
+
+    <article class="shot">
+      <div class="shot-text">
+        <h3>Аналитика</h3>
+        <span class="code">К-06.1</span>
+        <p>Равные части месяцев: 01.11-24.11 против 01.10-24.10. Столбцы в одном масштабе, у каждого подпись суммы. Цвета графиков временные, палитру подбираем в С7.</p>
+        <div class="files"><a href="15-analytics.html">Макет</a></div>
+      </div>
+      <a class="frame" href="15-analytics.html"><img data-shot="15-analytics" src="shots/light/15-analytics.png" alt="Аналитика: расходы по категориям за два периода, товары выросли на 1 580,00 BYN" loading="lazy"></a>
+    </article>
+
+    <article class="shot">
+      <div class="shot-text">
+        <h3>Налоги и взносы</h3>
+        <span class="code">К-08</span>
+        <p>Сколько оставить до конца месяца и обязательные платежи из налогового календаря. У налога одна основная кнопка <b>«Подготовить платеж»</b>.</p>
+        <div class="files"><a href="14-taxes.html">Макет</a></div>
+      </div>
+      <a class="frame" href="14-taxes.html"><img data-shot="14-taxes" src="shots/light/14-taxes.png" alt="Налоги: оставить до конца месяца 1 990,00 BYN, налог до 25.11 с кнопкой Подготовить платеж" loading="lazy"></a>
+    </article>
     <article class="shot">
       <div class="shot-text">
         <h3>Контрагенты и два Иванова</h3>
@@ -210,6 +252,16 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       <a class="frame" href="10-rejected.html"><img data-shot="10-rejected" src="shots/light/10-rejected.png" alt="Платежное поручение № 000216 в статусе Отклонен и объяснение Веры" loading="lazy"></a>
     </article>
 
+
+    <article class="shot">
+      <div class="shot-text">
+        <h3>Исправить счет</h3>
+        <span class="code">К-03</span>
+        <p>Копия отклоненного платежа. Счет проверяется до подписи: <b>«В счете 28 знаков, сейчас 27»</b> под полем, без красного.</p>
+        <div class="files"><a href="13-new-payment.html">Макет</a></div>
+      </div>
+      <a class="frame" href="13-new-payment.html"><img data-shot="13-new-payment" src="shots/light/13-new-payment.png" alt="Новый платеж: копия № 000216, ошибка в счете получателя под полем" loading="lazy"></a>
+    </article>
     <article class="shot">
       <div class="shot-text">
         <h3>Модель недоступна</h3>
@@ -218,6 +270,33 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
         <div class="files"><a href="11-vera-unavailable.html">Макет</a></div>
       </div>
       <a class="frame" href="11-vera-unavailable.html"><img data-shot="11-vera-unavailable" src="shots/light/11-vera-unavailable.png" alt="Главная без Веры: остаток 2 110,00 BYN, Вера сейчас не отвечает, кнопки Создать платеж и Открыть выписку" loading="lazy"></a>
+    </article>
+  </section>
+
+  <section class="part" id="window" aria-labelledby="window-title">
+    <div class="part-head">
+      <h2 id="window-title">Окно</h2>
+      <p>Как ведет себя панель Веры, когда ее свернули и когда окно уже 1200.</p>
+    </div>
+
+    <article class="shot">
+      <div class="shot-text">
+        <h3>Панель Веры свернута</h3>
+        <span class="code">К-10, свернута</span>
+        <p>Полоса 56 со знаком Веры, раздел получает всю ширину. Состояние запоминается.</p>
+        <div class="files"><a href="17-panel-collapsed.html">Макет</a></div>
+      </div>
+      <a class="frame" href="17-panel-collapsed.html"><img data-shot="17-panel-collapsed" src="shots/light/17-panel-collapsed.png" alt="Выписка на всю ширину, панель Веры свернута в полосу со знаком" loading="lazy"></a>
+    </article>
+
+    <article class="shot">
+      <div class="shot-text">
+        <h3>Окно 1180</h3>
+        <span class="code">Уже 1200</span>
+        <p>Панель Веры не сжимает раздел, а ложится поверх него с тенью, как требует карта экранов.</p>
+        <div class="files"><a href="18-narrow-window.html">Макет</a></div>
+      </div>
+      <a class="frame narrow" href="18-narrow-window.html"><img data-shot="18-narrow-window" src="shots/light/18-narrow-window.png" alt="Главная в окне 1180, панель Веры поверх раздела" loading="lazy"></a>
     </article>
   </section>
 
@@ -234,6 +313,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
           <li>Готовый ход работы сворачивается в одну строку со ссылкой «Как получен ответ».</li>
           <li>Уведомление внизу справа у края панели и не закрывает разговор.</li>
           <li>Когда платеж открыт слева, ответ Веры не повторяет его кнопки.</li>
+          <li>Счет в форме проверяется до подписи, «Подписать» появляется после проверки.</li>
         </ul>
       </div>
       <div class="note">
@@ -248,9 +328,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       <div class="note">
         <h3>Что дальше</h3>
         <ul>
-          <li>Счета к оплате, новый платеж, налоги, аналитика и «Как получен ответ».</li>
-          <li>Свернутая панель и окно уже 1200.</li>
-          <li>Операции ноября и реквизиты сверить с сидом у Антона.</li>
+          <li>С6: те же сценарии на телефоне.</li>
+          <li>С7: палитра графиков и прогноз денег.</li>
+          <li>Операции ноября и октября, реквизиты сверить с сидом у Антона.</li>
         </ul>
       </div>
     </div>
