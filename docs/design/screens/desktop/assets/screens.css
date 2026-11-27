@@ -172,7 +172,8 @@ a.t-row:hover, .t-row.is-hover { background: var(--color-fill-hover); }
 .chip .ico { width: var(--size-icon-small); height: var(--size-icon-small); }
 
 /* Ход работы и карточки в разговоре идут чуть плотнее, чем в разделе банка */
-.vera-thread .card { padding: var(--space-4) var(--space-5) var(--space-5); }
+/* Карточки в разговоре с полями 20 со всех сторон. У платежа-ссылки свои поля, плотнее */
+.vera-thread .card:not(.doc-mini) { padding: var(--space-5); }
 .vera-thread .card-title { font-size: var(--type-body-strong-size); line-height: var(--type-body-strong-line); }
 
 /* Расчет суммы: всплывает у суммы поверх облака */
@@ -302,3 +303,9 @@ label.t-row:hover { background: var(--color-fill-hover); }
 .app.narrow .content { max-width: none; }
 .pickbar .btn { flex: none; white-space: nowrap; }
 .input.is-readonly { justify-content: flex-start; gap: 0.3em; }
+
+/* Поля карточек в разделе банка 24. Список без полей по бокам, его строки задают поля сами */
+.content > .card:not(.flush), .trace-grid > .card, .content > .card.chart { padding: var(--space-6); }
+
+/* Облака одного автора подряд стоят ближе, чем облака разных авторов: 8 и 12 (design-system.md, «Отступы») */
+.vera-thread > .msg:not(.me) + .msg:not(.me), .vera-thread > .msg.me + .msg.me { margin-top: calc(var(--space-2) - var(--space-3)); }

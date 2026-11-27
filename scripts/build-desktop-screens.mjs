@@ -110,8 +110,8 @@ ${overlay}
 </html>
 `;
   //знак номера не отрываем от числа: «№ 23» не должен разъехаться по строкам
-  //инициалы тоже не разрываем: «Иванов А. С.» переносится целиком
-  writeFileSync(join(OUT, file), html.replace(/№ /g, '№&nbsp;').replace(/([А-Я]\.) ([А-Я]\.)/g, '$1&nbsp;$2'));
+  //инициалы тоже не разрываем: «Иванов А. С.» переносится целиком, и число не отрываем от слова после него
+  writeFileSync(join(OUT, file), html.replace(/№ /g, '№&nbsp;').replace(/([А-Я]\.) ([А-Я]\.)/g, '$1&nbsp;$2').replace(/(\d) ([а-я])/g, '$1&nbsp;$2'));
   return file;
 }
 
@@ -919,6 +919,15 @@ screens.push(
           </div>
         </section>
       </div>
+      <section class="card" aria-labelledby="tr-verify">
+        <h2 class="card-title" id="tr-verify">Проверка ответа</h2>
+        <ul class="checks">
+          ${rule(true, 'В ответе нет чисел и реквизитов, которых нет в данных банка', 'Шаг 18, чисел вне меток 0')}
+          ${rule(true, 'В плане нет чисел, которых нет в вашем запросе', 'Шаг 5, сверка чисел с текстом')}
+          ${rule(true, 'Два разбора разными промптами совпали', 'Шаги 3, 6 и 7')}
+          ${rule(true, 'Модель видела запрос без имен и реквизитов', 'Шаг 2, обезличивание')}
+        </ul>
+      </section>
       <section class="card" aria-labelledby="tr-rules">
         <h2 class="card-title" id="tr-rules">Сработавшие правила</h2>
         <ul class="checks">

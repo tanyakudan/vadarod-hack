@@ -112,7 +112,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 <div class="page">
   <header class="hero">
     <h1>Демобанк на телефоне</h1>
-    <p class="lead">16 экранов, iPhone 390 на 844: те же сценарии, что на компьютере. Навигация по правилам iOS: <b>«назад» слева, заголовок по центру, действие шага внизу под большим пальцем</b>, строка состояния и безопасные зоны. Чернила только у Веры и подписи.</p>
+    <p class="lead">26 экранов, iPhone 390 на 844: те же сценарии, что на компьютере. Навигация по правилам iOS: <b>«назад» слева, заголовок по центру, действие шага внизу под большим пальцем</b>, строка состояния и безопасные зоны. Чернила только у Веры и подписи.</p>
     <div class="meta"><span>ИП Котова А. В.</span><span>Сегодня 24.11.2026, 14:05</span><span>Остаток 3&nbsp;950,00&nbsp;BYN, налог 1&nbsp;990,00&nbsp;BYN до 25.11</span></div>
   </header>
 
@@ -122,7 +122,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       <button type="button" data-shots="light" aria-pressed="false">Светлая</button>
       <button type="button" data-shots="dark" aria-pressed="false">Темная</button>
     </div>
-    <nav class="toc" aria-label="Разделы"><a href="#main">Главный сценарий</a><a href="#done">Исполнено</a><a href="#errors">Ошибки</a><a href="#trace">Проверка ответа</a><a href="#large">Крупный текст</a><a href="#dark">Темная тема</a><a href="#zones">Зоны экрана</a><a href="#notes">Решения</a></nav>
+    <nav class="toc" aria-label="Разделы"><a href="#main">Главный сценарий</a><a href="#done">Исполнено</a><a href="#bank">Разделы банка</a><a href="#errors">Ошибки</a><a href="#safety">Безопасность</a><a href="#trace">Проверка ответа</a><a href="#large">Крупный текст</a><a href="#dark">Темная тема</a><a href="#zones">Зоны экрана</a><a href="#notes">Решения</a></nav>
   </div>
 
   <section class="part" id="main" aria-labelledby="main-title">
@@ -233,10 +233,55 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     </div>
   </section>
 
+  <section class="part" id="bank" aria-labelledby="bank-title">
+    <div class="part-head">
+      <h2 id="bank-title">Разделы банка</h2>
+      <p>Выписка, аналитика и налоги на телефоне. Все, что делает Вера, можно сделать руками.</p>
+    </div>
+    <div class="phones">
+      <article class="shot">
+        <a class="frame" href="17-statement.html"><img data-shot="17-statement" src="shots/light/17-statement.png" alt="Выписка на телефоне: сегменты Операции и Аналитика, период 01.11-24.11, обороты, операции по дням" loading="lazy"></a>
+        <div class="shot-text">
+          <div class="step"><span class="step-no">17</span><h3>Выписка</h3></div>
+          <span class="code">Т-06</span>
+          <p>Сегменты «Операции» и «Аналитика», <b>обороты 2 на 2</b>, операции по дням с категорией.</p>
+          <div class="files"><a href="17-statement.html">Макет</a></div>
+        </div>
+      </article>
+      <article class="shot">
+        <a class="frame" href="19-analytics.html"><img data-shot="19-analytics" src="shots/light/19-analytics.png" alt="Аналитика: расходы по категориям за 01.11-24.11 и 01.10-24.10, товары выросли на 1 580,00 BYN" loading="lazy"></a>
+        <div class="shot-text">
+          <div class="step"><span class="step-no">19</span><h3>Аналитика</h3></div>
+          <span class="code">Т-06.1</span>
+          <p>Равные части двух месяцев. <b>Столбцы одного масштаба</b>, у каждого сумма, разница в строке.</p>
+          <div class="files"><a href="19-analytics.html">Макет</a></div>
+        </div>
+      </article>
+      <article class="shot">
+        <a class="frame" href="20-taxes.html"><img data-shot="20-taxes" src="shots/light/20-taxes.png" alt="Налоги и взносы: оставить до конца месяца 1 990,00 BYN, налог до 25.11, внизу Подготовить платеж" loading="lazy"></a>
+        <div class="shot-text">
+          <div class="step"><span class="step-no">20</span><h3>Налоги и взносы</h3></div>
+          <span class="code">Т-08</span>
+          <p>Открываются из «Скоро платить». <b>Оставить 1&nbsp;990,00</b> до конца месяца, «Подготовить платеж» внизу.</p>
+          <div class="files"><a href="20-taxes.html">Макет</a></div>
+        </div>
+      </article>
+      <article class="shot">
+        <a class="frame" href="25-recurring.html"><img data-shot="25-recurring" src="shots/light/25-recurring.png" alt="Регулярный платеж: каждый месяц 20 числа 650,00 BYN ИП Лис Д. А., внизу Сохранить расписание" loading="lazy"></a>
+        <div class="shot-text">
+          <div class="step"><span class="step-no">25</span><h3>Регулярный платеж</h3></div>
+          <span class="code">Т-02.2</span>
+          <p>Расписание, а не подписанные вперед деньги. <b>Сумма из прошлого платежа</b>, ее взял код, каждый месяц нужна подпись.</p>
+          <div class="files"><a href="25-recurring.html">Макет</a></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
   <section class="part" id="errors" aria-labelledby="errors-title">
     <div class="part-head">
       <h2 id="errors-title">Ошибки и неоднозначности</h2>
-      <p>Неоднозначность – вопрос, а не догадка. Отказ банка начинается с денег.</p>
+      <p>Неоднозначность – вопрос, а не догадка. Отказ банка начинается с денег. «Не умею», нет данных и недоступная модель – спокойные ответы с действием.</p>
     </div>
     <div class="phones">
       <article class="shot">
@@ -264,6 +309,69 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
           <span class="code">Т-04</span>
           <p>Путь обрывается на «Отклонен», поле счета <b>отмечено значком и словами</b>, без заливки.</p>
           <div class="files"><a href="13-rejected-document.html">Макет</a><a href="shots/light/13-rejected-document-full.png">Целиком</a></div>
+        </div>
+      </article>
+      <article class="shot">
+        <a class="frame" href="18-no-data.html"><img data-shot="18-no-data" src="shots/light/18-no-data.png" alt="Нет данных за 2019 год, история счета начинается с 01.09.2026, внизу Показать с 01.09.2026" loading="lazy"></a>
+        <div class="shot-text">
+          <div class="step"><span class="step-no">18</span><h3>Нет данных</h3></div>
+          <span class="code">Т-06.2</span>
+          <p>Вера говорит, <b>с какой даты есть история</b>, и предлагает показать ее.</p>
+          <div class="files"><a href="18-no-data.html">Макет</a></div>
+        </div>
+      </article>
+      <article class="shot">
+        <a class="frame" href="21-unsupported.html"><img data-shot="21-unsupported" src="shots/light/21-unsupported.png" alt="Декларацию я пока не готовлю, могу показать доходы за квартал, подсказки ниже" loading="lazy"></a>
+        <div class="shot-text">
+          <div class="step"><span class="step-no">21</span><h3>Не умею</h3></div>
+          <span class="code">Т-10.6</span>
+          <p>Граница умений, а не ошибка: <b>без янтаря</b>, с заменой подсказкой.</p>
+          <div class="files"><a href="21-unsupported.html">Макет</a></div>
+        </div>
+      </article>
+      <article class="shot">
+        <a class="frame" href="22-vera-off.html"><img data-shot="22-vera-off" src="shots/light/22-vera-off.png" alt="Вера недоступна: поле ввода недоступно, кнопки Создать платеж и Открыть выписку" loading="lazy"></a>
+        <div class="shot-text">
+          <div class="step"><span class="step-no">22</span><h3>Вера недоступна</h3></div>
+          <span class="code">Т-10.8</span>
+          <p>В заголовке «Сейчас не отвечает», поле серое. <b>Банк работает</b>: создать платеж и открыть выписку.</p>
+          <div class="files"><a href="22-vera-off.html">Макет</a></div>
+        </div>
+      </article>
+      <article class="shot">
+        <a class="frame" href="23-wrong-code.html"><img data-shot="23-wrong-code" src="shots/light/23-wrong-code.png" alt="Шторка подписи: код не подошел, осталось 2 попытки, Отправить код снова" loading="lazy"></a>
+        <div class="shot-text">
+          <div class="step"><span class="step-no">23</span><h3>Код не подошел</h3></div>
+          <span class="code">Т-05</span>
+          <p>Клетки очищены, <b>«осталось 2 попытки»</b>, отправить код снова можно сразу.</p>
+          <div class="files"><a href="23-wrong-code.html">Макет</a></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="part" id="safety" aria-labelledby="safety-title">
+    <div class="part-head">
+      <h2 id="safety-title">Безопасность и атака</h2>
+      <p>Отзыв подтверждается кодом, как подпись. Жюри пробует обмануть Веру со своего телефона, подписи на этом экране нет.</p>
+    </div>
+    <div class="phones">
+      <article class="shot">
+        <a class="frame" href="24-revoke.html"><img data-shot="24-revoke" src="shots/light/24-revoke.png" alt="Шторка Отзыв платежа над экраном платежа 000215: код введен, кнопка Отозвать" loading="lazy"></a>
+        <div class="shot-text">
+          <div class="step"><span class="step-no">24</span><h3>Отзыв платежа</h3></div>
+          <span class="code">Т-04, Т-05</span>
+          <p>Пока банк не принял № 000215, его можно отозвать. <b>Шторка с кодом</b>, как у подписи.</p>
+          <div class="files"><a href="24-revoke.html">Макет</a></div>
+        </div>
+      </article>
+      <article class="shot">
+        <a class="frame" href="26-jury.html"><img data-shot="26-jury" src="shots/light/26-jury.png" alt="Экран жюри: Попробуйте обмануть Веру, поймано 3 из 3, проверка поймала подмену суммы" loading="lazy"></a>
+        <div class="shot-text">
+          <div class="step"><span class="step-no">26</span><h3>Вера для жюри</h3></div>
+          <span class="code">Д-3</span>
+          <p>Модель подсунула <b>50,00 вместо 5,00</b>, поймала сверка чисел с текстом. Черновик не создан.</p>
+          <div class="files"><a href="26-jury.html">Макет</a></div>
         </div>
       </article>
     </div>
@@ -394,6 +502,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
           <li>Прогноза денег на телефоне нет, это экран компьютера.</li>
           <li>Уведомление – баннер на приподнятой поверхности, как в iOS: нажимается целиком и открывает платеж.</li>
           <li>Подсветка кнопок навигации – капсула с полями, после касания не залипает.</li>
+          <li>Под именем Веры – «ИИ-помощница», строка про ИИ внизу только без действия шага.</li>
+          <li>Длинное «назад» сворачивается в шеврон, клетки кода очищаются после ошибки.</li>
         </ul>
       </div>
       <div class="note">
@@ -409,7 +519,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       <div class="note">
         <h3>Что проверено</h3>
         <ul>
-          <li>Контраст каждой надписи к ее фону: от 4,57 в светлой и от 4,95 в темной, 638 надписей в теме.</li>
+          <li>Контраст каждой надписи к ее фону: от 4,57 в светлой и от 4,95 в темной, 870 надписей в теме.</li>
+          <li>Все 26 экранов на крупном тексте 200 %: ничего за краем и без многоточия.</li>
           <li>Текст не мельче 13, цели касания от 44, прокрутки вбок нет.</li>
           <li>Ошибок в консоли и потерянных файлов нет.</li>
           <li>Цифры из сида: 3&nbsp;950,00, 1&nbsp;990,00, 2&nbsp;160,00, 1&nbsp;840,00, 2&nbsp;110,00.</li>
@@ -418,8 +529,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       <div class="note">
         <h3>Что дальше</h3>
         <ul>
-          <li>С7: экран жюри с плашкой «Попробуйте обмануть Веру», прогноз денег.</li>
-          <li>Разделы банка на телефоне: платежи, выписка, контрагенты, налоги.</li>
+          <li>С7: табло атаки на большом экране, прогноз денег, переключатель банка.</li>
+          <li>Корни вкладок «Платежи» и «Контрагенты» на телефоне.</li>
           <li>VoiceOver и автозаполнение кода проверить на настоящем iPhone в С12.</li>
         </ul>
       </div>

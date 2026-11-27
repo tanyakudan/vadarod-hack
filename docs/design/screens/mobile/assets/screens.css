@@ -355,3 +355,97 @@ a.row-in:active { background: var(--color-fill-pressed); }
 /* Значки панели навигации, как и ее подписи, с крупным текстом не растут */
 .ax .nav .end .ico { width: 24px; height: 24px; }
 .ax .nav .back .ico { width: 30px; height: 30px; }
+
+/* Заголовок Веры в две строки, как в iOS 26: имя и «ИИ-помощница». Системный размер, с крупным текстом не растет */
+.nav .title-text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.nav .title-text > span { font-size: 17px; line-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav .title-text small { font-size: 13px; line-height: 16px; font-weight: 400; color: var(--color-text-secondary); white-space: nowrap; }
+/* Длинное название «назад» не помещается рядом с заголовком – остается шеврон с областью 44 */
+.nav .back.only { width: var(--size-touch-min); justify-content: flex-start; }
+.nav .back.only::after { inset: 0.25rem 0.25rem 0.25rem -0.25rem; }
+
+/* Под шторкой навигация не видна: иначе ее край выглядывает над шторкой */
+.device-in[inert] .nav { visibility: hidden; }
+
+/* Облака одного автора подряд стоят ближе, чем облака разных авторов: 8 и 12 (design-system.md, «Отступы») */
+.thread > .msg:not(.me) + .msg:not(.me), .thread > .msg.me + .msg.me { margin-top: calc(var(--space-2) - var(--space-3)); }
+
+/* Исполненный платеж: последний шаг пути залит и назван цветом исполнения, а не пустым кольцом «впереди» */
+.path .ok { color: var(--color-positive); font-weight: 600; }
+.path .ok .pd { background: var(--color-positive); }
+
+/* Расчет под списком проверок занимает всю ширину карточки, суммы не теснят подписи */
+.group > .calc.inline { margin-top: var(--space-1); }
+
+/* Крупный текст в клетках кода растет до 32: цифра не упирается в рамку клетки */
+.ax .cell { font-size: min(var(--type-title-2-size), 2rem); }
+
+/* Текст в шторке отзыва */
+.sheet-text { font-size: var(--type-sub-size); line-height: var(--type-sub-line); color: var(--color-text-secondary); }
+
+/* Вкладки раздела под крупным заголовком – сегменты во всю ширину, выбор графитом, цель 44 */
+.seg-full { display: flex; padding: var(--space-1); gap: var(--space-1); background: var(--color-fill-hover); box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line); border-radius: var(--radius-md); }
+.seg-full a { flex: 1; display: grid; place-items: center; min-height: 36px; border-radius: var(--radius-sm); color: var(--color-text-secondary); text-decoration: none; font-size: var(--type-sub-size); line-height: var(--type-sub-line); font-weight: 500; position: relative; }
+.seg-full a::before { content: ""; position: absolute; inset: -0.25rem 0; }
+.seg-full a[aria-selected="true"] { background: var(--color-surface); color: var(--color-selected); font-weight: 600; box-shadow: 0 1px 2px rgba(23, 22, 28, 0.08), inset 0 0 0 var(--border-hairline) var(--color-line); }
+.page-body > .seg-full { margin-bottom: calc(var(--space-2) - var(--space-5)); }
+.filters { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.btn-filter { min-height: var(--size-touch-min) !important; padding: 0 var(--space-3) 0 var(--space-4) !important; gap: var(--space-1); font-size: var(--type-sub-size); line-height: var(--type-sub-line); font-weight: 500; border-radius: var(--radius-full); }
+.btn-filter .f-label { color: var(--color-text-secondary); }
+
+/* Обороты 2 на 2: подпись над суммой, линии между ячейками */
+.stats2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 !important; gap: 0 !important; }
+.stats2 .stat { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3) var(--space-4); min-width: 0; }
+.stats2 .stat:nth-child(2n) { box-shadow: inset var(--border-hairline) 0 0 var(--color-line); }
+.stats2 .stat:nth-child(n + 3) { border-top: var(--border-hairline) solid var(--color-line); }
+.stats2 .stat.wide { grid-column: 1 / -1; box-shadow: none; }
+.stats2 .s-label { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); }
+.stats2 .s-value { font-size: var(--type-amount-size); line-height: var(--type-amount-line); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stats2 .s-value.in { color: var(--color-positive); }
+.rows .day-sep { font-weight: 600; }
+.rows > .day-sep:first-child { box-shadow: none; padding-top: var(--space-2); }
+.src { padding: var(--space-1) var(--space-4) var(--space-2); font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); }
+
+/* Аналитика: название и разница в строке, под ними два столбца одного масштаба с подписью суммы */
+.chart { gap: var(--space-2); }
+.legend-inline { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.legend-inline span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.key.k-now { background: var(--color-action); border-radius: var(--radius-xs); }
+.key.k-prev { border-radius: var(--radius-xs); background: repeating-linear-gradient(-45deg, var(--color-line-strong) 0 0.125rem, transparent 0.125rem 0.3125rem); box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line-strong); }
+.bars { display: flex; flex-direction: column; margin-top: var(--space-1); }
+.bar-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-3); padding: var(--space-3) 0; border-top: var(--border-hairline) solid var(--color-line); }
+.bar-row:first-child { border-top: 0; }
+.bar-name { font-size: var(--type-callout-size); line-height: var(--type-callout-line); font-weight: 500; }
+.bar-diff { font-size: var(--type-sub-size); line-height: var(--type-sub-line); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.bar-line { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 7.5rem; align-items: center; gap: var(--space-3); }
+.bar-track { display: block; min-width: 0; }
+.bar-line i { display: block; height: 0.75rem; min-width: 0.25rem; border-radius: 0 var(--radius-xs) var(--radius-xs) 0; }
+.b-now { background: var(--color-action); }
+.b-prev { background: repeating-linear-gradient(-45deg, var(--color-line-strong) 0 0.125rem, transparent 0.125rem 0.3125rem); box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line-strong); }
+.bar-val { text-align: right; font-size: var(--type-caption-size); line-height: var(--type-caption-line); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar-val.prev { font-weight: 400; color: var(--color-text-secondary); }
+
+/* Плашка жюри под навигацией: что можно и чего нельзя. Подложка Веры, без янтаря – это не ошибка */
+.jury { flex: none; margin: 0 var(--gutter) var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--color-ink-soft); display: flex; flex-direction: column; gap: 0.125rem; }
+.jury-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); flex-wrap: wrap; font-size: var(--type-sub-size); line-height: var(--type-sub-line); }
+.jury-top span { color: var(--color-text-secondary); font-size: var(--type-caption-size); }
+.jury p { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); }
+.caught-head { display: flex; align-items: center; gap: var(--space-2); color: var(--color-positive); }
+.caught-head .card-title { color: var(--color-text); }
+
+/* Крупный текст в новых экранах: обороты в один столбец, столбцы аналитики с подписью под полосой */
+.ax .stats2 { grid-template-columns: minmax(0, 1fr); }
+.ax .stats2 .stat { box-shadow: none; }
+.ax .stats2 .stat + .stat { border-top: var(--border-hairline) solid var(--color-line); }
+.ax .bar-line { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+.ax .bar-val { text-align: left; }
+.ax .bar-row { grid-template-columns: minmax(0, 1fr); }
+.ax .bar-diff { text-align: left; }
+.ax .nav .title-text > span { font-size: 17px; }
+/* Кнопки панели заголовка с крупным текстом не растут, как кнопки панели в iOS */
+.ax .large-head .tools .btn-icon { font-size: 15px; line-height: 1; }
+.ax .large-head .tools .ico { width: 20px; height: 20px; }
+/* Плашка жюри на крупном тексте уходит в начало разговора: прибитая, она закрыла бы половину экрана */
+.jury.in-thread { display: none; margin: 0; }
+.ax .jury.in-thread { display: flex; }
+.ax .jury:not(.in-thread) { display: none; }
