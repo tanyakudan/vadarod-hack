@@ -3,7 +3,7 @@
 //запуск: npm run design:screens. Цифры и имена из сида (AGENTS.md, раздел 7), тексты из docs/product/copy.md
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, componentsCss, nb, byn, ico, mark, amt, status, toast, ACCOUNT, LOG, chainJournal } from './screens-lib.mjs';
+import { ROOT, componentsCss, nb, byn, ico, mark, amt, status, toast, ACCOUNT, ACCOUNT_GLASS, accountGlow, LOG, chainJournal } from './screens-lib.mjs';
 import { createShell } from './desktop-shell.mjs';
 
 const OUT = join(ROOT, 'docs/design/screens/desktop');
@@ -12,7 +12,8 @@ const { appbar, foot, vera, page, me, her, after, done } = createShell({ out: OU
 
 //главная: счет, «Вера заметила», скоро платить, последние операции
 function accountCard({ balance, free, keep, freeShare, time }) {
-  return `<section class="card account" aria-labelledby="acc">
+  return `<section class="${ACCOUNT_GLASS}" aria-labelledby="acc">
+      ${accountGlow}
       <div class="account-top">
         <div>
           <h2 class="account-label" id="acc">Остаток на ${time}</h2>

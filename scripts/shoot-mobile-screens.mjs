@@ -122,6 +122,8 @@ function largeTextAudit() {
     if (!r.width) continue;
     const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     const text = el.textContent.trim().slice(0, 30);
+    //пустые декоративные слои, как свет под стеклом карточки счета, нарочно шире карточки и обрезаны ею, текста в них нет
+    if (!text) continue;
     if (r.right > dev.right + 0.5 || r.left < dev.left - 0.5) out.push(`за край экрана «${text}»`);
     if (own && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflow !== 'visible') out.push(`обрезано «${text}»`);
   }
