@@ -80,7 +80,7 @@ const documentCard = `<article class="card flush" aria-labelledby="doc">
           ${sprRow('–', 'Код назначения платежа', '<span class="mono">OTHR 1 30201</span>', check('Код есть в кодификаторе', 'Кодификатор назначения платежа, пример из приложения'))}
           ${sprRow('26T', 'Код типа операции', '<span class="r-sub">Не заполняется: платеж не в бюджет</span>', check('Поле только для платежей в бюджет', 'СПР 2.02-2-2018, таблица 5.2', true))}
         </div>
-        <p class="spr-legend"><span>${ico('check-circle', true)} Проверено кодом до подписи</span><span>Номера полей и форматы – по СПР 2.02-2-2018. Стандарт описывает МТ 102, поля одиночного поручения сверим на лекции</span></p>
+        <p class="spr-legend"><span>${ico('check-circle', true)} Проверено алгоритмом до подписи</span><span>Номера полей и форматы – по СПР 2.02-2-2018. Стандарт описывает МТ 102, поля одиночного поручения сверим на лекции</span></p>
       </article>`;
 const docMain = (tools = '') => `${appbar('Платежи', 'Вторник, 24.11.2026, 14:53', tools)}
     <div class="content">
@@ -156,7 +156,7 @@ screens.push(
       <div class="setting">
         <h2>Банк</h2>
         ${seg('Банк', ['Демобанк', 'Второй банк'], 'Второй банк')}
-        <p>Вера работает с банком через один интерфейс BankGateway. Переключатель меняет реализацию под ним, код Веры не меняется.</p>
+        <p>Вера работает с банком через один интерфейс BankGateway. Переключатель меняет реализацию под ним, алгоритмы Веры не меняются.</p>
         <span class="ok-line">${ico('check-circle', true)}Контрактные тесты: 9 из 9 у обеих реализаций</span>
       </div>
       <div class="setting">
@@ -422,7 +422,7 @@ const forecastPage = ({ file, week }) =>
       </section>
       <section class="card chart-card" aria-labelledby="fc">
         <div class="chart-top">
-          <div><h2 class="card-title" id="fc">По плану Веры налог оплачен в срок, а к 28.11 остаток в обоих вариантах одинаковый</h2><p class="r-sub">${week ? 'Остаток на конец дня, 24.11-30.11' : 'Остаток на 30 дней, 24.11-23.12'}. Считает код из данных банка</p></div>
+          <div><h2 class="card-title" id="fc">По плану Веры налог оплачен в срок, а к 28.11 остаток в обоих вариантах одинаковый</h2><p class="r-sub">${week ? 'Остаток на конец дня, 24.11-30.11' : 'Остаток на 30 дней, 24.11-23.12'}. Считает алгоритм по данным банка</p></div>
           <div class="segmented" role="tablist" aria-label="Период прогноза"><a role="tab" href="05-forecast.html" aria-selected="${!week}">30 дней</a><a role="tab" href="06-forecast-week.html" aria-selected="${week}">Неделя</a></div>
         </div>
         <div class="chart-legend"><span><i class="swatch" aria-hidden="true"></i>По плану Веры</span><span><i class="swatch alt" aria-hidden="true"></i>Если оплатить все сразу</span><span class="minor"><i class="swatch tax" aria-hidden="true"></i>Оставить на налог до 25.11</span><span class="minor"><i class="swatch-hatch" aria-hidden="true"></i>Не хватит на налог</span><span class="minor"><i class="swatch-band" aria-hidden="true"></i>Зависит от поступления</span></div>
@@ -508,7 +508,7 @@ function runRows({ upto, now, open = '', collapsed = [] }) {
 const filters = (active) =>
   `<div class="segmented" role="tablist" aria-label="Какие шаги показать">${[
     ['all', 'Все 19'],
-    ['rules', 'Код Веры 11'],
+    ['rules', 'Алгоритм 11'],
     ['llm', 'Модель 2'],
     ['bank', 'Банк 4'],
   ]
