@@ -2,9 +2,12 @@
   "name": "vera",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "check:text": "node scripts/check-text.mjs",
+    "check:text": "node scripts/check-text.mjs && node scripts/check-copy.mjs",
+    "check:copy": "node scripts/check-copy.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
     "design:page": "node scripts/sync-tokens-page.mjs"
   }
