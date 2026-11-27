@@ -96,3 +96,16 @@ export function chainJournal() {
     return entry;
   });
 }
+
+//уведомление С3: значок в круге, заголовок и время, пояснение, одно действие и закрытие.
+//href без action – баннер телефона: нажимается вся плашка, закрытия нет, как в iOS
+const TOAST_ICON = {
+  ok: `<span class="toast-icon ok" aria-hidden="true">${ico('check')}</span>`,
+  fail: `<span class="toast-icon fail" aria-hidden="true">${ico('bang')}</span>`,
+  vera: mark,
+};
+export function toast({ kind = 'ok', title, text, time = 'сейчас', action = '', href = '' }) {
+  const body = `${TOAST_ICON[kind]}<span class="toast-text"><span class="toast-head"><strong>${title}</strong><span class="toast-time">${time}</span></span><small>${text}</small>${action ? `<button class="toast-action${kind === 'vera' ? ' vera' : ''}" type="button">${action}</button>` : ''}</span>`;
+  if (href && !action) return `<a class="toast" href="${href}">${body}</a>`;
+  return `<div class="toast">${body}<button class="toast-close" type="button" aria-label="Закрыть уведомление">${ico('close')}</button></div>`;
+}

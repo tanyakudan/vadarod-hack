@@ -3,7 +3,7 @@
 //запуск: npm run design:screens:mobile. Цифры и имена из сида (AGENTS.md, раздел 7), тексты из docs/product/copy.md и web/src/copy/ui.json
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, componentsCss, sprite, nb, byn, ico, mark, amt, status, ACCOUNT, LOG, chainJournal } from './screens-lib.mjs';
+import { ROOT, componentsCss, sprite, nb, byn, ico, mark, amt, status, toast, ACCOUNT, LOG, chainJournal } from './screens-lib.mjs';
 
 const OUT = join(ROOT, 'docs/design/screens/mobile');
 
@@ -458,8 +458,8 @@ screens.push(
 );
 
 //9. Исполнено: остаток обновился, уведомление сверху во всю ширину. Заметки Веры нет, человек уже спросил
-const toast = (title, text, action) =>
-  `<div class="banner"><div class="toast" role="status">${ico('check')}<div class="toast-text"><strong>${title}</strong><small>${text}</small><a class="toast-action" href="10-document.html">${action}</a></div><button class="toast-close" type="button" aria-label="Закрыть уведомление">${ico('close')}</button></div></div>`;
+//баннер как в iOS: вся плашка открывает платеж, закрытия нет, смахивается вверх (decisions.md, 56)
+const banner = (opts) => `<div class="banner" role="status">${toast(opts)}</div>`;
 screens.push(
   page({
     file: '09-executed.html',
@@ -469,7 +469,11 @@ screens.push(
       title: 'Главная',
       eyebrow: 'Вторник, 24.11.2026',
       tab: 'home',
-      banner: toast('Платеж исполнен', `Платеж № 000215 на <span class="tnum">${byn('600,00')}</span>, получатель: ООО «Вектор»`, 'Открыть платеж'),
+      banner: banner({
+        title: 'Платеж исполнен',
+        text: `№ 000215 на <span class="tnum">${byn('600,00')}</span>, получатель: ООО «Вектор»`,
+        href: '10-document.html',
+      }),
       body: `${accountCard(ACC_AFTER)}
       ${listCard('soon', 'Скоро платить', 'К оплате', '#', SOON_PAID)}
       ${listCard('ops', 'Последние операции', 'Выписка', '#', OPS_AFTER)}`,

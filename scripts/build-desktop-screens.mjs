@@ -3,7 +3,7 @@
 //запуск: npm run design:screens. Цифры и имена из сида (AGENTS.md, раздел 7), тексты из docs/product/copy.md
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, componentsCss, sprite, nb, byn, ico, mark, amt, status, ACCOUNT, LOG, chainJournal } from './screens-lib.mjs';
+import { ROOT, componentsCss, sprite, nb, byn, ico, mark, amt, status, toast, ACCOUNT, LOG, chainJournal } from './screens-lib.mjs';
 
 const OUT = join(ROOT, 'docs/design/screens/desktop');
 
@@ -409,7 +409,7 @@ screens.push(
       </div>`,
       footer: foot('normal', ['Что уже оплачено', 'Сколько денег свободно']),
     }),
-    toast: `<div class="toast-dock"><div class="toast" role="status">${ico('check')}<div class="toast-text"><strong>Платежи отправлены в банк</strong><small>2 на <span class="tnum">${byn('1 840,00')}</span></small><button class="toast-action" type="button">Открыть платежи</button></div><button class="toast-close" type="button" aria-label="Закрыть уведомление">${ico('close')}</button></div></div>`,
+    toast: `<div class="toast-dock" role="status">${toast({ title: 'Платежи отправлены в банк', text: `2 на <span class="tnum">${byn('1 840,00')}</span>`, action: 'Открыть платежи' })}</div>`,
   }),
 );
 
@@ -669,7 +669,7 @@ screens.push(
       ${after(`<button class="btn btn-secondary" type="button">${ico('plus')}Создать платеж</button><a class="btn btn-secondary" href="08-statement.html">Открыть выписку</a>`)}`,
       footer: foot('off'),
     }),
-    toast: `<div class="toast-dock"><div class="toast" role="status">${ico('check')}<div class="toast-text"><strong>Платеж исполнен</strong><small>Платеж № 000215 на <span class="tnum">${byn('600,00')}</span>, получатель: ООО «Вектор»</small><button class="toast-action" type="button">Открыть платеж</button></div><button class="toast-close" type="button" aria-label="Закрыть уведомление">${ico('close')}</button></div></div>`,
+    toast: `<div class="toast-dock" role="status">${toast({ title: 'Платеж исполнен', text: `Платеж № 000215 на <span class="tnum">${byn('600,00')}</span>, получатель: ООО «Вектор»`, action: 'Открыть платеж' })}</div>`,
   }),
 );
 

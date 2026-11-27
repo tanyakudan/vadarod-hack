@@ -379,32 +379,42 @@ a.doc-link:active, a.doc-link.is-pressed { background: var(--color-fill-pressed)
 .mobile .notice-body { flex: none; width: 100%; }
 .money-first { font-weight: 600; }
 
-/* Уведомления */
+/* Уведомления: плашка над всем на приподнятой поверхности, как баннер системы. Значок в круге, заголовок и время, пояснение, одно действие */
 .toast {
-  --color-focus: var(--color-on-inverse);
-  --focus-gap: var(--color-inverse);
-  display: flex; align-items: flex-start; gap: var(--space-3); width: min(100%, 23rem);
-  background: var(--color-inverse); color: var(--color-on-inverse);
-  border-radius: var(--radius-lg); padding: var(--space-3) var(--space-1) var(--space-3) var(--space-4);
-  box-shadow: var(--shadow-toast);
+  --focus-gap: var(--color-surface-raised);
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; column-gap: var(--space-3);
+  width: min(100%, 23rem); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-3);
+  background: var(--color-surface-raised); color: var(--color-text);
+  border-radius: var(--radius-xl); box-shadow: 0 0 0 var(--border-hairline) var(--color-line), var(--shadow-toast);
+  text-decoration: none;
 }
-.toast > .ico { margin-top: 0.125rem; }
-.toast-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--type-callout-size); line-height: var(--type-callout-line); }
-.toast-text strong { font-weight: 600; }
-.toast-text small { color: var(--color-on-inverse-secondary); font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
+.toast-icon { width: 2.25rem; height: 2.25rem; flex: none; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--color-fill-pressed); color: var(--color-text); }
+.toast-icon .ico { stroke-width: 2.25; }
+.toast-icon.ok { color: var(--color-positive); }
+.toast-icon.fail { background: var(--color-signal-soft); color: var(--color-signal); }
+.toast > .mark { width: 2.25rem; height: 2.25rem; }
+.toast-text { min-width: 0; display: flex; flex-direction: column; gap: 0.125rem; font-size: var(--type-callout-size); line-height: var(--type-callout-line); padding-top: 0.0625rem; }
+.toast-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
+.toast-text strong { font-weight: 600; min-width: 0; }
+.toast-time { flex: none; font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.toast-text small { color: var(--color-text-secondary); font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
+/* Действие – ссылка под текстом. Область нажатия шире надписи, поэтому плашка не растет ради цели 44 */
 .toast-action {
-  align-self: flex-start; border: 0; background: transparent; cursor: pointer; padding: 0 var(--space-1); margin: var(--space-1) 0 0 calc(-1 * var(--space-1));
-  min-height: var(--size-pointer-min); color: var(--color-on-inverse); font-weight: 600; font-size: var(--type-callout-size); border-radius: var(--radius-xs);
-  text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: var(--border-control); text-underline-offset: 0.25rem;
-  transition: text-decoration-color var(--duration-fast) var(--easing-standard), color var(--duration-fast) var(--easing-standard);
+  position: relative; align-self: flex-start; margin-top: var(--space-1); border: 0; background: transparent; cursor: pointer; padding: 0;
+  color: var(--color-text); font-weight: 600; font-size: var(--type-callout-size); line-height: var(--type-callout-line); border-radius: var(--radius-xs);
+  text-decoration: underline; text-decoration-color: var(--color-line-strong); text-decoration-thickness: var(--border-hairline); text-underline-offset: 0.25rem;
+  transition: text-decoration-color var(--duration-fast) var(--easing-standard), opacity var(--duration-fast) var(--easing-standard);
 }
-.toast-action.vera { color: var(--color-ink-on-inverse); }
+.toast-action::before { content: ""; position: absolute; inset: -0.375rem -0.5rem; }
+.toast-action.vera { color: var(--color-ink); text-decoration-color: currentColor; text-decoration-thickness: var(--border-signature); }
 .toast-action:hover, .toast-action.is-hover { text-decoration-color: currentColor; }
-.toast-action:active, .toast-action.is-pressed { color: var(--color-on-inverse-secondary); }
-.toast-close { border: 0; background: transparent; color: var(--color-on-inverse-secondary); cursor: pointer; display: grid; place-items: center; width: var(--size-pointer-min); height: var(--size-pointer-min); border-radius: var(--radius-sm); flex: none; }
-.toast-close:hover, .toast-close.is-hover { color: var(--color-on-inverse); }
-.mobile .toast-close, .mobile .toast-action { min-height: var(--size-touch-min); }
-.mobile .toast-close { width: var(--size-touch-min); height: var(--size-touch-min); }
+.toast-action:active, .toast-action.is-pressed { opacity: 0.6; }
+.toast-close { position: relative; border: 0; background: transparent; color: var(--color-text-secondary); cursor: pointer; display: grid; place-items: center; width: 2rem; height: 2rem; margin: -0.125rem -0.25rem 0 0; border-radius: var(--radius-full); flex: none; transition: background-color var(--duration-fast) var(--easing-standard), color var(--duration-fast) var(--easing-standard); }
+.toast-close::before { content: ""; position: absolute; inset: -0.375rem; }
+.toast-close .ico { width: 1.125rem; height: 1.125rem; }
+.toast-close:hover, .toast-close.is-hover { background: var(--color-fill-hover); color: var(--color-text); }
+.toast-close:active, .toast-close.is-pressed { background: var(--color-fill-pressed); }
+.mobile .toast-action::before { inset: -0.6875rem -0.5rem; }
 .mobile .toast { width: 100%; }
 
 /* Навигация на компьютере */
