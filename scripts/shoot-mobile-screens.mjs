@@ -96,8 +96,8 @@ function audit({ minContrast, minText, minTouch }) {
   }
   //цели касания: кнопки, ссылки, вкладки, варианты. Сумма в тексте и ссылка в строке расширены невидимо, это исключение WCAG 2.5.8
   for (const el of document.querySelectorAll('button, a, .option, input')) {
-    //радиокнопку нажимают вместе со всем вариантом, поэтому меряем вариант
-    const insideOption = el.tagName === 'INPUT' && el.closest('.option');
+    //радиокнопку, флажок и поле нажимают вместе с подписью вокруг них, поэтому меряем подпись
+    const insideOption = el.tagName === 'INPUT' && el.closest('.option, label');
     const inline = el.classList.contains('amt') || (el.tagName === 'A' && el.closest('p'));
     if (skip(el) || !visible(el) || insideOption || inline) continue;
     const r = el.getBoundingClientRect();

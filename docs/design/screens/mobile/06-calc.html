@@ -74,9 +74,7 @@
           <ul class="checks">
             <li><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg><span>Счета получателей в формате IBAN, контрольные цифры сходятся<small>Источник: Структура IBAN в Беларуси</small></span></li>
             <li><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg><span>Назначение платежа не длиннее 3&nbsp;строк по 35&nbsp;знаков<small>Источник: СПР 2.02-2-2018, поле 70</small></span></li>
-            <li id="check-left"><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg><span>Налог 1&nbsp;990,00&nbsp;BYN покрыт: после платежей останется <button class="amt" type="button" aria-expanded="true" aria-controls="calc-left">2&nbsp;110,00&nbsp;BYN</button><small>Источник: Календарь бухгалтера на 2026&nbsp;год</small></span></li>
-          </ul>
-          <div class="calc inline" id="calc-left" role="group" aria-label="Как посчитано">
+            <li id="check-left"><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg><span>Налог 1&nbsp;990,00&nbsp;BYN покрыт: после платежей останется <button class="amt" type="button" aria-expanded="true" aria-controls="calc-left">2&nbsp;110,00&nbsp;BYN</button><small>Источник: Календарь бухгалтера на 2026&nbsp;год</small><div class="calc inline" id="calc-left" role="group" aria-label="Как посчитано">
               <span class="calc-title">Как посчитано</span>
               <span class="calc-row"><span>Остаток на 24.11,&nbsp;14:05</span><span>3&nbsp;950,00&nbsp;BYN</span></span>
               <span class="calc-row"><span>Счет №&nbsp;17</span><span>−1&nbsp;240,00&nbsp;BYN</span></span>
@@ -84,7 +82,8 @@
               <span class="calc-row total"><span>Останется</span><span>2&nbsp;110,00&nbsp;BYN</span></span>
               <span class="calc-row"><span>Налог до 25.11</span><span>1&nbsp;990,00&nbsp;BYN</span></span>
               <span class="calc-note">Остаток взят из банка, расчет сделал код</span>
-            </div>
+            </div></span></li>
+          </ul>
         </div>
         <div class="row-actions"><button class="btn btn-secondary" type="button">Изменить</button><a class="link" href="14-trace.html"><svg class="ico s" aria-hidden="true"><use href="#i-route"/></svg>Как получен ответ</a></div>
       </article>
