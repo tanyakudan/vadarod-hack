@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="shot-width" content="1440">
-<title>Прогноз остатка</title>
+<title>Прогноз денег</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -59,56 +59,57 @@
   </nav>
   <main class="main">
     <header class="appbar">
-      <div class="heading"><h1>Прогноз остатка</h1><span class="date">С 24.11.2026&nbsp;по 23.12.2026, 30&nbsp;дней</span></div>
+      <div class="heading"><h1>Прогноз денег</h1><span class="date">Вторник, 24.11.2026, 14:06</span></div>
       <div class="appbar-tools">
         
         <span class="badge-wrap"><button class="btn btn-text btn-icon" type="button" aria-label="Письма из банка, 2&nbsp;новых"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg></button><span class="badge" aria-hidden="true">2</span></span>
       </div>
     </header>
     <div class="content">
-      <a class="btn btn-text back" href="../desktop/03-warning.html"><svg class="ico s" aria-hidden="true"><use href="#i-left"/></svg>Главная</a>
+      <a class="btn btn-text back" href="../desktop/04-understood.html"><svg class="ico s" aria-hidden="true"><use href="#i-left"/></svg>Как я поняла</a>
+      <section class="card flush stats three" aria-label="Данные из банка для прогноза" style="padding:0">
+        <div class="stat"><span class="s-label">Остаток на 24.11, 14:05</span><span class="s-value">3&nbsp;950,00&nbsp;BYN</span></div>
+        <div class="stat"><span class="s-label">Налог до 25.11</span><span class="s-value">1&nbsp;990,00&nbsp;BYN</span></div>
+        <div class="stat"><span class="s-label">Ожидается 28.11</span><span class="s-value in">+2&nbsp;400,00&nbsp;BYN</span></div>
+      </section>
       <section class="card chart-card" aria-labelledby="fc">
-        <div class="block-head" style="padding:0"><h2 class="card-title" id="fc">Остаток на конец дня</h2><span class="r-sub">Счета, налог и поступления из банка, аренда – по расписанию</span></div>
-        <div class="chart-legend"><span><i class="swatch" aria-hidden="true"></i>По плану Веры: №&nbsp;17&nbsp;и №&nbsp;21&nbsp;сегодня, №&nbsp;23 28.11</span><span><i class="swatch alt" aria-hidden="true"></i>Если оплатить все сразу</span><span><i class="swatch tax" aria-hidden="true"></i>Нужно оставить на налог</span></div>
-        <div class="forecast"><svg viewBox="0 0 688 380" role="img" aria-labelledby="fc-t fc-d">
-  <title id="fc-t">Прогноз остатка с 24.11&nbsp;по 23.12</title>
-  <desc id="fc-d">По плану Веры минимум 120,00 BYN 25.11&nbsp;после налога. Если оплатить все сразу, 25.11&nbsp;остаток уходит ниже нуля на 200,00 BYN. С 28.11&nbsp;линии совпадают. Подробно в таблице под графиком.</desc>
-  <line class="zero" x1="58" x2="674" y1="310.44444444444446" y2="310.44444444444446"/><text x="50" y="314.44444444444446" text-anchor="end">0</text><line class="grid" x1="58" x2="674" y1="239.33333333333331" y2="239.33333333333331"/><text x="50" y="243.33333333333331" text-anchor="end">1&nbsp;000</text><line class="grid" x1="58" x2="674" y1="168.22222222222223" y2="168.22222222222223"/><text x="50" y="172.22222222222223" text-anchor="end">2&nbsp;000</text><line class="grid" x1="58" x2="674" y1="97.11111111111111" y2="97.11111111111111"/><text x="50" y="101.11111111111111" text-anchor="end">3&nbsp;000</text><line class="grid" x1="58" x2="674" y1="26" y2="26"/><text x="50" y="30" text-anchor="end">4&nbsp;000</text><text x="68.26666666666667" y="370" text-anchor="middle">24.11</text><text x="212.00000000000003" y="370" text-anchor="middle">01.12</text><text x="355.73333333333335" y="370" text-anchor="middle">08.12</text><text x="499.4666666666667" y="370" text-anchor="middle">15.12</text><text x="643.2" y="370" text-anchor="middle">22.12</text>
-  <line class="tax" x1="58" x2="88.8" y1="168.93333333333334" y2="168.93333333333334"/>
-  <path class="alt" d="M58 29.555555555555557H68.3V183.2H88.8V324.7H109.3V324.7H129.9V324.7H150.4V154.0H170.9V154.0H191.5V154.0H212.0V154.0H232.5V154.0H253.1V154.0H273.6V154.0H294.1V154.0H314.7V154.0H335.2V154.0H355.7V154.0H376.3V154.0H396.8V156.5H417.3V156.5H437.9V156.5H458.4V156.5H478.9V156.5H499.5V156.5H520.0V156.5H540.5V156.5H561.1V156.5H581.6V156.5H602.1V202.7H622.7V202.7H643.2V202.7H663.7V202.7H674"/>
-  <path class="plan" d="M58 29.555555555555557H68.3V160.4H88.8V301.9H109.3V301.9H129.9V301.9H150.4V154.0H170.9V154.0H191.5V154.0H212.0V154.0H232.5V154.0H253.1V154.0H273.6V154.0H294.1V154.0H314.7V154.0H335.2V154.0H355.7V154.0H376.3V154.0H396.8V156.5H417.3V156.5H437.9V156.5H458.4V156.5H478.9V156.5H499.5V156.5H520.0V156.5H540.5V156.5H561.1V156.5H581.6V156.5H602.1V202.7H622.7V202.7H643.2V202.7H663.7V202.7H674"/>
-  <line class="cross" x1="99.06666666666666" x2="99.06666666666666" y1="20" y2="346"/>
-  <line class="lead" x1="88.8" y1="301.9111111111111" x2="181.20000000000002" y2="260.66666666666663"/>
-  <line class="lead" x1="88.8" y1="324.6666666666667" x2="181.20000000000002" y2="333.2"/>
-  <circle class="ev" cx="88.8" cy="301.9111111111111" r="4.5"/><text x="88.8" y="289.9111111111111" text-anchor="middle"></text>
-  <circle class="short" cx="88.8" cy="324.6666666666667" r="7"/>
-  <text class="short-mark" x="88.8" y="329.1666666666667" text-anchor="middle" aria-hidden="true">!</text>
-  <text class="lbl" x="187.20000000000002" y="264.66666666666663">По плану: 120,00 BYN 25.11, налог оплачен</text>
-  <text class="lbl" x="187.20000000000002" y="337.2">Все сразу: −200,00 BYN, на налог не хватит</text>
-  <text x="158.4" y="142">Поступление 2&nbsp;400,00, счет №&nbsp;23</text>
-  <text x="158.4" y="178">С 28.11&nbsp;линии совпадают</text>
-  <circle class="ev" cx="150.4" cy="154" r="4.5"/><text x="150.4" y="142" text-anchor="middle"></text>
-  <circle class="ev" cx="396.8" cy="156.48888888888888" r="4.5"/><text x="396.8" y="178.48888888888888" text-anchor="middle">Банк 35,00</text>
-  <circle class="ev" cx="602.1333333333333" cy="202.7111111111111" r="4.5"/><text x="602.1333333333333" y="190.7111111111111" text-anchor="end">Аренда 650,00</text>
-  <g transform="translate(111.06666666666666 22)">
-    <rect class="tip-bg" width="200" height="62" rx="10"/>
-    <text class="lbl" x="12" y="21">25.11, налог 1&nbsp;990,00</text>
-    <text x="12" y="39">По плану: 120,00 BYN</text>
-    <text x="12" y="55">Все сразу: −200,00 BYN</text>
-  </g>
+        <div class="chart-top">
+          <div><h2 class="card-title" id="fc">По плану Веры налог оплачен в срок, а к 28.11&nbsp;остаток в обоих вариантах одинаковый</h2><p class="r-sub">Остаток на 30&nbsp;дней, 24.11-23.12. Считает код из данных банка</p></div>
+          <div class="segmented" role="tablist" aria-label="Период прогноза"><button type="button" role="tab" aria-selected="true">30&nbsp;дней</button><button type="button" role="tab" aria-selected="false">Неделя</button></div>
+        </div>
+        <div class="chart-legend"><span><i class="swatch" aria-hidden="true"></i>По плану Веры</span><span><i class="swatch alt" aria-hidden="true"></i>Если оплатить все сразу</span><span><i class="swatch tax" aria-hidden="true"></i>Оставить на налог до 25.11</span><span><i class="swatch-hatch" aria-hidden="true"></i>Не хватит на налог</span></div>
+        <div class="forecast"><svg viewBox="0 0 760 420" role="img" aria-labelledby="fc fc-d">
+  <desc id="fc-d">По плану Веры 25.11&nbsp;после налога остается 120,00 BYN. Если оплатить все сразу, 24.11&nbsp;на налог не хватает 200,00 BYN, а 25.11&nbsp;остаток уходит ниже нуля на 200,00 BYN. 28.11&nbsp;ожидается поступление 2 400,00 BYN, после него в обоих вариантах 2 200,00 BYN. Те же числа в таблице под графиком.</desc>
+  <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hatch-bg" width="6" height="6"/><line class="hatch-line" x1="0" y1="0" x2="0" y2="6"/></pattern></defs>
+  <rect class="later" x="134.20689655172413" y="24" width="513.7931034482758" height="356"/>
+  <line class="zero" x1="52" x2="648" y1="348.35555555555555" y2="348.35555555555555"/><text x="42" y="352.35555555555555" text-anchor="end">0</text><line class="grid" x1="52" x2="648" y1="269.2444444444444" y2="269.2444444444444"/><text x="42" y="273.2444444444444" text-anchor="end">1&nbsp;000</text><line class="grid" x1="52" x2="648" y1="190.13333333333333" y2="190.13333333333333"/><text x="42" y="194.13333333333333" text-anchor="end">2&nbsp;000</text><line class="grid" x1="52" x2="648" y1="111.02222222222223" y2="111.02222222222223"/><text x="42" y="115.02222222222223" text-anchor="end">3&nbsp;000</text><line class="grid" x1="52" x2="648" y1="31.91111111111111" y2="31.91111111111111"/><text x="42" y="35.91111111111111" text-anchor="end">4&nbsp;000</text><text x="52" y="408" text-anchor="middle">24.11</text><text x="195.86206896551724" y="408" text-anchor="middle">01.12</text><text x="339.7241379310345" y="408" text-anchor="middle">08.12</text><text x="483.58620689655174" y="408" text-anchor="middle">15.12</text><text x="627.448275862069" y="408" text-anchor="middle">22.12</text>
+  <line class="tax" x1="52" x2="72.55172413793103" y1="190.92444444444445" y2="190.92444444444445"/>
+  <rect class="hatch" x="52" y="190.92444444444445" width="20.551724137931036" height="15.822222222222223"/><rect class="hatch" x="72.55172413793103" y="348.35555555555555" width="61.655172413793096" height="15.822222222222251"/>
+  <path class="alt" d="M52 35.86666666666667V206.74666666666667H72.55172413793103V364.1777777777778H134.20689655172413V174.3111111111111H648"/>
+  <path class="plan" d="M52 35.86666666666667V181.4311111111111H72.55172413793103V338.8622222222222H134.20689655172413V174.3111111111111H648"/>
+  <circle class="dot-now" cx="52" cy="35.86666666666667" r="4"/>
+  <text class="lbl" x="64" y="40.86666666666667">3&nbsp;950,00&nbsp;сейчас</text>
+  <circle class="dot-end" cx="648" cy="174.3111111111111" r="4"/>
+  <text class="lbl" x="660" y="179.3111111111111">2&nbsp;200,00</text>
+  <text x="660" y="198.3111111111111">в обоих</text>
+  <text x="660" y="216.3111111111111">вариантах</text>
+  <line class="lead" x1="138.20689655172413" y1="170.3111111111111" x2="236.96551724137933" y2="118.93333333333334"/>
+  <rect class="call" x="236.96551724137933" y="31.91111111111111" width="270" height="128" rx="12"/><text class="lbl" x="250.96551724137933" y="57.91111111111111">28.11&nbsp;ожидается +2&nbsp;400,00 BYN</text><text class="" x="250.96551724137933" y="79.91111111111111">По плану в этот день оплатить</text><text class="" x="250.96551724137933" y="101.91111111111111">счет №&nbsp;23</text><text class="muted" x="250.96551724137933" y="123.91111111111111">Если оплата задержится, линии</text><text class="muted" x="250.96551724137933" y="145.9111111111111">будут ниже</text>
+  <line class="lead" x1="103.37931034482759" y1="336.8622222222222" x2="195.86206896551724" y2="285.06666666666666"/>
+  <rect class="call" x="195.86206896551724" y="212.28444444444443" width="270" height="106" rx="12"/><text class="lbl" x="209.86206896551724" y="238.28444444444443">25.11, налог 1&nbsp;990,00 BYN</text><text class="" x="209.86206896551724" y="260.28444444444443">По плану останется 120,00 BYN</text><text class="warn" x="209.86206896551724" y="282.28444444444443">! Если оплатить все сразу, не</text><text class="warn" x="209.86206896551724" y="304.28444444444443">хватит 200,00 BYN</text>
 </svg></div>
+        <p class="r-sub chart-note">Серая полоса справа: дни после ожидаемого поступления, там прогноз зависит от того, придут ли деньги. Платежей после 28.11&nbsp;в календаре и счетах нет, поэтому линии ровные.</p>
       </section>
       <section class="card flush" aria-labelledby="ft">
-        <div class="block-head"><h2 class="card-title" id="ft">По дням</h2><span class="r-sub">Те же данные, что на графике</span></div>
-        <div style="padding:0 var(--space-3) var(--space-2)">
+        <div class="block-head"><h2 class="card-title" id="ft">Те же числа таблицей</h2><span class="r-sub">Для экранного диктора и для печати</span></div>
+        <div class="ftable-wrap">
         <table class="ftable">
           <thead><tr><th>Дата</th><th>Что происходит</th><th class="num">По плану</th><th class="num">Все сразу</th></tr></thead>
           <tbody>
-            <tr><td class="tnum">24.11</td><td>Счета: по плану №&nbsp;17&nbsp;и №&nbsp;21, все сразу еще и №&nbsp;23</td><td class="num">2&nbsp;110,00&nbsp;BYN</td><td class="num">1&nbsp;790,00&nbsp;BYN</td></tr>
+            <tr><td class="tnum">24.11, сейчас</td><td>Счета: по плану №&nbsp;17&nbsp;и №&nbsp;21, все сразу еще и №&nbsp;23</td><td class="num">2&nbsp;110,00&nbsp;BYN</td><td class="num">1&nbsp;790,00&nbsp;BYN</td></tr>
             <tr><td class="tnum">25.11</td><td>Налог 1&nbsp;990,00&nbsp;BYN</td><td class="num">120,00&nbsp;BYN</td><td class="num neg">! −200,00&nbsp;BYN</td></tr>
-            <tr><td class="tnum">28.11</td><td>Поступление 2&nbsp;400,00&nbsp;BYN от ООО «Альфа-Сервис», по плану счет №&nbsp;23</td><td class="num">2&nbsp;200,00&nbsp;BYN</td><td class="num">2&nbsp;200,00&nbsp;BYN</td></tr>
-            <tr><td class="tnum">10.12</td><td>Обслуживание счета 35,00&nbsp;BYN</td><td class="num">2&nbsp;165,00&nbsp;BYN</td><td class="num">2&nbsp;165,00&nbsp;BYN</td></tr>
-            <tr><td class="tnum">20.12</td><td>Аренда 650,00&nbsp;BYN, ИП Лис Д.&nbsp;А., если сохранить расписание</td><td class="num">1&nbsp;515,00&nbsp;BYN</td><td class="num">1&nbsp;515,00&nbsp;BYN</td></tr>
+            <tr><td class="tnum">28.11</td><td>Ожидается 2&nbsp;400,00&nbsp;BYN от ООО «Альфа-Сервис», по плану счет №&nbsp;23</td><td class="num">2&nbsp;200,00&nbsp;BYN</td><td class="num">2&nbsp;200,00&nbsp;BYN</td></tr>
+            <tr><td class="tnum">23.12</td><td>Других платежей в календаре и счетах нет</td><td class="num">2&nbsp;200,00&nbsp;BYN</td><td class="num">2&nbsp;200,00&nbsp;BYN</td></tr>
           </tbody>
         </table>
         </div>
@@ -125,10 +126,11 @@
       <div class="msg me"><p class="bubble me last">Оплати счета на этой неделе, но чтобы хватило на налог<span class="time">14:05</span></p></div>
       <div class="work-line" aria-label="Ход работы"><span><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg>Готово за 4&nbsp;шага, <span class="tnum">1,2</span> с</span><a class="link" href="../desktop/16-answer-trace.html"><svg class="ico s" aria-hidden="true"><use href="#i-route"/></svg>Как получен ответ</a></div>
       <div class="msg me"><p class="bubble me last">Показать прогноз<span class="time">14:06</span></p></div>
-      <div class="msg"><span class="mark" aria-hidden="true">В</span><p class="bubble last">Если оплатить все сразу, 25.11&nbsp;остаток уйдет ниже нуля на <button class="amt" type="button" aria-expanded="false">200,00&nbsp;BYN</button> и налог не пройдет. По плану самый низкий остаток – <button class="amt" type="button" aria-expanded="false">120,00&nbsp;BYN</button> 25.11, после налога. С 28.11&nbsp;линии совпадают.</p></div>
+      <div class="msg"><span class="mark" aria-hidden="true">В</span><p class="bubble last">Открыла прогноз слева. Если оплатить все сразу, 25.11&nbsp;на налог не хватит <button class="amt" type="button" aria-expanded="false">200,00&nbsp;BYN</button>. По плану налог оплачен в срок, а 28.11&nbsp;в обоих вариантах на счете будет <button class="amt" type="button" aria-expanded="false">2&nbsp;200,00&nbsp;BYN</button>.</p></div>
+      <div class="card-actions calc-wrap"><button class="btn btn-primary" type="button">Оплатить по плану</button><button class="btn btn-secondary" type="button">Оплатить все сейчас</button></div>
     </div>
     <div class="vera-foot">
-      <div class="chips" role="group" aria-label="Подсказки Веры"><button class="chip" type="button">Оплатить по плану</button><button class="chip" type="button">Почему перенести №&nbsp;23</button></div>
+      <div class="chips" role="group" aria-label="Подсказки Веры"><button class="chip" type="button">Почему перенести №&nbsp;23</button><button class="chip" type="button">Что если оплата задержится</button></div>
       <div class="composer"><label class="sr" for="cmp">Сообщение Вере</label><textarea id="cmp" rows="1" placeholder="Напишите Вере"></textarea><button class="btn btn-primary send" type="button" aria-label="Отправить" disabled><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg></button></div>
       <p class="composer-note">Вера – ИИ-помощница и может ошибаться. Деньги уходят только после вашей подписи</p>
     </div>
