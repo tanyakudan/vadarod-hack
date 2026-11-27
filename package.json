@@ -6,6 +6,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "test": "node --test 'agent/src/**/*.test.ts'",
     "check:text": "node scripts/check-text.mjs && node scripts/check-copy.mjs",
     "check:copy": "node scripts/check-copy.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
