@@ -57,6 +57,11 @@ export const status = (key) => {
 //счет ИП Котовой, контрольные цифры посчитаны по модулю 97 (desktop/README.md, «Данные»)
 export const ACCOUNT = 'BY88 DEMO 3013 0000 0000 0000 0001';
 
+//карточка счета «Сталь»: класс и свет под стеклом. Свет только декор, поэтому скрыт от чтения с экрана
+export const ACCOUNT_GLASS = 'card account account-glass t-dark';
+export const accountGlow =
+  '<span class="account-glow" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="g3"></i><i class="g4"></i></span><span class="account-sheen" aria-hidden="true"></span>';
+
 //журнал главного сценария (flows.md, операция 1). Время шагов показательное, хеши настоящие
 export const LOG = JSON.parse(readFileSync(join(ROOT, 'agent/src/answers/templates.json'), 'utf8')).log;
 export const JOURNAL = [

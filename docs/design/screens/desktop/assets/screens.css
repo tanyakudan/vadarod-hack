@@ -69,6 +69,43 @@ p { margin: 0; }
 .account-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding-top: var(--space-4); border-top: var(--border-hairline) solid var(--color-line); }
 .account-foot .mono { color: var(--color-text-secondary); }
 
+/* Карточка счета «Сталь»: темное стекло со стальным светом под ним, одинаковая в обеих темах.
+   Внешней тени нет, как у всех карточек: стекло держат обод, блик и свет внутри.
+   Класс t-dark дает графит и фокус темной темы, текст и штриховку берем из токенов карточки */
+.account-glass { position: relative; isolation: isolate; overflow: hidden;
+  --color-text: var(--color-on-account); --color-text-secondary: var(--color-on-account-secondary); --color-line-strong: var(--color-on-account-line); --focus-gap: var(--color-account-base);
+  color: var(--color-text); background: linear-gradient(var(--color-account-glass), transparent), var(--color-account-base);
+  box-shadow: inset 0 1px 0 var(--color-account-glass-line), inset 0 -1.125rem 2.5rem -1.75rem var(--color-account-glass-line); }
+/* Свет под стеклом: четыре пятна, сильно размытые. Самый яркий стоит в просвете между остатком и свободной суммой, где нет текста */
+.account-glow { position: absolute; inset: 0; z-index: -2; pointer-events: none; filter: blur(2.875rem) saturate(1.2); }
+.account-glow i { position: absolute; display: block; border-radius: var(--radius-full); }
+.account-glow .g1 { width: 22.5rem; height: 16.25rem; left: 14.375rem; top: -10.625rem; opacity: 0.9; background: var(--color-account-glow-1); }
+.account-glow .g2 { width: 20rem; height: 13.75rem; right: -8.5rem; bottom: -8.5rem; opacity: 0.5; background: var(--color-account-glow-2); }
+.account-glow .g3 { width: 26.25rem; height: 16.25rem; left: -10rem; bottom: -9.375rem; opacity: 0.8; background: var(--color-account-glow-3); }
+.account-glow .g4 { width: 9.375rem; height: 5rem; left: 20.625rem; top: -3.875rem; opacity: 0.75; background: var(--color-account-glow-4); }
+/* Зерно убирает полосы на плавных переходах и дает фактуру матового стекла */
+.account-glass::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; mix-blend-mode: overlay; opacity: 0.22; background-size: 11.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+/* Обод в 1 px: ярче в левом верхнем углу, откуда падает свет */
+.account-glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: var(--border-hairline); pointer-events: none;
+  background: linear-gradient(140deg, var(--color-account-rim), color-mix(in srgb, var(--color-account-rim) 20%, transparent) 30%, transparent 55%, color-mix(in srgb, var(--color-account-rim) 15%, transparent) 80%, color-mix(in srgb, var(--color-account-rim) 50%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+/* Отсвет: широкая диагональная полоса, как отражение на стекле */
+.account-sheen { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(115deg, transparent 18%, var(--color-account-sheen) 32%, color-mix(in srgb, var(--color-account-sheen) 30%, transparent) 42%, transparent 52%); }
+/* Строка со счетом лежит на матовой полосе: она по-настоящему размывает свет под собой */
+.account-glass .account-foot { border-top: 0; margin: 0 calc(var(--space-2) - var(--space-6)) calc(var(--space-2) - var(--space-6)); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-radius: calc(var(--radius-2xl) - var(--space-2)); background: var(--color-account-glass);
+  -webkit-backdrop-filter: blur(1.125rem) saturate(1.4); backdrop-filter: blur(1.125rem) saturate(1.4);
+  box-shadow: inset 0 1px 0 var(--color-account-glass-line), inset 0 0 0 var(--border-hairline) var(--color-account-glass); }
+/* Подпись источника на экране «Второй банк» стоит в полосе без кнопки, ей нужен свой отступ от края */
+.account-glass .account-foot > .r-sub { padding-right: var(--space-2); }
+.account-glass .btn-text:hover, .account-glass .btn-text.is-hover { background: var(--color-account-glass-line); }
+.account-glass .btn-text:active, .account-glass .btn-text.is-pressed { background: var(--color-account-glass-line); }
+@media (prefers-reduced-transparency: reduce) {
+  .account-glass .account-foot { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--color-surface-raised); }
+}
+
 /* «Вера заметила»: подложка Веры в центре банка, единственное место чернил вне панели */
 .noticed { background: var(--color-ink-soft); flex-direction: row; align-items: flex-start; gap: var(--space-4); --focus-gap: var(--color-ink-soft); }
 .noticed .noticed-body { display: flex; flex-direction: column; gap: var(--space-1); flex: 1; min-width: 0; }

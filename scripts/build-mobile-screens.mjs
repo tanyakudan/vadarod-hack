@@ -3,7 +3,7 @@
 //запуск: npm run design:screens:mobile. Цифры и имена из сида (AGENTS.md, раздел 7), тексты из docs/product/copy.md и web/src/copy/ui.json
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, componentsCss, sprite, nb, byn, ico, mark, amt, status, toast, ACCOUNT, LOG, chainJournal } from './screens-lib.mjs';
+import { ROOT, componentsCss, sprite, nb, byn, ico, mark, amt, status, toast, ACCOUNT, ACCOUNT_GLASS, accountGlow, LOG, chainJournal } from './screens-lib.mjs';
 
 const OUT = join(ROOT, 'docs/design/screens/mobile');
 
@@ -194,7 +194,8 @@ const GREETING = 'Здравствуйте, Анна. Помогаю с плат
 
 //главная: счет со шкалой «свободно и на налог», заметка Веры, скоро платить, последние операции
 function accountCard({ balance, free, keep, freeShare, time }) {
-  return `<section class="card account" aria-labelledby="acc">
+  return `<section class="${ACCOUNT_GLASS}" aria-labelledby="acc">
+        ${accountGlow}
         <h2 class="account-label" id="acc">Остаток на ${time}</h2>
         <p class="balance">${nb(balance)}<span class="cur">&nbsp;BYN</span></p>
         <div class="meter" role="img" aria-label="Свободно ${nb(free)} BYN, оставить на налог ${nb(keep)} BYN"><span class="m-free" style="width:${freeShare}%"></span><span class="m-keep"></span></div>

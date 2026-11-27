@@ -4,7 +4,7 @@
 //запуск: npm run design:screens:moves
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, sprite, nb, byn, ico, mark, amt, status, ACCOUNT, LOG, chainJournal } from './screens-lib.mjs';
+import { ROOT, sprite, nb, byn, ico, mark, amt, status, ACCOUNT, ACCOUNT_GLASS, accountGlow, LOG, chainJournal } from './screens-lib.mjs';
 import { createShell } from './desktop-shell.mjs';
 
 const OUT = join(ROOT, 'docs/design/screens/moves');
@@ -232,7 +232,8 @@ screens.push(
     section: 'home',
     main: `${appbar('Главная', 'Вторник, 24.11.2026', sourceChip)}
     <div class="content">
-      <section class="card account" aria-labelledby="acc">
+      <section class="${ACCOUNT_GLASS}" aria-labelledby="acc">
+        ${accountGlow}
         <div class="account-top">
           <div>
             <h2 class="account-label" id="acc">Остаток на 24.11, 14:05</h2>
