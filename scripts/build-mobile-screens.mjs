@@ -22,9 +22,13 @@ function largeTextCss(css) {
 `;
 }
 
-//строка состояния iPhone: время сюжета, связь, сеть, батарея. Системная, поэтому значки нарисованы здесь, а не в С3
-const SB_ICONS = `<span class="sb-icons"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 2.3c2.3 0 4.4.9 6 2.4l1.3-1.3A10.5 10.5 0 0 0 8 .4C5.2.4 2.6 1.5.7 3.4L2 4.7a8.6 8.6 0 0 1 6-2.4Zm0 3.6c1.3 0 2.5.5 3.4 1.3l1.3-1.3A6.8 6.8 0 0 0 8 4.1c-1.8 0-3.5.7-4.7 1.9l1.3 1.3c.9-.8 2.1-1.4 3.4-1.4Zm0 3.5c-.6 0-1.1.2-1.5.6L8 11.6l1.5-1.6c-.4-.4-.9-.6-1.5-.6Z"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity="0.4"/><rect x="2" y="2" width="20" height="9" rx="2"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2Z" opacity="0.5"/></svg></span>`;
-const statusBar = (time) => `<div class="sb" aria-hidden="true"><span>${time}</span>${SB_ICONS}</div>`;
+//строка состояния iPhone 390 на 844 по шаблону Apple Design Resources: время слева, связь, Wi-Fi и батарея справа.
+//Обе группы стоят по центру «ушей» по бокам от выреза камеры. Системная, поэтому значки нарисованы здесь, а не в С3
+const SB_SIGNAL = '<svg class="sb-signal" width="17" height="11" viewBox="0 0 17 11" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx="0.9"/><rect x="4.67" y="5" width="3" height="6" rx="0.9"/><rect x="9.33" y="2.5" width="3" height="8.5" rx="0.9"/><rect x="14" y="0" width="3" height="11" rx="0.9"/></svg>';
+const SB_WIFI = '<svg class="sb-wifi" width="16" height="11" viewBox="0 0 16 11.5" aria-hidden="true"><path d="M8 2.3c2.3 0 4.5.9 6.1 2.4.1.1.3.1.5 0l1.2-1.2c.1-.1.1-.3 0-.5A10.7 10.7 0 0 0 8 0C5.1 0 2.3 1.1.3 3c-.1.1-.1.3 0 .5l1.2 1.2c.1.1.3.1.5 0A8.8 8.8 0 0 1 8 2.3Zm0 3.9c1.3 0 2.5.5 3.4 1.3.1.1.3.1.5 0l1.2-1.2c.1-.1.1-.3 0-.5a7.1 7.1 0 0 0-10 0c-.1.1-.1.3 0 .5l1.2 1.2c.1.1.3.1.5 0 .8-.8 2-1.3 3.2-1.3Zm2.4 2.6c.1-.1.1-.3 0-.5a3.5 3.5 0 0 0-4.8 0c-.1.1-.1.3 0 .5l2.1 2.1c.1.1.3.1.5 0l2.2-2.1Z"/></svg>';
+const SB_BATTERY = '<svg class="sb-battery" width="27" height="13" viewBox="0 0 27.3 13" aria-hidden="true"><rect x="0.5" y="0.5" width="24" height="12" rx="3.8" fill="none" stroke="currentColor" stroke-opacity="0.35"/><rect x="2" y="2" width="21" height="9" rx="2.5"/><path d="M25.8 4.4v4.2c.8-.3 1.4-1.2 1.4-2.1s-.6-1.8-1.4-2.1Z" fill-opacity="0.4"/></svg>';
+const statusBar = (time) =>
+  `<div class="sb" aria-hidden="true"><span class="sb-time">${time}</span><span class="sb-icons">${SB_SIGNAL}${SB_WIFI}${SB_BATTERY}</span></div>`;
 const homeInd = '<div class="home-ind" aria-hidden="true"><i></i></div>';
 
 //навигация iOS: «назад» называет экран, откуда пришли, заголовок по центру, справа одно действие или пусто
@@ -95,7 +99,8 @@ ${device}
 </html>
 `;
   //знак номера не отрываем от числа: «№ 23» не должен разъехаться по строкам
-  writeFileSync(join(OUT, file), html.replace(/№ /g, '№&nbsp;'));
+  //инициалы тоже не разрываем: «Иванов А. С.» переносится целиком
+  writeFileSync(join(OUT, file), html.replace(/№ /g, '№&nbsp;').replace(/([А-Я]\.) ([А-Я]\.)/g, '$1&nbsp;$2'));
   return file;
 }
 

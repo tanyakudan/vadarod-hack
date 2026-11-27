@@ -110,7 +110,8 @@ ${overlay}
 </html>
 `;
   //знак номера не отрываем от числа: «№ 23» не должен разъехаться по строкам
-  writeFileSync(join(OUT, file), html.replace(/№ /g, '№&nbsp;'));
+  //инициалы тоже не разрываем: «Иванов А. С.» переносится целиком
+  writeFileSync(join(OUT, file), html.replace(/№ /g, '№&nbsp;').replace(/([А-Я]\.) ([А-Я]\.)/g, '$1&nbsp;$2'));
   return file;
 }
 

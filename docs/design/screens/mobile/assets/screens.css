@@ -34,14 +34,19 @@ p { margin: 0; }
 /* Под шторкой подписи экран разговора недоступен целиком: inert убирает его из фокуса и от диктора */
 .device-in { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
-/* Строка состояния: системная, размер в px и с крупным текстом не растет */
+/* Строка состояния iPhone по шаблону Apple: 47 высотой, по бокам от выреза камеры два «уха» по 114.
+   Время – системный шрифт 17 полужирный, связь, Wi-Fi и батарея – по центру правого уха. Системный элемент: размер в px,
+   с крупным текстом не растет. На iPhone шрифт берется настоящий SF Pro, на снимках – Inter, он ближе всего к нему */
 .sb {
-  flex: none; height: var(--safe-top); display: flex; align-items: center; justify-content: space-between;
-  padding: 0 26px 0 46px; font-size: 17px; line-height: 22px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em;
-  position: relative; z-index: 3;
+  flex: none; height: var(--safe-top); position: relative; z-index: 9;
+  display: grid; grid-template-columns: 114px 1fr 114px; align-items: center; padding-top: 2px;
+  font-family: -apple-system, 'SF Pro Text', BlinkMacSystemFont, Inter, system-ui, sans-serif;
+  color: var(--color-text);
 }
-.sb-icons { display: inline-flex; align-items: center; gap: 6px; color: var(--color-text); }
-.sb-icons svg { display: block; fill: currentColor; }
+.sb-time { justify-self: center; padding-left: 6px; font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -0.41px; font-variant-numeric: normal; }
+.sb-icons { grid-column: 3; justify-self: center; display: inline-flex; align-items: center; gap: 5px; padding-right: 8px; }
+.sb-icons svg { display: block; fill: currentColor; flex: none; }
+.sb-wifi { margin-top: -1px; }
 
 /* Навигация iOS: «назад» слева с названием вкладки, заголовок по центру, одно действие справа (toolbars.md › Navigation) */
 .nav {
@@ -49,10 +54,10 @@ p { margin: 0; }
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-1);
   padding: 0 8px; background: var(--color-bg); --focus-gap: var(--color-bg);
 }
-/* Подписи в навигации, как в iOS, растут только до 23 px: дальше система показывает их крупно по долгому нажатию */
+/* Подписи в навигации, как в iOS, с крупным текстом не растут: по долгому нажатию система показывает их крупно (Large Content Viewer) */
 .nav .back {
   justify-self: start; min-height: var(--size-touch-min); max-width: 100%; padding: 0; gap: 0;
-  font-weight: 400; font-size: min(var(--type-body-size), 23px); line-height: 1.3;
+  font-weight: 400; font-size: 17px; line-height: 22px;
 }
 .nav .back .ico { width: 30px; height: 30px; stroke-width: 2.25; flex: none; }
 /* Подсветка кнопок навигации – капсула с полями вокруг надписи, она не сдвигает раскладку и не прижата к тексту */
@@ -65,7 +70,7 @@ p { margin: 0; }
 .nav .back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav .title {
   display: flex; align-items: center; gap: var(--space-2); min-width: 0;
-  font-size: min(var(--type-headline-size, var(--type-body-strong-size)), 23px); line-height: 1.3; font-weight: 600;
+  font-size: 17px; line-height: 22px; font-weight: 600;
 }
 .nav .title .mark { width: 24px; height: 24px; font-size: 13px; }
 .nav .title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -264,10 +269,8 @@ a.row-in:active { background: var(--color-fill-pressed); }
   background: var(--color-surface-raised); border-radius: var(--radius-3xl) var(--radius-3xl) 0 0; box-shadow: var(--shadow-sheet);
 }
 .sheet .sheet-top { flex: none; padding: var(--space-2) var(--space-2) 0; margin: 0; }
-.sheet .sheet-top h2 { font-size: min(var(--type-body-strong-size), 23px); line-height: 1.3; font-weight: 600; text-align: center; }
-.sheet .sheet-top .btn-text { font-size: min(var(--type-body-size), 23px); padding-inline: var(--space-3); }
-/* В строке шторки подписи растут до 20, иначе на крупном тексте «Отменить» упирается в заголовок */
-.ax .sheet .sheet-top h2, .ax .sheet .sheet-top .btn-text { font-size: 20px; }
+.sheet .sheet-top h2 { font-size: 17px; line-height: 22px; font-weight: 600; text-align: center; }
+.sheet .sheet-top .btn-text { font-size: 17px; padding-inline: var(--space-3); }
 .sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: var(--space-3) var(--space-5) var(--space-2); display: flex; flex-direction: column; gap: var(--space-5); }
 .sheet-body::-webkit-scrollbar { display: none; }
 .sheet .sign-docs li { padding-block: var(--space-1); }
@@ -280,7 +283,7 @@ a.row-in:active { background: var(--color-fill-pressed); }
 .sheet:not(.with-kb) { padding-bottom: var(--safe-bottom); }
 
 /* Клавиатура iOS для кода: цифры и строка автозаполнения «Из Сообщений». Системный элемент, размеры в px */
-.kb { position: absolute; left: 0; right: 0; bottom: 0; z-index: 9; height: var(--keyboard); padding: 0 6px var(--safe-bottom); display: flex; flex-direction: column; background: #D1D3D9; color: #000; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.kb { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; height: var(--keyboard); padding: 0 6px var(--safe-bottom); display: flex; flex-direction: column; background: #D1D3D9; color: #000; font-family: -apple-system, 'SF Pro Text', BlinkMacSystemFont, Inter, system-ui, sans-serif; }
 .kb-bar { height: 45px; display: flex; align-items: center; justify-content: center; }
 .kb-suggest { display: flex; flex-direction: column; align-items: center; line-height: 1.15; padding: 2px 24px; border-radius: 8px; }
 .kb-suggest small { font-size: 12px; color: #3C3C43; }
@@ -315,6 +318,7 @@ a.row-in:active { background: var(--color-fill-pressed); }
 .full body { overflow: visible; height: auto; display: block; background: var(--color-bg); }
 .full .device { height: auto; border-radius: 0; box-shadow: none; overflow: visible; }
 .full .scroll { overflow: visible; flex: none; -webkit-mask-image: none; mask-image: none; }
+.full .root .scroll::after, .full .dock::before, .full .bar::before { display: none; }
 
 @media (prefers-reduced-motion: reduce) { .appear { animation: none; } }
 
@@ -324,3 +328,30 @@ a.row-in:active { background: var(--color-fill-pressed); }
 .ax .ico.s { width: 1em; height: 1em; }
 .ax .btn .ico, .ax .link .ico, .ax .chip .ico { width: 1.1em; height: 1.1em; }
 .ax .row-actions .btn { flex: 1 1 100%; }
+
+/* Крупный текст, раскладка. Найдено прогоном всех экранов на 200 %: здесь соседи встают друг под друга, а не вылезают за край */
+/* Крупная сумма растет до 48, как крупный заголовок: дальше «3 950,00 BYN» не помещается в строку */
+.ax .balance, .ax .doc .doc-sum { font-size: min(var(--type-amount-xl-size), 3rem); line-height: 1.2; }
+.ax .balance .cur, .ax .doc .doc-sum .cur { font-size: min(var(--type-title-3-size), 1.75rem); }
+.ax .block-head { flex-wrap: wrap; row-gap: 0; }
+.ax .calc.inline .calc-row { flex-wrap: wrap; }
+.ax .calc.inline .calc-row span:last-child { margin-left: auto; }
+.ax .bar { flex-direction: column; gap: var(--space-2); }
+.ax .bar .btn { flex: none; }
+.ax .log .top { flex-wrap: wrap; row-gap: var(--space-1); }
+/* Подписи под шкалой одна под другой: две суммы по 34 в строку не помещаются */
+.ax .legend { grid-template-columns: minmax(0, 1fr); }
+.ax .legend li + li { align-items: flex-start; text-align: left; }
+/* Строки списков: сначала название и подпись во всю ширину, под ними сумма и статус (typography.md, stacked layout) */
+.ax .rows .row-in { flex-wrap: wrap; row-gap: var(--space-1); }
+.ax .rows .r-main { flex: 1 1 100%; }
+.ax .rows .r-end { flex: 1 1 100%; justify-content: space-between; }
+.ax .rows .r-end-text { align-items: flex-start; text-align: left; }
+.ax .work-row { flex-wrap: wrap; }
+.ax .large-head { align-items: flex-start; }
+.ax .large-head > div:first-child { min-width: 0; }
+.ax .large-head .tools { padding-top: var(--space-1); }
+.ax .large-head h1 { font-size: 2.75rem; line-height: 3.25rem; }
+/* Значки панели навигации, как и ее подписи, с крупным текстом не растут */
+.ax .nav .end .ico { width: 24px; height: 24px; }
+.ax .nav .back .ico { width: 30px; height: 30px; }
