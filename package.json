@@ -14,6 +14,8 @@
     "design:screens": "node scripts/build-desktop-screens.mjs",
     "design:shots": "node scripts/shoot-desktop-screens.mjs",
     "design:screens:mobile": "node scripts/build-mobile-screens.mjs",
-    "design:shots:mobile": "node scripts/shoot-mobile-screens.mjs"
+    "design:shots:mobile": "node scripts/shoot-mobile-screens.mjs",
+    "design:screens:moves": "node scripts/build-moves-screens.mjs",
+    "design:shots:moves": "node scripts/shoot-desktop-screens.mjs docs/design/screens/moves"
   }
 }

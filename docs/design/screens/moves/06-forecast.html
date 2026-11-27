@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="shot-width" content="1440">
+<title>Прогноз остатка</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../desktop/assets/components.css">
+<link rel="stylesheet" href="../desktop/assets/screens.css">
+<link rel="stylesheet" href="assets/moves.css">
+<script src="../desktop/assets/screens.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.2 12 4l8 6.2V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9.5 12.5h5M9.5 16.5h5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 12.5h8M8 16h5"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.6-3.6 3.4-5.5 7-5.5s6.4 1.9 7 5.5z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.5 7 7.5 6 7.5-6"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" style="fill:currentColor;stroke:none"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-check2" viewBox="0 0 24 24"><path d="m2.5 12.5 4.5 4.5 9-9.5M12.5 16.5l.5.5 9-9.5"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" style="fill:currentColor;stroke:none"/><path d="m8 12.3 2.8 2.8 5.4-5.6" style="stroke:var(--color-surface)"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.1"/></symbol>
+  <symbol id="i-bang" viewBox="0 0 24 24"><path d="M12 6v8M12 18v.1"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/></symbol>
+  <symbol id="i-draft" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 6.5 4.5 11 9 15.5M5 11h9.5a5 5 0 0 1 0 10H12"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M14.5 4.5v15"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2"/><circle cx="18" cy="18.5" r="2"/><path d="M8 5.5h6.5a3.5 3.5 0 0 1 0 7h-5a3.5 3.5 0 0 0 0 7H16"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 3.5l3 3-3 3M4 11V9.5a3 3 0 0 1 3-3h13M7 20.5l-3-3 3-3M20 13v1.5a3 3 0 0 1-3 3H4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.25" style="fill:currentColor"/><circle cx="12" cy="12" r="1.25" style="fill:currentColor"/><circle cx="18" cy="12" r="1.25" style="fill:currentColor"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></symbol>
+</svg>
+<div class="app">
+  <nav class="sidebar" aria-label="Разделы банка">
+    <div class="brand"><span class="brand-glyph" aria-hidden="true">Д</span>Демобанк</div>
+    <ul class="nav-list">
+      <li><a class="nav-item" href="../desktop/01-home.html" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg>Главная</a></li>
+      <li><a class="nav-item" href="../desktop/07-documents.html"><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg>Платежи</a></li>
+      <li><a class="nav-item" href="../desktop/08-statement.html"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg>Выписка</a></li>
+      <li><a class="nav-item" href="../desktop/09-counterparties.html"><svg class="ico" aria-hidden="true"><use href="#i-people"/></svg>Контрагенты</a></li>
+      <li><a class="nav-item" href="../desktop/14-taxes.html"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>Налоги</a></li>
+    </ul>
+    <div class="nav-bottom"><button class="nav-item org" type="button" aria-haspopup="menu"><span class="avatar" aria-hidden="true">АК</span><span class="org-text">ИП Котова А.&nbsp;В.<span class="org-unp">УНП <span class="tnum">999000001</span></span></span></button></div>
+  </nav>
+  <main class="main">
+    <header class="appbar">
+      <div class="heading"><h1>Прогноз остатка</h1><span class="date">С 24.11.2026&nbsp;по 23.12.2026, 30&nbsp;дней</span></div>
+      <div class="appbar-tools">
+        
+        <span class="badge-wrap"><button class="btn btn-text btn-icon" type="button" aria-label="Письма из банка, 2&nbsp;новых"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg></button><span class="badge" aria-hidden="true">2</span></span>
+      </div>
+    </header>
+    <div class="content">
+      <a class="btn btn-text back" href="../desktop/03-warning.html"><svg class="ico s" aria-hidden="true"><use href="#i-left"/></svg>Главная</a>
+      <section class="card chart-card" aria-labelledby="fc">
+        <div class="block-head" style="padding:0"><h2 class="card-title" id="fc">Остаток на конец дня</h2><span class="r-sub">Счета, налог и поступления из банка, аренда – по расписанию</span></div>
+        <div class="chart-legend"><span><i class="swatch" aria-hidden="true"></i>По плану Веры: №&nbsp;17&nbsp;и №&nbsp;21&nbsp;сегодня, №&nbsp;23 28.11</span><span><i class="swatch alt" aria-hidden="true"></i>Если оплатить все сразу</span><span><i class="swatch tax" aria-hidden="true"></i>Нужно оставить на налог</span></div>
+        <div class="forecast"><svg viewBox="0 0 688 380" role="img" aria-labelledby="fc-t fc-d">
+  <title id="fc-t">Прогноз остатка с 24.11&nbsp;по 23.12</title>
+  <desc id="fc-d">По плану Веры минимум 120,00 BYN 25.11&nbsp;после налога. Если оплатить все сразу, 25.11&nbsp;остаток уходит ниже нуля на 200,00 BYN. С 28.11&nbsp;линии совпадают. Подробно в таблице под графиком.</desc>
+  <line class="zero" x1="58" x2="674" y1="310.44444444444446" y2="310.44444444444446"/><text x="50" y="314.44444444444446" text-anchor="end">0</text><line class="grid" x1="58" x2="674" y1="239.33333333333331" y2="239.33333333333331"/><text x="50" y="243.33333333333331" text-anchor="end">1&nbsp;000</text><line class="grid" x1="58" x2="674" y1="168.22222222222223" y2="168.22222222222223"/><text x="50" y="172.22222222222223" text-anchor="end">2&nbsp;000</text><line class="grid" x1="58" x2="674" y1="97.11111111111111" y2="97.11111111111111"/><text x="50" y="101.11111111111111" text-anchor="end">3&nbsp;000</text><line class="grid" x1="58" x2="674" y1="26" y2="26"/><text x="50" y="30" text-anchor="end">4&nbsp;000</text><text x="68.26666666666667" y="370" text-anchor="middle">24.11</text><text x="212.00000000000003" y="370" text-anchor="middle">01.12</text><text x="355.73333333333335" y="370" text-anchor="middle">08.12</text><text x="499.4666666666667" y="370" text-anchor="middle">15.12</text><text x="643.2" y="370" text-anchor="middle">22.12</text>
+  <line class="tax" x1="58" x2="88.8" y1="168.93333333333334" y2="168.93333333333334"/>
+  <path class="alt" d="M58 29.555555555555557H68.3V183.2H88.8V324.7H109.3V324.7H129.9V324.7H150.4V154.0H170.9V154.0H191.5V154.0H212.0V154.0H232.5V154.0H253.1V154.0H273.6V154.0H294.1V154.0H314.7V154.0H335.2V154.0H355.7V154.0H376.3V154.0H396.8V156.5H417.3V156.5H437.9V156.5H458.4V156.5H478.9V156.5H499.5V156.5H520.0V156.5H540.5V156.5H561.1V156.5H581.6V156.5H602.1V202.7H622.7V202.7H643.2V202.7H663.7V202.7H674"/>
+  <path class="plan" d="M58 29.555555555555557H68.3V160.4H88.8V301.9H109.3V301.9H129.9V301.9H150.4V154.0H170.9V154.0H191.5V154.0H212.0V154.0H232.5V154.0H253.1V154.0H273.6V154.0H294.1V154.0H314.7V154.0H335.2V154.0H355.7V154.0H376.3V154.0H396.8V156.5H417.3V156.5H437.9V156.5H458.4V156.5H478.9V156.5H499.5V156.5H520.0V156.5H540.5V156.5H561.1V156.5H581.6V156.5H602.1V202.7H622.7V202.7H643.2V202.7H663.7V202.7H674"/>
+  <line class="cross" x1="99.06666666666666" x2="99.06666666666666" y1="20" y2="346"/>
+  <line class="lead" x1="88.8" y1="301.9111111111111" x2="181.20000000000002" y2="260.66666666666663"/>
+  <line class="lead" x1="88.8" y1="324.6666666666667" x2="181.20000000000002" y2="333.2"/>
+  <circle class="ev" cx="88.8" cy="301.9111111111111" r="4.5"/><text x="88.8" y="289.9111111111111" text-anchor="middle"></text>
+  <circle class="short" cx="88.8" cy="324.6666666666667" r="7"/>
+  <text class="short-mark" x="88.8" y="329.1666666666667" text-anchor="middle" aria-hidden="true">!</text>
+  <text class="lbl" x="187.20000000000002" y="264.66666666666663">По плану: 120,00 BYN 25.11, налог оплачен</text>
+  <text class="lbl" x="187.20000000000002" y="337.2">Все сразу: −200,00 BYN, на налог не хватит</text>
+  <text x="158.4" y="142">Поступление 2&nbsp;400,00, счет №&nbsp;23</text>
+  <text x="158.4" y="178">С 28.11&nbsp;линии совпадают</text>
+  <circle class="ev" cx="150.4" cy="154" r="4.5"/><text x="150.4" y="142" text-anchor="middle"></text>
+  <circle class="ev" cx="396.8" cy="156.48888888888888" r="4.5"/><text x="396.8" y="178.48888888888888" text-anchor="middle">Банк 35,00</text>
+  <circle class="ev" cx="602.1333333333333" cy="202.7111111111111" r="4.5"/><text x="602.1333333333333" y="190.7111111111111" text-anchor="end">Аренда 650,00</text>
+  <g transform="translate(111.06666666666666 22)">
+    <rect class="tip-bg" width="200" height="62" rx="10"/>
+    <text class="lbl" x="12" y="21">25.11, налог 1&nbsp;990,00</text>
+    <text x="12" y="39">По плану: 120,00 BYN</text>
+    <text x="12" y="55">Все сразу: −200,00 BYN</text>
+  </g>
+</svg></div>
+      </section>
+      <section class="card flush" aria-labelledby="ft">
+        <div class="block-head"><h2 class="card-title" id="ft">По дням</h2><span class="r-sub">Те же данные, что на графике</span></div>
+        <div style="padding:0 var(--space-3) var(--space-2)">
+        <table class="ftable">
+          <thead><tr><th>Дата</th><th>Что происходит</th><th class="num">По плану</th><th class="num">Все сразу</th></tr></thead>
+          <tbody>
+            <tr><td class="tnum">24.11</td><td>Счета: по плану №&nbsp;17&nbsp;и №&nbsp;21, все сразу еще и №&nbsp;23</td><td class="num">2&nbsp;110,00&nbsp;BYN</td><td class="num">1&nbsp;790,00&nbsp;BYN</td></tr>
+            <tr><td class="tnum">25.11</td><td>Налог 1&nbsp;990,00&nbsp;BYN</td><td class="num">120,00&nbsp;BYN</td><td class="num neg">! −200,00&nbsp;BYN</td></tr>
+            <tr><td class="tnum">28.11</td><td>Поступление 2&nbsp;400,00&nbsp;BYN от ООО «Альфа-Сервис», по плану счет №&nbsp;23</td><td class="num">2&nbsp;200,00&nbsp;BYN</td><td class="num">2&nbsp;200,00&nbsp;BYN</td></tr>
+            <tr><td class="tnum">10.12</td><td>Обслуживание счета 35,00&nbsp;BYN</td><td class="num">2&nbsp;165,00&nbsp;BYN</td><td class="num">2&nbsp;165,00&nbsp;BYN</td></tr>
+            <tr><td class="tnum">20.12</td><td>Аренда 650,00&nbsp;BYN, ИП Лис Д.&nbsp;А., если сохранить расписание</td><td class="num">1&nbsp;515,00&nbsp;BYN</td><td class="num">1&nbsp;515,00&nbsp;BYN</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+    </div>
+  </main>
+  <aside class="vera" aria-label="Вера">
+    <div class="vera-head">
+      <span class="mark" aria-hidden="true">В</span>
+      <span class="who"><b>Вера</b><span>ИИ-помощница в банке</span></span>
+      <button class="btn btn-text btn-icon" type="button" aria-label="Свернуть панель Веры" aria-expanded="true"><svg class="ico" aria-hidden="true"><use href="#i-panel"/></svg></button>
+    </div>
+    <div class="vera-thread" role="log" aria-label="Разговор с Верой">
+      <div class="msg me"><p class="bubble me last">Оплати счета на этой неделе, но чтобы хватило на налог<span class="time">14:05</span></p></div>
+      <div class="work-line" aria-label="Ход работы"><span><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg>Готово за 4&nbsp;шага, <span class="tnum">1,2</span> с</span><a class="link" href="../desktop/16-answer-trace.html"><svg class="ico s" aria-hidden="true"><use href="#i-route"/></svg>Как получен ответ</a></div>
+      <div class="msg me"><p class="bubble me last">Показать прогноз<span class="time">14:06</span></p></div>
+      <div class="msg"><span class="mark" aria-hidden="true">В</span><p class="bubble last">Если оплатить все сразу, 25.11&nbsp;остаток уйдет ниже нуля на <button class="amt" type="button" aria-expanded="false">200,00&nbsp;BYN</button> и налог не пройдет. По плану самый низкий остаток – <button class="amt" type="button" aria-expanded="false">120,00&nbsp;BYN</button> 25.11, после налога. С 28.11&nbsp;линии совпадают.</p></div>
+    </div>
+    <div class="vera-foot">
+      <div class="chips" role="group" aria-label="Подсказки Веры"><button class="chip" type="button">Оплатить по плану</button><button class="chip" type="button">Почему перенести №&nbsp;23</button></div>
+      <div class="composer"><label class="sr" for="cmp">Сообщение Вере</label><textarea id="cmp" rows="1" placeholder="Напишите Вере"></textarea><button class="btn btn-primary send" type="button" aria-label="Отправить" disabled><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg></button></div>
+      <p class="composer-note">Вера – ИИ-помощница и может ошибаться. Деньги уходят только после вашей подписи</p>
+    </div>
+  </aside>
+</div>
+
+
+</body>
+</html>

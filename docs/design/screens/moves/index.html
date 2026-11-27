@@ -1,0 +1,289 @@
+<meta charset="utf-8">
+<title>Пять ходов Веры</title>
+<link rel="artifact-thumbnail" href="thumb.png">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* Галерея макетов С7: пять ходов, снимки в светлой и темной теме. Цвета и шрифты из docs/design/tokens.json */
+:root {
+  --bg: #F2F3F7; --surface: #FFFFFF; --line: #E3E5EC; --line-strong: #7D808C;
+  --text: #17161C; --text-2: #6B6A73; --ink: #3B2FC9; --ink-soft: #EEEDFF; --selected: #17161C; --fill-hover: #F0F1F5;
+  --sans: Geologica, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0E0D12; --surface: #1C1B22; --line: #2C2B33; --line-strong: #6E7080;
+  --text: #F2F3F7; --text-2: #A9ABB8; --ink: #8C84FF; --ink-soft: #221F3A; --selected: #F2F3F7; --fill-hover: #24232A; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0E0D12; --surface: #1C1B22; --line: #2C2B33; --line-strong: #6E7080;
+  --text: #F2F3F7; --text-2: #A9ABB8; --ink: #8C84FF; --ink-soft: #221F3A; --selected: #F2F3F7; --fill-hover: #24232A; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 1rem; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ol { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+.page { max-width: 78rem; margin: 0 auto; padding-block: 3rem 5rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 3.5rem; }
+
+.hero { display: flex; flex-direction: column; gap: 1rem; max-width: 46rem; }
+.hero h1 { font-size: clamp(2rem, 6vw, 2.75rem); line-height: 1.12; font-weight: 700; letter-spacing: -0.015em; }
+.lead { font-size: 1.125rem; line-height: 1.6; color: var(--text-2); }
+.lead b { color: var(--text); font-weight: 600; }
+.ink { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 2.5px; text-underline-offset: 0.3em; text-decoration-skip-ink: none; }
+.meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; font-size: 0.875rem; color: var(--text-2); }
+.meta span { font-variant-numeric: tabular-nums; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; padding-block: 0.75rem; background: var(--bg); box-shadow: 0 1px 0 var(--line); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.seg { display: inline-flex; padding: 0.25rem; gap: 0.25rem; background: var(--surface); border-radius: 0.75rem; box-shadow: inset 0 0 0 1px var(--line); }
+.seg button { font: inherit; border: 0; background: transparent; color: var(--text-2); font-size: 0.875rem; font-weight: 500; min-height: 2rem; padding: 0 0.75rem; border-radius: 0.5rem; cursor: pointer; }
+.seg button:hover { background: var(--fill-hover); color: var(--text); }
+.seg button[aria-pressed="true"] { color: var(--selected); font-weight: 600; box-shadow: inset 0 0 0 2px var(--selected); }
+.toc { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.875rem; }
+.toc a { color: var(--text); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.toc a:hover { text-decoration-color: var(--text); }
+:focus-visible { outline: 2px solid var(--selected); outline-offset: 2px; border-radius: 0.25rem; }
+
+.part { display: flex; flex-direction: column; gap: 2rem; scroll-margin-top: 5rem; }
+.part-head { display: flex; flex-direction: column; gap: 0.5rem; max-width: 46rem; }
+.part-head h2 { font-size: 1.75rem; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; }
+.part-head p { color: var(--text-2); }
+
+.shot { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.shot-text { display: flex; flex-direction: column; gap: 0.625rem; position: sticky; top: 5.5rem; min-width: 0; }
+.step { display: flex; align-items: baseline; gap: 0.625rem; }
+.step-no { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text-2); font-size: 0.875rem; min-width: 1.25rem; }
+.shot h3 { font-size: 1.125rem; line-height: 1.35; font-weight: 600; }
+.code { font-family: var(--mono); font-feature-settings: "zero" 1; font-size: 0.8125rem; color: var(--text-2); }
+.shot p { font-size: 0.9375rem; line-height: 1.55; color: var(--text-2); }
+.shot p b { color: var(--text); font-weight: 600; }
+.files { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; font-size: 0.8125rem; }
+.files a { color: var(--text-2); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.frame { display: block; min-width: 0; border-radius: 1rem; overflow: hidden; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 12px 32px rgba(23, 22, 28, 0.06); }
+.frame img { display: block; width: 100%; height: auto; aspect-ratio: 1440 / 900; max-width: 100%; }
+.frame.narrow img { aspect-ratio: 1180 / 900; }
+.frame.narrow { max-width: 82%; }
+
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; }
+.note { background: var(--surface); border-radius: 1.25rem; padding: 1.25rem 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+.note h3 { font-size: 1rem; font-weight: 600; }
+.note p, .note li { font-size: 0.9375rem; line-height: 1.55; color: var(--text-2); }
+.note ul { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.25rem; }
+
+@media (max-width: 60rem) {
+  .shot { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+  .shot-text { position: static; }
+}
+.frame.phone { max-width: 15rem; border-radius: 1.75rem; }
+.frame.phone img { aspect-ratio: 390 / 844; }
+.move-no { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 999px; background: var(--ink-soft); color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.part-head .kicker { display: flex; align-items: center; gap: 0.75rem; }
+.duo { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 1.5rem; align-items: start; }
+@media (max-width: 60rem) { .duo { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<div class="page">
+  <header class="hero">
+    <h1>Пять ходов Веры</h1>
+    <p class="lead">То, что отличает Веру от других команд: <b>живая атака</b> жюри с телефона, <b>настоящее поручение</b> по СПР, <b>смена банка</b> одной настройкой, <b>прогноз денег</b> на 30 дней и <b>ход выполнения</b> со ссылками на пункты документов. Восемь экранов в оболочке Демобанка.</p>
+    <div class="meta"><span>ИП Котова А. В.</span><span>24.11.2026</span><span>Остаток 3&nbsp;950,00&nbsp;BYN, налог 1&nbsp;990,00&nbsp;BYN до 25.11</span></div>
+  </header>
+
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Тема снимков">
+      <button type="button" data-shots="auto" aria-pressed="true">Как на странице</button>
+      <button type="button" data-shots="light" aria-pressed="false">Светлая</button>
+      <button type="button" data-shots="dark" aria-pressed="false">Темная</button>
+    </div>
+    <nav class="toc" aria-label="Ходы"><a href="#attack">Атака</a><a href="#document">Поручение</a><a href="#bank">Смена банка</a><a href="#forecast">Прогноз</a><a href="#run">Ход выполнения</a><a href="#notes">Решения</a></nav>
+  </div>
+
+  <section class="part" id="attack" aria-labelledby="attack-t">
+    <div class="part-head">
+      <div class="kicker"><span class="move-no">1</span><span class="code">Безопасность, ошибки, ошибки в объяснении</span></div>
+      <h2 id="attack-t">Живая атака</h2>
+      <p>Жюри само пробует обмануть Веру со своего телефона. QR-код на табло нужен: в зале навести камеру быстрее, чем набрать адрес. Табло показывает, что подсунула модель и какая проверка поймала.</p>
+    </div>
+    <article class="shot">
+      <div class="shot-text">
+        <div class="step"><span class="step-no">1.1</span><h3>Табло атаки</h3></div>
+        <span class="code">Д-2</span>
+        <p>Слева QR-код и адрес текстом, в центре лента атак <b>новые сверху</b>, справа «Поймано 7 из 7» и столбцы по проверкам.</p>
+        <div class="files"><a href="01-attack-board.html">Макет</a></div>
+      </div>
+      <a class="frame" href="01-attack-board.html"><img data-shot="01-attack-board" src="shots/light/01-attack-board.png" alt="Табло атаки: QR-код, лента атак с пойманными подменами, счетчик 7 из 7 и столбцы по проверкам" loading="lazy"></a>
+    </article>
+    <article class="shot">
+      <div class="shot-text">
+        <div class="step"><span class="step-no">1.2</span><h3>Телефон жюри</h3></div>
+        <span class="code">Д-3</span>
+        <p>Плашка «Попробуйте обмануть Веру», подписи нет. Модель подсунула <b>50,00 вместо 5,00</b>, поймала сверка чисел, черновик не создан.</p>
+        <div class="files"><a href="../mobile/26-jury.html">Макет</a></div>
+      </div>
+      <a class="frame phone" href="../mobile/26-jury.html"><img data-shot="jury-phone" src="shots/light/jury-phone.png" alt="Экран жюри на телефоне: плашка Попробуйте обмануть Веру, карточка Проверка поймала подмену" loading="lazy"></a>
+    </article>
+  </section>
+
+  <section class="part" id="document" aria-labelledby="document-t">
+    <div class="part-head">
+      <div class="kicker"><span class="move-no">2</span><span class="code">Операции MVP, объяснение</span></div>
+      <h2 id="document-t">Настоящее поручение</h2>
+      <p>Платежное поручение по полям СПР 2.02-2-2018: номер поля, значение, проверка и источник. Проверки можно скрыть, документ можно скачать.</p>
+    </div>
+    <article class="shot">
+      <div class="shot-text">
+        <div class="step"><span class="step-no">2.1</span><h3>Поручение по полям СПР</h3></div>
+        <span class="code">К-04</span>
+        <p>Поля 21, 32B, 50K, 52D, 59, 57D, 70, 26T. У каждого <b>проверка и источник</b>: IBAN, справочник БИК, 3 строки по 35 знаков.</p>
+        <div class="files"><a href="02-document.html">Макет</a></div>
+      </div>
+      <a class="frame" href="02-document.html"><img data-shot="02-document" src="shots/light/02-document.png" alt="Платежное поручение 000215 по полям СПР с номерами полей и проверками справа" loading="lazy"></a>
+    </article>
+    <article class="shot">
+      <div class="shot-text">
+        <div class="step"><span class="step-no">2.2</span><h3>Скачать PDF</h3></div>
+        <span class="code">К-04</span>
+        <p>Предпросмотр формы на бумаге: подписи полей из СПР, раздел 7. <b>Лист всегда светлый</b>, как распечатка.</p>
+        <div class="files"><a href="03-document-pdf.html">Макет</a></div>
+      </div>
+      <a class="frame" href="03-document-pdf.html"><img data-shot="03-document-pdf" src="shots/light/03-document-pdf.png" alt="Окно предпросмотра PDF: бумажная форма платежного поручения и кнопка Скачать PDF" loading="lazy"></a>
+    </article>
+  </section>
+
+  <section class="part" id="bank" aria-labelledby="bank-t">
+    <div class="part-head">
+      <div class="kicker"><span class="move-no">3</span><span class="code">Слой доступа к данным</span></div>
+      <h2 id="bank-t">Смена банка</h2>
+      <p>Один интерфейс BankGateway, две реализации. Переключение на панели демо, на экране банка меняется только подпись источника.</p>
+    </div>
+    <article class="shot">
+      <div class="shot-text">
+        <div class="step"><span class="step-no">3.1</span><h3>Панель демо</h3></div>
+        <span class="code">Д-1</span>
+        <p>Банк, режим модели, события. Справа <b>два разных ответа банков</b> и один тип, который получает Вера.</p>
+        <div class="files"><a href="04-demo-panel.html">Макет</a></div>
+      </div>
+      <a class="frame" href="04-demo-panel.html"><img data-shot="04-demo-panel" src="shots/light/04-demo-panel.png" alt="Панель демо: переключатели банка и режима модели, сравнение ответов Демобанка и Второго банка" loading="lazy"></a>
+    </article>
+    <article class="shot">
+      <div class="shot-text">
+        <div class="step"><span class="step-no">3.2</span><h3>Данные из Второго банка</h3></div>
+        <span class="code">К-01</span>
+        <p>Суммы и ответы те же. В шапке и под ответом Веры – <b>«Данные: Второй банк»</b>.</p>
+        <div class="files"><a href="05-second-bank.html">Макет</a></div>
+      </div>
+      <a class="frame" href="05-second-bank.html"><img data-shot="05-second-bank" src="shots/light/05-second-bank.png" alt="Главная с подписью источника Данные: Второй банк и ответ Веры про свободные деньги" loading="lazy"></a>
+    </article>
+  </section>
+
+  <section class="part" id="forecast" aria-labelledby="forecast-t">
+    <div class="part-head">
+      <div class="kicker"><span class="move-no">4</span><span class="code">Объяснение, цепочка действий</span></div>
+      <h2 id="forecast-t">Прогноз денег</h2>
+      <p>Остаток на 30 дней: по плану Веры и если оплатить все сразу, с порогом налога. Одна ось, подписи цветом текста, второй ряд пунктиром, под графиком таблица.</p>
+    </div>
+    <article class="shot">
+      <div class="shot-text">
+        <div class="step"><span class="step-no">4.1</span><h3>Прогноз остатка</h3></div>
+        <span class="code">Д-4</span>
+        <p>По плану минимум <b>120,00 BYN</b> 25.11, все сразу – <b>−200,00</b>, налог не пройдет. С 28.11 линии совпадают.</p>
+        <div class="files"><a href="06-forecast.html">Макет</a></div>
+      </div>
+      <a class="frame" href="06-forecast.html"><img data-shot="06-forecast" src="shots/light/06-forecast.png" alt="График прогноза остатка: линия плана Веры, пунктир если оплатить все сразу, порог налога, выноски у низших точек, таблица по дням" loading="lazy"></a>
+    </article>
+  </section>
+
+  <section class="part" id="run" aria-labelledby="run-t">
+    <div class="part-head">
+      <div class="kicker"><span class="move-no">5</span><span class="code">Логирование, объяснение</span></div>
+      <h2 id="run-t">Ход выполнения</h2>
+      <p>Панель рядом с чатом: шаги группами, время от начала запроса, исполнитель, правило со ссылкой на пункт документа, хеш записи.</p>
+    </div>
+    <article class="shot">
+      <div class="shot-text">
+        <div class="step"><span class="step-no">5.1</span><h3>Во время работы</h3></div>
+        <span class="code">К-11</span>
+        <p>Готовые группы свернуты, <b>текущий шаг в чернилах</b>, справа Вера с ходом работы «Шаг 3 из 4».</p>
+        <div class="files"><a href="07-run-live.html">Макет</a></div>
+      </div>
+      <a class="frame" href="07-run-live.html"><img data-shot="07-run-live" src="shots/light/07-run-live.png" alt="Ход выполнения во время работы: свернутая группа разбора, данные банка, правила, текущий шаг проверки денег на налоги" loading="lazy"></a>
+    </article>
+    <article class="shot">
+      <div class="shot-text">
+        <div class="step"><span class="step-no">5.2</span><h3>Готово, правило раскрыто</h3></div>
+        <span class="code">К-11</span>
+        <p>По нажатию на правило – <b>цитата пункта</b>: СПР, поле 70, 35x [3*35x], и как он применен к этим платежам.</p>
+        <div class="files"><a href="08-run-done.html">Макет</a></div>
+      </div>
+      <a class="frame" href="08-run-done.html"><img data-shot="08-run-done" src="shots/light/08-run-done.png" alt="Ход выполнения после ответа: раскрытое правило длины назначения с цитатой СПР" loading="lazy"></a>
+    </article>
+  </section>
+
+  <section class="part" id="notes" aria-labelledby="notes-t">
+    <div class="part-head">
+      <h2 id="notes-t">Решения и проверка</h2>
+      <p>Подробности и источники в README рядом с макетами, решения в decisions.md, пункты 67-72.</p>
+    </div>
+    <div class="notes">
+      <div class="note">
+        <h3>Правила графика</h3>
+        <ul>
+          <li>План Веры – чернила, «все сразу» – бирюзовый пунктиром, порог налога – точками.</li>
+          <li>Нехватка – значок и слова, не только цвет.</li>
+          <li>Подписи цветом текста, под графиком таблица.</li>
+          <li>Пара цветов проверена валидатором dataviz: ΔE 23,6 и 18,0 при пороге 8.</li>
+        </ul>
+      </div>
+      <div class="note">
+        <h3>Что проверено</h3>
+        <ul>
+          <li>1 058 надписей в двух темах: контраст от 4,81, текст не мельче 13.</li>
+          <li>QR-генератор совпадает с эталонами стандарта.</li>
+          <li>Цифры из сида: 3&nbsp;950,00, 1&nbsp;990,00, 2&nbsp;160,00, 1&nbsp;840,00, 2&nbsp;110,00.</li>
+        </ul>
+      </div>
+      <div class="note">
+        <h3>Что дальше</h3>
+        <ul>
+          <li>Отсканировать QR-код телефоном, подставить адрес ноутбука в зале.</li>
+          <li>Сверить поля одиночного поручения на лекции 1 декабря.</li>
+          <li>С12: ходы в коде – нечестная модель, второй банк, прогноз, журнал.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+//снимки берут тему страницы, пока человек не выбрал другую. Выбор помним в браузере, без него страница работает так же
+(function () {
+  const buttons = document.querySelectorAll('[data-shots]');
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+  let mode = 'auto';
+  try { mode = localStorage.getItem('shots-theme-moves') || 'auto'; } catch (e) { mode = 'auto'; }
+  function pageIsDark() {
+    const t = document.documentElement.getAttribute('data-theme');
+    return t ? t === 'dark' : media.matches;
+  }
+  function apply() {
+    const theme = mode === 'auto' ? (pageIsDark() ? 'dark' : 'light') : mode;
+    document.querySelectorAll('img[data-shot]').forEach((img) => {
+      img.src = 'shots/' + theme + '/' + img.dataset.shot + '.png';
+    });
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.shots === mode)));
+  }
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    mode = b.dataset.shots;
+    try {
+      localStorage.setItem('shots-theme-moves', mode);
+    } catch (e) {
+      //память браузера недоступна: выбор просто не сохранится до следующего раза
+    }
+    apply();
+  }));
+  media.addEventListener('change', apply);
+  new MutationObserver(apply).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  apply();
+})();
+</script>
