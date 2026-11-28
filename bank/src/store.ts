@@ -472,13 +472,17 @@ export class BankStore {
     if (q.length < 2) throw new ValidationFailedError();
     const all = this.allCounterparties();
     if (/^\d{9}$/.test(q)) return all.filter((c) => c.unp === q);
-    const stem = q.length >= 5 ? q.slice(0, -2) : q;
+    const queryWords = q.split(/\s+/).filter((w) => w.length >= 2);
+    const stems = queryWords.map((w) => (w.length >= 5 ? w.slice(0, -2) : w));
     const words = (c: Counterparty) => [
       ...clean(c.name).split(/\s+/),
       ...(c.fullName ? clean(c.fullName).split(/\s+/).slice(0, 2) : []),
     ];
     return all
-      .filter((c) => words(c).some((w) => w.startsWith(stem)))
+      .filter((c) => {
+        const cWords = words(c);
+        return stems.every((stem) => cWords.some((w) => w.startsWith(stem)));
+      })
       .sort((a, b) => a.name.localeCompare(b.name, 'ru'));
   }
 
