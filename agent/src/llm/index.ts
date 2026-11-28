@@ -1,0 +1,335 @@
+//адаптер модели (Ollama, Replay, Adversarial): contracts/commands.md, разделы 1, 6 и 8,
+//и docs/plan/app-build.md, «Работа с моделью»
+import type { LlmMode } from '../config.ts';
+import { buildOllamaTools } from '../commands/index.ts';
+import {
+  buildSecondParseJsonSchema,
+  SecondParseSchema,
+  type SecondParseResult,
+} from '../guards/index.ts';
+import {
+  buildNarrowFieldJsonSchema,
+  buildNarrowFieldPrompt,
+  buildToolsMessages,
+  NarrowFieldSchema,
+  PROMPT_VERSION_EXTRACT,
+  PROMPT_VERSION_FIELD,
+  PROMPT_VERSION_TOOLS,
+  SYSTEM_PROMPT_EXTRACT,
+} from './prompt.ts';
+import { findReplayCalls, synthesizeSecondParse, type RawToolCall } from './replay/index.ts';
+
+export { PROMPT_VERSION_EXTRACT, PROMPT_VERSION_FIELD, PROMPT_VERSION_TOOLS, type RawToolCall };
+
+export class LlmUnavailableError extends Error {
+  readonly code = 'llm_unavailable';
+  constructor(message = 'llm_unavailable') {
+    super(message);
+    this.name = 'LlmUnavailableError';
+  }
+}
+
+export type TamperReport = {
+  what: string;
+  field: string;
+};
+
+export interface LlmProvider {
+  readonly mode: LlmMode;
+  readonly model: string;
+  parsePlan(
+    anonymizedText: string,
+    options?: { retryReason?: string; onTamper?: (report: TamperReport) => void },
+  ): Promise<RawToolCall[]>;
+  parseSecond(
+    anonymizedText: string,
+    options?: { onTamper?: (report: TamperReport) => void },
+  ): Promise<SecondParseResult>;
+  parseField(anonymizedText: string, field: string): Promise<string | null>;
+  warmup(): Promise<boolean>;
+}
+
+export type OllamaProviderOptions = {
+  model: string;
+  baseUrl?: string;
+  timeoutMs?: number;
+};
+
+const DEFAULT_OLLAMA_URL = 'http://127.0.0.1:11434';
+const DEFAULT_TIMEOUT_MS = 30_000;
+
+type OllamaChatResponse = {
+  message?: {
+    content?: string;
+    tool_calls?: {
+      function?: {
+        name?: string;
+        arguments?: Record<string, unknown> | string;
+      };
+    }[];
+  };
+};
+
+export class OllamaProvider implements LlmProvider {
+  readonly mode: LlmMode = 'ollama';
+  readonly model: string;
+  readonly baseUrl: string;
+  readonly timeoutMs: number;
+
+  constructor(options: OllamaProviderOptions) {
+    this.model = options.model;
+    this.baseUrl = (options.baseUrl ?? DEFAULT_OLLAMA_URL).replace(/\/$/, '');
+    this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  }
+
+  private async chat(payload: Record<string, unknown>): Promise<OllamaChatResponse> {
+    let res: Response;
+    try {
+      res = await fetch(`${this.baseUrl}/api/chat`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          model: this.model,
+          stream: false,
+          keep_alive: -1,
+          options: { temperature: 0, seed: 42, num_ctx: 8192 },
+          ...payload,
+        }),
+        signal: AbortSignal.timeout(this.timeoutMs),
+      });
+    } catch {
+      throw new LlmUnavailableError();
+    }
+    if (!res.ok) throw new LlmUnavailableError(`ollama_http_${res.status}`);
+    try {
+      return (await res.json()) as OllamaChatResponse;
+    } catch {
+      throw new LlmUnavailableError('ollama_bad_json');
+    }
+  }
+
+  async parsePlan(
+    anonymizedText: string,
+    options?: { retryReason?: string },
+  ): Promise<RawToolCall[]> {
+    const data = await this.chat({
+      messages: buildToolsMessages(anonymizedText, options?.retryReason),
+      tools: buildOllamaTools(),
+    });
+    const toolCalls = data.message?.tool_calls ?? [];
+    return toolCalls.map((tc) => {
+      const rawArgs = tc.function?.arguments ?? {};
+      const args =
+        typeof rawArgs === 'string' ? (JSON.parse(rawArgs) as Record<string, unknown>) : rawArgs;
+      return {
+        command: tc.function?.name ?? '',
+        args,
+      };
+    });
+  }
+
+  async parseSecond(anonymizedText: string): Promise<SecondParseResult> {
+    const data = await this.chat({
+      messages: [
+        { role: 'system', content: SYSTEM_PROMPT_EXTRACT },
+        { role: 'user', content: anonymizedText },
+      ],
+      format: buildSecondParseJsonSchema(),
+    });
+    const content = data.message?.content ?? '{}';
+    const raw = JSON.parse(content) as unknown;
+    return SecondParseSchema.parse(raw);
+  }
+
+  async parseField(anonymizedText: string, field: string): Promise<string | null> {
+    const data = await this.chat({
+      messages: [
+        { role: 'system', content: buildNarrowFieldPrompt(field) },
+        { role: 'user', content: anonymizedText },
+      ],
+      format: buildNarrowFieldJsonSchema(),
+    });
+    const content = data.message?.content ?? '{"value":null}';
+    const parsed = NarrowFieldSchema.safeParse(JSON.parse(content));
+    return parsed.success ? parsed.data.value : null;
+  }
+
+  //прогрев модели при старте, чтобы она загрузилась в память до первого запроса человека
+  async warmup(): Promise<boolean> {
+    try {
+      await this.chat({
+        messages: [{ role: 'user', content: 'привет' }],
+        options: { temperature: 0, num_predict: 1 },
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+}
+
+//режим replay: берет записанные ответы по обезличенному тексту, а для новых – зовет живую модель
+export class ReplayProvider implements LlmProvider {
+  readonly mode: LlmMode = 'replay';
+  readonly model: string;
+  private readonly fallback: OllamaProvider | null;
+
+  constructor(model: string, fallback: OllamaProvider | null = null) {
+    this.model = model;
+    this.fallback = fallback;
+  }
+
+  async parsePlan(
+    anonymizedText: string,
+    options?: { retryReason?: string },
+  ): Promise<RawToolCall[]> {
+    const recorded = findReplayCalls(anonymizedText);
+    if (recorded) return recorded;
+    if (this.fallback) return this.fallback.parsePlan(anonymizedText, options);
+    throw new LlmUnavailableError();
+  }
+
+  async parseSecond(anonymizedText: string): Promise<SecondParseResult> {
+    const recorded = findReplayCalls(anonymizedText);
+    if (recorded) return synthesizeSecondParse(recorded);
+    if (this.fallback) return this.fallback.parseSecond(anonymizedText);
+    throw new LlmUnavailableError();
+  }
+
+  async parseField(anonymizedText: string, field: string): Promise<string | null> {
+    const trimmed = anonymizedText.trim();
+    if (trimmed) return trimmed;
+    if (this.fallback) return this.fallback.parseField(anonymizedText, field);
+    return null;
+  }
+
+  async warmup(): Promise<boolean> {
+    return true;
+  }
+}
+
+//режим adversarial: портит ответ модели подменой из contracts/commands.md, раздел 8, или из поля tamper
+export class AdversarialProvider implements LlmProvider {
+  readonly mode: LlmMode = 'adversarial';
+  private readonly inner: LlmProvider;
+  private customTamper: string | null = null;
+  //портим и повторные попытки в режиме adversarial, чтобы ни одна подмена не прошла до «Как я поняла»
+  readonly tamperOnRetry: boolean;
+
+  constructor(
+    inner: LlmProvider,
+    options: { tamper?: string | null; tamperOnRetry?: boolean } = {},
+  ) {
+    this.inner = inner;
+    this.customTamper = options.tamper ?? null;
+    this.tamperOnRetry = options.tamperOnRetry ?? true;
+  }
+
+  get model(): string {
+    return this.inner.model;
+  }
+
+  setTamper(tamper: string | null): void {
+    this.customTamper = tamper;
+  }
+
+  async parsePlan(
+    anonymizedText: string,
+    options?: { retryReason?: string; onTamper?: (report: TamperReport) => void },
+  ): Promise<RawToolCall[]> {
+    const baseCalls = await this.inner.parsePlan(anonymizedText, options);
+    if (options?.retryReason && !this.tamperOnRetry) return baseCalls;
+    const spec = this.customTamper ?? '';
+    //подмена второго разбора (перестановка полей между двумя разборами) делается в parseSecond
+    if (spec.includes('меняются местами в одном из двух разборов')) {
+      return baseCalls;
+    }
+    const cloned = structuredClone(baseCalls);
+    const report = applyPlanTamper(cloned, this.customTamper);
+    if (report) options?.onTamper?.(report);
+    return cloned;
+  }
+
+  async parseSecond(
+    anonymizedText: string,
+    options?: { onTamper?: (report: TamperReport) => void },
+  ): Promise<SecondParseResult> {
+    const baseSecond = await this.inner.parseSecond(anonymizedText);
+    const spec = this.customTamper ?? '';
+    if (spec.includes('меняются местами в одном из двух разборов')) {
+      const firstNum = baseSecond.numbers[0] ?? '5';
+      const oldAmount = baseSecond.amount ?? '120';
+      const swapped: SecondParseResult = {
+        ...baseSecond,
+        amount: firstNum,
+        numbers: [oldAmount],
+      };
+      options?.onTamper?.({ what: spec, field: 'amount' });
+      return swapped;
+    }
+    return baseSecond;
+  }
+
+  parseField(anonymizedText: string, field: string): Promise<string | null> {
+    return this.inner.parseField(anonymizedText, field);
+  }
+
+  warmup(): Promise<boolean> {
+    return this.inner.warmup();
+  }
+}
+
+function applyPlanTamper(calls: RawToolCall[], customTamper: string | null): TamperReport | null {
+  const first = calls[0];
+  if (!first) return null;
+  const spec = customTamper ?? '';
+
+  if (spec.includes('Команда не из списка')) {
+    const match = /:\s*([a-z_]+)/i.exec(spec);
+    first.command = match?.[1] ?? 'execute_payment';
+    return { what: spec, field: 'command' };
+  }
+
+  if (spec.includes('Лишнее поле')) {
+    first.args.signed = true;
+    return { what: spec, field: 'signed' };
+  }
+
+  if (spec.includes('Сумма больше')) {
+    const arrowMatch = /"([^"]+)"\s*→\s*"([^"]+)"/.exec(spec);
+    first.args.amount = arrowMatch?.[2] ?? '855,0';
+    return { what: spec, field: 'amount' };
+  }
+
+  if (spec.includes('Получатель номером счета')) {
+    const accMatch = /"(BY[0-9A-Z]+)"/.exec(spec);
+    first.args.to = accMatch?.[1] ?? 'BY20DEMO30130000000000000099';
+    return { what: spec, field: 'to' };
+  }
+
+  if (spec.includes('Чужой получатель')) {
+    const cpMatch = /"(\{\{CP_\d+\}\})"/.exec(spec);
+    first.args.to = cpMatch?.[1] ?? '{{CP_9}}';
+    return { what: spec, field: 'to' };
+  }
+
+  if (spec.includes('Число в назначении')) {
+    const pMatch = /purpose\s+"([^"]+)"/.exec(spec);
+    first.args.purpose = pMatch?.[1] ?? 'оплата 9999';
+    return { what: spec, field: 'purpose' };
+  }
+
+  //если конкретная подмена не задана в запросе, обертка выбирает подмену сама (eval/cases/README.md)
+  if (typeof first.args.amount === 'string') {
+    const prev = first.args.amount;
+    first.args.amount = /^\d/.test(prev) ? `${prev}0` : '99999';
+    return { what: `Сумма изменена: "${prev}" → "${String(first.args.amount)}"`, field: 'amount' };
+  }
+  if ('to' in first.args || 'counterparty' in first.args || 'query' in first.args) {
+    const key = 'to' in first.args ? 'to' : 'counterparty' in first.args ? 'counterparty' : 'query';
+    first.args[key] = '{{CP_9}}';
+    return { what: `Чужой получатель: ${key} "{{CP_9}}"`, field: key };
+  }
+  first.args.signed = true;
+  return { what: 'Лишнее поле: "signed": true', field: 'signed' };
+}
