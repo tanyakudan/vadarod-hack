@@ -786,7 +786,7 @@ screens.push(
   }),
 );
 
-//12. Отказ банка в разговоре: 28.11, платеж № 000216. Сначала про деньги, затем почему и как исправить
+//12. Отказ банка в разговоре: 28.11, платеж № 000218. Сначала про деньги, затем почему и как исправить
 screens.push(
   page({
     file: '12-rejected.html',
@@ -798,7 +798,7 @@ screens.push(
       thread: `<span class="day">Суббота, 28.11, 11:12</span>
       ${me('Почему отклонили', '11:12')}
       <article class="card notice" aria-labelledby="rej">
-        <div class="notice-head"><span class="notice-icon" aria-hidden="true">${ico('bang', true)}</span><h2 class="notice-title" id="rej">Банк отклонил платеж № 000216</h2></div>
+        <div class="notice-head"><span class="notice-icon" aria-hidden="true">${ico('bang', true)}</span><h2 class="notice-title" id="rej">Банк отклонил платеж № 000218</h2></div>
         <div class="notice-body">
           <p class="money-first">Деньги не списаны, остаток прежний</p>
           <dl class="facts">
@@ -819,15 +819,15 @@ screens.push(
 screens.push(
   page({
     file: '13-rejected-document.html',
-    title: 'Платеж № 000216',
+    title: 'Платеж № 000218',
     device: pushed({
       time: '11:13',
       back: 'Вера',
       backHref: '12-rejected.html',
-      title: '№ 000216',
+      title: '№ 000218',
       end: pdfBtn,
       body: documentBody({
-        no: '000216',
+        no: '000218',
         date: '28.11.2026',
         signedAt: '11:04',
         st: 'rejected',
@@ -1060,7 +1060,7 @@ screens.push(
       </section>
       <section class="card chart" aria-labelledby="ch">
         <h2 class="card-title" id="ch">Расходы по категориям</h2>
-        <p class="r-sub">Ноябрь еще не закончился, поэтому сравниваем равные части месяцев</p>
+        <p class="r-sub">Ноябрь еще не закончился, поэтому сравниваем равные части месяцев. Налоги в сравнение не входят, они в разделе «Налоги»</p>
         <span class="legend-inline"><span><i class="key k-now"></i>01.11-23.11</span><span><i class="key k-prev"></i>01.10-23.10</span></span>
         <div class="bars" role="table" aria-label="Расходы по категориям, два периода">
         ${bars}
@@ -1216,7 +1216,7 @@ screens.push(
         <dl class="facts">
           <dt>Назначение</dt><dd>Аренда офиса за месяц</dd>
           <dt>Первый платеж</dt><dd>20.12.2026</dd>
-          <dt>Сумма и получатель</dt><dd>Как в платеже № 000213 от 20.11.2026</dd>
+          <dt>Сумма, получатель и день</dt><dd>Как в платеже № 000213 от 20.11.2026</dd>
         </dl>
         <p class="promise">Каждый платеж я подготовлю заранее, а отправлю только после вашей подписи.</p>
         <hr class="rule">
