@@ -124,6 +124,10 @@
     "query": {
       "type": "userText",
       "about": "Слово, по которому искали контрагента, как его написал человек"
+    },
+    "purposeWords": {
+      "type": "userText",
+      "about": "Слова человека о назначении, по которым искали прошлый платеж"
     }
   },
 
@@ -261,6 +265,11 @@
     },
 
     "compare_periods": {
+      "taxesNote": {
+        "kind": "answer",
+        "text": "Налоги в сравнение не входят: их дата зависит от налогового календаря, а не от трат. Они в разделе «Налоги».",
+        "actions": ["openTaxes"]
+      },
       "equalPartsNote": {
         "kind": "answer",
         "text": "Месяц еще не закончился, поэтому сравниваю равные части: с {periodStart} по {periodEnd} и с {prevStart} по {prevEnd}."
@@ -375,6 +384,10 @@
       "askCounterparty": {
         "kind": "clarify",
         "text": "Кому перевести {amount}?"
+      },
+      "askCounterpartyNoAmount": {
+        "kind": "clarify",
+        "text": "Кому перевести? Напишите имя или УНП получателя."
       },
       "askAmount": {
         "kind": "clarify",
@@ -494,6 +507,11 @@
         "kind": "answer",
         "text": "Прошлых платежей этому получателю нет: {counterparty}. Могу подготовить новый платеж.",
         "actions": ["preparePayment"]
+      },
+      "noPreviousByPurpose": {
+        "kind": "answer",
+        "text": "Не нашла прошлых платежей по словам «{purposeWords}». Напишите, кому платили, или подготовлю новый платеж.",
+        "actions": ["preparePayment"]
       }
     },
 
@@ -502,6 +520,14 @@
         "kind": "understood",
         "text": "Каждый месяц {dayOfMonth} числа готовить платеж на {amount}. Получатель: {counterparty}. Назначение: {purpose}. Первый платеж {firstDate}. Каждый платеж я подготовлю заранее, а отправлю только после вашей подписи.",
         "actions": ["saveSchedule", "edit"]
+      },
+      "sampleNote": {
+        "kind": "understood",
+        "text": "Сумма, получатель и день – как в платеже {docNo} от {prevDate}."
+      },
+      "sampleNotePurpose": {
+        "kind": "understood",
+        "text": "Назначение – как в платеже {docNo} от {prevDate}."
       },
       "askDay": {
         "kind": "clarify",
@@ -920,6 +946,7 @@
       "check_numbers": "Числа сверены с текстом запроса",
       "parse_plan_second": "Второй разбор другим промптом",
       "compare_parses": "Два разбора сравнены",
+      "check_injection": "Назначение проверено на просьбы ко мне",
       "resolve_period": "Границы периода посчитаны",
       "list_invoices": "Счета к оплате получены из банка",
       "get_balance": "Остаток получен из банка",
@@ -972,7 +999,8 @@
       "llm_mode_switched": "Сменен режим модели",
       "demo_clock_set": "Сменена дата в демо",
       "demo_reject_next": "Включен отказ банка в демо",
-      "demo_reset": "Данные демо сброшены"
+      "demo_reset": "Данные демо сброшены",
+      "demo_state_set": "Поставлено состояние демо"
     },
     "results": {
       "ok": "в порядке",

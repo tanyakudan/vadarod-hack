@@ -484,7 +484,7 @@ screens.push(
   }),
 );
 
-//10. Отказ банка: 28.11, платеж № 000216 по счету № 23. Сначала про деньги, затем почему и как исправить
+//10. Отказ банка: 28.11, платеж № 000218 по счету № 23. Сначала про деньги, затем почему и как исправить
 const PATH = `<ol class="path" aria-label="Путь платежа">
           <li class="done"><span class="pd"></span>Черновик</li>
           <li class="done"><span class="pd"></span>Подписан</li>
@@ -501,7 +501,7 @@ screens.push(
       <a class="btn btn-text back" href="07-documents.html">${ico('left', true)}Документы</a>
       <article class="card doc-page" aria-labelledby="doc">
         <div class="doc-head">
-          <div><h2 class="card-title" id="doc">Платежное поручение № 000216</h2><span class="card-sub">от 28.11.2026, подписано в 11:04</span></div>
+          <div><h2 class="card-title" id="doc">Платежное поручение № 000218</h2><span class="card-sub">от 28.11.2026, подписано в 11:04</span></div>
           ${status('rejected')}
         </div>
         <div class="doc-sum">${nb('320,00')}<span class="cur">&nbsp;BYN</span></div>
@@ -545,7 +545,7 @@ screens.push(
       <article class="card notice" aria-labelledby="rej">
         <span class="notice-icon" aria-hidden="true">${ico('bang', true)}</span>
         <div class="notice-body">
-          <h3 class="notice-title" id="rej">Банк отклонил платеж № 000216</h3>
+          <h3 class="notice-title" id="rej">Банк отклонил платеж № 000218</h3>
           <p class="money-first">Деньги не списаны, остаток прежний</p>
           <dl class="facts">
             <dt class="r-sub">Почему</dt><dd>Счет получателя закрыт. Получатель: ООО «Север»</dd>
@@ -653,7 +653,7 @@ screens.push(
   }),
 );
 
-//13. Новый платеж: копия отклоненного № 000216, счет получателя проверяется до подписи
+//13. Новый платеж: копия отклоненного № 000218, счет получателя проверяется до подписи
 const fieldRow = (label, control, hint = '', id = '') =>
   `<div class="form-row"><label class="form-label"${id ? ` for="${id}"` : ''}>${label}</label><div class="form-control">${control}${hint}</div></div>`;
 screens.push(
@@ -663,10 +663,10 @@ screens.push(
     section: 'payments',
     main: `${appbar('Платежи', 'Суббота, 28.11.2026, 11:15', '')}
     <div class="content">
-      <a class="btn btn-text back" href="10-rejected.html">${ico('left', true)}Платеж № 000216</a>
+      <a class="btn btn-text back" href="10-rejected.html">${ico('left', true)}Платеж № 000218</a>
       <form class="card form-card" aria-labelledby="np">
         <div class="doc-head">
-          <div><h2 class="card-title" id="np">Новый платеж</h2><span class="card-sub">Копия платежа № 000216. Банк отклонил его: счет получателя закрыт</span></div>
+          <div><h2 class="card-title" id="np">Новый платеж</h2><span class="card-sub">Копия платежа № 000218. Банк отклонил его: счет получателя закрыт</span></div>
         </div>
         <div class="form-group">
           ${fieldRow('Получатель', `<button class="input input-select" type="button" id="f-who" aria-haspopup="listbox"><span>ООО «Север»</span>${ico('down', true)}</button>`, '<span class="form-hint">Из контрагентов, УНП <span class="mono">999000023</span></span>', 'f-who')}
@@ -692,7 +692,7 @@ screens.push(
       <article class="card notice" aria-labelledby="rej2">
         <span class="notice-icon" aria-hidden="true">${ico('bang', true)}</span>
         <div class="notice-body">
-          <h3 class="notice-title" id="rej2">Банк отклонил платеж № 000216</h3>
+          <h3 class="notice-title" id="rej2">Банк отклонил платеж № 000218</h3>
           <p class="money-first">Деньги не списаны, остаток прежний</p>
           <dl class="facts">
             <dt class="r-sub">Почему</dt><dd>Счет получателя закрыт. Получатель: ООО «Север»</dd>
@@ -790,7 +790,7 @@ screens.push(
           <h2 class="card-title" id="ch">Расходы по категориям</h2>
           <span class="legend-inline"><span><i class="key k-now"></i>01.11-23.11</span><span><i class="key k-prev"></i>01.10-23.10</span></span>
         </div>
-        <p class="r-sub">Ноябрь еще не закончился, поэтому сравниваем равные части месяцев</p>
+        <p class="r-sub">Ноябрь еще не закончился, поэтому сравниваем равные части месяцев. Налоги в сравнение не входят, они в разделе «Налоги»</p>
         <div class="bars" role="table" aria-label="Расходы по категориям, два периода">
         ${bars}
         </div>
@@ -800,6 +800,7 @@ screens.push(
       thread: `${me('Куда ушли деньги в этом месяце', '14:45')}
       ${done(4, '1,1')}
       ${her('Месяц еще не закончился, поэтому сравниваю равные части: с 01.11 по 23.11 и с 01.10 по 23.10.', false)}
+      ${her('Налоги в сравнение не входят: их дата зависит от налогового календаря, а не от трат. Они в разделе «Налоги».', false)}
       ${her(`Больше всего ушло: товары ${amt('3 730,00')}, аренда ${amt('650,00')}, доставка ${amt('280,00')}. Сильнее всего выросли расходы в категории «Товары»: ${amt('3 730,00')} против ${amt('2 150,00')}.`)}
       ${after('<button class="btn btn-secondary" type="button">Открыть выписку</button>')}`,
       footer: foot('normal', ['Выписка за прошлый месяц', 'Доходы за квартал']),
@@ -959,7 +960,7 @@ screens.push(
         <dl class="facts">
           <dt>Назначение</dt><dd>Аренда офиса за месяц</dd>
           <dt>Первый платеж</dt><dd>20.12.2026</dd>
-          <dt>Сумма и получатель</dt><dd>Как в платеже № 000213 от 20.11.2026</dd>
+          <dt>Сумма, получатель и день</dt><dd>Как в платеже № 000213 от 20.11.2026</dd>
         </dl>
         <p>Каждый платеж я подготовлю заранее, а отправлю только после вашей подписи.</p>
         <hr class="rule">

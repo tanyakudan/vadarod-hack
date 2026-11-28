@@ -112,10 +112,10 @@
   "date_from": "01.10.2026",
   "date_to": "31.10.2026",
   "opened": "01.09.2026",
-  "saldo_in": "5120.00",
-  "saldo_out": "4315.00",
-  "turnover_dt": "7205.00",
-  "turnover_ct": "6400.00",
+  "saldo_in": "3305.80",
+  "saldo_out": "2497.90",
+  "turnover_dt": "4957.90",
+  "turnover_ct": "4150.00",
   "ccy": "933",
   "rows": [
     {
@@ -126,7 +126,7 @@
       "partner_id": 32,
       "details": "Оплата за доставку",
       "category": "delivery",
-      "doc_id": 171
+      "doc_id": 202
     }
   ],
   "page": 1,
@@ -151,8 +151,8 @@
 ```json
 {
   "rows": [
-    { "partner_id": 31, "type": "IP", "name": "ИП Иванов А. С.", "fio": "Иванов Алексей Сергеевич", "unp": "999000031", "iban": "BY54DEMO30130000000000000031", "bic": "DEMOBY2X", "bank_name": "Демобанк", "pay_kind": "OTHR", "pay_sign": "1", "knp": "20103", "pay_count": 4, "last_pay_date": "12.11.2026", "last_pay_amount": "280.00", "last_pay_doc": 188 },
-    { "partner_id": 32, "type": "IP", "name": "ИП Иванова Е. Н.", "fio": "Иванова Елена Николаевна", "unp": "999000032", "iban": "BY27DEMO30130000000000000032", "bic": "DEMOBY2X", "bank_name": "Демобанк", "pay_kind": "OTHR", "pay_sign": "1", "knp": "20103", "pay_count": 1, "last_pay_date": "03.10.2026", "last_pay_amount": "180.00", "last_pay_doc": 171 }
+    { "partner_id": 31, "type": "IP", "name": "ИП Иванов А. С.", "fio": "Иванов Алексей Сергеевич", "unp": "999000031", "iban": "BY54DEMO30130000000000000031", "bic": "DEMOBY2X", "bank_name": "Демобанк", "pay_kind": "OTHR", "pay_sign": "1", "knp": "20103", "pay_count": 4, "last_pay_date": "12.11.2026", "last_pay_amount": "280.00", "last_pay_doc": 212 },
+    { "partner_id": 32, "type": "IP", "name": "ИП Иванова Е. Н.", "fio": "Иванова Елена Николаевна", "unp": "999000032", "iban": "BY27DEMO30130000000000000032", "bic": "DEMOBY2X", "bank_name": "Демобанк", "pay_kind": "OTHR", "pay_sign": "1", "knp": "20103", "pay_count": 1, "last_pay_date": "03.10.2026", "last_pay_amount": "180.00", "last_pay_doc": 202 }
   ],
   "page": 1,
   "pages": 1
