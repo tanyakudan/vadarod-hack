@@ -3,10 +3,28 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
+  "workspaces": [
+    "packages/domain",
+    "packages/log",
+    "packages/gateway",
+    "packages/forecast",
+    "bank",
+    "agent",
+    "web"
+  ],
   "scripts": {
-    "test": "node --test 'agent/src/**/*.test.ts'",
+    "dev": "node scripts/dev.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "eval": "npm run eval --workspace @vera/agent --",
+    "seed": "npm run seed --workspace @vera/bank",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run check:text",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "check:text": "node scripts/check-text.mjs && node scripts/check-copy.mjs",
     "check:copy": "node scripts/check-copy.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
@@ -17,5 +35,15 @@
     "design:shots:mobile": "node scripts/shoot-mobile-screens.mjs",
     "design:screens:moves": "node scripts/build-moves-screens.mjs",
     "design:shots:moves": "node scripts/shoot-desktop-screens.mjs docs/design/screens/moves"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.7",
+    "eslint": "^10.16.0",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
   }
 }

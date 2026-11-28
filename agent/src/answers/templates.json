@@ -16,15 +16,24 @@
     "amountB": { "type": "money", "about": "Сумма из второго разбора" },
     "total": { "type": "money", "about": "Сумма нескольких платежей или счетов" },
     "balance": { "type": "money", "about": "Остаток на счете сейчас" },
-    "free": { "type": "money", "about": "Свободно до конца месяца: остаток минус обязательные платежи" },
-    "reserve": { "type": "money", "about": "Сколько оставить на обязательные платежи до конца месяца" },
+    "free": {
+      "type": "money",
+      "about": "Свободно до конца месяца: остаток минус обязательные платежи"
+    },
+    "reserve": {
+      "type": "money",
+      "about": "Сколько оставить на обязательные платежи до конца месяца"
+    },
     "shortage": { "type": "money", "about": "Сколько не хватит" },
     "remaining": { "type": "money", "about": "Сколько останется после платежей" },
     "income": { "type": "money", "about": "Пришло за период" },
     "expense": { "type": "money", "about": "Ушло за период" },
     "closingBalance": { "type": "money", "about": "Остаток на конец периода" },
     "taxAmount": { "type": "money", "about": "Сумма обязательного платежа из календаря" },
-    "calendarAmount": { "type": "money", "about": "Сумма из налогового календаря, если человек назвал другую" },
+    "calendarAmount": {
+      "type": "money",
+      "about": "Сумма из налогового календаря, если человек назвал другую"
+    },
     "incomingAmount": { "type": "money", "about": "Ожидаемое поступление" },
     "lastPaymentAmount": { "type": "money", "about": "Сумма последнего платежа контрагенту" },
     "changeAmount": { "type": "money", "about": "Расход категории в текущем периоде" },
@@ -43,10 +52,16 @@
     "dateA": { "type": "date", "about": "Первый вариант даты" },
     "dateB": { "type": "date", "about": "Второй вариант даты" },
     "taxDueDate": { "type": "shortDate", "about": "Срок обязательного платежа" },
-    "nextBankDay": { "type": "shortDate", "about": "Следующий банковский день, когда банк исполнит документ" },
+    "nextBankDay": {
+      "type": "shortDate",
+      "about": "Следующий банковский день, когда банк исполнит документ"
+    },
     "dueDate": { "type": "shortDate", "about": "Срок оплаты счета" },
     "nearestDue": { "type": "shortDate", "about": "Ближайший срок среди счетов" },
-    "postponeDate": { "type": "shortDate", "about": "На какую дату Вера предлагает перенести счет" },
+    "postponeDate": {
+      "type": "shortDate",
+      "about": "На какую дату Вера предлагает перенести счет"
+    },
     "reminderDate": { "type": "shortDate", "about": "Когда Вера напомнит" },
     "incomingDate": { "type": "shortDate", "about": "Когда ожидается поступление" },
     "sentAt": { "type": "dateTime", "about": "Когда платеж отправлен в банк" },
@@ -62,7 +77,10 @@
     "paymentCount": { "type": "count", "about": "Сколько было платежей контрагенту" },
     "forecastDays": { "type": "number", "about": "На сколько дней прогноз, константа" },
     "duplicateDays": { "type": "number", "about": "За сколько дней ищем дубли, константа правила" },
-    "draftDays": { "type": "number", "about": "Сколько дней черновик можно отправить в банк, Инструкция № 66, п. 9" },
+    "draftDays": {
+      "type": "number",
+      "about": "Сколько дней черновик можно отправить в банк, Инструкция № 66, п. 9"
+    },
     "maxLines": { "type": "number", "about": "Строк в назначении, СПР поле 70" },
     "maxLineLength": { "type": "number", "about": "Знаков в строке назначения, СПР поле 70" },
     "dayOfMonth": { "type": "number", "about": "День месяца для регулярного платежа" },
@@ -70,12 +88,18 @@
     "steps": { "type": "number", "about": "Сколько шагов в плане" },
 
     "invoice": { "type": "invoiceRef", "about": "Номер счета к оплате со знаком: № 23" },
-    "invoiceList": { "type": "invoiceList", "about": "Номера счетов через запятую и «и»: № 17 и № 21" },
+    "invoiceList": {
+      "type": "invoiceList",
+      "about": "Номера счетов через запятую и «и»: № 17 и № 21"
+    },
     "payNowList": { "type": "invoiceList", "about": "Счета, которые оплатить сейчас" },
     "postponedList": { "type": "invoiceList", "about": "Счета, которые перенести" },
     "docNo": { "type": "docRef", "about": "Номер платежного поручения со знаком: № 000215" },
 
-    "counterparty": { "type": "name", "about": "Контрагент из банка в именительном падеже: ООО «Ромашка», ИП Иванов А. С." },
+    "counterparty": {
+      "type": "name",
+      "about": "Контрагент из банка в именительном падеже: ООО «Ромашка», ИП Иванов А. С."
+    },
     "incomingFrom": { "type": "name", "about": "От кого ожидается поступление" },
     "firstName": { "type": "name", "about": "Имя владельца счета для приветствия" },
     "unp": { "type": "requisite", "about": "УНП, моноширинным шрифтом" },
@@ -86,7 +110,10 @@
     "purpose": { "type": "text", "about": "Назначение платежа" },
     "changeCategory": { "type": "text", "about": "Категория с самым большим изменением" },
     "topCategories": { "type": "list", "about": "Три крупные категории расходов с суммами" },
-    "periodLabel": { "type": "text", "about": "Период словами, его собирает код: октябрь, 2019 год" },
+    "periodLabel": {
+      "type": "text",
+      "about": "Период словами, его собирает код: октябрь, 2019 год"
+    },
     "fieldLabel": { "type": "text", "about": "Название поля, в котором разошлись два разбора" },
     "valueA": { "type": "text", "about": "Значение поля из первого разбора" },
     "valueB": { "type": "text", "about": "Значение поля из второго разбора" },
@@ -94,7 +121,10 @@
     "rejectReason": { "type": "text", "about": "Причина отказа банка из rejectReasons" },
     "rejectFix": { "type": "text", "about": "Как исправить отказ, из rejectReasons" },
     "periodWords": { "type": "userText", "about": "Слова человека о периоде, как он их написал" },
-    "query": { "type": "userText", "about": "Слово, по которому искали контрагента, как его написал человек" }
+    "query": {
+      "type": "userText",
+      "about": "Слово, по которому искали контрагента, как его написал человек"
+    }
   },
 
   "steps": {
@@ -577,7 +607,10 @@
   "understood": {
     "title": { "kind": "understood", "text": "Как я поняла" },
     "checkedTitle": { "kind": "understood", "text": "Проверено перед подписью" },
-    "recipientDetails": { "kind": "understood", "text": "Счет получателя {iban}, БИК {bic}, УНП {unp}." }
+    "recipientDetails": {
+      "kind": "understood",
+      "text": "Счет получателя {iban}, БИК {bic}, УНП {unp}."
+    }
   },
 
   "checks": {
@@ -859,8 +892,15 @@
   },
 
   "greeting": {
-    "hello": { "kind": "answer", "text": "Здравствуйте, {firstName}. Помогаю с платежами, выпиской и налогами. Деньги уходят только после вашей подписи." },
-    "noticed": { "kind": "answer", "text": "До {taxDueDate} нужно заплатить {taxName}: {taxAmount}. Если оплатить все счета недели, не хватит {shortage}.", "actions": ["askVeraPlan"] }
+    "hello": {
+      "kind": "answer",
+      "text": "Здравствуйте, {firstName}. Помогаю с платежами, выпиской и налогами. Деньги уходят только после вашей подписи."
+    },
+    "noticed": {
+      "kind": "answer",
+      "text": "До {taxDueDate} нужно заплатить {taxName}: {taxAmount}. Если оплатить все счета недели, не хватит {shortage}.",
+      "actions": ["askVeraPlan"]
+    }
   },
 
   "log": {

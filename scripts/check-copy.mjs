@@ -54,7 +54,9 @@ function checkText(file, path, text) {
       problems.push(`${where}: у {${name}:…} должно быть три формы через |`);
     }
     if (!PLURAL_TYPES.has(def.type)) {
-      problems.push(`${where}: форму слова можно выбирать только по числу, а {${name}} – ${def.type}`);
+      problems.push(
+        `${where}: форму слова можно выбирать только по числу, а {${name}} – ${def.type}`,
+      );
     }
   }
   const bare = text.replace(PLACEHOLDER, '');
@@ -70,7 +72,8 @@ function checkText(file, path, text) {
 
 function checkActions(file, path, list) {
   for (const key of list) {
-    if (!actionKeys.has(key)) problems.push(`${file} ${path.join('.')}: нет кнопки «${key}» в ${UI}`);
+    if (!actionKeys.has(key))
+      problems.push(`${file} ${path.join('.')}: нет кнопки «${key}» в ${UI}`);
   }
 }
 
@@ -96,7 +99,9 @@ walk(UI, ui);
 
 for (const [key, button] of Object.entries(ui.buttons)) {
   if (button.done && button.done === button.label) {
-    problems.push(`${UI} buttons.${key}: результат совпадает с надписью, так не видно, что действие прошло`);
+    problems.push(
+      `${UI} buttons.${key}: результат совпадает с надписью, так не видно, что действие прошло`,
+    );
   }
 }
 
@@ -105,4 +110,6 @@ if (problems.length) {
   console.error(`\nНарушений в шаблонах: ${problems.length}`);
   process.exit(1);
 }
-console.log(`Шаблоны в порядке: ${Object.keys(placeholders).length} меток, ${actionKeys.size} кнопок и подсказок`);
+console.log(
+  `Шаблоны в порядке: ${Object.keys(placeholders).length} меток, ${actionKeys.size} кнопок и подсказок`,
+);

@@ -3,7 +3,23 @@
 //запуск: npm run design:screens:mobile. Цифры и имена из сида (AGENTS.md, раздел 7), тексты из docs/product/copy.md и web/src/copy/ui.json
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, componentsCss, sprite, nb, byn, ico, mark, amt, status, toast, ACCOUNT, ACCOUNT_GLASS, accountGlow, LOG, chainJournal } from './screens-lib.mjs';
+import {
+  ROOT,
+  componentsCss,
+  sprite,
+  nb,
+  byn,
+  ico,
+  mark,
+  amt,
+  status,
+  toast,
+  ACCOUNT,
+  ACCOUNT_GLASS,
+  accountGlow,
+  LOG,
+  chainJournal,
+} from './screens-lib.mjs';
 
 const OUT = join(ROOT, 'docs/design/screens/mobile');
 
@@ -24,9 +40,12 @@ function largeTextCss(css) {
 
 //строка состояния iPhone 390 на 844 по шаблону Apple Design Resources: время слева, связь, Wi-Fi и батарея справа.
 //Обе группы стоят по центру «ушей» по бокам от выреза камеры. Системная, поэтому значки нарисованы здесь, а не в С3
-const SB_SIGNAL = '<svg class="sb-signal" width="17" height="11" viewBox="0 0 17 11" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx="0.9"/><rect x="4.67" y="5" width="3" height="6" rx="0.9"/><rect x="9.33" y="2.5" width="3" height="8.5" rx="0.9"/><rect x="14" y="0" width="3" height="11" rx="0.9"/></svg>';
-const SB_WIFI = '<svg class="sb-wifi" width="16" height="11" viewBox="0 0 16 11.5" aria-hidden="true"><path d="M8 2.3c2.3 0 4.5.9 6.1 2.4.1.1.3.1.5 0l1.2-1.2c.1-.1.1-.3 0-.5A10.7 10.7 0 0 0 8 0C5.1 0 2.3 1.1.3 3c-.1.1-.1.3 0 .5l1.2 1.2c.1.1.3.1.5 0A8.8 8.8 0 0 1 8 2.3Zm0 3.9c1.3 0 2.5.5 3.4 1.3.1.1.3.1.5 0l1.2-1.2c.1-.1.1-.3 0-.5a7.1 7.1 0 0 0-10 0c-.1.1-.1.3 0 .5l1.2 1.2c.1.1.3.1.5 0 .8-.8 2-1.3 3.2-1.3Zm2.4 2.6c.1-.1.1-.3 0-.5a3.5 3.5 0 0 0-4.8 0c-.1.1-.1.3 0 .5l2.1 2.1c.1.1.3.1.5 0l2.2-2.1Z"/></svg>';
-const SB_BATTERY = '<svg class="sb-battery" width="27" height="13" viewBox="0 0 27.3 13" aria-hidden="true"><rect x="0.5" y="0.5" width="24" height="12" rx="3.8" fill="none" stroke="currentColor" stroke-opacity="0.35"/><rect x="2" y="2" width="21" height="9" rx="2.5"/><path d="M25.8 4.4v4.2c.8-.3 1.4-1.2 1.4-2.1s-.6-1.8-1.4-2.1Z" fill-opacity="0.4"/></svg>';
+const SB_SIGNAL =
+  '<svg class="sb-signal" width="17" height="11" viewBox="0 0 17 11" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx="0.9"/><rect x="4.67" y="5" width="3" height="6" rx="0.9"/><rect x="9.33" y="2.5" width="3" height="8.5" rx="0.9"/><rect x="14" y="0" width="3" height="11" rx="0.9"/></svg>';
+const SB_WIFI =
+  '<svg class="sb-wifi" width="16" height="11" viewBox="0 0 16 11.5" aria-hidden="true"><path d="M8 2.3c2.3 0 4.5.9 6.1 2.4.1.1.3.1.5 0l1.2-1.2c.1-.1.1-.3 0-.5A10.7 10.7 0 0 0 8 0C5.1 0 2.3 1.1.3 3c-.1.1-.1.3 0 .5l1.2 1.2c.1.1.3.1.5 0A8.8 8.8 0 0 1 8 2.3Zm0 3.9c1.3 0 2.5.5 3.4 1.3.1.1.3.1.5 0l1.2-1.2c.1-.1.1-.3 0-.5a7.1 7.1 0 0 0-10 0c-.1.1-.1.3 0 .5l1.2 1.2c.1.1.3.1.5 0 .8-.8 2-1.3 3.2-1.3Zm2.4 2.6c.1-.1.1-.3 0-.5a3.5 3.5 0 0 0-4.8 0c-.1.1-.1.3 0 .5l2.1 2.1c.1.1.3.1.5 0l2.2-2.1Z"/></svg>';
+const SB_BATTERY =
+  '<svg class="sb-battery" width="27" height="13" viewBox="0 0 27.3 13" aria-hidden="true"><rect x="0.5" y="0.5" width="24" height="12" rx="3.8" fill="none" stroke="currentColor" stroke-opacity="0.35"/><rect x="2" y="2" width="21" height="9" rx="2.5"/><path d="M25.8 4.4v4.2c.8-.3 1.4-1.2 1.4-2.1s-.6-1.8-1.4-2.1Z" fill-opacity="0.4"/></svg>';
 const statusBar = (time) =>
   `<div class="sb" aria-hidden="true"><span class="sb-time">${time}</span><span class="sb-icons">${SB_SIGNAL}${SB_WIFI}${SB_BATTERY}</span></div>`;
 const homeInd = '<div class="home-ind" aria-hidden="true"><i></i></div>';
@@ -41,7 +60,9 @@ function navBar({ back, backHref, title, vera = false, subtitle = '', end = '' }
     : back.length > BACK_MAX
       ? `<a class="btn btn-text back" href="${backHref}" aria-label="Назад: ${back}">${ico('left')}<span>Назад</span></a>`
       : `<a class="btn btn-text back" href="${backHref}">${ico('left')}<span>${back}</span></a>`;
-  const text = subtitle ? `<span class="title-text"><span>${title}</span><small>${subtitle}</small></span>` : `<span>${title}</span>`;
+  const text = subtitle
+    ? `<span class="title-text"><span>${title}</span><small>${subtitle}</small></span>`
+    : `<span>${title}</span>`;
   return `<header class="nav">
     ${backLink}
     <h1 class="title">${vera ? mark : ''}${text}</h1>
@@ -51,7 +72,8 @@ function navBar({ back, backHref, title, vera = false, subtitle = '', end = '' }
 const traceBtn = `<a class="btn btn-text btn-icon" href="14-trace.html" aria-label="Как получен ответ">${ico('route')}</a>`;
 
 //нижняя панель разговора: действие шага, подсказки, поле, строка про ИИ (components.md, «Поле ввода Веры»)
-const NOTE = '<p class="composer-note">Вера – ИИ-помощница и может ошибаться. Деньги уходят только после вашей подписи</p>';
+const NOTE =
+  '<p class="composer-note">Вера – ИИ-помощница и может ошибаться. Деньги уходят только после вашей подписи</p>';
 const COMPOSER =
   '<div class="composer"><label class="sr" for="cmp">Сообщение Вере</label><textarea id="cmp" rows="1" placeholder="Напишите Вере"></textarea><button class="btn btn-primary send" type="button" aria-label="Отправить" disabled>' +
   ico('send') +
@@ -90,9 +112,11 @@ const TABS = [
   ['statement', ico('list'), 'Выписка', '17-statement.html'],
   ['counterparties', ico('people'), 'Контрагенты', '27-counterparties.html'],
 ];
-const tabBar = (current) => `<div class="tabdock"><nav class="tabbar" aria-label="Разделы банка">${TABS.map(
-  ([key, icon, label, href]) => `<a class="tab" href="${href}"${key === current ? ' aria-current="page"' : ''}>${icon}${label}</a>`,
-).join('')}</nav></div>`;
+const tabBar = (current) =>
+  `<div class="tabdock"><nav class="tabbar" aria-label="Разделы банка">${TABS.map(
+    ([key, icon, label, href]) =>
+      `<a class="tab" href="${href}"${key === current ? ' aria-current="page"' : ''}>${icon}${label}</a>`,
+  ).join('')}</nav></div>`;
 
 //страница: шрифты, компоненты С3, раскладка телефона. large – экран с крупным текстом
 function page({ file, title, device, large = false }) {
@@ -127,7 +151,17 @@ ${device}
 }
 
 //экран разговора с Верой: панель вкладок скрыта, внизу зона большого пальца (decisions.md, 11)
-function chat({ time, back = 'Главная', backHref = '01-home.html', end = traceBtn, subtitle = 'ИИ-помощница', thread, foot, scrollTo = '', overlay = '' }) {
+function chat({
+  time,
+  back = 'Главная',
+  backHref = '01-home.html',
+  end = traceBtn,
+  subtitle = 'ИИ-помощница',
+  thread,
+  foot,
+  scrollTo = '',
+  overlay = '',
+}) {
   return `<div class="device chat">
   ${statusBar(time)}
   <div class="device-in"${overlay ? ' inert' : ''}>
@@ -182,7 +216,8 @@ function pushed({ time, back, backHref, title, end = '', body, bar = '', overlay
 }
 
 //облака разговора
-const me = (text, time) => `<div class="msg me"><p class="bubble me last">${text}<span class="time">${time}</span></p></div>`;
+const me = (text, time) =>
+  `<div class="msg me"><p class="bubble me last">${text}<span class="time">${time}</span></p></div>`;
 const her = (text, last = true, id = '') =>
   `<div class="msg">${last ? mark : '<span class="slot"></span>'}<p class="bubble${last ? ' last' : ''}"${id ? ` id="${id}"` : ''}>${text}</p></div>`;
 const after = (inner) => `<div class="calc-wrap">${inner}</div>`;
@@ -190,7 +225,8 @@ const done = (steps, time) =>
   `<div class="work-line" aria-label="Ход работы"><span>${ico('check', true)}Готово за ${steps} шага, <span class="tnum">${time}</span> с</span><a class="link" href="14-trace.html">${ico('route', true)}Как получен ответ</a></div>`;
 
 const REQUEST = 'Оплати счета на этой неделе, но чтобы хватило на налог';
-const GREETING = 'Здравствуйте, Анна. Помогаю с платежами, выпиской и налогами. Деньги уходят только после вашей подписи.';
+const GREETING =
+  'Здравствуйте, Анна. Помогаю с платежами, выпиской и налогами. Деньги уходят только после вашей подписи.';
 
 //главная: счет со шкалой «свободно и на налог», заметка Веры, скоро платить, последние операции
 function accountCard({ balance, free, keep, freeShare, time }) {
@@ -209,46 +245,110 @@ function accountCard({ balance, free, keep, freeShare, time }) {
 //строки списков открываются нажатием, поэтому у всех шеврон, как в списках iOS
 const row = ({ title, sub, sum, end = '', inc = false, href = '' }) => {
   const tag = href ? 'a' : 'div';
-  const chev = href ? `<svg class="ico s chev" aria-hidden="true"><use href="#i-right"/></svg>` : '';
+  const chev = href
+    ? `<svg class="ico s chev" aria-hidden="true"><use href="#i-right"/></svg>`
+    : '';
   return `<li><${tag} class="row-in"${href ? ` href="${href}"` : ''}><span class="r-main"><span class="r-title">${title}</span><span class="r-sub">${sub}</span></span><span class="r-end"><span class="r-end-text"><span class="sum${inc ? ' in' : ''}">${sum}</span>${end ? `<span class="r-sub">${end}</span>` : ''}</span>${chev}</span></${tag}></li>`;
 };
-const listCard = (id, title, link, linkHref, rows) => `<section class="card flush" aria-labelledby="${id}">
+const listCard = (
+  id,
+  title,
+  link,
+  linkHref,
+  rows,
+) => `<section class="card flush" aria-labelledby="${id}">
         <div class="block-head"><h2 class="card-title" id="${id}">${title}</h2><a class="link" href="${linkHref}">${link}</a></div>
         <ul class="rows">
           ${rows.join('\n          ')}
         </ul>
       </section>`;
 const expected = '<li class="sep" aria-hidden="true">Ожидается</li>';
-const ALFA = row({ title: 'ООО «Альфа-Сервис»', sub: '28.11, оплата от клиента', sum: '+' + byn('2 400,00'), inc: true });
+const ALFA = row({
+  title: 'ООО «Альфа-Сервис»',
+  sub: '28.11, оплата от клиента',
+  sum: '+' + byn('2 400,00'),
+  inc: true,
+});
 //на телефоне налоги не вкладка: строка налога ведет в экран налогов (decisions.md, 12)
 //два платежа в бюджет за октябрь, срок 22.11 выпал на воскресенье и перенесен на 23.11 (НК, ч. 7 ст. 4)
 const TAX = [
-  row({ title: 'Налог при УСН', sub: 'за октябрь, до 23.11, сегодня', sum: byn('1 190,00'), end: 'Обязательный', href: '20-taxes.html' }),
-  row({ title: 'НДС', sub: 'за октябрь, до 23.11, сегодня', sum: byn('800,00'), end: 'Обязательный', href: '20-taxes.html' }),
+  row({
+    title: 'Налог при УСН',
+    sub: 'за октябрь, до 23.11, сегодня',
+    sum: byn('1 190,00'),
+    end: 'Обязательный',
+    href: '20-taxes.html',
+  }),
+  row({
+    title: 'НДС',
+    sub: 'за октябрь, до 23.11, сегодня',
+    sum: byn('800,00'),
+    end: 'Обязательный',
+    href: '20-taxes.html',
+  }),
 ];
 const SOON_BEFORE = [
   ...TAX,
-  row({ title: 'Счет № 17, ООО «Ромашка»', sub: 'до 26.11', sum: byn('1 240,00'), end: 'Не оплачен' , href: '26-payments.html' }),
-  row({ title: 'Счет № 21, ООО «Вектор»', sub: 'до 27.11', sum: byn('600,00'), end: 'Не оплачен' , href: '26-payments.html' }),
-  row({ title: 'Счет № 23, ООО «Север»', sub: 'до 30.11', sum: byn('320,00'), end: 'Не оплачен' , href: '26-payments.html' }),
+  row({
+    title: 'Счет № 17, ООО «Ромашка»',
+    sub: 'до 26.11',
+    sum: byn('1 240,00'),
+    end: 'Не оплачен',
+    href: '26-payments.html',
+  }),
+  row({
+    title: 'Счет № 21, ООО «Вектор»',
+    sub: 'до 27.11',
+    sum: byn('600,00'),
+    end: 'Не оплачен',
+    href: '26-payments.html',
+  }),
+  row({
+    title: 'Счет № 23, ООО «Север»',
+    sub: 'до 30.11',
+    sum: byn('320,00'),
+    end: 'Не оплачен',
+    href: '26-payments.html',
+  }),
   expected,
   ALFA,
 ];
 const SOON_PAID = [
   ...TAX,
-  row({ title: 'Счет № 23, ООО «Север»', sub: 'до 30.11, напомню 28.11', sum: byn('320,00'), end: 'Не оплачен', href: '26-payments.html' }),
+  row({
+    title: 'Счет № 23, ООО «Север»',
+    sub: 'до 30.11, напомню 28.11',
+    sum: byn('320,00'),
+    end: 'Не оплачен',
+    href: '26-payments.html',
+  }),
   expected,
   ALFA,
 ];
 const OPS_BEFORE = [
-  row({ title: 'ООО «Альфа-Сервис»', sub: '21.11, по договору № 14', sum: '+' + byn('3 200,00'), inc: true }),
+  row({
+    title: 'ООО «Альфа-Сервис»',
+    sub: '21.11, по договору № 14',
+    sum: '+' + byn('3 200,00'),
+    inc: true,
+  }),
   row({ title: 'ИП Лис Д. А.', sub: '20.11, аренда офиса за ноябрь', sum: '−' + byn('650,00') }),
   row({ title: 'Связь и интернет', sub: '18.11, через ЕРИП', sum: '−' + byn('42,90') }),
 ];
 const OPS_AFTER = [
-  row({ title: 'ООО «Вектор»', sub: '23.11, оплата по счету № 21', sum: '−' + byn('600,00'), href: '10-document.html' }),
+  row({
+    title: 'ООО «Вектор»',
+    sub: '23.11, оплата по счету № 21',
+    sum: '−' + byn('600,00'),
+    href: '10-document.html',
+  }),
   row({ title: 'ООО «Ромашка»', sub: '23.11, оплата по счету № 17', sum: '−' + byn('1 240,00') }),
-  row({ title: 'ООО «Альфа-Сервис»', sub: '21.11, по договору № 14', sum: '+' + byn('3 200,00'), inc: true }),
+  row({
+    title: 'ООО «Альфа-Сервис»',
+    sub: '21.11, по договору № 14',
+    sum: '+' + byn('3 200,00'),
+    inc: true,
+  }),
 ];
 const noticed = `<section class="card noticed" aria-labelledby="noticed">
         <div class="noticed-top">${mark}<h2 class="noticed-title" id="noticed">Вера заметила</h2></div>
@@ -256,8 +356,20 @@ const noticed = `<section class="card noticed" aria-labelledby="noticed">
         <a class="btn btn-secondary" href="03-work.html">Показать план</a>
       </section>`;
 
-const ACC_BEFORE = { balance: '3 950,00', free: '1 960,00', keep: '1 990,00', freeShare: 49.6, time: '23.11, 14:05' };
-const ACC_AFTER = { balance: '2 110,00', free: '120,00', keep: '1 990,00', freeShare: 5.7, time: '23.11, 14:52' };
+const ACC_BEFORE = {
+  balance: '3 950,00',
+  free: '1 960,00',
+  keep: '1 990,00',
+  freeShare: 49.6,
+  time: '23.11, 14:05',
+};
+const ACC_AFTER = {
+  balance: '2 110,00',
+  free: '120,00',
+  keep: '1 990,00',
+  freeShare: 5.7,
+  time: '23.11, 14:52',
+};
 
 const screens = [];
 
@@ -297,7 +409,13 @@ screens.push(
       end: '',
       thread: `${intro}
       ${greeting}`,
-      foot: dock({ chips: ['Оплатить счета на неделе', 'Сколько налога в этом месяце', 'Куда ушли деньги в этом месяце'] }),
+      foot: dock({
+        chips: [
+          'Оплатить счета на неделе',
+          'Сколько налога в этом месяце',
+          'Куда ушли деньги в этом месяце',
+        ],
+      }),
     }),
   }),
 );
@@ -350,7 +468,8 @@ screens.push(
       </article>`,
       //выбор человека – действие шага, поэтому он внизу. Вариант Веры первым и основной кнопкой (decisions.md, 18)
       foot: dock({
-        action: '<div class="dock-pair" role="group" aria-labelledby="warn"><button class="btn btn-primary" type="button">Оплатить по плану</button><button class="btn btn-secondary" type="button">Оплатить все сейчас</button></div>',
+        action:
+          '<div class="dock-pair" role="group" aria-labelledby="warn"><button class="btn btn-primary" type="button">Оплатить по плану</button><button class="btn btn-secondary" type="button">Оплатить все сейчас</button></div>',
       }),
     }),
   }),
@@ -400,7 +519,8 @@ function understood({ signed = false, calc = false } = {}) {
         ${tail}
       </article>`;
 }
-const choice = '<p class="choice">Вы выбрали оплатить по плану: 2 счета сегодня, счет № 23 28.11</p>';
+const choice =
+  '<p class="choice">Вы выбрали оплатить по плану: 2 счета сегодня, счет № 23 28.11</p>';
 const signBtn = (attrs = '') =>
   `<button class="btn btn-sign" type="button" aria-describedby="und"${attrs}><span class="sign-word">Подписать 2 платежа</span><span class="sign-sum"><span class="val">${byn('1 840,00')}</span></span></button>`;
 const understoodThread = (calc = false) => `${me(REQUEST, '14:05')}
@@ -408,7 +528,13 @@ const understoodThread = (calc = false) => `${me(REQUEST, '14:05')}
       ${choice}
       ${understood({ calc })}`;
 const understoodChat = (overlay = '') =>
-  chat({ time: '14:06', thread: understoodThread(), foot: dock({ action: signBtn() }), overlay, scrollTo: 'und-card' });
+  chat({
+    time: '14:06',
+    thread: understoodThread(),
+    foot: dock({ action: signBtn() }),
+    overlay,
+    scrollTo: 'und-card',
+  });
 screens.push(page({ file: '05-understood.html', title: 'Как я поняла', device: understoodChat() }));
 
 //6. Как посчитано: нажатие на 2 110,00 раскрывает расчет под проверкой. Палец не закрывает его, «Подписать» на месте
@@ -416,7 +542,12 @@ screens.push(
   page({
     file: '06-calc.html',
     title: 'Как посчитано',
-    device: chat({ time: '14:06', thread: understoodThread(true), foot: dock({ action: signBtn() }), scrollTo: 'check-left' }),
+    device: chat({
+      time: '14:06',
+      thread: understoodThread(true),
+      foot: dock({ action: signBtn() }),
+      scrollTo: 'check-left',
+    }),
   }),
 );
 
@@ -446,11 +577,22 @@ const SIGN_DOCS = `<ul class="sign-docs">
       </ul>`;
 const SIGN_BTN = (on) =>
   `<button class="btn btn-sign block" type="submit"${on ? '' : ' disabled'}><span class="sign-word">Подписать 2 платежа</span><span class="sign-sum"><span class="val">${byn('1 840,00')}</span></span></button>`;
-function codeSheet({ title = 'Подпись', docs = SIGN_DOCS, button = SIGN_BTN, filled = false, wrong = false, scrollTo = '', hint = 'Подпись относится именно к этим платежам. Если их изменить, понадобится новый код' }) {
+function codeSheet({
+  title = 'Подпись',
+  docs = SIGN_DOCS,
+  button = SIGN_BTN,
+  filled = false,
+  wrong = false,
+  scrollTo = '',
+  hint = 'Подпись относится именно к этим платежам. Если их изменить, понадобится новый код',
+}) {
   const cells = filled
     ? [...CODE].map((d) => `<span class="cell" aria-hidden="true">${d}</span>`).join('')
-    : '<span class="cell cur" aria-hidden="true"></span>' + '<span class="cell" aria-hidden="true"></span>'.repeat(5);
-  const msg = wrong ? `<p class="code-msg" id="code-msg" aria-live="polite">${ico('alert', true)}Код не подошел, осталось 2 попытки</p>` : '';
+    : '<span class="cell cur" aria-hidden="true"></span>' +
+      '<span class="cell" aria-hidden="true"></span>'.repeat(5);
+  const msg = wrong
+    ? `<p class="code-msg" id="code-msg" aria-live="polite">${ico('alert', true)}Код не подошел, осталось 2 попытки</p>`
+    : '';
   const resend = wrong
     ? '<button class="btn btn-text resend" type="button">Отправить код снова</button>'
     : '<button class="btn btn-text resend" type="button" disabled><span>Отправить код снова через <span class="tnum">0:42</span></span></button>';
@@ -477,7 +619,9 @@ function codeSheet({ title = 'Подпись', docs = SIGN_DOCS, button = SIGN_B
   ${keyboard(!filled && !wrong)}`;
 }
 const signSheet = (opts) => codeSheet(opts);
-screens.push(page({ file: '07-sign.html', title: 'Подпись', device: understoodChat(signSheet({})) }));
+screens.push(
+  page({ file: '07-sign.html', title: 'Подпись', device: understoodChat(signSheet({})) }),
+);
 
 //8. Результат: «Подписано», платежи отправлены в банк, ссылки на платежи, напоминание про № 23
 //платеж в ответе Веры: получатель и сумма в первой строке, номер и статус во второй
@@ -531,9 +675,25 @@ screens.push(
 //10. Платеж исполнен: путь платежа пройден, поля по СПР 2.02-2-2018, действия внизу
 const path = (steps) =>
   `<ol class="path" aria-label="Путь платежа">${steps
-    .map(([cls, label]) => `<li class="${cls}"${['now', 'fail', 'ok'].includes(cls) ? ' aria-current="step"' : ''}><span class="pd"></span>${label}</li>`)
+    .map(
+      ([cls, label]) =>
+        `<li class="${cls}"${['now', 'fail', 'ok'].includes(cls) ? ' aria-current="step"' : ''}><span class="pd"></span>${label}</li>`,
+    )
     .join('')}</ol>`;
-function documentBody({ no, date, signedAt, st, sum, steps, who, unp, acc, purpose, code, flag = '' }) {
+function documentBody({
+  no,
+  date,
+  signedAt,
+  st,
+  sum,
+  steps,
+  who,
+  unp,
+  acc,
+  purpose,
+  code,
+  flag = '',
+}) {
   return `<div class="page-body doc-body">
       <article class="card doc" aria-labelledby="doc">
         <div class="doc-head"><div><h2 class="doc-title" id="doc">Платежное поручение № ${no}</h2><span class="card-sub">от ${date}, подписано в ${signedAt}</span></div>${status(st)}</div>
@@ -619,7 +779,9 @@ screens.push(
         <label class="option"><input type="radio" name="clr" value="cp_31" checked><span class="option-body"><span class="option-name">ИП Иванов А. С.</span><span class="option-meta">УНП <span class="mono">999000031</span>, 4 платежа, последний 12.11.2026</span></span></label>
         <label class="option"><input type="radio" name="clr" value="cp_32"><span class="option-body"><span class="option-name">ИП Иванова Е. Н.</span><span class="option-meta">УНП <span class="mono">999000032</span>, 1 платеж, 03.10.2026</span></span></label>
       </fieldset>`,
-      foot: dock({ action: '<button class="btn btn-primary" type="button">Подготовить платеж</button>' }),
+      foot: dock({
+        action: '<button class="btn btn-primary" type="button">Подготовить платеж</button>',
+      }),
     }),
   }),
 );
@@ -646,7 +808,8 @@ screens.push(
         </div>
       </article>`,
       foot: dock({
-        action: '<div class="dock-pair"><button class="btn btn-primary" type="button">Исправить счет</button><a class="btn btn-secondary" href="13-rejected-document.html">Открыть платеж</a></div>',
+        action:
+          '<div class="dock-pair"><button class="btn btn-primary" type="button">Исправить счет</button><a class="btn btn-secondary" href="13-rejected-document.html">Открыть платеж</a></div>',
       }),
     }),
   }),
@@ -695,7 +858,8 @@ const logRows = chainJournal()
       `<li><span class="no">${step}</span><span class="what"><span class="top"><span class="name">${LOG.actions[action]}</span><span class="who-chip">${ACTOR[actor]}</span></span><span class="r-sub">${result}</span><span class="meta"><span>${time}</span><span class="mono">${prev} → ${hash}</span></span></span></li>`,
   )
   .join('\n          ');
-const check = (ok, text, src) => `<li>${ico(ok ? 'check' : 'alert', true)}<span>${text}<small>${src}</small></span></li>`;
+const check = (ok, text, src) =>
+  `<li>${ico(ok ? 'check' : 'alert', true)}<span>${text}<small>${src}</small></span></li>`;
 screens.push(
   page({
     file: '14-trace.html',
@@ -765,7 +929,14 @@ screens.push(
 );
 
 //15. Крупный текст в разговоре: «Как я поняла» при тексте 200 %, подпись и сумма переносятся, поля не растут
-screens.push(page({ file: '15-large-text.html', title: 'Крупный текст', large: true, device: understoodChat() }));
+screens.push(
+  page({
+    file: '15-large-text.html',
+    title: 'Крупный текст',
+    large: true,
+    device: understoodChat(),
+  }),
+);
 
 //16. Крупный текст в шторке: содержимое прокручивается, «Подписать» прибита над клавиатурой
 screens.push(
@@ -847,7 +1018,9 @@ screens.push(
       ${me('Выписка за 2019 год', '14:35')}
       ${done(2, '0,4')}
       ${her('Данных за 2019 год нет, история счета начинается с 01.09.2026.')}`,
-      foot: dock({ action: '<button class="btn btn-primary" type="button">Показать с 01.09.2026</button>' }),
+      foot: dock({
+        action: '<button class="btn btn-primary" type="button">Показать с 01.09.2026</button>',
+      }),
     }),
   }),
 );
@@ -941,7 +1114,9 @@ screens.push(
       thread: `<span class="day">Сегодня, 14:50</span>
       ${me('Подготовь декларацию за квартал', '14:50')}
       ${her('Декларацию я пока не готовлю. Могу показать доходы за квартал, они пригодятся для нее.')}`,
-      foot: dock({ chips: ['Доходы за квартал', 'Сколько налога в этом месяце', 'Оплатить счета на неделе'] }),
+      foot: dock({
+        chips: ['Доходы за квартал', 'Сколько налога в этом месяце', 'Оплатить счета на неделе'],
+      }),
     }),
   }),
 );
@@ -968,7 +1143,11 @@ screens.push(
 
 //23. Код не подошел: клетки очищены, причина словами, отправить код снова можно сразу. Подпись ждет новый код
 screens.push(
-  page({ file: '23-wrong-code.html', title: 'Код не подошел', device: understoodChat(signSheet({ wrong: true })) }),
+  page({
+    file: '23-wrong-code.html',
+    title: 'Код не подошел',
+    device: understoodChat(signSheet({ wrong: true })),
+  }),
 );
 
 //24. Отзыв платежа: пока банк не принял № 000215, его можно отозвать. Отзыв подтверждается кодом, как подпись
@@ -1012,7 +1191,8 @@ screens.push(
         filled: true,
         scrollTo: 'code-block',
         hint: 'Код подтверждает отзыв именно этого платежа',
-        button: (on) => `<button class="btn btn-primary block" type="submit"${on ? '' : ' disabled'}>Отозвать</button>`,
+        button: (on) =>
+          `<button class="btn btn-primary block" type="submit"${on ? '' : ' disabled'}>Отозвать</button>`,
       }),
     }),
   }),
@@ -1049,7 +1229,9 @@ screens.push(
         </div>
         <div class="row-actions"><button class="btn btn-secondary" type="button">Изменить</button><a class="link" href="14-trace.html">${ico('route', true)}Как получен ответ</a></div>
       </article>`,
-      foot: dock({ action: '<button class="btn btn-primary" type="button">Сохранить расписание</button>' }),
+      foot: dock({
+        action: '<button class="btn btn-primary" type="button">Сохранить расписание</button>',
+      }),
     }),
   }),
 );
@@ -1061,7 +1243,10 @@ const payTabs = (current) =>
     ['documents', 'Документы'],
     ['recurring', 'Регулярные'],
   ]
-    .map(([k, l]) => `<a role="tab" href="${k === 'invoices' ? '26-payments.html' : '#'}" aria-selected="${k === current}">${l}</a>`)
+    .map(
+      ([k, l]) =>
+        `<a role="tab" href="${k === 'invoices' ? '26-payments.html' : '#'}" aria-selected="${k === current}">${l}</a>`,
+    )
     .join('')}</div>`;
 const pick = (on, no, who, due, sum, note) => `<li><label class="row-in pick${on ? ' is-on' : ''}">
             <input class="tick" type="checkbox" aria-label="Выбрать счет ${no}"${on ? ' checked' : ''}>
@@ -1103,7 +1288,13 @@ screens.push(
 
 //27. Контрагенты: поиск по имени и УНП, два Иванова рядом – видно, откуда вопрос Веры
 const cpRow = (name, unp, last, sum, inc = false) =>
-  row({ title: name, sub: `УНП <span class="mono">${unp}</span>`, sum: (inc ? '+' : '−') + byn(sum), end: last, inc });
+  row({
+    title: name,
+    sub: `УНП <span class="mono">${unp}</span>`,
+    sum: (inc ? '+' : '−') + byn(sum),
+    end: last,
+    inc,
+  });
 screens.push(
   page({
     file: '27-counterparties.html',
