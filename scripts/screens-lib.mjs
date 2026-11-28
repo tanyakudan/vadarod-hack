@@ -27,7 +27,10 @@ const EXTRA_ICONS = [
 ];
 export function sprite(more = []) {
   const svg = LIB.match(/<svg width="0" height="0"[\s\S]*?<\/svg>/)[0];
-  return svg.replace('</svg>', [...EXTRA_ICONS, ...more].map((s) => '  ' + s).join('\n') + '\n</svg>');
+  return svg.replace(
+    '</svg>',
+    [...EXTRA_ICONS, ...more].map((s) => '  ' + s).join('\n') + '\n</svg>',
+  );
 }
 
 //деньги пишем строкой из сида, а пробелы делаем неразрывными, чтобы сумма не рвалась (AGENTS.md, раздел 11)
@@ -63,7 +66,9 @@ export const accountGlow =
   '<span class="account-glow" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="g3"></i><i class="g4"></i></span><span class="account-sheen" aria-hidden="true"></span>';
 
 //журнал главного сценария (flows.md, операция 1). Время шагов показательное, хеши настоящие
-export const LOG = JSON.parse(readFileSync(join(ROOT, 'agent/src/answers/templates.json'), 'utf8')).log;
+export const LOG = JSON.parse(
+  readFileSync(join(ROOT, 'agent/src/answers/templates.json'), 'utf8'),
+).log;
 export const JOURNAL = [
   ['1', '14:05:02.104', 'user', 'request_received', 'Запрос с главной, 54 знака'],
   ['2', '14:05:02.109', 'rules', 'anonymize', 'Меток нет: в запросе нет имен и реквизитов'],
@@ -95,7 +100,10 @@ export const JOURNAL = [
 export function chainJournal() {
   let prev = '00000000';
   return JOURNAL.map(([step, time, actor, action, result]) => {
-    const hash = createHash('sha256').update(prev + step + time + action + result).digest('hex').slice(0, 8);
+    const hash = createHash('sha256')
+      .update(prev + step + time + action + result)
+      .digest('hex')
+      .slice(0, 8);
     const entry = { step, time, actor, action, result, prev, hash };
     prev = hash;
     return entry;

@@ -3,7 +3,22 @@
 //запуск: npm run design:screens. Цифры и имена из сида (AGENTS.md, раздел 7), тексты из docs/product/copy.md
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, componentsCss, nb, byn, ico, mark, amt, status, toast, ACCOUNT, ACCOUNT_GLASS, accountGlow, LOG, chainJournal } from './screens-lib.mjs';
+import {
+  ROOT,
+  componentsCss,
+  nb,
+  byn,
+  ico,
+  mark,
+  amt,
+  status,
+  toast,
+  ACCOUNT,
+  ACCOUNT_GLASS,
+  accountGlow,
+  LOG,
+  chainJournal,
+} from './screens-lib.mjs';
 import { createShell } from './desktop-shell.mjs';
 
 const OUT = join(ROOT, 'docs/design/screens/desktop');
@@ -92,7 +107,13 @@ function home({ account, noticed = true, soon = SOON_BEFORE, ops = OPS_BEFORE })
     </div>`;
 }
 
-const ACC_BEFORE = { balance: '3 950,00', free: '1 960,00', keep: '1 990,00', freeShare: 49.6, time: '23.11, 14:05' };
+const ACC_BEFORE = {
+  balance: '3 950,00',
+  free: '1 960,00',
+  keep: '1 990,00',
+  freeShare: 49.6,
+  time: '23.11, 14:05',
+};
 const REQUEST = 'Оплати счета на этой неделе, но чтобы хватило на налог';
 
 //1. Главная и приветствие Веры
@@ -106,7 +127,11 @@ screens.push(
     panel: vera({
       thread: `<span class="day">Сегодня, 14:05</span>
       ${her('Здравствуйте, Анна. Помогаю с платежами, выпиской и налогами. Деньги уходят только после вашей подписи.')}`,
-      footer: foot('normal', ['Оплатить счета на неделе', 'Сколько налога в этом месяце', 'Куда ушли деньги в этом месяце']),
+      footer: foot('normal', [
+        'Оплатить счета на неделе',
+        'Сколько налога в этом месяце',
+        'Куда ушли деньги в этом месяце',
+      ]),
     }),
   }),
 );
@@ -210,7 +235,8 @@ function understood({ signDone = false, calcOpen = false } = {}) {
         ${calc}
       </article>`;
 }
-const choice = '<p class="choice">Вы выбрали оплатить по плану: 2 счета сегодня, счет № 23 28.11</p>';
+const choice =
+  '<p class="choice">Вы выбрали оплатить по плану: 2 счета сегодня, счет № 23 28.11</p>';
 screens.push(
   page({
     file: '04-understood.html',
@@ -284,7 +310,11 @@ screens.push(
     file: '06-result.html',
     title: 'Платежи отправлены',
     section: 'home',
-    main: home({ account: { ...ACC_BEFORE, time: '23.11, 14:06' }, noticed: false, soon: SOON_AFTER }),
+    main: home({
+      account: { ...ACC_BEFORE, time: '23.11, 14:06' },
+      noticed: false,
+      soon: SOON_AFTER,
+    }),
     panel: vera({
       thread: `${me(REQUEST, '14:05')}
       ${done(4, '1,2')}
@@ -309,7 +339,9 @@ const payTabs = (current) =>
     ['documents', 'Документы'],
     ['recurring', 'Регулярные'],
   ]
-    .map(([k, l]) => `<button type="button" role="tab" aria-selected="${k === current}">${l}</button>`)
+    .map(
+      ([k, l]) => `<button type="button" role="tab" aria-selected="${k === current}">${l}</button>`,
+    )
     .join('')}</div>`;
 const filter = (label, value) =>
   `<button class="btn btn-secondary btn-filter" type="button" aria-haspopup="listbox"><span class="f-label">${label}:</span>${value}${ico('down', true)}</button>`;
@@ -547,7 +579,13 @@ screens.push(
     title: 'Вера недоступна',
     section: 'home',
     main: home({
-      account: { balance: '2 110,00', free: '120,00', keep: '1 990,00', freeShare: 5.7, time: '23.11, 14:52' },
+      account: {
+        balance: '2 110,00',
+        free: '120,00',
+        keep: '1 990,00',
+        freeShare: 5.7,
+        time: '23.11, 14:52',
+      },
       noticed: false,
       soon: SOON_PAID,
       ops: OPS_AFTER,
@@ -570,7 +608,9 @@ const check = (on, label) =>
 const inv = (on, no, who, due, sum, st, dueNote = '') =>
   `<label class="t-row${on ? ' is-picked' : ''}">${check(on, `Выбрать счет ${no}`)}<span class="t-cell"><span class="t-name">Счет ${no}</span><span class="r-sub" style="display:block">${who}</span></span><span class="t-cell"><span class="tnum">${due}</span>${dueNote ? `<span class="r-sub" style="display:block">${dueNote}</span>` : ''}</span><span class="t-cell end sum">${byn(sum)}</span><span class="t-cell">${st}</span></label>`;
 const invStatus = (paid) =>
-  paid ? `<span class="status executed">${ico('check-circle', true)}Оплачен</span>` : `<span class="status">${ico('draft', true)}Не оплачен</span>`;
+  paid
+    ? `<span class="status executed">${ico('check-circle', true)}Оплачен</span>`
+    : `<span class="status">${ico('draft', true)}Не оплачен</span>`;
 screens.push(
   page({
     file: '12-invoices.html',
@@ -855,14 +895,18 @@ const rail = `<aside class="vera vera-collapsed" aria-label="Вера">
   </aside>`;
 //берем раздел выписки из уже собранного экрана 8, чтобы свернутая панель показывала тот же раздел
 const statementMain = readFileSync(join(OUT, '08-statement.html'), 'utf8');
-const mainOf = (html) => html.slice(html.indexOf('<main class="main">') + 19, html.indexOf('</main>'));
+const mainOf = (html) =>
+  html.slice(html.indexOf('<main class="main">') + 19, html.indexOf('</main>'));
 screens.push(
   page({
     file: '17-panel-collapsed.html',
     title: 'Панель свернута',
     section: 'statement',
     mode: 'collapsed',
-    main: mainOf(statementMain).replace(' is-hover', '').replace(opMenu, '').replace(' aria-expanded="true"', ''),
+    main: mainOf(statementMain)
+      .replace(' is-hover', '')
+      .replace(opMenu, '')
+      .replace(' aria-expanded="true"', ''),
     panel: rail,
   }),
 );
@@ -879,7 +923,11 @@ screens.push(
     panel: vera({
       thread: `<span class="day">Сегодня, 14:05</span>
       ${her('Здравствуйте, Анна. Помогаю с платежами, выпиской и налогами. Деньги уходят только после вашей подписи.')}`,
-      footer: foot('normal', ['Оплатить счета на неделе', 'Сколько налога в этом месяце', 'Куда ушли деньги в этом месяце']),
+      footer: foot('normal', [
+        'Оплатить счета на неделе',
+        'Сколько налога в этом месяце',
+        'Куда ушли деньги в этом месяце',
+      ]),
     }),
   }),
 );
