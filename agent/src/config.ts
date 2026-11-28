@@ -16,12 +16,26 @@ const schema = z.object({
   LLM_MODEL: z.string().min(1).default('qwen2.5:14b'),
 });
 
+const runtimeSchema = z.object({
+  OLLAMA_URL: z.string().default('http://127.0.0.1:11434'),
+  LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(15000),
+  BANK_URL: z.string().default('http://127.0.0.1:4010'),
+  SECOND_BANK_URL: z.string().default('http://127.0.0.1:4011'),
+});
+
 export type VeraConfig = {
   host: string;
   port: number;
   bank: BankName;
   llmMode: LlmMode;
   llmModel: string;
+};
+
+export type VeraRuntimeConfig = VeraConfig & {
+  ollamaUrl: string;
+  llmTimeoutMs: number;
+  bankUrl: string;
+  secondBankUrl: string;
 };
 
 export function readConfig(env: NodeJS.ProcessEnv = process.env): VeraConfig {
@@ -36,5 +50,17 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): VeraConfig {
     bank: parsed.BANK_GATEWAY,
     llmMode: parsed.LLM_MODE,
     llmModel: parsed.LLM_MODEL,
+  };
+}
+
+export function readRuntimeConfig(env: NodeJS.ProcessEnv = process.env): VeraRuntimeConfig {
+  const base = readConfig(env);
+  const rt = runtimeSchema.parse(env);
+  return {
+    ...base,
+    ollamaUrl: rt.OLLAMA_URL,
+    llmTimeoutMs: rt.LLM_TIMEOUT_MS,
+    bankUrl: rt.BANK_URL,
+    secondBankUrl: rt.SECOND_BANK_URL,
   };
 }
