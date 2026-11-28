@@ -94,7 +94,7 @@ function mapOperation(row: Row<typeof SecondStatementRow>): Operation {
     //D – дебет, деньги ушли; C – кредит, деньги пришли (раздел 1)
     direction: row.dc === 'D' ? 'outgoing' : 'incoming',
     amount: fromSecondSum(row.amount),
-    counterpartyId: withPrefix('cp_', row.partner_id),
+    counterpartyId: row.partner_id === null ? null : withPrefix('cp_', row.partner_id),
     purpose: row.details,
     category: row.category,
     documentId: row.doc_id === null ? null : withPrefix('d_', row.doc_id),

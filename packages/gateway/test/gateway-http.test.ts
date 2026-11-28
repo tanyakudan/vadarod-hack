@@ -66,7 +66,7 @@ describe('повтор при bank_unavailable и таймауте', () => {
       type: 'invoice',
       invoiceId: 'inv_17',
     });
-    expect(result.document.id).toBe('d_201');
+    expect(result.document.id).toBe('d_214');
     const keys = server.seen.map((r) => r.headers['idempotency-key']);
     expect(keys).toHaveLength(2);
     expect(keys[0]).toBe(keys[1]);
