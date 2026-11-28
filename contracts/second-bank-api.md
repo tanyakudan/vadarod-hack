@@ -10,7 +10,7 @@
 
 | Что | Как |
 |---|---|
-| Адрес | `SECOND_BANK_URL` из `.env`, по умолчанию `http://localhost:4002`. Пути начинаются с `/v2` |
+| Адрес | `SECOND_BANK_URL` из `.env`, по умолчанию `http://127.0.0.1:4011`. Пути начинаются с `/v2` |
 | Где живет имитация | Предложение: `bank/src/second/`, отдельный сервер Fastify на той же базе SQLite и с теми же функциями правил. Решает Антон |
 | Счет | Счет указывается номером IBAN в параметре `iban`, а не идентификатором |
 | Идентификаторы | Числа: `partner_id`, `bill_id`, `doc_id`. Адаптер добавляет префикс домена: `31` → `cp_31`, `17` → `inv_17`, `21` → `d_21`. В имитации числа совпадают с сидом Демобанка, поэтому идентификаторы у Веры одинаковые в обоих банках |
@@ -70,6 +70,7 @@
   "ccy": "933",
   "owner_type": "IP",
   "owner_name": "ИП Котова А. В.",
+  "owner_fio": "Котова Анна Викторовна",
   "owner_unp": "999000001",
   "bic": "DEMOBY2X",
   "bank_name": "Демобанк",
@@ -150,15 +151,15 @@
 ```json
 {
   "rows": [
-    { "partner_id": 31, "type": "IP", "name": "ИП Иванов А. С.", "unp": "999000031", "iban": "BY54DEMO30130000000000000031", "bic": "DEMOBY2X", "bank_name": "Демобанк", "pay_kind": "OTHR", "pay_sign": "1", "knp": "20103", "pay_count": 4, "last_pay_date": "12.11.2026", "last_pay_amount": "280.00", "last_pay_doc": 188 },
-    { "partner_id": 32, "type": "IP", "name": "ИП Иванова Е. Н.", "unp": "999000032", "iban": "BY27DEMO30130000000000000032", "bic": "DEMOBY2X", "bank_name": "Демобанк", "pay_kind": "OTHR", "pay_sign": "1", "knp": "20103", "pay_count": 1, "last_pay_date": "03.10.2026", "last_pay_amount": "180.00", "last_pay_doc": 171 }
+    { "partner_id": 31, "type": "IP", "name": "ИП Иванов А. С.", "fio": "Иванов Алексей Сергеевич", "unp": "999000031", "iban": "BY54DEMO30130000000000000031", "bic": "DEMOBY2X", "bank_name": "Демобанк", "pay_kind": "OTHR", "pay_sign": "1", "knp": "20103", "pay_count": 4, "last_pay_date": "12.11.2026", "last_pay_amount": "280.00", "last_pay_doc": 188 },
+    { "partner_id": 32, "type": "IP", "name": "ИП Иванова Е. Н.", "fio": "Иванова Елена Николаевна", "unp": "999000032", "iban": "BY27DEMO30130000000000000032", "bic": "DEMOBY2X", "bank_name": "Демобанк", "pay_kind": "OTHR", "pay_sign": "1", "knp": "20103", "pay_count": 1, "last_pay_date": "03.10.2026", "last_pay_amount": "180.00", "last_pay_doc": 171 }
   ],
   "page": 1,
   "pages": 1
 }
 ```
 
-`type`: `IP` → `ip`, `UL` → `legal`. Поиск работает по тем же правилам, что у Демобанка (`bank-api.md`, раздел 4.4): иначе контрактный тест «два Иванова» дал бы разный ответ.
+`type`: `IP` → `ip`, `UL` → `legal`. `fio` → `fullName`, у счета – `owner_fio`. Поиск работает по тем же правилам, что у Демобанка (`bank-api.md`, раздел 4.4): иначе контрактный тест «два Иванова» дал бы разный ответ.
 
 ### 2.5. Счета к оплате
 
@@ -167,9 +168,9 @@
 ```json
 {
   "rows": [
-    { "bill_id": 17, "bill_no": "17", "kind": "TO_PAY", "partner_id": 17, "sum": "1240.00", "ccy": "933", "pay_till": "26.11.2026", "state": "OPEN", "details": "Оплата по счету № 17", "pay_kind": "OTHR", "pay_sign": "1", "knp": "23501", "doc_ids": [] },
-    { "bill_id": 21, "bill_no": "21", "kind": "TO_PAY", "partner_id": 21, "sum": "600.00", "ccy": "933", "pay_till": "27.11.2026", "state": "OPEN", "details": "Оплата по счету № 21", "pay_kind": "OTHR", "pay_sign": "1", "knp": "23501", "doc_ids": [] },
-    { "bill_id": 23, "bill_no": "23", "kind": "TO_PAY", "partner_id": 23, "sum": "320.00", "ccy": "933", "pay_till": "30.11.2026", "state": "OPEN", "details": "Оплата по счету № 23", "pay_kind": "OTHR", "pay_sign": "1", "knp": "23501", "doc_ids": [] }
+    { "bill_id": 17, "bill_no": "17", "kind": "TO_PAY", "partner_id": 17, "sum": "1240.00", "ccy": "933", "pay_till": "26.11.2026", "state": "OPEN", "details": "Оплата по счету № 17", "pay_kind": "OTHR", "pay_sign": "1", "knp": "11401", "doc_ids": [] },
+    { "bill_id": 21, "bill_no": "21", "kind": "TO_PAY", "partner_id": 21, "sum": "600.00", "ccy": "933", "pay_till": "27.11.2026", "state": "OPEN", "details": "Оплата по счету № 21", "pay_kind": "OTHR", "pay_sign": "1", "knp": "12301", "doc_ids": [] },
+    { "bill_id": 23, "bill_no": "23", "kind": "TO_PAY", "partner_id": 23, "sum": "320.00", "ccy": "933", "pay_till": "30.11.2026", "state": "OPEN", "details": "Оплата по счету № 23", "pay_kind": "OTHR", "pay_sign": "1", "knp": "12601", "doc_ids": [] }
   ],
   "page": 1,
   "pages": 1
@@ -307,14 +308,14 @@
   "f21": "000215",
   "f32b": { "ccy": "933", "sum": "600.00" },
   "sum_words": "Шестьсот рублей 00 копеек",
-  "f50k": { "acc": "BY88DEMO30130000000000000001", "status": "IP", "unp": "999000001", "name": "ИП Котова А. В." },
+  "f50k": { "acc": "BY88DEMO30130000000000000001", "status": "IP", "unp": "999000001", "name": "ИП Котова А. В.", "fio": "Котова Анна Викторовна" },
   "f52d": { "bic": "DEMOBY2X", "name": "Демобанк" },
   "f57d": { "bic": "DEMOBY2X", "name": "Демобанк" },
-  "f59": { "acc": "BY33DEMO30130000000000000021", "inn": "999000021", "name": "ООО «Вектор»" },
+  "f59": { "acc": "BY33DEMO30130000000000000021", "inn": "999000021", "name": "ООО «Вектор»", "fio": null },
   "f70": ["Оплата по счету № 21"],
   "pay_kind": "OTHR",
   "pay_sign": "1",
-  "knp": "23501",
+  "knp": "12301",
   "queue": null,
   "f71a": null,
   "f32a_date": null,
@@ -447,7 +448,6 @@
 | 2001 | `not_found` |
 | 2201 | Не ошибка для Веры: период раньше открытия счета, адаптер возвращает пустую выписку |
 | 3101 | `not_draft` |
-| 3102 | `invoice_already_paid` |
 | 3103 | `hash_mismatch` |
 | 3104 | `revoke_too_late` |
 | 3105 | `already_executed` |
