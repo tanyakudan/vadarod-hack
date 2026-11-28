@@ -529,7 +529,7 @@ const path = (steps) =>
   `<ol class="path" aria-label="Путь платежа">${steps
     .map(([cls, label]) => `<li class="${cls}"${['now', 'fail', 'ok'].includes(cls) ? ' aria-current="step"' : ''}><span class="pd"></span>${label}</li>`)
     .join('')}</ol>`;
-function documentBody({ no, date, signedAt, st, sum, steps, who, unp, acc, purpose, flag = '' }) {
+function documentBody({ no, date, signedAt, st, sum, steps, who, unp, acc, purpose, code, flag = '' }) {
   return `<div class="page-body doc-body">
       <article class="card doc" aria-labelledby="doc">
         <div class="doc-head"><div><h2 class="doc-title" id="doc">Платежное поручение № ${no}</h2><span class="card-sub">от ${date}, подписано в ${signedAt}</span></div>${status(st)}</div>
@@ -549,7 +549,7 @@ function documentBody({ no, date, signedAt, st, sum, steps, who, unp, acc, purpo
         <h2 class="part-title" id="doc-what">Платеж</h2>
         <dl class="facts">
           <dt>Назначение</dt><dd>${purpose}</dd>
-          <dt>Код назначения</dt><dd><span class="mono">OTHR 1 30201</span></dd>
+          <dt>Код назначения</dt><dd><span class="mono">${code}</span></dd>
           <dt>Валюта</dt><dd>BYN, код <span class="tnum">933</span></dd>
         </dl>
       </section>
@@ -591,6 +591,7 @@ screens.push(
         unp: '999000021',
         acc: 'BY33 DEMO 3013 0000 0000 0000 0021',
         purpose: 'Оплата по счету № 21',
+        code: 'OTHR 1 12301',
       }),
       bar: `<div class="bar"><button class="btn btn-secondary" type="button">${ico('repeat')}Повторить</button><a class="btn btn-secondary" href="02-greeting.html">Спросить Веру</a></div>`,
     }),
@@ -674,6 +675,7 @@ screens.push(
         unp: '999000023',
         acc: 'BY76 DEMO 3013 0000 0000 0000 0023',
         purpose: 'Оплата по счету № 23',
+        code: 'OTHR 1 12601',
         flag: `<span class="flag">${ico('alert', true)}Счет получателя закрыт, банк отклонил платеж</span>`,
       }),
       bar: `<div class="bar stack"><button class="btn btn-primary" type="button">Исправить счет</button><a class="btn btn-text" href="12-rejected.html">Спросить Веру</a></div>`,
@@ -996,6 +998,7 @@ screens.push(
         unp: '999000021',
         acc: 'BY33 DEMO 3013 0000 0000 0000 0021',
         purpose: 'Оплата по счету № 21',
+        code: 'OTHR 1 12301',
       }),
       bar: `<div class="bar"><button class="btn btn-secondary" type="button">${ico('undo')}Отозвать</button><a class="btn btn-secondary" href="02-greeting.html">Спросить Веру</a></div>`,
       overlay: codeSheet({
