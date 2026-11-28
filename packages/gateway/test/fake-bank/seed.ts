@@ -136,8 +136,23 @@ function payable(
   };
 }
 
-//счета к оплате, bank-api.md, раздел 12.1. Наших счетов ООО «Бета» в тестовом банке нет:
-//их идентификаторов контракт не называет
+//наши счета ООО «Бета» уже оплачены: срок – день поступления, деньги пришли не нашим документом
+function received(n: number, kopecks: number, dueDate: string): Invoice {
+  return {
+    id: `inv_${n}`,
+    number: String(n),
+    direction: 'receivable',
+    counterpartyId: 'cp_43',
+    amount: byn(kopecks),
+    dueDate,
+    status: 'received',
+    purpose: null,
+    purposeCode: null,
+    documentIds: [],
+  };
+}
+
+//счета, bank-api.md, раздел 12.1. Ожидаемая оплата без нашего счета – inv_101 (раздел 4.5)
 export const INVOICES: Invoice[] = [
   payable(3, 17, 112000, '2026-09-15', 'd_198'),
   payable(11, 23, 49700, '2026-09-30', 'd_201'),
@@ -148,9 +163,12 @@ export const INVOICES: Invoice[] = [
   payable(17, 17, 124000, '2026-11-26'),
   payable(21, 21, 60000, '2026-11-27'),
   payable(23, 23, 32000, '2026-11-30'),
+  received(4, 95000, '2026-09-15'),
+  received(7, 95000, '2026-10-15'),
+  received(9, 115000, '2026-11-15'),
   //номера нашего счета для ООО «Альфа-Сервис» в сиде нет (bank-api.md, раздел 4.5)
   {
-    id: 'inv_a1',
+    id: 'inv_101',
     number: null,
     direction: 'receivable',
     counterpartyId: 'cp_41',

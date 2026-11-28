@@ -152,7 +152,11 @@ function routes(bank: FakeBank): Route[] {
     {
       method: 'GET',
       path: /^\/schedules$/,
-      handle: ({ query }) => ok({ items: bank.listSchedules(query.get('accountId') ?? '') }),
+      handle: ({ query }) => {
+        const statuses = list(query.get('status'));
+        const items = bank.listSchedules(query.get('accountId') ?? '');
+        return ok({ items: items.filter((s) => !statuses || statuses.includes(s.status)) });
+      },
     },
     {
       method: 'POST',

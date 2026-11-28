@@ -2,9 +2,11 @@
 //у Демобанка и у Второго банка выглядел бы по-разному
 import {
   sumMoney,
+  type Account,
   type DraftResult,
   type Invoice,
   type PaymentDocument,
+  type Schedule,
   type Statement,
 } from '@vera/domain';
 import type { StepSummary } from './steps.ts';
@@ -44,6 +46,17 @@ export function draftSummary(d: DraftResult): StepSummary {
       checks: d.checks.map((c) => ({ rule: c.rule, result: c.result, reason: c.reason })),
     },
     result,
+  };
+}
+
+export function accountSummary(a: Account): StepSummary {
+  return { output: { accountId: a.id, historyStart: a.historyStart } };
+}
+
+export function scheduleListSummary(items: Schedule[]): StepSummary {
+  return {
+    output: { scheduleIds: items.map((s) => s.id), statuses: items.map((s) => s.status) },
+    result: items.length === 0 ? 'empty' : 'ok',
   };
 }
 

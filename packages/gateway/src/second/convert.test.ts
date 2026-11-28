@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { InternalError, UnsupportedCurrencyError, isBankError } from '@vera/domain';
 import {
-  bankDayAt,
   fromDecline,
   fromSecondSum,
   fromSecondTime,
@@ -36,20 +35,6 @@ describe('даты, время и идентификаторы', () => {
     expect(() => fromSecondTime('31.11.2026 14:05:03')).toThrow(InternalError);
   });
 
-  test('банковский день по часам банка, выходные – суббота и воскресенье', () => {
-    expect(bankDayAt('2026-11-23T14:05:03+03:00', '16:00')).toEqual({
-      date: '2026-11-23',
-      end: '16:00',
-      isOpen: true,
-      next: '2026-11-24',
-    });
-    expect(bankDayAt('2026-11-23T16:00:00+03:00', '16:00').isOpen).toBe(false);
-    expect(bankDayAt('2026-11-28T11:00:00+03:00', '16:00')).toMatchObject({
-      isOpen: false,
-      next: '2026-11-30',
-    });
-  });
-
   test('числа и префиксы', () => {
     expect(numericId('cp_', 'cp_31')).toBe(31);
     expect(() => numericId('inv_', 'inv_a1')).toThrow();
@@ -57,6 +42,28 @@ describe('даты, время и идентификаторы', () => {
 });
 
 describe('проверки, отказы и ошибки', () => {
+  test('vars – закрытый список: незнакомое имя или формат – сбой банка, а не догадка', () => {
+    const base = { rule: 'TAX_RESERVE', level: 'WARN' as const, code: 'AFTER_PAYMENT_BELOW_TAX' };
+    expect(() => fromSecondValidation({ ...base, vars: { deficit: '200.00' } })).toThrow(
+      InternalError,
+    );
+    expect(() => fromSecondValidation({ ...base, vars: { tax_items: '11;12' } })).toThrow(
+      InternalError,
+    );
+    expect(() => fromSecondValidation({ ...base, rule: 'LIMIT', vars: {} })).toThrow(InternalError);
+    const bankDay = fromSecondValidation({
+      rule: 'BANK_DAY',
+      level: 'WARN',
+      code: 'AFTER_DUE_DATE',
+      vars: { next_bank_day: '24.11.2026', tax_due: '23.11.2026' },
+    });
+    expect(bankDay).toMatchObject({
+      rule: 'check_bank_day',
+      ruleRef: 'docs/sources/02-sdbo/13, п. 4.11',
+      params: { nextBankDay: '2026-11-24', taxDueDate: '2026-11-23' },
+    });
+  });
+
   test('проверка резерва с нехваткой приводится к RuleCheck Демобанка', () => {
     const check = fromSecondValidation({
       rule: 'TAX_RESERVE',
@@ -114,6 +121,9 @@ describe('проверки, отказы и ошибки', () => {
       true,
     );
     expect(isBankError(secondError({ status: 502, body: null }), 'bank_unavailable')).toBe(true);
+    expect(
+      isBankError(secondError({ status: 200, body: { err: { no: 1004 } } }), 'sandbox_required'),
+    ).toBe(true);
     expect(
       isBankError(secondError({ status: 200, body: { err: { no: 5001 } } }), 'bank_unavailable'),
     ).toBe(true);
