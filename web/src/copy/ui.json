@@ -217,7 +217,16 @@
       "closingBalance": "Остаток на конец",
       "counterparty": "Контрагент",
       "category": "Категория",
-      "all": "Все"
+      "all": "Все",
+      "categories": {
+        "income": "Поступления",
+        "goods": "Товары",
+        "rent": "Аренда",
+        "delivery": "Доставка",
+        "comms": "Связь",
+        "bank": "Банк",
+        "taxes": "Налоги"
+      }
     },
     "counterparties": {
       "search": "Имя или УНП",
