@@ -30,9 +30,9 @@ const allPlaceholders: Record<string, PlaceholderDef> = {
 //по одному правдоподобному значению на каждый тип метки
 const SAMPLE: Record<PlaceholderType, Value> = {
   money: { kopecks: 184000, currency: 'BYN' },
-  date: '2026-11-24',
-  shortDate: '2026-11-25',
-  dateTime: '2026-11-24T14:05',
+  date: '2026-11-23',
+  shortDate: '2026-11-23',
+  dateTime: '2026-11-23T14:05',
   count: 3,
   number: 35,
   invoiceRef: '23',
@@ -93,8 +93,8 @@ test('главный сценарий демо собирается как в fl
   const result = render('commands.draft_batch.proposePlan', {
     count: 3,
     total: { kopecks: 216000, currency: 'BYN' },
-    taxDueDate: '2026-11-25',
-    taxName: 'налог',
+    taxDueDate: '2026-11-23',
+    taxName: 'налоги',
     shortage: { kopecks: 20000, currency: 'BYN' },
     payNowCount: 2,
     payNowList: ['17', '21'],
@@ -106,7 +106,7 @@ test('главный сценарий демо собирается как в fl
   assert.ok(result.ok);
   assert.equal(
     plain(toPlainText(result.segments)),
-    'Нашла 3 счета на 2 160,00 BYN. Если оплатить все сразу, 25.11 на налог не хватит 200,00 BYN. ' +
+    'Нашла 3 счета на 2 160,00 BYN. Если оплатить все сразу, 23.11 на налоги не хватит 200,00 BYN. ' +
       'Предлагаю сегодня оплатить счета № 17 и № 21, а счет № 23 перенести на 28.11: ' +
       'в этот день ожидается поступление 2 400,00 BYN.',
   );
@@ -124,13 +124,13 @@ test('суммы приходят отдельными кусками, чтоб�
 test('даты и номера в своих форматах', () => {
   const r = renderText('{periodStart} {taxDueDate} {sentAt} {docNo} {invoiceList}', {
     periodStart: '2026-09-01',
-    taxDueDate: '2026-11-25',
-    sentAt: '2026-11-24T14:05:00Z',
+    taxDueDate: '2026-11-23',
+    sentAt: '2026-11-23T14:05:00Z',
     docNo: '000215',
     invoiceList: ['17', '21', '23'],
   });
   assert.ok(r.ok);
-  assert.equal(plain(toPlainText(r.segments)), '01.09.2026 25.11 24.11 в 14:05 № 000215 № 17, № 21 и № 23');
+  assert.equal(plain(toPlainText(r.segments)), '01.09.2026 23.11 23.11 в 14:05 № 000215 № 17, № 21 и № 23');
 });
 
 test('без значения ответ не собирается, а не показывает пустое место', () => {

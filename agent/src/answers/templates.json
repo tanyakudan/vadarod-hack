@@ -43,6 +43,7 @@
     "dateA": { "type": "date", "about": "Первый вариант даты" },
     "dateB": { "type": "date", "about": "Второй вариант даты" },
     "taxDueDate": { "type": "shortDate", "about": "Срок обязательного платежа" },
+    "nextBankDay": { "type": "shortDate", "about": "Следующий банковский день, когда банк исполнит документ" },
     "dueDate": { "type": "shortDate", "about": "Срок оплаты счета" },
     "nearestDue": { "type": "shortDate", "about": "Ближайший срок среди счетов" },
     "postponeDate": { "type": "shortDate", "about": "На какую дату Вера предлагает перенести счет" },
@@ -604,6 +605,11 @@
       "ok": "На обязательные платежи до конца месяца хватит",
       "warn": "Если оплатить сейчас, {taxDueDate} на {taxName} не хватит {shortage}. Можно перенести платеж на {postponeDate}."
     },
+    "check_bank_day": {
+      "ok": "Банк исполнит платеж сегодня",
+      "warn": "Банковский день закончился, банк исполнит платеж {nextBankDay}.",
+      "warn_after_due": "Банковский день закончился, банк исполнит платеж {nextBankDay}, это позже срока {taxDueDate}."
+    },
     "check_new_counterparty": {
       "ok": "Этому получателю вы уже платили",
       "warn": "Раньше вы не платили этому получателю. Проверьте счет в договоре перед подписью."
@@ -854,7 +860,7 @@
 
   "greeting": {
     "hello": { "kind": "answer", "text": "Здравствуйте, {firstName}. Помогаю с платежами, выпиской и налогами. Деньги уходят только после вашей подписи." },
-    "noticed": { "kind": "answer", "text": "Скоро {taxName}: {taxAmount} до {taxDueDate}. Если оплатить все счета недели, на него не хватит {shortage}.", "actions": ["askVeraPlan"] }
+    "noticed": { "kind": "answer", "text": "До {taxDueDate} нужно заплатить {taxName}: {taxAmount}. Если оплатить все счета недели, не хватит {shortage}.", "actions": ["askVeraPlan"] }
   },
 
   "log": {
@@ -890,6 +896,7 @@
       "check_purpose_length": "Проверка длины назначения",
       "check_duplicate": "Проверка на повтор",
       "check_tax_reserve": "Проверка денег на налоги",
+      "check_bank_day": "Проверка банковского дня",
       "check_new_counterparty": "Проверка нового получателя",
       "check_budget_fields": "Проверка реквизитов бюджета",
       "check_payment_code": "Проверка кода назначения",

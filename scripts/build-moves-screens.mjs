@@ -60,7 +60,7 @@ const SPR = 'СПР 2.02-2-2018, таблица 5.1';
 //поля сгруппированы, как их читает человек: сам документ, кто платит, кому, за что
 const sprGroup = (name) => `<div class="spr-group" role="row">${name}</div>`;
 const documentCard = `<article class="card flush" aria-labelledby="doc">
-        <div class="block-head"><div><h2 class="card-title" id="doc">Платежное поручение № 000215</h2><span class="r-sub">от 24.11.2026, подписано в 14:06, исполнено в 14:52</span></div>${status('executed')}</div>
+        <div class="block-head"><div><h2 class="card-title" id="doc">Платежное поручение № 000215</h2><span class="r-sub">от 23.11.2026, подписано в 14:06, исполнено в 14:52</span></div>${status('executed')}</div>
         <div class="doc-summary">
           <span class="ok-pill">${ico('check-circle', true)}8 проверок из 8 пройдены до подписи</span>
           <ol class="path" aria-label="Путь платежа"><li class="done"><span class="pd"></span>Черновик</li><li class="done"><span class="pd"></span>Подписан</li><li class="done"><span class="pd"></span>Отправлен в банк</li><li class="done"><span class="pd"></span>Принят банком</li><li class="ok" aria-current="step"><span class="pd"></span>Исполнен</li></ol>
@@ -82,7 +82,7 @@ const documentCard = `<article class="card flush" aria-labelledby="doc">
         </div>
         <p class="spr-legend"><span>${ico('check-circle', true)} Проверено алгоритмом до подписи</span><span>Номера полей и форматы – по СПР 2.02-2-2018. Стандарт описывает МТ 102, поля одиночного поручения сверим на лекции</span></p>
       </article>`;
-const docMain = (tools = '') => `${appbar('Платежи', 'Вторник, 24.11.2026, 14:53', tools)}
+const docMain = (tools = '') => `${appbar('Платежи', 'Понедельник, 23.11.2026, 14:53', tools)}
     <div class="content">
       <div class="toolbar-row">
         <a class="btn btn-text back" href="../desktop/07-documents.html">${ico('left', true)}Документы</a>
@@ -114,7 +114,7 @@ screens.push(
     <div class="paper-wrap t-light">
       <div class="paper">
         <h3>ПЛАТЕЖНОЕ ПОРУЧЕНИЕ № 000215</h3>
-        <p class="sub">от 24.11.2026</p>
+        <p class="sub">от 23.11.2026</p>
         <table>
           ${paperRow('Референс операции:', '<span class="mono">000215</span>')}
           ${paperRow('Сумма:', '<b class="tnum">600,00</b>')}
@@ -126,7 +126,7 @@ screens.push(
           ${paperRow('Назначение платежа:', 'Оплата по счету № 21')}
           ${paperRow('Код назначения платежа:', '<span class="mono">OTHR 1 12301</span>')}
         </table>
-        <div class="sign"><span>Подписано кодом из СМС 24.11.2026, 14:06</span><span>Исполнено 24.11.2026, 14:52</span></div>
+        <div class="sign"><span>Подписано кодом из СМС 23.11.2026, 14:06</span><span>Исполнено 23.11.2026, 14:52</span></div>
       </div>
     </div>
     <p class="hint">Подписи полей – как в форме воспроизведения на бумаге, СПР 2.02-2-2018, раздел 7</p>
@@ -149,7 +149,7 @@ screens.push(
       <h1>Панель демо</h1>
       <p>Только для защиты, в меню банка ее нет. Каждое переключение пишется в журнал с исполнителем «Интерфейс».</p>
     </div>
-    <div class="stage-tools"><span class="pill"><span class="dot" aria-hidden="true"></span>Сегодня 24.11.2026, 14:05</span></div>
+    <div class="stage-tools"><span class="pill"><span class="dot" aria-hidden="true"></span>Сегодня 23.11.2026, 14:05</span></div>
   </header>
   <div class="demo">
     <section class="card" aria-label="Настройки демо">
@@ -168,7 +168,7 @@ screens.push(
         <h2>События</h2>
         <label class="switch"><input type="checkbox" role="switch">Следующий платеж банк отклонит</label>
         <div class="card-actions"><button class="btn btn-secondary" type="button">Перейти к 28.11</button><button class="btn btn-text" type="button">Сбросить данные</button></div>
-        <p>«Сбросить данные» вернет сид: остаток ${byn('3 950,00')} на 24.11, три счета, налог до 25.11.</p>
+        <p>«Сбросить данные» вернет сид: остаток ${byn('3 950,00')} на 23.11, три счета, налоги до 23.11.</p>
       </div>
     </section>
     <section class="card" aria-labelledby="cmp-t">
@@ -184,7 +184,7 @@ screens.push(
     "kopecks": 395000,
     "currency": "BYN"
   },
-  "asOf": "2026-11-24T14:05:03+03:00"
+  "asOf": "2026-11-23T14:05:03+03:00"
 }</pre>
         </div>
         <div>
@@ -194,7 +194,7 @@ screens.push(
   "iban": "BY88DEMO30130000000000000001",
   "amount": "3950.00",
   "ccy": "933",
-  "date": "24.11.2026 14:05:03"
+  "date": "23.11.2026 14:05:03"
 }</pre>
         </div>
         <div>
@@ -206,7 +206,7 @@ screens.push(
     kopecks: 395000,
     currency: "BYN"
   },
-  asOf: 24.11.2026 14:05:03
+  asOf: 23.11.2026 14:05:03
 }</pre>
         </div>
       </div>
@@ -230,13 +230,13 @@ screens.push(
     file: '04-second-bank.html',
     title: 'Второй банк',
     section: 'home',
-    main: `${appbar('Главная', 'Вторник, 24.11.2026', sourceChip)}
+    main: `${appbar('Главная', 'Понедельник, 23.11.2026', sourceChip)}
     <div class="content">
       <section class="${ACCOUNT_GLASS}" aria-labelledby="acc">
         ${accountGlow}
         <div class="account-top">
           <div>
-            <h2 class="account-label" id="acc">Остаток на 24.11, 14:05</h2>
+            <h2 class="account-label" id="acc">Остаток на 23.11, 14:05</h2>
             <p class="balance">${nb('3 950,00')}<span class="cur">&nbsp;BYN</span></p>
           </div>
           <div class="free">
@@ -244,14 +244,15 @@ screens.push(
             <p class="free-sum">${byn('1 960,00')}</p>
           </div>
         </div>
-        <div class="meter" role="img" aria-label="Свободно 1&nbsp;960,00 BYN, оставить на налог 1&nbsp;990,00 BYN"><span class="m-free" style="width:49.6%"></span><span class="m-keep"></span></div>
-        <div class="legend"><span><i class="key k-free"></i>Свободно <b>${byn('1 960,00')}</b></span><span><i class="key k-keep"></i>Оставить на налог до 25.11 <b>${byn('1 990,00')}</b></span></div>
+        <div class="meter" role="img" aria-label="Свободно 1&nbsp;960,00 BYN, оставить на налоги 1&nbsp;990,00 BYN"><span class="m-free" style="width:49.6%"></span><span class="m-keep"></span></div>
+        <div class="legend"><span><i class="key k-free"></i>Свободно <b>${byn('1 960,00')}</b></span><span><i class="key k-keep"></i>Оставить на налоги до 23.11 <b>${byn('1 990,00')}</b></span></div>
         <div class="account-foot"><span class="mono">${ACCOUNT}</span><span class="r-sub">Получено из Второго банка в 14:05:03</span></div>
       </section>
       <section class="card flush" aria-labelledby="soon">
         <div class="block-head"><h2 class="card-title" id="soon">Скоро платить</h2><span class="source-chip">Второй банк, 14:05:03</span></div>
         <ul class="rows">
-          <li><span class="r-main"><span class="r-title">Налог</span><span class="r-sub">до 25.11, завтра</span></span><span class="r-end"><span class="sum">${byn('1 990,00')}</span><span class="r-sub">Обязательный</span></span></li>
+          <li><span class="r-main"><span class="r-title">Налог при УСН</span><span class="r-sub">за октябрь, до 23.11, сегодня</span></span><span class="r-end"><span class="sum">${byn('1 190,00')}</span><span class="r-sub">Обязательный</span></span></li>
+          <li><span class="r-main"><span class="r-title">НДС</span><span class="r-sub">за октябрь, до 23.11, сегодня</span></span><span class="r-end"><span class="sum">${byn('800,00')}</span><span class="r-sub">Обязательный</span></span></li>
           <li><span class="r-main"><span class="r-title">Счет № 17, ООО «Ромашка»</span><span class="r-sub">до 26.11</span></span><span class="r-end"><span class="sum">${byn('1 240,00')}</span><span class="r-sub">Не оплачен</span></span></li>
           <li><span class="r-main"><span class="r-title">Счет № 21, ООО «Вектор»</span><span class="r-sub">до 27.11</span></span><span class="r-end"><span class="sum">${byn('600,00')}</span><span class="r-sub">Не оплачен</span></span></li>
           <li><span class="r-main"><span class="r-title">Счет № 23, ООО «Север»</span><span class="r-sub">до 30.11</span></span><span class="r-end"><span class="sum">${byn('320,00')}</span><span class="r-sub">Не оплачен</span></span></li>
@@ -263,7 +264,7 @@ screens.push(
       thread: `<span class="day">Сегодня, 14:05</span>
       ${me('Сколько денег свободно', '14:05')}
       ${done(2, '0,4')}
-      ${her(`Свободно до конца месяца ${amt('1 960,00')}. На счете ${amt('3 950,00')}, из них ${amt('1 990,00')} нужно оставить на налог до 25.11.`)}
+      ${her(`На счете ${amt('3 950,00')}. Свободно до конца месяца ${amt('1 960,00')}: ${amt('1 990,00')} нужно оставить на 2 обязательных платежа, ближайший 23.11.`)}
       <p class="choice">Данные из Второго банка, 14:05:03</p>`,
       footer: foot('normal', ['Оплатить счета на неделе', 'Сколько налога в этом месяце']),
     }),
@@ -274,22 +275,22 @@ screens.push(
 //Читается тремя способами: вывод в заголовке, график с подсказкой на любой день, таблица под графиком.
 //Две шкалы: 30 дней для общей картины и неделя, где видны дни налога и поступления
 const DAYS = 30;
-const DAY0 = Date.UTC(2026, 10, 24);
+const DAY0 = Date.UTC(2026, 10, 23);
 const WEEKDAYS = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
 const dayDate = (i) => new Date(DAY0 + i * 86400000);
 const dayLabel = (i) => {
   const d = dayDate(i);
   return `${String(d.getUTCDate()).padStart(2, '0')}.${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
 };
-//события по дням от 24.11, копейки. Других платежей до 23.12 в календаре и счетах нет, поэтому линии дальше ровные
+//события по дням от 23.11, копейки. Налоги и счета уходят в один день, сегодня: срок налогов 23.11.
+//Других платежей до 22.12 в календаре и счетах нет, поэтому линии дальше ровные
 const OPENING = 395000;
-const RESERVE = 199000;
-const EVENTS_PLAN = { 0: -184000, 1: -199000, 4: 240000 - 32000 };
-const EVENTS_ALL = { 0: -216000, 1: -199000, 4: 240000 };
+const TAXES = 199000;
+const EVENTS_PLAN = { 0: -184000 - TAXES, 5: 240000 - 32000 };
+const EVENTS_ALL = { 0: -216000 - TAXES, 5: 240000 };
 const NOTES = {
-  0: 'Счета: по плану № 17 и № 21, все сразу еще и № 23',
-  1: `Налог ${byn('1 990,00')}`,
-  4: `Ожидается ${byn('2 400,00')}, по плану счет № 23`,
+  0: `Налоги ${byn('1 990,00')}. Счета: по плану № 17 и № 21, все сразу еще и № 23`,
+  5: `Ожидается ${byn('2 400,00')}, по плану счет № 23`,
 };
 const series = (events) => {
   let v = OPENING;
@@ -313,7 +314,7 @@ function callout(x, y, w, lines) {
   return `<rect class="call" x="${x}" y="${y}" width="${w}" height="${h}" rx="12"/>${text}`;
 }
 
-//week – неделя 24.11-30.11 по дням, иначе 30 дней. Геометрия общая, отличаются шаг, подписи оси и выноски
+//week – неделя 23.11-29.11 по дням, иначе 30 дней. Геометрия общая, отличаются шаг, подписи оси и выноски
 function forecastSvg({ week = false } = {}) {
   const n = week ? 7 : DAYS;
   const W = 760;
@@ -345,29 +346,29 @@ function forecastSvg({ week = false } = {}) {
     .join('');
   const ticks = week
     ? Array.from({ length: n }, (_, i) => {
-        const note = { 1: 'налог', 4: '+2 400' }[i];
+        const note = { 0: 'налоги', 5: '+2 400' }[i];
         return `<text class="axis${note ? ' strong' : ''}" x="${x(i)}" y="${plotB + 22}" text-anchor="middle">${WEEKDAYS[dayDate(i).getUTCDay()]}, ${dayLabel(i)}</text>${note ? `<text class="axis-note" x="${x(i)}" y="${plotB + 42}" text-anchor="middle">${nb(note)}</text>` : ''}`;
       }).join('')
     : [0, 7, 14, 21, 28].map((i) => `<text class="axis" x="${x(i)}" y="${plotB + 26}" text-anchor="middle">${dayLabel(i)}</text>`).join('');
-  //нехватка: где «все сразу» ниже, чем нужно. 24.11 – ниже суммы на налог, 25.11-27.11 – ниже нуля
-  const hatch = `<rect class="hatch" x="${left(0)}" y="${y(RESERVE)}" width="${left(1) - left(0)}" height="${y(ALL[0]) - y(RESERVE)}"/><rect class="hatch" x="${left(1)}" y="${y(0)}" width="${left(4) - left(1)}" height="${y(ALL[1]) - y(0)}"/>`;
-  const band = `<rect class="later" x="${left(4)}" y="${T}" width="${right - left(4)}" height="${plotB - T}"/><text class="band-t" x="${left(4) + 12}" y="${plotB - 14}">Дальше – если деньги придут 28.11</text>`;
+  //нехватка: «все сразу» ниже нуля с 23.11 до поступления 28.11, на налоги не хватает
+  const hatch = `<rect class="hatch" x="${left(0)}" y="${y(0)}" width="${left(5) - left(0)}" height="${y(ALL[0]) - y(0)}"/>`;
+  const band = `<rect class="later" x="${left(5)}" y="${T}" width="${right - left(5)}" height="${plotB - T}"/><text class="band-t" x="${left(5) + 12}" y="${plotB - 14}">Дальше – если деньги придут 28.11</text>`;
   //подписи начала и конца: откуда начинаем и где окажемся
   const ends = `<circle class="dot-now" cx="${left(0)}" cy="${y(OPENING)}" r="4.5"/><text class="lbl" x="${left(0) + 12}" y="${y(OPENING) + 5}">${nb('3 950,00')} сейчас</text>${
     week
       ? ''
       : `<circle class="dot-end" cx="${right}" cy="${y(PLAN[n - 1])}" r="4.5"/><text class="lbl" x="${right + 12}" y="${y(PLAN[n - 1]) + 5}">${nb('2 200,00')}</text><text class="body muted" x="${right + 12}" y="${y(PLAN[n - 1]) + 24}">в обоих</text><text class="body muted" x="${right + 12}" y="${y(PLAN[n - 1]) + 42}">вариантах</text>`
   }`;
-  const c25 = week ? [x(1) + 26, y(165000)] : [x(7), y(172000)];
-  const c28 = week ? [x(4) + 36, y(395000)] : [x(9), y(400000)];
-  const callouts = `<g class="callouts"><line class="lead" x1="${week ? x(1) : x(1) + dx * 1.5}" y1="${y(PLAN[1]) - 3}" x2="${c25[0]}" y2="${c25[1] + 70}"/>
-  ${callout(c25[0], c25[1], 270, [
-    [`25.11, налог ${nb('1 990,00')} BYN`, 'lbl'],
+  const c23 = week ? [x(0) + 40, y(185000)] : [x(6), y(185000)];
+  const c28 = week ? [x(5) - 310, y(395000)] : [x(9), y(400000)];
+  const callouts = `<g class="callouts"><line class="lead" x1="${week ? x(0) : x(0) + dx * 1.5}" y1="${y(PLAN[0]) - 3}" x2="${c23[0]}" y2="${c23[1] + 70}"/>
+  ${callout(c23[0], c23[1], 270, [
+    [`23.11, налоги ${nb('1 990,00')} BYN`, 'lbl'],
     [`По плану останется ${nb('120,00')} BYN`],
     ['! Если оплатить все сразу, не', 'warn'],
     [`хватит ${nb('200,00')} BYN`, 'warn'],
   ])}
-  <line class="lead" x1="${left(4) + 4}" y1="${y(PLAN[4]) - 4}" x2="${c28[0]}" y2="${c28[1] + 70}"/>
+  <line class="lead" x1="${left(5) + 4}" y1="${y(PLAN[5]) - 4}" x2="${week ? c28[0] + 270 : c28[0]}" y2="${c28[1] + 70}"/>
   ${callout(c28[0], c28[1], 270, [
     [`28.11 ожидается +${nb('2 400,00')} BYN`, 'lbl'],
     ['По плану в этот день оплатить'],
@@ -384,16 +385,15 @@ function forecastSvg({ week = false } = {}) {
     days: Array.from({ length: n }, (_, i) => `${WEEKDAYS[dayDate(i).getUTCDay()]}, ${dayLabel(i)}`),
     plan: PLAN.slice(0, n),
     all: ALL.slice(0, n),
-    reserve: [RESERVE, 0, 0, 0],
+    reserve: [0],
     notes: Array.from({ length: n }, (_, i) => NOTES[i] || ''),
   };
   const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="fc fc-d">
-  <desc id="fc-d">По плану Веры 25.11 после налога остается 120,00 BYN. Если оплатить все сразу, 24.11 на налог не хватает 200,00 BYN, а 25.11 остаток уходит ниже нуля на 200,00 BYN. 28.11 ожидается поступление 2 400,00 BYN, после него в обоих вариантах 2 200,00 BYN. Те же числа в таблице под графиком.</desc>
+  <desc id="fc-d">По плану Веры 23.11 после налогов и двух счетов остается 120,00 BYN. Если оплатить все сразу, 23.11 на налоги не хватает 200,00 BYN. 28.11 ожидается поступление 2 400,00 BYN, после него в обоих вариантах 2 200,00 BYN. Те же числа в таблице под графиком.</desc>
   <defs><pattern id="hatch${week ? 'w' : ''}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hatch-bg" width="6" height="6"/><line class="hatch-line" x1="0" y1="0" x2="0" y2="6"/></pattern></defs>
   ${band}
   <text class="axis unit" x="${L - 10}" y="${T - 18}" text-anchor="end">BYN</text>
   ${grid}${ticks}
-  <line class="tax" x1="${left(0)}" x2="${left(1)}" y1="${y(RESERVE)}" y2="${y(RESERVE)}"/>
   ${hatch.replaceAll('class="hatch"', `class="hatch" fill="url(#hatch${week ? 'w' : ''})"`)}
   <path class="alt" d="${path(ALL)}"/>
   <path class="plan" d="${path(PLAN)}"/>
@@ -413,20 +413,20 @@ const forecastPage = ({ file, week }) =>
     file,
     title: week ? 'Прогноз денег, неделя' : 'Прогноз денег',
     section: 'home',
-    main: `${appbar('Прогноз денег', 'Вторник, 24.11.2026, 14:06', '')}
+    main: `${appbar('Прогноз денег', 'Понедельник, 23.11.2026, 14:06', '')}
     <div class="content">
       <a class="btn btn-text back" href="../desktop/04-understood.html">${ico('left', true)}Как я поняла</a>
       <section class="card flush stats three" aria-label="Данные из банка для прогноза" style="padding:0">
-        <div class="stat"><span class="s-label">Остаток на 24.11, 14:05</span><span class="s-value">${byn('3 950,00')}</span></div>
-        <div class="stat"><span class="s-label">Налог до 25.11</span><span class="s-value">${byn('1 990,00')}</span></div>
+        <div class="stat"><span class="s-label">Остаток на 23.11, 14:05</span><span class="s-value">${byn('3 950,00')}</span></div>
+        <div class="stat"><span class="s-label">Налоги до 23.11</span><span class="s-value">${byn('1 990,00')}</span></div>
         <div class="stat"><span class="s-label">Ожидается 28.11</span><span class="s-value in">+${byn('2 400,00')}</span></div>
       </section>
       <section class="card chart-card" aria-labelledby="fc">
         <div class="chart-top">
-          <div><h2 class="card-title" id="fc">По плану Веры налог оплачен в срок, а к 28.11 остаток в обоих вариантах одинаковый</h2><p class="r-sub">${week ? 'Остаток на конец дня, 24.11-30.11' : 'Остаток на 30 дней, 24.11-23.12'}. Считает алгоритм по данным банка</p></div>
+          <div><h2 class="card-title" id="fc">По плану Веры налоги оплачены в срок, а к 28.11 остаток в обоих вариантах одинаковый</h2><p class="r-sub">${week ? 'Остаток на конец дня, 23.11-29.11' : 'Остаток на 30 дней, 23.11-22.12'}. Считает алгоритм по данным банка</p></div>
           <div class="segmented" role="tablist" aria-label="Период прогноза"><a role="tab" href="05-forecast.html" aria-selected="${!week}">30 дней</a><a role="tab" href="06-forecast-week.html" aria-selected="${week}">Неделя</a></div>
         </div>
-        <div class="chart-legend"><span><i class="swatch" aria-hidden="true"></i>По плану Веры</span><span><i class="swatch alt" aria-hidden="true"></i>Если оплатить все сразу</span><span class="minor"><i class="swatch tax" aria-hidden="true"></i>Оставить на налог до 25.11</span><span class="minor"><i class="swatch-hatch" aria-hidden="true"></i>Не хватит на налог</span><span class="minor"><i class="swatch-band" aria-hidden="true"></i>Зависит от поступления</span></div>
+        <div class="chart-legend"><span><i class="swatch" aria-hidden="true"></i>По плану Веры</span><span><i class="swatch alt" aria-hidden="true"></i>Если оплатить все сразу</span><span class="minor"><i class="swatch-hatch" aria-hidden="true"></i>Не хватит на налоги</span><span class="minor"><i class="swatch-band" aria-hidden="true"></i>Зависит от поступления</span></div>
         ${forecastSvg({ week })}
       </section>
       <section class="card flush" aria-labelledby="ft">
@@ -435,10 +435,9 @@ const forecastPage = ({ file, week }) =>
         <table class="ftable">
           <thead><tr><th>Дата</th><th>Что происходит</th><th class="num">По плану</th><th class="num">Все сразу</th><th class="num">Разница</th></tr></thead>
           <tbody>
-            ${frow(0, '24.11, сейчас', 'Счета: по плану № 17 и № 21, все сразу еще и № 23')}
-            ${frow(1, '25.11', `Налог ${byn('1 990,00')}`)}
-            ${frow(4, '28.11', `Ожидается ${byn('2 400,00')} от ООО «Альфа-Сервис», по плану счет № 23`)}
-            ${frow(29, '23.12', 'Других платежей в календаре и счетах нет')}
+            ${frow(0, '23.11, сегодня', `Налоги ${byn('1 990,00')}. Счета: по плану № 17 и № 21, все сразу еще и № 23`)}
+            ${frow(5, '28.11', `Ожидается ${byn('2 400,00')} от ООО «Альфа-Сервис», по плану счет № 23`)}
+            ${frow(29, '22.12', 'Других платежей в календаре и счетах нет')}
           </tbody>
         </table>
         </div>
@@ -449,7 +448,7 @@ const forecastPage = ({ file, week }) =>
       thread: `${me(REQUEST, '14:05')}
       ${done(4, '1,2')}
       ${me('Показать прогноз', '14:06')}
-      ${her(`Открыла прогноз слева. Если оплатить все сразу, 25.11 на налог не хватит ${amt('200,00')}. По плану налог оплачен в срок, а 28.11 в обоих вариантах на счете будет ${amt('2 200,00')}.`)}
+      ${her(`Открыла прогноз слева. Если оплатить все сразу, сегодня на налоги не хватит ${amt('200,00')}. По плану налоги оплачены в срок, а 28.11 в обоих вариантах на счете будет ${amt('2 200,00')}.`)}
       ${after('<button class="btn btn-primary" type="button">Оплатить по плану</button><button class="btn btn-secondary" type="button">Оплатить все сейчас</button>')}`,
       footer: foot('normal', ['Почему перенести № 23', 'Что если оплата задержится']),
     }),
@@ -472,7 +471,7 @@ const RULES = {
   check_iban: ['Структура IBAN в Беларуси, раздел 4', 'Связь с СТБ ISO/IEC 7064, системы контрольных знаков'],
   check_purpose_length: ['СПР 2.02-2-2018, таблица 5.1, поле 70', 'Формат 35x [3*35x]: до 3 строк по 35 знаков'],
   check_duplicate: ['Источник не найден, сверим на лекции 1 декабря', '', 'warn'],
-  check_tax_reserve: ['Календарь бухгалтера на 2026 год', 'Налог до 25.11'],
+  check_tax_reserve: ['НК, ст. 290, п. 5 и ст. 108, п. 3', 'Налоги до 23.11: 22.11 – воскресенье, ч. 7 ст. 4'],
   verify_answer: ['Правило Веры: в ответе нет чисел вне меток', 'AGENTS.md, раздел 6, шаг 11'],
 };
 const GROUPS = [
@@ -569,7 +568,7 @@ screens.push(
         <span class="notice-icon" aria-hidden="true">${ico('bang', true)}</span>
         <div class="notice-body">
           <h3 class="notice-title" id="warn">На налог не хватит <span class="tnum">${byn('200,00')}</span></h3>
-          <p>Нашла 3 счета на ${amt('2 160,00')}. Если оплатить все сразу, 25.11 на налог не хватит ${amt('200,00')}. Предлагаю сегодня оплатить счета № 17 и № 21, а счет № 23 перенести на 28.11.</p>
+          <p>Нашла 3 счета на ${amt('2 160,00')}. Если оплатить все сразу, 23.11 на налоги не хватит ${amt('200,00')}. Предлагаю сегодня оплатить счета № 17 и № 21, а счет № 23 перенести на 28.11.</p>
           <div class="card-actions"><button class="btn btn-primary" type="button">Оплатить по плану</button><button class="btn btn-secondary" type="button">Оплатить все сейчас</button></div>
           <a class="link" href="05-forecast.html">Показать прогноз</a>
         </div>

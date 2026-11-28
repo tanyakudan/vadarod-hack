@@ -74,7 +74,7 @@ export const JOURNAL = [
   ['7', '14:05:03.304', 'rules', 'compare_parses', 'совпали'],
   ['8', '14:05:03.341', 'bank', 'list_invoices', 'inv_17, inv_21, inv_23'],
   ['9', '14:05:03.366', 'bank', 'get_balance', '395000 коп.'],
-  ['10', '14:05:03.390', 'bank', 'get_tax_calendar', 'tax_11, 199000 коп., 25.11'],
+  ['10', '14:05:03.390', 'bank', 'get_tax_calendar', 'tax_11, tax_12, 199000 коп., 23.11'],
   ['11', '14:05:03.396', 'rules', 'select_batch', 'сейчас inv_17, inv_21, перенос inv_23'],
   ['12', '14:05:03.428', 'bank', 'create_draft', 'd_17, d_21'],
   ['13', '14:05:03.431', 'rules', 'check_iban', 'в порядке'],
