@@ -26,8 +26,7 @@ export type RuleResult = (typeof RULE_RESULTS)[number];
 //так пишется правило без источника: AGENTS.md, правило 5
 export const SOURCE_NOT_FOUND = 'источник не найден, сверить на лекции';
 
-//ruleRef в том виде, в каком его присылает Демобанк: contracts/bank-api.md, раздел 4.7, пример ответа.
-//Где примера нет, взято из таблицы раздела 7
+//одна строка ruleRef на правило, одинаковая у обоих банков: contracts/bank-api.md, раздел 7, таблица ruleRef
 const RULE_REFS: Readonly<Record<RuleName, string>> = {
   check_iban: 'docs/sources/01-platezhi/06, поле 59',
   check_bic: 'docs/sources/01-platezhi/08',
@@ -35,7 +34,7 @@ const RULE_REFS: Readonly<Record<RuleName, string>> = {
   check_purpose_length: 'docs/sources/01-platezhi/06, поле 70',
   check_payment_code: 'docs/sources/01-platezhi/07, разделы 3-4',
   check_budget_fields: 'docs/sources/01-platezhi/02, п. 9 и 14',
-  check_balance: 'docs/sources/01-platezhi/01, п. 22',
+  check_balance: 'docs/sources/01-platezhi/01, п. 12 и 22',
   //В-18
   check_duplicate: SOURCE_NOT_FOUND,
   check_tax_reserve: 'docs/sources/03-nalogi/03',

@@ -252,6 +252,8 @@ scripts/              служебные скрипты
 ```ts
 //все, что Вера и интерфейс могут попросить у банка. Реализаций две: Демобанк и Второй банк с другим форматом
 export interface BankGateway {
+  //какой банк за шлюзом: demo или second. Им подписаны шаги банка в журнале
+  readonly bank: BankName;
   getAccount(accountId: string): Promise<Account>;
   getBalance(accountId: string): Promise<Balance>;
   //выписка с остатками и датой начала истории, иначе не ответить «история начинается с 01.09.2026»

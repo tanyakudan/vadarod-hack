@@ -105,6 +105,17 @@ describe('повтор при bank_unavailable и таймауте', () => {
     await expect(gateway.getBalance('acc_1')).rejects.toBeInstanceOf(BankUnavailableError);
   });
 
+  test('Второй банк: в демо-режиме без песочницы – ошибка 1004, sandbox_required', async () => {
+    const server = await startSecondBank(new FakeBank(), { demoMode: true });
+    servers.push(server);
+    const accounts = { acc_1: ACCOUNT.iban };
+    const bare = new HttpBankGateway({ baseUrl: server.url, accounts });
+    await expect(bare.getBalance('acc_1')).rejects.toBeInstanceOf(SandboxRequiredError);
+    const withSandbox = new HttpBankGateway({ baseUrl: server.url, accounts, sandboxId: SANDBOX });
+    expect((await withSandbox.getBalance('acc_1')).balance.kopecks).toBe(395000);
+    expect(server.seen.at(-1)?.headers['x-sandbox-id']).toBe(SANDBOX);
+  });
+
   test('Второй банк: Request-Key и X-Trace, повтор после 503 с пустым телом', async () => {
     const fake = new FakeBank();
     const server = await startSecondBank(fake);
@@ -141,6 +152,8 @@ describe('шаги банка в журнале Веры', () => {
     await expect(gateway.signDrafts(sr.id, '135790')).rejects.toThrow();
     await gateway.signDrafts(sr.id, DEMO_CODE);
     await gateway.getStatement({ accountId: 'acc_1', from: '2019-01-01', to: '2019-12-31' });
+    await gateway.getAccount('acc_1');
+    await gateway.listSchedules('acc_1');
 
     const records = readRequest(journal.path(), REQUEST);
     expect(records.map((r) => [r.action, r.result])).toEqual([
@@ -151,6 +164,8 @@ describe('шаги банка в журнале Веры', () => {
       ['sign_verified', 'wrong_code'],
       ['sign_verified', 'ok'],
       ['get_statement', 'empty'],
+      ['get_account', 'ok'],
+      ['list_schedules', 'empty'],
     ]);
     expect(records.every((r) => r.actor === 'bank' && r.bank === 'demo')).toBe(true);
     expect(records.some((r) => r.reason === 'log_pii_detected')).toBe(false);
@@ -158,6 +173,6 @@ describe('шаги банка в журнале Веры', () => {
     const text = readFileSync(journal.path(), 'utf8');
     for (const secret of ['Иванов', DEMO_CODE, '135790', 'BY', '999000'])
       expect(text).not.toContain(secret);
-    expect(verifyFile(journal.path())).toMatchObject({ ok: true, count: 7 });
+    expect(verifyFile(journal.path())).toMatchObject({ ok: true, count: 9 });
   });
 });

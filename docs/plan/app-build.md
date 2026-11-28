@@ -290,7 +290,7 @@
 ```
 Задача: банк в bank/ по contracts/bank-api.md и Второй банк по contracts/second-bank-api.md. Каркас из С15 и packages/domain, log, gateway из С16 уже на месте.
 
-Прочитай AGENTS.md (разделы 2, 7, 10, 13), contracts/README.md, contracts/bank-api.md целиком (особенно разделы 4, 5, 7, 10, 11 и 12), contracts/second-bank-api.md, contracts/log-format.md, docs/product/decisions.md (78-104), eval/cases/README.md (раздел «Состояния данных»).
+Прочитай AGENTS.md (разделы 2, 7, 10, 13), contracts/README.md, contracts/bank-api.md целиком (особенно разделы 4, 5, 7, 10, 11 и 12), contracts/second-bank-api.md, contracts/log-format.md, docs/product/decisions.md (78-111), eval/cases/README.md (раздел «Состояния данных»).
 
 Сделай:
 1. Fastify и SQLite через better-sqlite3: методы раздела 4, коды ошибок раздела 9, схемы Zod на вход и выход.
@@ -303,7 +303,9 @@
 8. Второй банк: тот же сид и те же числа в id, другой формат ответов (second-bank-api.md), порт SECOND_BANK_PORT.
 9. Повтор с ключом идемпотентности. Каждый шаг – в журнал через packages/log, без имен, счетов, УНП и кодов подтверждения.
 
-Тесты: правила, переходы статусов, подпись и хеш, каждое состояние /demo/state. Все пункты раздела 11 проходят на обоих банках: недостающие добавь в packages/gateway/test/contract.test.ts. Проверь установку better-sqlite3 на Windows. Цифры сида не меняй: они совпадают с макетами и eval/cases. Если что-то не сходится, остановись и спроси Таню.
+Бери из пакетов, не пиши заново: схемы типов – packages/domain/src/schemas.ts, схемы API – packages/gateway/src/demo/schemas.ts, хеш черновика – draftHash, источники правил – ruleRefFor, ошибки – классы из packages/domain/src/errors.ts, статусы и переходы – packages/domain/src/status.ts, журнал – Journal из packages/log.
+
+Тесты: правила, переходы статусов, подпись и хеш, каждое состояние /demo/state. Все пункты раздела 11 проходят на обоих банках: packages/gateway/test/contract.test.ts сейчас идет против тестового банка в памяти, добавь прогон против bank/ и недостающие пункты. Проверь установку better-sqlite3 на Windows. Цифры сида не меняй: они совпадают с макетами и eval/cases. Если что-то не сходится, остановись и спроси Таню.
 ```
 
 ### С18. Вера: разбор запроса
@@ -311,7 +313,7 @@
 ```
 Задача: от текста человека до проверенного плана команд и раннер npm run eval. Это каркас разбора: качество модели доводит С23, план шагов и ответ – С19.
 
-Прочитай AGENTS.md (разделы 2, 6, 10, 13), contracts/commands.md целиком, contracts/log-format.md (раздел 3), docs/plan/app-build.md (раздел «Работа с моделью»), docs/product/decisions.md (78-104), eval/cases/README.md.
+Прочитай AGENTS.md (разделы 2, 6, 10, 13), contracts/commands.md целиком, contracts/log-format.md (раздел 3), docs/plan/app-build.md (раздел «Работа с моделью»), docs/product/decisions.md (78-111), eval/cases/README.md.
 
 Сделай в agent/src/:
 1. llm/: LlmProvider и реализация для Ollama (/api/chat с tools, format, options, keep_alive), LLM_MODEL и OLLAMA_URL из .env. Режимы LLM_MODE: ollama, replay, adversarial. Таймаут LLM_TIMEOUT_MS, один повтор при ошибке схемы, прогрев при старте. adversarial портит ответ подменами из commands.md, раздел 8, и пишет llm_tampered. Подмену можно задать снаружи: раннеру она нужна по полю tamper.

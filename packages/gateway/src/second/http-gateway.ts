@@ -20,12 +20,18 @@ import { BankHttp, type HttpRequest, type HttpResponse } from '../http.ts';
 import { bankStep } from '../steps.ts';
 import type { BankGateway, GatewayOptions } from '../gateway.ts';
 import { draftInput } from '../demo/mock-gateway.ts';
-import { documentSummary, draftSummary, invoiceSummary, statementSummary } from '../summaries.ts';
+import {
+  accountSummary,
+  documentSummary,
+  draftSummary,
+  invoiceSummary,
+  scheduleListSummary,
+  statementSummary,
+} from '../summaries.ts';
 import {
   ERR_BEFORE_OPENED,
   STATE_TO_STATUS,
   STATUS_TO_STATE,
-  bankDayAt,
   fromSecondDate,
   fromSecondSum,
   fromSecondTime,
@@ -72,12 +78,8 @@ import {
 export type SecondGatewayOptions = GatewayOptions & {
   //счет у Второго банка задается номером IBAN, а не идентификатором: acc_1 → BY88… (раздел 2.1)
   accounts: Record<string, string>;
-  //BANK_DAY_END из .env: окончание банковского дня по часам банка (bank-api.md, раздел 5.1, В-21)
-  bankDayEnd?: string;
 };
 
-//BANK_DAY_END в .env.example: 16:00 – решение для демо
-const DEFAULT_BANK_DAY_END = '16:00';
 //сколько документов отдает список по умолчанию, как у Демобанка (bank-api.md, раздел 4.10)
 const DEFAULT_DOCUMENT_LIMIT = 20;
 
@@ -113,13 +115,11 @@ export class HttpBankGateway implements BankGateway {
   private readonly http: BankHttp;
   private readonly log: StepSink | undefined;
   private readonly accounts: Record<string, string>;
-  private readonly bankDayEnd: string;
 
   constructor(options: SecondGatewayOptions) {
     this.http = new BankHttp(this.bank, options, SECOND_HEADERS);
     this.log = options.log;
     this.accounts = options.accounts;
-    this.bankDayEnd = options.bankDayEnd ?? DEFAULT_BANK_DAY_END;
   }
 
   private iban(accountId: string): string {
@@ -158,13 +158,19 @@ export class HttpBankGateway implements BankGateway {
     }
   }
 
-  async getAccount(accountId: string) {
-    const iban = this.iban(accountId);
-    const [account, balance] = await Promise.all([
-      this.get('/v2/accounts', SecondAccount, { iban }),
-      this.get('/v2/balances', SecondBalance, { iban }),
-    ]);
-    return mapAccount(account, accountId, bankDayAt(fromSecondTime(balance.date), this.bankDayEnd));
+  getAccount(accountId: string) {
+    return bankStep(
+      this.log,
+      this.bank,
+      'get_account',
+      { accountId },
+      async () =>
+        mapAccount(
+          await this.get('/v2/accounts', SecondAccount, { iban: this.iban(accountId) }),
+          accountId,
+        ),
+      accountSummary,
+    );
   }
 
   getBalance(accountId: string) {
@@ -493,14 +499,26 @@ export class HttpBankGateway implements BankGateway {
 
   //ответ на создание и остановку короткий, расписание целиком адаптер берет из списка
   private async findSchedule(accountId: string, standingId: number) {
-    const found = (await this.listSchedules(accountId)).find(
+    const found = (await this.schedules(accountId)).find(
       (s) => s.id === withPrefix('sch_', standingId),
     );
     if (!found) throw new NotFoundError({ details: { resource: 'schedule' } });
     return found;
   }
 
-  async listSchedules(accountId: string) {
+  listSchedules(accountId: string) {
+    return bankStep(
+      this.log,
+      this.bank,
+      'list_schedules',
+      { accountId },
+      () => this.schedules(accountId),
+      scheduleListSummary,
+    );
+  }
+
+  //без шага в журнале: этим чтением создание и остановка дочитывают свое расписание
+  private async schedules(accountId: string) {
     const rows = await this.pages('/v2/standing', SecondStanding, { iban: this.iban(accountId) });
     return rows.map((row) => mapStanding(row, this.accountIdOf(row.iban_from)));
   }
@@ -517,7 +535,7 @@ export class HttpBankGateway implements BankGateway {
         await this.post(`/v2/standing/${standingId}/off`, {}, z.unknown(), false);
         //у расписания один счет-плательщик, ищем его по всем счетам адаптера
         for (const accountId of Object.keys(this.accounts)) {
-          const found = (await this.listSchedules(accountId)).find((s) => s.id === id);
+          const found = (await this.schedules(accountId)).find((s) => s.id === id);
           if (found) return found;
         }
         throw new NotFoundError({ details: { resource: 'schedule' } });

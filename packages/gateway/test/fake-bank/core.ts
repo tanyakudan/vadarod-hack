@@ -511,7 +511,9 @@ export class FakeBank {
   }
 
   listSchedules(accountId: string) {
+    //новые первыми (bank-api.md, раздел 4.13)
     return [...this.schedules.values()]
+      .sort((a, b) => Number(b.id.slice(4)) - Number(a.id.slice(4)))
       .filter((s) => s.accountId === accountId)
       .map((s) => structuredClone(s));
   }

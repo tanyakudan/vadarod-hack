@@ -13,9 +13,11 @@
 | Адрес | `SECOND_BANK_URL` из `.env`, по умолчанию `http://127.0.0.1:4011`. Пути начинаются с `/v2` |
 | Где живет имитация | Предложение: `bank/src/second/`, отдельный сервер Fastify на той же базе SQLite и с теми же функциями правил. Решает Антон |
 | Счет | Счет указывается номером IBAN в параметре `iban`, а не идентификатором |
-| Идентификаторы | Числа: `partner_id`, `bill_id`, `doc_id`. Адаптер добавляет префикс домена: `31` → `cp_31`, `17` → `inv_17`, `21` → `d_21`. В имитации числа совпадают с сидом Демобанка, поэтому идентификаторы у Веры одинаковые в обоих банках |
+| Идентификаторы | Числа: `partner_id`, `bill_id`, `doc_id`. Адаптер добавляет префикс домена: `31` → `cp_31`, `17` → `inv_17`, `21` → `d_21`. В имитации числа совпадают с сидом Демобанка, поэтому идентификаторы у Веры одинаковые в обоих банках. Ожидаемая оплата без нашего счета – `bill_id: 101` → `inv_101` (`bank-api.md`, раздел 4.5). Остальные: `item_id` → `tax_`, `copy_of` → `d_`, `standing_id` → `sch_`, `otp_id` → `sr_`, `op_id` → `op_` |
 | Ключ идемпотентности | Заголовок `Request-Key` вместо `Idempotency-Key` |
 | Номер запроса Веры | Заголовок `X-Trace` вместо `X-Request-Id` |
+| Песочница | Заголовок `X-Sandbox-Id`, как у Демобанка, при `DEMO_MODE=1` во всех запросах. Песочницы у банков общие: банк один, форматов два (`bank-api.md`, раздел 10.1). Без заголовка в демо-режиме – ошибка `1004` |
+| Какие запросы с ключом | `POST /v2/payments`, `POST /v2/otp`, `POST /v2/otp/{otp_id}`, `POST /v2/standing`, как у Демобанка |
 
 ### Как адаптер приводит значения
 
@@ -27,7 +29,7 @@
 | Время | `"23.11.2026 14:05:03"`, по Минску | `"2026-11-23T14:05:03+03:00"` | Часовой пояс `Europe/Minsk` |
 | Код назначения | Три поля: `pay_kind`, `pay_sign`, `knp` | `{ "paymentKind", "sign", "knp" }` | Один к одному |
 | Направление операции | `"dc": "D"` или `"C"`: дебет или кредит счета | `"outgoing"` или `"incoming"` | `D` → `outgoing`, `C` → `incoming` |
-| Списки | `{ "rows": […], "page": 1, "pages": 3 }` | Массив целиком | Адаптер читает страницы по порядку, пока `page` не равна `pages`. Размер страницы `size`, не больше 50 |
+| Списки | `{ "rows": […], "page": 1, "pages": 3 }` | Массив целиком | Адаптер читает страницы по порядку, пока `page` не равна `pages`. Размер страницы `size`, не больше 50, адаптер всегда просит 50. Пустой список – `rows: []`, `page: 1`, `pages: 1` |
 | Хеш документа | `checksum` | `hash` | Передается как есть. Для Веры хеш – непрозрачная строка, она только сравнивает его на равенство |
 
 ### Ошибки
@@ -74,11 +76,15 @@
   "owner_unp": "999000001",
   "bic": "DEMOBY2X",
   "bank_name": "Демобанк",
-  "opened": "01.09.2026"
+  "opened": "01.09.2026",
+  "op_day": "23.11.2026",
+  "op_day_end": "16:00",
+  "op_day_open": true,
+  "op_day_next": "24.11.2026"
 }
 ```
 
-`opened` → `historyStart`. Адаптер берет `accountId` из своей настройки: `acc_1` соответствует этому IBAN.
+`opened` → `historyStart`. Поля `op_day*` – операционный день по часам банка (`bank-api.md`, раздел 5.1): `op_day` → `bankDay.date`, `op_day_end` → `bankDay.end`, `op_day_open` → `bankDay.isOpen`, `op_day_next` → `bankDay.next`. Адаптер их не пересчитывает: время окончания дня знает банк. `owner_type`: `IP` → `ip`, `UL` → `legal`. Адаптер берет `accountId` из своей настройки: `acc_1` соответствует этому IBAN.
 
 ### 2.2. Остаток
 
@@ -105,6 +111,8 @@
 ### 2.3. Выписка
 
 `GET /v2/statement?iban=BY88DEMO30130000000000000001&date_from=01.10.2026&date_to=31.10.2026&page=1&size=50`
+
+Необязательные фильтры, как у Демобанка: `partner_id` – только операции с этим контрагентом, `dc` – `D` или `C`.
 
 ```json
 {
@@ -142,7 +150,7 @@
 | `opened` | `historyStart` |
 | `rows[].op_id` | `operations[].id`: `op_203` |
 
-Период раньше даты открытия: Второй банк отвечает ошибкой `2201`, а не пустым списком. Адаптер превращает ее в пустую выписку с `historyStart`, как у Демобанка. Это и есть работа адаптера: Вера про разницу не знает.
+Период целиком раньше даты открытия: Второй банк отвечает ошибкой `2201`, а не пустым списком. Если период только начинается раньше, ошибки нет: `date_from` в ответе равна `opened`, как `from` у Демобанка. У строки без контрагента `partner_id: null`, без нашего документа `doc_id: null`. Адаптер превращает ее в пустую выписку с `historyStart`, как у Демобанка. Это и есть работа адаптера: Вера про разницу не знает.
 
 ### 2.4. Контрагенты
 
@@ -164,6 +172,8 @@
 ### 2.5. Счета к оплате
 
 `GET /v2/bills?kind=TO_PAY&state=OPEN&pay_till_from=23.11.2026&pay_till_to=30.11.2026`
+
+Параметры: `kind` (по умолчанию `TO_PAY`), `state` – одно или несколько через запятую, `pay_till_from`, `pay_till_to`, `partner_id`.
 
 ```json
 {
@@ -204,6 +214,7 @@
       "recipient_unp": "999000090",
       "recipient_iban": "BY13DEMO30130000000000000090",
       "recipient_bic": "DEMOBY2X",
+      "recipient_bank_name": "Демобанк",
       "kpb": null,
       "op_type": null,
       "pay_kind": null,
@@ -224,6 +235,7 @@
       "recipient_unp": "999000090",
       "recipient_iban": "BY13DEMO30130000000000000090",
       "recipient_bic": "DEMOBY2X",
+      "recipient_bank_name": "Демобанк",
       "kpb": null,
       "op_type": null,
       "pay_kind": null,
@@ -237,7 +249,9 @@
 }
 ```
 
-`kpb` → `budget.budgetPaymentCode` (В-14), `op_type` → `budget.operationTypeCode` (В-15). `state`: `TO_PAY` → `due`, `PAID` → `paid`.
+`kpb` → `budget.budgetPaymentCode` (В-14), `op_type` → `budget.operationTypeCode` (В-15). `state`: `TO_PAY` → `due`, `PAID` → `paid`. `recipient_*` → `budget.beneficiary`, статус получателя всегда `legal`: это главное управление (`01-platezhi/02`, п. 9.1). Порядок строк – как у Демобанка: по сроку, при равном сроке по `item_id`.
+
+Признака `demo` у банков Второй банк не присылает: адаптер ставит `demo: true` банку с БИК `DEMOBY2X`, вымышленный банк имитации (`AGENTS.md`, раздел 7).
 
 ### 2.7. Создать черновик
 
@@ -294,6 +308,7 @@
 | `FUNDS` | `check_balance` |
 | `DUPLICATE` | `check_duplicate` |
 | `TAX_RESERVE` | `check_tax_reserve` |
+| `BANK_DAY` | `check_bank_day` |
 | `NEW_PARTNER` | `check_new_counterparty` |
 | `AGE` | `check_draft_age` |
 
@@ -305,7 +320,19 @@
 
 `can_sign` → `signable`.
 
-`ruleRef` Второй банк не присылает: адаптер ставит его по имени правила из той же таблицы, что в `bank-api.md`, раздел 7. Источник правила – свойство правила, а не банка. `vars` – строки, адаптер превращает суммы в `Money`, числа в целые: `"lines": "3"` → `"maxLines": 3`. Коды `code` совпадают с `reason` из `bank-api.md`, раздел 7, но в верхнем регистре: `AFTER_PAYMENT_BELOW_TAX` → `after_payment_below_tax`.
+`ruleRef` Второй банк не присылает: адаптер ставит его по имени правила из той же таблицы, что в `bank-api.md`, раздел 7. Источник правила – свойство правила, а не банка. `vars` – строки, список имен закрытый:
+
+| `vars` | `params` у Веры | Значение у Второго банка | У правила |
+|---|---|---|---|
+| `lines` | `maxLines` | Целое: `"3"` | `DETAILS_LEN` |
+| `line_len` | `maxLineLength` | Целое: `"35"` | `DETAILS_LEN` |
+| `days` | `duplicateDays` | Целое: `"30"` | `DUPLICATE` |
+| `shortage` | `shortage` | Сумма `"200.00"` → `Money` | `TAX_RESERVE` |
+| `tax_items` | `taxItemIds` | Числа через запятую `"11,12"` → `["tax_11", "tax_12"]` | `TAX_RESERVE` |
+| `tax_due` | `taxDueDate` | Дата `"23.11.2026"` | `TAX_RESERVE`, `BANK_DAY` |
+| `next_bank_day` | `nextBankDay` | Дата `"24.11.2026"` | `BANK_DAY` |
+
+Другое имя или значение не в этом формате – ответ не по контракту, адаптер считает его `internal`. Коды `code` совпадают с `reason` из `bank-api.md`, раздел 7, но в верхнем регистре: `AFTER_PAYMENT_BELOW_TAX` → `after_payment_below_tax`.
 
 ### 2.8. Документ
 
@@ -380,13 +407,29 @@
 | `DECLINED` | `rejected` |
 | `RECALLED` | `revoked` |
 
-Отказ банка: `"decline": { "no": 11, "field": "f59.acc" }`. Номера причин – раздел 5, поле переводится в путь Веры: `f59.acc` → `beneficiary.iban`.
+Отказ банка: `"decline": { "no": 11, "field": "f59.acc" }`. Номера причин – раздел 5, `ruleRef` причины адаптер ставит по коду из `bank-api.md`, раздел 8. Поле переводится в путь Веры:
+
+| `field` у Второго банка | `rejectReason.field` |
+|---|---|
+| `f59.acc`, `f59.inn`, `f59.name`, `f59.fio` | `beneficiary.iban`, `beneficiary.unp`, `beneficiary.name`, `beneficiary.fullName` |
+| `f57d.bic` | `beneficiary.bank.bic` |
+| `f50k.acc`, `f50k.unp`, `f52d.bic` | `payer.iban`, `payer.unp`, `payer.bank.bic` |
+| `f32b.sum` | `amount` |
+| `f70` | `purpose` |
+| `f26t`, `f77b.kpb` | `budget.operationTypeCode`, `budget.budgetPaymentCode` |
+| Другое или `null` | `null` |
+
+Еще три правила адаптера:
+
+- **Статус бенефициара.** В поле 59 его нет, как и в СПР. Адаптер ставит `ip`, если `fio` заполнено, иначе `legal`: у ИП в поручении ФИО, у юридического лица наименование (Инструкция № 66, прил. 1, п. 4.2).
+- **Поле 77B.** `uno` – УНП плательщика, `unb` – УНП бенефициара, они же в `f50k.unp` и `f59.inn`. `unn` – УНП третьего лица, в MVP `null`. В `budget` идет только `kpb`. `budget` заполнен только у `kind: BUDGET`, у остальных `null` (`bank-api.md`, раздел 3).
+- **Ссылки на источник документа.** Поля `bill_id`, `item_id`, `copy_of`, `standing_id`, `group` есть у каждого документа, лишние – `null`.
 
 ### 2.9. Удалить черновик и список документов
 
 `DELETE /v2/payments/23` – ответ `{ "deleted": true }`. Не черновик – ошибка `3101`.
 
-`GET /v2/payments?partner_id=23&state=IN_BANK,DECLINED&page=1&size=5` – `{ "rows": [документы как в 2.8], "page": 1, "pages": 1 }`. Параметры: `partner_id`, `state`, `doc_no`, `date_from`, `date_to`, `standing_id`. Новые первыми.
+`GET /v2/payments?partner_id=23&state=IN_BANK,DECLINED&page=1&size=5` – `{ "rows": [документы как в 2.8], "page": 1, "pages": 1 }`. Параметры: `partner_id`, `state`, `doc_no`, `date_from`, `date_to`, `standing_id`. Новые первыми. `limit` Веры адаптер передает как `size` и дочитывает страницы, пока не наберет `limit`. `log` есть и в списке, но историю статусов Вера получает только из `getDocument`, как у Демобанка: в списке адаптер ее отбрасывает.
 
 ### 2.10. Код и подпись
 
@@ -406,7 +449,7 @@
 { "otp_id": 7781, "op": "SIGN", "len": 6, "tries": 3, "valid_till": "23.11.2026 14:11:03", "total": "1840.00", "ccy": "933" }
 ```
 
-`op`: `SIGN` → `action: "sign"`, `RECALL` → `action: "revoke"`. `otp_id` → `sr_7781`.
+`op`: `SIGN` → `action: "sign"`, `RECALL` → `action: "revoke"`. `otp_id` → `sr_7781`, `len` → `codeLength`, `tries` → `attemptsLeft`, `valid_till` → `expiresAt`, `total` → `total`. `documentIds` адаптер берет из своего запроса. Канала Второй банк не называет: он в имитации один, адаптер ставит `channel: "sms"`.
 
 `POST /v2/otp/7781`
 
@@ -420,6 +463,8 @@
 
 Неверный код: `{ "err": { "no": 4101, "text": "otp mismatch", "tries": 2 } }`.
 
+Успешный ответ всегда с `done: true`, любая неудача приходит через `err`. Действия в ответе нет: адаптер знает его сам, подпись – `signDrafts`, отзыв – `revokeDocument`. У отзыва в `docs` ровно один документ, и он тот, что Вера отзывает.
+
 ### 2.11. Расписания
 
 `POST /v2/standing`
@@ -431,6 +476,22 @@
 ```json
 { "standing_id": 3, "state": "ON", "next": "20.12.2026" }
 ```
+
+`POST /v2/standing/3/off` – `{ "standing_id": 3, "state": "OFF", "next": "20.12.2026" }`, повторная остановка – тот же ответ.
+
+`GET /v2/standing?iban=BY88DEMO30130000000000000001&page=1&size=50` – список расписаний счета, новые первыми:
+
+```json
+{
+  "rows": [
+    { "standing_id": 3, "state": "ON", "iban_from": "BY88DEMO30130000000000000001", "partner_id": 51, "sum": "650.00", "ccy": "933", "details": "Аренда офиса", "pay_kind": "OTHR", "pay_sign": "1", "knp": "21801", "day": 20, "next": "20.12.2026", "created": "23.11.2026 14:20:00" }
+  ],
+  "page": 1,
+  "pages": 1
+}
+```
+
+Ответы на создание и остановку короткие, поэтому `Schedule` целиком адаптер дочитывает из списка. `details` → `purpose` по строкам через `\n`, `day` → `dayOfMonth`, `next` → `nextDate`, `created` → `createdAt`, `iban_from` → `accountId` по настройке адаптера.
 
 Название `standing` – от постоянно действующего поручения, но смысл у нас тот же, что у Демобанка: банк в нужный день только готовит черновик, подписывает человек (`bank-api.md`, раздел 4.13). `state`: `ON` → `active`, `OFF` → `stopped`.
 
@@ -465,6 +526,7 @@
 | 1001 | `validation_failed` |
 | 1002 | `period_in_future` |
 | 1003 | `idempotency_conflict` |
+| 1004 | `sandbox_required` |
 | 2001 | `not_found` |
 | 2201 | Не ошибка для Веры: период раньше открытия счета, адаптер возвращает пустую выписку |
 | 3101 | `not_draft` |

@@ -7,14 +7,11 @@ import {
   UnsupportedCurrencyError,
   ValidationFailedError,
   bankErrorFromCode,
-  isBankDate,
   money,
-  nextBankDate,
   parseDateRu,
   formatDateRu,
   rejectRefFor,
   ruleRefFor,
-  type BankDay,
   type BankErrorCode,
   type BankInfo,
   type ErrorDetails,
@@ -32,9 +29,8 @@ import { SecondError, type SecondValidation } from './schemas.ts';
 //источник кода 933 не найден, В-12: принимаем только его и считаем рублями BYN
 export const SECOND_CURRENCY = '933';
 //вымышленный банк имитации помечен в справочнике как демо (AGENTS.md, раздел 7). Второй банк признака
-//demo не присылает, поэтому адаптер узнает демо-банк по БИК
+//demo не присылает, поэтому адаптер узнает демо-банк по БИК (раздел 2.6)
 export const DEMO_BIC = 'DEMOBY2X';
-export const DEMO_BANK_NAME = 'Демобанк';
 //Минск живет по UTC+3 круглый год, без перехода на летнее время: Europe/Minsk из раздела 1
 const MINSK_OFFSET = '+03:00';
 
@@ -103,14 +99,6 @@ export function toSecondPurposeCode(code: PurposeCode) {
   return { pay_kind: code.paymentKind, pay_sign: code.sign, knp: code.knp };
 }
 
-//банковский день в ответе на /v2/accounts не приходит (вопрос в отчете С16). Адаптер считает его
-//по часам банка из /v2/balances, BANK_DAY_END и выходным субботе и воскресенью (bank-api.md, раздел 5.1)
-export function bankDayAt(bankTime: string, dayEnd: string): BankDay {
-  const [date = '', time = ''] = bankTime.split('T');
-  const isOpen = isBankDate(date) && time.slice(0, 5) < dayEnd;
-  return { date, end: dayEnd, isOpen, next: nextBankDate(date) };
-}
-
 //статусы документа, раздел 2.8
 export const STATE_TO_STATUS = {
   NEW: 'draft',
@@ -126,7 +114,7 @@ export const STATUS_TO_STATE = Object.fromEntries(
   Object.entries(STATE_TO_STATUS).map(([state, status]) => [status, state]),
 ) as Record<DocumentStatus, keyof typeof STATE_TO_STATUS>;
 
-//имена правил, раздел 2.7. BANK_DAY в таблице контракта нет, имя взято по образцу (вопрос в отчете С16)
+//имена правил, раздел 2.7
 const RULES: Record<string, RuleName> = {
   IBAN: 'check_iban',
   BIC: 'check_bic',
@@ -143,9 +131,8 @@ const RULES: Record<string, RuleName> = {
 };
 const LEVELS = { INFO: 'ok', WARN: 'warn', ERROR: 'block' } as const;
 
-//vars – строки. Известные имена и типы из раздела 2.7: lines, line_len, days. Остальные имена в контракте
-//не названы (вопрос в отчете С16), их приводим по тому же образцу
-type VarRule = { key: string; kind: 'int' | 'money' | 'date' | 'taxIds' | 'string' };
+//vars – строки, список имен закрытый: раздел 2.7, таблица vars
+type VarRule = { key: string; kind: 'int' | 'money' | 'date' | 'taxIds' };
 const VARS: Record<string, VarRule> = {
   lines: { key: 'maxLines', kind: 'int' },
   line_len: { key: 'maxLineLength', kind: 'int' },
@@ -167,13 +154,11 @@ function convertVar(rule: VarRule, value: string): RuleParam {
     case 'date':
       return fromSecondDate(value);
     case 'taxIds':
-      return value.split(',').map((id) => withPrefix('tax_', Number(id.trim())));
-    case 'string':
-      return value;
+      if (!/^\d+(,\d+)*$/.test(value))
+        throw new InternalError({ details: { reason: 'second_var_format' } });
+      return value.split(',').map((id) => withPrefix('tax_', Number(id)));
   }
 }
-
-const camel = (key: string) => key.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
 
 export function fromSecondValidation(v: z.infer<typeof SecondValidation>): RuleCheck {
   const rule = RULES[v.rule];
@@ -183,7 +168,10 @@ export function fromSecondValidation(v: z.infer<typeof SecondValidation>): RuleC
   const reason = v.code === null ? null : v.code.toLowerCase();
   const params: Record<string, RuleParam> = {};
   for (const [name, value] of Object.entries(v.vars)) {
-    const varRule = VARS[name] ?? { key: camel(name), kind: 'string' };
+    //незнакомое имя – ответ не по контракту: догадываться, что оно значит, адаптер не должен
+    const varRule = VARS[name];
+    if (varRule === undefined)
+      throw new InternalError({ details: { reason: 'second_var_unknown', name } });
     params[varRule.key] = convertVar(varRule, value);
   }
   //ruleRef Второй банк не присылает: источник – свойство правила, а не банка (раздел 2.7)
@@ -239,6 +227,7 @@ const ERRORS: Record<number, BankErrorCode> = {
   1001: 'validation_failed',
   1002: 'period_in_future',
   1003: 'idempotency_conflict',
+  1004: 'sandbox_required',
   2001: 'not_found',
   3101: 'not_draft',
   3103: 'hash_mismatch',

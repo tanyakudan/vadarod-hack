@@ -13,7 +13,6 @@ import {
   TaxItemSchema,
   sumMoney,
   type Account,
-  type BankDay,
   type Counterparty,
   type DocumentType,
   type Invoice,
@@ -25,7 +24,6 @@ import {
   type TaxItem,
 } from '@vera/domain';
 import {
-  DEMO_BANK_NAME,
   STATE_TO_STATUS,
   bankInfo,
   fromDecline,
@@ -57,11 +55,7 @@ export function checked<T extends z.ZodType>(schema: T, value: unknown): z.infer
   return parsed.data;
 }
 
-export function mapAccount(
-  row: Row<typeof SecondAccount>,
-  accountId: string,
-  bankDay: BankDay,
-): Account {
+export function mapAccount(row: Row<typeof SecondAccount>, accountId: string): Account {
   return checked(AccountSchema, {
     id: accountId,
     iban: row.iban,
@@ -74,7 +68,13 @@ export function mapAccount(
     },
     bank: bankInfo(row.bic, row.bank_name),
     historyStart: fromSecondDate(row.opened),
-    bankDay,
+    //операционный день сообщает банк, адаптер его не пересчитывает (раздел 2.1)
+    bankDay: {
+      date: fromSecondDate(row.op_day),
+      end: row.op_day_end,
+      isOpen: row.op_day_open,
+      next: fromSecondDate(row.op_day_next),
+    },
   });
 }
 
@@ -188,13 +188,6 @@ export function mapBill(row: Row<typeof SecondBill>): Invoice {
   });
 }
 
-//у получателя платежа в бюджет нет названия банка (вопрос в отчете С16). Знаем только демо-банк
-function recipientBankName(bic: string): string {
-  const bank = bankInfo(bic, DEMO_BANK_NAME);
-  if (!bank.demo) throw new InternalError({ details: { reason: 'second_bank_name_missing' } });
-  return bank.name;
-}
-
 export function mapBudgetItem(row: Row<typeof SecondBudgetItem>): TaxItem {
   return checked(TaxItemSchema, {
     id: withPrefix('tax_', row.item_id),
@@ -211,7 +204,7 @@ export function mapBudgetItem(row: Row<typeof SecondBudgetItem>): TaxItem {
         name: row.recipient_name,
         unp: row.recipient_unp,
         iban: row.recipient_iban,
-        bank: bankInfo(row.recipient_bic, recipientBankName(row.recipient_bic)),
+        bank: bankInfo(row.recipient_bic, row.recipient_bank_name),
       },
       budgetPaymentCode: row.kpb,
       operationTypeCode: row.op_type,
@@ -242,8 +235,8 @@ function history(row: Row<typeof SecondPayment>) {
   return { entries, at };
 }
 
-const optionalId = (prefix: string, id: number | null | undefined) =>
-  id === null || id === undefined ? null : withPrefix(prefix, id);
+const optionalId = (prefix: string, id: number | null) =>
+  id === null ? null : withPrefix(prefix, id);
 
 export function mapPayment(row: Row<typeof SecondPayment>): PaymentDocument {
   const { entries, at } = history(row);
@@ -258,7 +251,7 @@ export function mapPayment(row: Row<typeof SecondPayment>): PaymentDocument {
     taxItemId: optionalId('tax_', row.item_id),
     repeatOf: optionalId('d_', row.copy_of),
     scheduleId: optionalId('sch_', row.standing_id),
-    batchId: row.group ?? null,
+    batchId: row.group,
     urgency: URGENCY[row.urgency],
     amount: fromSecondSum(row.f32b.sum, row.f32b.ccy),
     amountInWords: row.sum_words,
@@ -271,8 +264,8 @@ export function mapPayment(row: Row<typeof SecondPayment>): PaymentDocument {
       bank: bankInfo(row.f52d.bic, row.f52d.name),
     },
     beneficiary: {
-      //статуса бенефициара в поле 59 нет (вопрос в отчете С16): у ИП есть ФИО, у юридического лица нет,
-      //Инструкция № 66, прил. 1, п. 4.2
+      //статуса бенефициара в поле 59 нет, как и в СПР: у ИП есть ФИО, у юридического лица нет,
+      //Инструкция № 66, прил. 1, п. 4.2 (раздел 2.8)
       status: row.f59.fio === null ? 'legal' : 'ip',
       name: row.f59.name,
       fullName: row.f59.fio,
@@ -285,7 +278,8 @@ export function mapPayment(row: Row<typeof SecondPayment>): PaymentDocument {
     priority: row.queue,
     charges: row.f71a,
     valueDate: row.f32a_date === null ? null : fromSecondDate(row.f32a_date),
-    //поля 26T и 77B идут вместе и только у платежа в бюджет (СПР, описание поля 77B)
+    //поля 26T и 77B идут вместе и только у платежа в бюджет (СПР, описание поля 77B). Из 77B берем только
+    //kpb: uno и unb повторяют УНП сторон, unn – УНП третьего лица, в MVP его нет (раздел 2.8)
     budget:
       row.kind === 'BUDGET'
         ? { budgetPaymentCode: row.f77b?.kpb ?? null, operationTypeCode: row.f26t }

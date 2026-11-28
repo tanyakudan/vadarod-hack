@@ -100,6 +100,7 @@ describe.each(IMPLEMENTATIONS)('%s', (_name, start) => {
     });
     expect(expected).toHaveLength(1);
     expect(expected[0]).toMatchObject({
+      id: 'inv_101',
       amount: { kopecks: 240000 },
       dueDate: '2026-11-28',
       counterpartyId: 'cp_41',
@@ -343,6 +344,7 @@ describe('оба банка дают Вере одинаковые ответы'
           g.getAccount('acc_1'),
           g.getBalance('acc_1'),
           g.listInvoices({ direction: 'payable' }),
+          g.listInvoices({ direction: 'receivable' }),
           g.getTaxCalendar({ from: '2026-11-01', to: '2026-11-30' }),
           g.findCounterparties('Иванову'),
           g.getStatement({ accountId: 'acc_1', from: '2026-09-01', to: '2026-11-23' }),

@@ -42,6 +42,7 @@ export const LOG_ACTIONS = [
   'llm_tampered',
   //шаги команд
   'resolve_period',
+  'get_account',
   'get_balance',
   'get_statement',
   'aggregate_categories',
@@ -59,6 +60,7 @@ export const LOG_ACTIONS = [
   'balance_checked',
   'create_schedule',
   'stop_schedule',
+  'list_schedules',
   'reminder_set',
   //проверки правил банка
   ...RULE_NAMES,

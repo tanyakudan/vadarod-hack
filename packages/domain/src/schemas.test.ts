@@ -105,7 +105,7 @@ describe('схемы принимают примеры из контракта',
 
   test('Invoice: статус зависит от направления', () => {
     const base = {
-      id: 'inv_a1',
+      id: 'inv_101',
       number: null,
       counterpartyId: 'cp_41',
       amount: { kopecks: 240000, currency: 'BYN' },

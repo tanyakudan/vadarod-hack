@@ -89,9 +89,6 @@ const BILL_STATE = {
   received: 'RECEIVED',
 } as const;
 const BILL_STATUS = Object.fromEntries(Object.entries(BILL_STATE).map(([k, v]) => [v, k]));
-//в сиде Демобанка у ожидаемой оплаты идентификатор inv_a1, а у Второго банка идентификаторы – числа.
-//Какое число ей дать, в контракте нет (вопрос в отчете С16), в тестовом банке – 41, по контрагенту
-const RECEIVABLE_BILL_ID = 41;
 
 function vars(params: RuleCheck['params']): Record<string, string> {
   const out: Record<string, string> = {};
@@ -124,7 +121,7 @@ const partner = (c: Counterparty) => ({
 });
 
 const bill = (i: Invoice) => ({
-  bill_id: i.direction === 'receivable' ? RECEIVABLE_BILL_ID : num(i.id),
+  bill_id: num(i.id),
   bill_no: i.number,
   kind: i.direction === 'payable' ? 'TO_PAY' : 'TO_RECEIVE',
   partner_id: num(i.counterpartyId),
@@ -150,6 +147,7 @@ const budgetItem = (t: TaxItem) => ({
   recipient_unp: t.budget.beneficiary.unp,
   recipient_iban: t.budget.beneficiary.iban,
   recipient_bic: t.budget.beneficiary.bank.bic,
+  recipient_bank_name: t.budget.beneficiary.bank.name,
   kpb: t.budget.budgetPaymentCode,
   op_type: t.budget.operationTypeCode,
   ...code3(t.budget.purposeCode),
@@ -236,7 +234,10 @@ function accountId(ctx: Ctx, field = 'iban') {
     : 'acc_unknown';
 }
 
-export function startSecondBank(bank: FakeBank, options: { pageSize?: number } = {}) {
+export function startSecondBank(
+  bank: FakeBank,
+  options: { pageSize?: number; demoMode?: boolean } = {},
+) {
   const maxSize = options.pageSize ?? 50;
   const ok = (body: unknown) => ({ status: 200, body });
   const page = <T>(rows: T[], ctx: Ctx, extra: Record<string, unknown> = {}) => {
@@ -262,6 +263,10 @@ export function startSecondBank(bank: FakeBank, options: { pageSize?: number } =
           bic: a.bank.bic,
           bank_name: a.bank.name,
           opened: date(a.historyStart),
+          op_day: date(a.bankDay.date),
+          op_day_end: a.bankDay.end,
+          op_day_open: a.bankDay.isOpen,
+          op_day_next: date(a.bankDay.next),
         });
       },
     },
@@ -534,5 +539,14 @@ export function startSecondBank(bank: FakeBank, options: { pageSize?: number } =
         typeof error.details.attemptsLeft === 'number' ? { tries: error.details.attemptsLeft } : {};
       return { status: 200, body: { err: { no, text: error.code, ...tries } } };
     },
+    //в демо-режиме без песочницы – ошибка 1004 (раздел 6)
+    ...(options.demoMode
+      ? {
+          requireSandbox: () => ({
+            status: 200,
+            body: { err: { no: 1004, text: 'sandbox required' } },
+          }),
+        }
+      : {}),
   });
 }

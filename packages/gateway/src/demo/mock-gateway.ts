@@ -18,7 +18,14 @@ import { BankHttp, type HttpRequest, type HttpResponse } from '../http.ts';
 import { bankStep } from '../steps.ts';
 import type { BankGateway, GatewayOptions } from '../gateway.ts';
 import { DEMO_HEADERS, DemoResponses, ErrorEnvelopeSchema } from './schemas.ts';
-import { documentSummary, draftSummary, invoiceSummary, statementSummary } from '../summaries.ts';
+import {
+  accountSummary,
+  documentSummary,
+  draftSummary,
+  invoiceSummary,
+  scheduleListSummary,
+  statementSummary,
+} from '../summaries.ts';
 
 //ответ банка с ошибкой превращается в тип из @vera/domain. Непонятный ответ – сбой в банке
 export function demoError(res: HttpResponse): Error {
@@ -67,9 +74,16 @@ export class MockBankGateway implements BankGateway {
     );
   }
 
-  //у getAccount нет действия в log-format.md, раздел 3: реквизиты счета – чтение без шага плана
+  //реквизиты счета в журнал не идут, только идентификатор и начало истории (log-format.md, раздел 3)
   getAccount(accountId: string) {
-    return this.get(`/accounts/${enc(accountId)}`, DemoResponses.account);
+    return bankStep(
+      this.log,
+      this.bank,
+      'get_account',
+      { accountId },
+      () => this.get(`/accounts/${enc(accountId)}`, DemoResponses.account),
+      accountSummary,
+    );
   }
 
   getBalance(accountId: string) {
@@ -255,9 +269,16 @@ export class MockBankGateway implements BankGateway {
     );
   }
 
-  //accountId в запросе списка – вопрос к контракту: в bank-api.md, раздел 4.13, параметра нет
-  async listSchedules(accountId: string) {
-    return (await this.get('/schedules', DemoResponses.schedules, { accountId })).items;
+  //все расписания счета, и действующие, и остановленные (bank-api.md, раздел 4.13)
+  listSchedules(accountId: string) {
+    return bankStep(
+      this.log,
+      this.bank,
+      'list_schedules',
+      { accountId },
+      async () => (await this.get('/schedules', DemoResponses.schedules, { accountId })).items,
+      scheduleListSummary,
+    );
   }
 
   stopSchedule(id: string) {

@@ -8,7 +8,7 @@ HTTP API имитации банка в `bank/` (Антон). Его вызыв�
 |---|---|
 | Адрес | `BANK_URL` из `.env`, по умолчанию `http://127.0.0.1:4010`, как в `docs/plan/app-build.md`. Наружу порт не открывается |
 | Формат | JSON в UTF-8, имена полей `camelCase` |
-| Проверка | Каждый запрос и ответ проходит схему Zod. Схемы лежат в `packages/gateway/src/demo/schemas.ts`, и банк, и шлюз берут их оттуда |
+| Проверка | Каждый запрос и ответ проходит схему Zod. Схемы типов из раздела 2 – `packages/domain/src/schemas.ts`, схемы запросов и ответов API – `packages/gateway/src/demo/schemas.ts`. И банк, и шлюз берут их оттуда |
 | Авторизация | В имитации один клиент, ИП Котова, без токена. В `HttpBankGateway` для настоящего банка здесь будет токен СДБО |
 | Подпись | В имитации документы подтверждаются кодом из СМС, как СМС-подпись в СберБизнесе (`02-sdbo/01`). В банке основной способ – ЭЦП: криптопровайдер Avest CSP Bel и носитель ключа AvToken (`02-sdbo/01`, `12`, `13`; Закон № 113-З, `04-bezopasnost/03`). Для Веры это ничего не меняет: те же `requestSignCode` и `signDrafts`, подпись привязана к тем же хешам черновиков (раздел 4.11) |
 
@@ -297,9 +297,11 @@ HTTP API имитации банка в `bank/` (Антон). Его вызыв�
 
 Платеж в бюджет отличается только полем `budget` и получателем: остальные поля те же. Поля 26T и 77B идут вместе: одно без другого не используется (СПР, описание поля 77B).
 
+`budget` у платежа в бюджет – `{ "budgetPaymentCode": null, "operationTypeCode": null }`, у остальных платежей – `null`. Подполя UNO и UNB поля 77B – это УНП плательщика и бенефициара, они берутся из `payer.unp` и `beneficiary.unp` и в `budget` не повторяются. Подполе UNN, УНП третьего лица, нужно только при уплате за другое лицо (СПР, поле 77B), в MVP его нет.
+
 ### Хеш черновика
 
-`hash` – SHA-256 в шестнадцатеричном виде от канонического JSON из полей, которые меняют деньги или получателя: `number`, `date`, `amount`, `urgency`, `payer.iban`, `payer.unp`, `beneficiary.iban`, `beneficiary.unp`, `beneficiary.name`, `beneficiary.fullName`, `beneficiary.bank.bic`, `purpose`, `purposeCode`, `priority`, `charges`, `valueDate`, `budget`. Канонический JSON: ключи по алфавиту, без пробелов, UTF-8. Функция одна, в `packages/domain`.
+`hash` – SHA-256 в шестнадцатеричном виде от канонического JSON из полей, которые меняют деньги или получателя: `number`, `date`, `amount`, `urgency`, `payer.iban`, `payer.unp`, `beneficiary.iban`, `beneficiary.unp`, `beneficiary.name`, `beneficiary.fullName`, `beneficiary.bank.bic`, `purpose`, `purposeCode`, `priority`, `charges`, `valueDate`, `budget`. Канонический JSON: ключи по алфавиту на всех уровнях, без пробелов, UTF-8, кириллица без `\u`-экранирования, как в журнале (`log-format.md`, раздел 4). Вложенность как в документе: `payer.iban` – это поле `iban` внутри объекта `payer`, а не ключ `"payer.iban"`. Других полей в объекте нет, поэтому смена статуса и отметки банка хеш не меняют. Функция одна, `draftHash` в `packages/domain`.
 
 Человек видит черновик с хешем. При подписи банк сравнивает хеш, который видел человек, с хешем черновика сейчас. Не совпал – подписи нет (`AGENTS.md`, правило 2). На экране хватает первых 8 знаков.
 
@@ -444,12 +446,12 @@ HTTP API имитации банка в `bank/` (Антон). Его вызыв�
 ```json
 {
   "items": [
-    { "id": "inv_a1", "number": null, "direction": "receivable", "counterpartyId": "cp_41", "amount": { "kopecks": 240000, "currency": "BYN" }, "dueDate": "2026-11-28", "status": "expected", "purpose": null, "purposeCode": null, "documentIds": [] }
+    { "id": "inv_101", "number": null, "direction": "receivable", "counterpartyId": "cp_41", "amount": { "kopecks": 240000, "currency": "BYN" }, "dueDate": "2026-11-28", "status": "expected", "purpose": null, "purposeCode": null, "documentIds": [] }
   ]
 }
 ```
 
-Номера нашего счета для ООО «Альфа-Сервис» в сиде нет, поэтому `number: null`.
+Номера нашего счета для ООО «Альфа-Сервис» в сиде нет, поэтому `number: null`. Оплаты без нашего счета получают идентификаторы с `inv_101`: число не совпадает с номером ни одного счета, и Второй банк передает его как `bill_id: 101` (`second-bank-api.md`, раздел 1).
 
 ### 4.6. Налоговый календарь
 
@@ -532,7 +534,7 @@ HTTP API имитации банка в `bank/` (Антон). Его вызыв�
     { "rule": "check_unp", "result": "ok", "reason": null, "ruleRef": "docs/sources/01-platezhi/06, поле 59", "params": {} },
     { "rule": "check_purpose_length", "result": "ok", "reason": null, "ruleRef": "docs/sources/01-platezhi/06, поле 70", "params": { "maxLines": 3, "maxLineLength": 35 } },
     { "rule": "check_payment_code", "result": "ok", "reason": null, "ruleRef": "docs/sources/01-platezhi/07, разделы 3-4", "params": {} },
-    { "rule": "check_balance", "result": "ok", "reason": null, "ruleRef": "docs/sources/01-platezhi/01, п. 22", "params": {} },
+    { "rule": "check_balance", "result": "ok", "reason": null, "ruleRef": "docs/sources/01-platezhi/01, п. 12 и 22", "params": {} },
     { "rule": "check_duplicate", "result": "ok", "reason": null, "ruleRef": "источник не найден, сверить на лекции", "params": { "duplicateDays": 30 } },
     { "rule": "check_tax_reserve", "result": "ok", "reason": null, "ruleRef": "docs/sources/03-nalogi/03", "params": {} },
     { "rule": "check_new_counterparty", "result": "ok", "reason": null, "ruleRef": "docs/sources/03-nalogi/04", "params": {} }
@@ -717,7 +719,14 @@ HTTP API имитации банка в `bank/` (Антон). Его вызыв�
 
 В день платежа банк сам создает черновик с `scheduleId` и прогоняет правила на этот день. Вера находит его через `GET /documents?scheduleId=sch_3&status=draft` и просит подпись. Если в месяце нет такого числа, черновик создается в последний день месяца, если человек на это согласился (`templates.json`, `draft_recurring.dayMissingInSomeMonths`).
 
-`GET /schedules?status=active` – `{ "items": [Schedule, …] }`. `POST /schedules/sch_3/stop` – `200`, `status: "stopped"`, новых черновиков нет.
+`GET /schedules?accountId=acc_1&status=active` – `{ "items": [Schedule, …] }`, новые первыми.
+
+| Параметр | Обязателен | Что |
+|---|---|---|
+| `accountId` | Да | Счет плательщика, как в `listSchedules(accountId)` |
+| `status` | Нет | `active`, `stopped` или оба через запятую. Без параметра – оба |
+
+`POST /schedules/sch_3/stop` – `200` и `Schedule` с `status: "stopped"`, новых черновиков нет. Повторная остановка не ошибка: тот же ответ.
 
 ## 5. Статусы документа
 
@@ -771,10 +780,26 @@ HTTP API имитации банка в `bank/` (Антон). Его вызыв�
 | `check_budget_fields` | Платеж в бюджет: есть код типа операции | `warn` | `operation_type_missing` | `docs/sources/01-platezhi/06, поле 26T`, В-15 |
 | `check_balance` | Хватает ли денег: остаток минус `pending` не меньше суммы | `block`, у платежа в бюджет `warn` | `insufficient_funds` | `docs/sources/01-platezhi/01, п. 12 и 22` |
 | `check_duplicate` | Тот же получатель и та же сумма за 30 дней или счет уже оплачен | `warn` | `same_amount_recently`, `invoice_already_paid` | Источник не найден, сверить на лекции (В-18) |
-| `check_tax_reserve` | После платежа и всех черновиков того же `batchId`, созданных раньше, на счете останется не меньше суммы обязательных платежей до конца месяца | `warn` | `after_payment_below_tax` | `docs/sources/03-nalogi/01, ст. 290, п. 5 и ст. 108, п. 3`: сроки налогов, перенос с выходного – `03-nalogi/03`. Само правило – совет Веры, а не норма банка |
+| `check_tax_reserve` | После платежа и всех черновиков того же `batchId`, созданных раньше, на счете останется не меньше суммы обязательных платежей до конца месяца | `warn` | `after_payment_below_tax` | `docs/sources/03-nalogi/03`: календарь бухгалтера, сроки с переносом с выходного. Сами сроки – `03-nalogi/01, ст. 290, п. 5 и ст. 108, п. 3`. Само правило – совет Веры, а не норма банка |
 | `check_bank_day` | Документ поступит в банк в течение банковского дня. Если нет – когда банк его исполнит, а у платежа в бюджет еще и успеет ли он к сроку | `warn` | `after_bank_day`, `after_due_date`. В `params`: `nextBankDay`, у платежа в бюджет `taxDueDate` | `docs/sources/02-sdbo/13, п. 4.11`. Время окончания дня – источник не найден, В-21 |
 | `check_new_counterparty` | Этому получателю еще не было исполненных платежей | `warn` | `first_payment` | `docs/sources/03-nalogi/04`: ИП обязан проверить контрагента |
 | `check_draft_age` | С даты документа прошло не больше 10 дней. Проверяется только при запросе кода | `block` | `draft_expired` | `docs/sources/01-platezhi/01, п. 9 и 12` |
+
+`ruleRef` в `RuleCheck` – ровно одна строка на правило, одинаковая у обоих банков. Таблица живет в `packages/domain/src/rules.ts` (`ruleRefFor`), банк и адаптер Второго банка берут ее оттуда:
+
+| Правило | `ruleRef` |
+|---|---|
+| `check_iban`, `check_unp` | `docs/sources/01-platezhi/06, поле 59` |
+| `check_bic` | `docs/sources/01-platezhi/08` |
+| `check_purpose_length` | `docs/sources/01-platezhi/06, поле 70` |
+| `check_payment_code` | `docs/sources/01-platezhi/07, разделы 3-4` |
+| `check_budget_fields` | `docs/sources/01-platezhi/02, п. 9 и 14`, а с `reason: operation_type_missing` – `docs/sources/01-platezhi/06, поле 26T` |
+| `check_balance` | `docs/sources/01-platezhi/01, п. 12 и 22` |
+| `check_duplicate` | `источник не найден, сверить на лекции` |
+| `check_tax_reserve` | `docs/sources/03-nalogi/03` |
+| `check_bank_day` | `docs/sources/02-sdbo/13, п. 4.11` |
+| `check_new_counterparty` | `docs/sources/03-nalogi/04` |
+| `check_draft_age` | `docs/sources/01-platezhi/01, п. 9 и 12` |
 
 Константы правил живут рядом с функциями и ссылаются на источник:
 
@@ -832,7 +857,16 @@ export const DUPLICATE_WINDOW_DAYS = 30;
 | 503 | `bank_unavailable` | Банк недоступен. В имитации включается с панели демо | Один повтор с тем же `Idempotency-Key`, потом `bank_unavailable` |
 | 500 | `internal` | Ошибка в банке | Как `bank_unavailable` |
 
-Нет ответа за `BANK_TIMEOUT_MS` – шлюз считает это `bank_unavailable`.
+Нет ответа за `BANK_TIMEOUT_MS` или соединение не открылось – шлюз считает это `bank_unavailable`.
+
+Как шлюз обходится с ошибками:
+
+- Повтор один и только для `bank_unavailable` и `internal`. У методов с `Idempotency-Key` повтор идет с тем же ключом, а в журнал пишется `bank_retry`.
+- Код, которого нет в таблице, и ответ без тела с ошибкой – `internal`, а при HTTP `503` – `bank_unavailable`.
+- Ответ `2xx`, который не прошел схему из `packages/gateway/src/demo/schemas.ts`, – тоже `internal` с `details.reason: response_schema`: строить на нем ответ Веры нельзя.
+- `unsupported_currency` банк не присылает. Его ставит адаптер Второго банка, если валюта не `933` (`second-bank-api.md`, раздел 1). Для Веры это `internal`.
+
+Классы ошибок – `packages/domain/src/errors.ts`, по одному на код, общий предок `BankError` с полями `code`, `details` и `ruleRef`.
 
 ## 10. Методы панели демо
 
@@ -875,7 +909,9 @@ export const DUPLICATE_WINDOW_DAYS = 30;
 - отзыв из `sent` проходит, из `accepted` – `revoke_too_late`;
 - выписка за 2019 год – пустая, `historyStart` равен 2026-09-01;
 - выписка за октябрь: на начало 3 305,80, пришло 4 150,00, ушло 4 957,90, на конец 2 497,90 (раздел 12.4);
-- `POST /demo/state` с `batch_signed` дает `d_21` № 000215 в статусе `sent`, с `rejected` – `d_23` № 000218 в статусе `rejected`.
+- `POST /demo/state` с `batch_signed` дает `d_21` № 000215 в статусе `sent`, с `rejected` – `d_23` № 000218 в статусе `rejected`. Метода состояния в `BankGateway` нет: тест ставит состояние запросом к Демобанку, а проверяет документы через оба шлюза, данные у банков общие.
+
+Пока банков нет, набор идет против тестового банка в памяти `packages/gateway/test/fake-bank/` с теми же данными сида. Когда появится `bank/`, тесты переключаются на него, тестовый банк остается для проверки шлюзов без SQLite.
 
 ## 12. Данные сида
 
@@ -916,7 +952,7 @@ export const DUPLICATE_WINDOW_DAYS = 30;
 
 Счета № 18 ООО «Вектор» в сиде нет: поставщик отозвал его и выставил вместо него № 21, а платеж № 000209 по нему отозван 03.11 (макет `desktop/07-documents.html`).
 
-Наши счета, `direction: receivable`: ООО «Бета» № 4 на 950,00 (получено 15.09), № 7 на 950,00 (15.10), № 9 на 1 150,00 (15.11), все `received`. ООО «Альфа-Сервис» платит по договору № 14 по 3 200,00 BYN 21-го числа, без счетов, и ждет оплату 2 400,00 BYN 28.11: `inv_a1`, `expected` (раздел 4.5).
+Наши счета, `direction: receivable`: ООО «Бета» `inv_4` № 4 на 950,00 (получено 15.09), `inv_7` № 7 на 950,00 (15.10), `inv_9` № 9 на 1 150,00 (15.11), все `received`. Срок оплаты у них – день поступления, назначение и код назначения – `null`, `documentIds: []`: деньги пришли не нашим документом. ООО «Альфа-Сервис» платит по договору № 14 по 3 200,00 BYN 21-го числа, без счетов, и ждет оплату 2 400,00 BYN 28.11: `inv_101`, `expected` (раздел 4.5).
 
 ### 12.2. Документы
 
@@ -980,7 +1016,7 @@ export const DUPLICATE_WINDOW_DAYS = 30;
 | `op_28` | 20.11 | −650,00 | `cp_51` | Аренда офиса за ноябрь | `rent` | `d_213` |
 | `op_29` | 21.11 | +3 200,00 | `cp_41` | Оплата по договору № 14 | `income` | – |
 
-Знак в таблице – для чтения, в API сумма всегда без знака, а направление в `direction` (раздел 2, `Money`). Год у всех операций 2026. У операций без контрагента `counterpartyId: null`, получателя интерфейс показывает по назначению.
+Знак в таблице – для чтения, в API сумма всегда без знака, а направление в `direction` (раздел 2, `Money`). Год у всех операций 2026. У операций без контрагента `counterpartyId: null`, получателя интерфейс показывает по назначению. У операций без нашего документа, то есть у всех поступлений и у списаний банка и ЕРИП, `documentId: null`.
 
 ### 12.4. Обороты по месяцам
 
@@ -1016,6 +1052,6 @@ export const DUPLICATE_WINDOW_DAYS = 30;
 |---|---|---|
 | `seed` | 23.11.2026, 14:05 | Сид из разделов 12.1-12.5. Остаток 3 950,00, `pending` 0 |
 | `batch_signed` | 23.11.2026, 14:07 | Главный сценарий подписан: `d_17`, № 000214, ООО «Ромашка», 1 240,00 по `inv_17` и `d_21`, № 000215, ООО «Вектор», 600,00 по `inv_21`, один `batchId: b_1`, оба `sent`. Счета № 17 и № 21 – `in_payment`. Остаток 3 950,00, `pending` 1 840,00 |
-| `rejected` | 28.11.2026, 11:05 | 23.11 исполнены № 000214 и № 000215, затем уплачены налоги за октябрь: `d_216`, № 000216, 1 190,00 по `tax_11` и `d_217`, № 000217, 800,00 по `tax_12`, оба `executed`, у налогов `status: paid`. 28.11 пришло 2 400,00 от ООО «Альфа-Сервис», `inv_a1` – `received`. Затем подписан `d_23`, № 000218, ООО «Север», 320,00 по `inv_23`, банк отклонил его в 11:05 с причиной `account_closed`, поле `beneficiary.iban`. Счет № 23 – `unpaid`. Остаток 2 520,00 |
+| `rejected` | 28.11.2026, 11:05 | 23.11 исполнены № 000214 и № 000215, затем уплачены налоги за октябрь: `d_216`, № 000216, 1 190,00 по `tax_11` и `d_217`, № 000217, 800,00 по `tax_12`, оба `executed`, у налогов `status: paid`. 28.11 пришло 2 400,00 от ООО «Альфа-Сервис», `inv_101` – `received`. Затем подписан `d_23`, № 000218, ООО «Север», 320,00 по `inv_23`, банк отклонил его в 11:05 с причиной `account_closed`, поле `beneficiary.iban`. Счет № 23 – `unpaid`. Остаток 2 520,00 |
 
 Налоги в состоянии `rejected` уплачены историей сида, а не Верой: черновик платежа в бюджет пока не подписывается (В-14, `decisions.md`, 85).

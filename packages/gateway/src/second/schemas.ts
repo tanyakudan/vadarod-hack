@@ -34,6 +34,11 @@ export const SecondAccount = z.object({
   bic: z.string(),
   bank_name: z.string(),
   opened: SecondDate,
+  //операционный день по часам банка (раздел 2.1)
+  op_day: SecondDate,
+  op_day_end: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+  op_day_open: z.boolean(),
+  op_day_next: SecondDate,
 });
 
 export const SecondBalance = z.object({
@@ -117,6 +122,7 @@ export const SecondBudgetItem = z.object({
   recipient_unp: z.string(),
   recipient_iban: z.string(),
   recipient_bic: z.string(),
+  recipient_bank_name: z.string(),
   kpb: z.string().nullable(),
   op_type: z.string().nullable(),
   ...purposeCode,
@@ -158,11 +164,12 @@ export const SecondPayment = z.object({
   doc_title: z.string(),
   state: z.enum(PAYMENT_STATES),
   kind: z.enum(PAYMENT_KINDS),
-  bill_id: Num.nullable().optional(),
-  item_id: Num.nullable().optional(),
-  copy_of: Num.nullable().optional(),
-  standing_id: Num.nullable().optional(),
-  group: z.string().nullable().optional(),
+  bill_id: Num.nullable(),
+  item_id: Num.nullable(),
+  copy_of: Num.nullable(),
+  standing_id: Num.nullable(),
+  //ссылки на источник документа есть у каждого, лишние – null (раздел 2.8)
+  group: z.string().nullable(),
   urgency: z.enum(['N', 'U', 'I']),
   f20: z.string().nullable(),
   f21: z.string(),
@@ -214,8 +221,7 @@ export const SecondOtpDone = z.object({
   docs: z.array(z.object({ doc_id: Num, state: z.enum(PAYMENT_STATES), checksum: z.string() })),
 });
 
-//строка расписания в списке GET /v2/standing. В контракте ее формата нет (вопрос в отчете С16),
-//поля взяты из тела POST /v2/standing и ответа на него, плюс время создания
+//строка расписания в списке GET /v2/standing, раздел 2.11
 export const SecondStanding = z.object({
   standing_id: Num,
   state: z.enum(['ON', 'OFF']),
@@ -237,8 +243,7 @@ export const SecondStandingCreated = z.object({
   next: SecondDate,
 });
 
-//заголовки Второго банка, раздел 1. X-Sandbox-Id у Второго банка в контракте не назван: берем то же имя,
-//что у Демобанка, вопрос в отчете С16
+//заголовки Второго банка, раздел 1. Песочницы у банков общие, поэтому X-Sandbox-Id тот же, что у Демобанка
 export const SECOND_HEADERS = {
   requestId: 'X-Trace',
   idempotencyKey: 'Request-Key',
