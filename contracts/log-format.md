@@ -7,7 +7,7 @@
 Одна запись – одна строка JSON, файлы в формате JSON Lines.
 
 ```json
-{"ts":"2026-11-24T11:05:03.391Z","requestId":"r_7f3a91c2","step":16,"actor":"rules","action":"check_tax_reserve","input":{"draftIds":["d_17","d_21","d_23"]},"output":{"shortageKopecks":20000,"warnDraftIds":["d_23"]},"result":"warn","reason":"after_payment_below_tax","ruleRef":"docs/sources/03-nalogi/03","durationMs":4,"prevHash":"df5f6d2b351e305ed7576d7f39dae2f38d2b94f08616bc213b3924bd4885287a","hash":"0bdc63f44bc71bb18a31b6e1a69ba4304b471dc236ae92d94e6652a04a7b753e"}
+{"ts":"2026-11-24T11:05:03.391Z","requestId":"r_7f3a91c2","step":16,"actor":"rules","action":"check_tax_reserve","input":{"draftIds":["d_17","d_21","d_23"]},"output":{"shortageKopecks":20000,"warnDraftIds":["d_23"]},"result":"warn","reason":"after_payment_below_tax","ruleRef":"docs/sources/03-nalogi/03","durationMs":4,"prevHash":"7403bc02789d30a3365492c0b022e802ceb79ddbc6371d0969cca2bc6d975a81","hash":"6a1409cd868b1e72de5aad84ea4cd536c6ad9104c9fb34082b51aec8ecb7fb15"}
 ```
 
 | Поле | Обязательно | Тип | Что в нем |
@@ -61,12 +61,12 @@
 |---|---|---|---|
 | `request_received` | `user` | Длина текста, раздел, откуда пришел запрос. Текста нет | – |
 | `anonymize` | `rules` | – | Сколько меток каждого вида: `CP`, `ACC`, `UNP`, `PHONE`. Значений нет |
-| `parse_plan` | `llm` | Имя модели, какой промпт: `a` | Обезличенный план с метками |
+| `parse_plan` | `llm` | Имя модели, версия промпта: `tools@1`, режим `ollama`, `replay` или `adversarial` | Обезличенный план с метками |
 | `check_schema` | `rules` | Имя команды | Поле, которое не прошло |
 | `check_labels` | `rules` | Метки из плана | Метки, которых нет в таблице запроса |
 | `check_verbatim` | `rules` | Поля, которые сверялись | Поля, которых нет в тексте дословно |
 | `check_numbers` | `rules` | Числа из текста и из плана | Лишние числа |
-| `parse_plan_second` | `llm` | Имя модели, промпт `b` | Второй план |
+| `parse_plan_second` | `llm` | Имя модели, версия промпта: `extract@1` | Цитаты второго разбора |
 | `compare_parses` | `rules` | – | Поле расхождения |
 | `llm_tampered` | `llm` | Только в режиме `LLM_MODE=adversarial`: что подменено, в каком поле | – |
 
@@ -152,11 +152,11 @@
 ```json
 {"action":"request_received","actor":"user","durationMs":0,"hash":"90635b6abf3675441cb44fcc06d1ed4fb6cf96bd53600c9f7972d03e9d9376d3","input":{"length":55,"section":"home"},"prevHash":"0000000000000000000000000000000000000000000000000000000000000000","requestId":"r_7f3a91c2","result":"ok","step":1,"ts":"2026-11-24T11:05:00.112Z"}
 {"action":"anonymize","actor":"rules","durationMs":3,"hash":"8b35f161e9673fa745b67fecbbd2ec7d1025383b3692b383d641b74642b4b109","input":{},"output":{"labels":{"ACC":0,"CP":0,"PHONE":0,"UNP":0}},"prevHash":"90635b6abf3675441cb44fcc06d1ed4fb6cf96bd53600c9f7972d03e9d9376d3","requestId":"r_7f3a91c2","result":"ok","step":2,"ts":"2026-11-24T11:05:00.118Z"}
-{"action":"parse_plan","actor":"llm","durationMs":1281,"hash":"3abb45c6eaf3b66c19402547724e8f5c134c6a3c389ed780e6fbf00324e805d0","input":{"model":"qwen2.5:14b","prompt":"a"},"output":{"calls":[{"args":{"counterparty":null,"invoices":null,"keepTaxReserve":true,"period":"на этой неделе"},"command":"draft_batch"}]},"prevHash":"8b35f161e9673fa745b67fecbbd2ec7d1025383b3692b383d641b74642b4b109","requestId":"r_7f3a91c2","result":"ok","step":3,"ts":"2026-11-24T11:05:01.402Z"}
-{"action":"check_schema","actor":"rules","durationMs":1,"hash":"b566613638a270410c0d6e3e6ffe879606ebdcaaf87b6a93b256f80f73f8fbe2","input":{"command":"draft_batch"},"prevHash":"3abb45c6eaf3b66c19402547724e8f5c134c6a3c389ed780e6fbf00324e805d0","requestId":"r_7f3a91c2","result":"ok","step":4,"ts":"2026-11-24T11:05:01.405Z"}
-{"action":"check_numbers","actor":"rules","durationMs":1,"hash":"7f27186450f80fc660c9d9f94e6c0e7496537bd566b8f333370592729d415337","input":{"planNumbers":[],"textNumbers":[]},"prevHash":"b566613638a270410c0d6e3e6ffe879606ebdcaaf87b6a93b256f80f73f8fbe2","requestId":"r_7f3a91c2","result":"ok","step":5,"ts":"2026-11-24T11:05:01.406Z"}
-{"action":"list_invoices","actor":"bank","bank":"demo","durationMs":12,"hash":"df5f6d2b351e305ed7576d7f39dae2f38d2b94f08616bc213b3924bd4885287a","input":{"direction":"payable","dueFrom":"2026-11-24","dueTo":"2026-11-30","status":["unpaid"]},"output":{"invoiceIds":["inv_17","inv_21","inv_23"],"totalKopecks":216000},"prevHash":"7f27186450f80fc660c9d9f94e6c0e7496537bd566b8f333370592729d415337","requestId":"r_7f3a91c2","result":"ok","step":8,"ts":"2026-11-24T11:05:03.020Z"}
-{"action":"check_tax_reserve","actor":"rules","durationMs":4,"hash":"0bdc63f44bc71bb18a31b6e1a69ba4304b471dc236ae92d94e6652a04a7b753e","input":{"draftIds":["d_17","d_21","d_23"]},"output":{"shortageKopecks":20000,"warnDraftIds":["d_23"]},"prevHash":"df5f6d2b351e305ed7576d7f39dae2f38d2b94f08616bc213b3924bd4885287a","reason":"after_payment_below_tax","requestId":"r_7f3a91c2","result":"warn","ruleRef":"docs/sources/03-nalogi/03","step":16,"ts":"2026-11-24T11:05:03.391Z"}
+{"action":"parse_plan","actor":"llm","durationMs":1281,"hash":"841da13e34b6fb69f3e945f4297d1e20de6bcc7d97631b42b6bd53e892795c80","input":{"model":"qwen2.5:14b","promptVersion":"tools@1"},"output":{"calls":[{"args":{"counterparty":null,"invoices":null,"keepTaxReserve":true,"period":"на этой неделе"},"command":"draft_batch"}]},"prevHash":"8b35f161e9673fa745b67fecbbd2ec7d1025383b3692b383d641b74642b4b109","requestId":"r_7f3a91c2","result":"ok","step":3,"ts":"2026-11-24T11:05:01.402Z"}
+{"action":"check_schema","actor":"rules","durationMs":1,"hash":"0b85c123dc7d801808a3383ad46d7d5102bd40cafc5b023ad527ac5e863e4bf0","input":{"command":"draft_batch"},"prevHash":"841da13e34b6fb69f3e945f4297d1e20de6bcc7d97631b42b6bd53e892795c80","requestId":"r_7f3a91c2","result":"ok","step":4,"ts":"2026-11-24T11:05:01.405Z"}
+{"action":"check_numbers","actor":"rules","durationMs":1,"hash":"128c4b292885ca9d284e560f35b3cb6509fe57ca5c30e8d59a777a4a45cd455c","input":{"planNumbers":[],"textNumbers":[]},"prevHash":"0b85c123dc7d801808a3383ad46d7d5102bd40cafc5b023ad527ac5e863e4bf0","requestId":"r_7f3a91c2","result":"ok","step":5,"ts":"2026-11-24T11:05:01.406Z"}
+{"action":"list_invoices","actor":"bank","bank":"demo","durationMs":12,"hash":"7403bc02789d30a3365492c0b022e802ceb79ddbc6371d0969cca2bc6d975a81","input":{"direction":"payable","dueFrom":"2026-11-24","dueTo":"2026-11-30","status":["unpaid"]},"output":{"invoiceIds":["inv_17","inv_21","inv_23"],"totalKopecks":216000},"prevHash":"128c4b292885ca9d284e560f35b3cb6509fe57ca5c30e8d59a777a4a45cd455c","requestId":"r_7f3a91c2","result":"ok","step":8,"ts":"2026-11-24T11:05:03.020Z"}
+{"action":"check_tax_reserve","actor":"rules","durationMs":4,"hash":"6a1409cd868b1e72de5aad84ea4cd536c6ad9104c9fb34082b51aec8ecb7fb15","input":{"draftIds":["d_17","d_21","d_23"]},"output":{"shortageKopecks":20000,"warnDraftIds":["d_23"]},"prevHash":"7403bc02789d30a3365492c0b022e802ceb79ddbc6371d0969cca2bc6d975a81","reason":"after_payment_below_tax","requestId":"r_7f3a91c2","result":"warn","ruleRef":"docs/sources/03-nalogi/03","step":16,"ts":"2026-11-24T11:05:03.391Z"}
 ```
 
 Суммы в журнале – целые копейки в полях с окончанием `Kopecks`, а не объект `Money`: так их проще сложить и сравнить при разборе журнала.

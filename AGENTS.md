@@ -280,7 +280,7 @@ export interface BankGateway {
 Каждая запись – одна строка JSON. Пишем через `packages/log`, `console.log` в коде запрещен.
 
 ```json
-{"ts":"2026-11-24T11:05:03.391Z","requestId":"r_7f3a91c2","step":16,"actor":"rules","action":"check_tax_reserve","input":{"draftIds":["d_17","d_21","d_23"]},"output":{"shortageKopecks":20000,"warnDraftIds":["d_23"]},"result":"warn","reason":"after_payment_below_tax","ruleRef":"docs/sources/03-nalogi/03","durationMs":4,"prevHash":"df5f6d2b351e305ed7576d7f39dae2f38d2b94f08616bc213b3924bd4885287a","hash":"0bdc63f44bc71bb18a31b6e1a69ba4304b471dc236ae92d94e6652a04a7b753e"}
+{"ts":"2026-11-24T11:05:03.391Z","requestId":"r_7f3a91c2","step":16,"actor":"rules","action":"check_tax_reserve","input":{"draftIds":["d_17","d_21","d_23"]},"output":{"shortageKopecks":20000,"warnDraftIds":["d_23"]},"result":"warn","reason":"after_payment_below_tax","ruleRef":"docs/sources/03-nalogi/03","durationMs":4,"prevHash":"7403bc02789d30a3365492c0b022e802ceb79ddbc6371d0969cca2bc6d975a81","hash":"6a1409cd868b1e72de5aad84ea4cd536c6ad9104c9fb34082b51aec8ecb7fb15"}
 ```
 
 | Поле | Что в нем |
