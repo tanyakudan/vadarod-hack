@@ -10,7 +10,13 @@ import { createRequire } from 'node:module';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = 'docs/design/screens/mobile';
-const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.ttf': 'font/ttf', '.png': 'image/png' };
+const TYPES = {
+  '.html': 'text/html',
+  '.css': 'text/css',
+  '.js': 'text/javascript',
+  '.ttf': 'font/ttf',
+  '.png': 'image/png',
+};
 //длинные экраны снимаем еще и целиком, одной лентой
 const FULL = ['10-document', '13-rejected-document', '14-trace'];
 //пороги из design-system.md: текст 4,5:1, текст от 13, цель касания от 44
@@ -46,7 +52,10 @@ function audit({ minContrast, minText, minTouch }) {
   const parse = (c) => {
     const m = c.match(/rgba?\(([^)]+)\)/);
     if (!m) return null;
-    const [r, g, b, a = 1] = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
+    const [r, g, b, a = 1] = m[1]
+      .split(/[ ,/]+/)
+      .filter(Boolean)
+      .map(Number);
     return { r, g, b, a };
   };
   const lum = ({ r, g, b }) => {
@@ -103,10 +112,16 @@ function audit({ minContrast, minText, minTouch }) {
     const r = el.getBoundingClientRect();
     //невидимое расширение области нажатия через ::before, как у кнопки отправки в С3
     const b = getComputedStyle(el, '::before');
-    const grow = (side) => (b.content !== 'none' && b.position === 'absolute' ? Math.max(0, -parseFloat(b[side]) || 0) : 0);
+    const grow = (side) =>
+      b.content !== 'none' && b.position === 'absolute'
+        ? Math.max(0, -parseFloat(b[side]) || 0)
+        : 0;
     const w = r.width + grow('left') + grow('right');
     const h = r.height + grow('top') + grow('bottom');
-    if (Math.round(h) < minTouch || Math.round(w) < minTouch) out.touch.push(`${Math.round(w)}x${Math.round(h)} «${el.textContent.trim().slice(0, 30) || el.getAttribute('aria-label')}»`);
+    if (Math.round(h) < minTouch || Math.round(w) < minTouch)
+      out.touch.push(
+        `${Math.round(w)}x${Math.round(h)} «${el.textContent.trim().slice(0, 30) || el.getAttribute('aria-label')}»`,
+      );
   }
   out.overflowX = document.documentElement.scrollWidth > window.innerWidth;
   return out;
@@ -125,7 +140,8 @@ function largeTextAudit() {
     //пустые декоративные слои, как свет под стеклом карточки счета, нарочно шире карточки и обрезаны ею, текста в них нет
     if (!text) continue;
     if (r.right > dev.right + 0.5 || r.left < dev.left - 0.5) out.push(`за край экрана «${text}»`);
-    if (own && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflow !== 'visible') out.push(`обрезано «${text}»`);
+    if (own && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflow !== 'visible')
+      out.push(`обрезано «${text}»`);
   }
   return [...new Set(out)];
 }
@@ -136,22 +152,44 @@ const problems = [];
 const report = [];
 for (const theme of ['light', 'dark']) {
   mkdirSync(join(ROOT, DIR, 'shots', theme), { recursive: true });
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: theme, hasTouch: true, isMobile: true });
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    colorScheme: theme,
+    hasTouch: true,
+    isMobile: true,
+  });
   //Google Fonts не ждем: те же шрифты лежат в репозитории, так снимки не зависят от сети
   await context.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
   for (const file of pages) {
     const name = file.replace('.html', '');
     const page = await context.newPage();
-    page.on('requestfailed', (r) => !/fonts\.(googleapis|gstatic)/.test(r.url()) && problems.push(`${file}: ${r.url()}`));
-    page.on('console', (m) => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && problems.push(`${file}: ${m.text()}`));
+    page.on(
+      'requestfailed',
+      (r) => !/fonts\.(googleapis|gstatic)/.test(r.url()) && problems.push(`${file}: ${r.url()}`),
+    );
+    page.on(
+      'console',
+      (m) =>
+        m.type() === 'error' &&
+        !/Failed to load resource/.test(m.text()) &&
+        problems.push(`${file}: ${m.text()}`),
+    );
     page.on('pageerror', (e) => problems.push(`${file}: ${e.message}`));
     await page.goto(`${base}${file}?theme=${theme}`, { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
     //каретку в клетке кода останавливаем видимой, иначе снимок ловит ее то есть, то нет
-    await page.addStyleTag({ content: '.cell.cur:empty::after { animation: none !important; opacity: 1 !important; } .step-now .dot::before { animation: none !important; }' });
+    await page.addStyleTag({
+      content:
+        '.cell.cur:empty::after { animation: none !important; opacity: 1 !important; } .step-now .dot::before { animation: none !important; }',
+    });
     await page.waitForTimeout(200);
     await page.screenshot({ path: join(ROOT, DIR, 'shots', theme, `${name}.png`) });
-    const a = await page.evaluate(audit, { minContrast: MIN_CONTRAST, minText: MIN_TEXT, minTouch: MIN_TOUCH });
+    const a = await page.evaluate(audit, {
+      minContrast: MIN_CONTRAST,
+      minText: MIN_TEXT,
+      minTouch: MIN_TOUCH,
+    });
     report.push({ theme, name, ...a });
     a.low.forEach((s) => problems.push(`${theme} ${file}: контраст ${s}`));
     a.small.forEach((s) => problems.push(`${theme} ${file}: мелкий текст ${s}`));
@@ -167,13 +205,18 @@ for (const theme of ['light', 'dark']) {
         document.body.classList.add('ax');
       });
       await page.waitForTimeout(200);
-      (await page.evaluate(largeTextAudit)).forEach((s) => problems.push(`крупный текст ${file}: ${s}`));
+      (await page.evaluate(largeTextAudit)).forEach((s) =>
+        problems.push(`крупный текст ${file}: ${s}`),
+      );
     }
     if (FULL.includes(name)) {
       await page.goto(`${base}${file}?theme=${theme}&full=1`, { waitUntil: 'load' });
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(150);
-      await page.screenshot({ path: join(ROOT, DIR, 'shots', theme, `${name}-full.png`), fullPage: true });
+      await page.screenshot({
+        path: join(ROOT, DIR, 'shots', theme, `${name}-full.png`),
+        fullPage: true,
+      });
     }
     await page.close();
   }
@@ -192,4 +235,6 @@ if (problems.length) {
   process.stderr.write(problems.join('\n') + '\n');
   process.exit(1);
 }
-process.stdout.write(`Снято экранов: ${pages.length * 2}, целиком: ${FULL.length * 2}. Нарушений нет\n`);
+process.stdout.write(
+  `Снято экранов: ${pages.length * 2}, целиком: ${FULL.length * 2}. Нарушений нет\n`,
+);

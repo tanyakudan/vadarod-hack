@@ -52,10 +52,22 @@
 
   "buttons": {
     "sign": { "label": "Подписать", "pending": "Подписываю", "done": "Подписано" },
-    "signMany": { "label": "Подписать {count} {count:платеж|платежа|платежей}, {total}", "pending": "Подписываю", "done": "Подписано" },
+    "signMany": {
+      "label": "Подписать {count} {count:платеж|платежа|платежей}, {total}",
+      "pending": "Подписываю",
+      "done": "Подписано"
+    },
     "revoke": { "label": "Отозвать", "pending": "Отзываю", "done": "Отозвано" },
-    "preparePayment": { "label": "Подготовить платеж", "pending": "Готовлю платеж", "done": "Платеж подготовлен" },
-    "preparePayments": { "label": "Подготовить платежи", "pending": "Готовлю платежи", "done": "Платежи подготовлены" },
+    "preparePayment": {
+      "label": "Подготовить платеж",
+      "pending": "Готовлю платеж",
+      "done": "Платеж подготовлен"
+    },
+    "preparePayments": {
+      "label": "Подготовить платежи",
+      "pending": "Готовлю платежи",
+      "done": "Платежи подготовлены"
+    },
     "payByPlan": { "label": "Оплатить по плану", "opens": "sign" },
     "payAllNow": { "label": "Оплатить все сейчас", "opens": "sign" },
     "payNow": { "label": "Оплатить сейчас", "opens": "sign" },
@@ -64,9 +76,21 @@
     "setReminder": { "label": "Напомнить {incomingDate}", "done": "Напомню {incomingDate}" },
     "cancelPayment": { "label": "Отменить платеж", "done": "Платеж отменен" },
     "deleteDraft": { "label": "Удалить черновик", "pending": "Удаляю", "done": "Черновик удален" },
-    "saveDraft": { "label": "Сохранить черновик", "pending": "Сохраняю", "done": "Черновик сохранен" },
-    "saveSchedule": { "label": "Сохранить расписание", "pending": "Сохраняю", "done": "Расписание сохранено" },
-    "stopSchedule": { "label": "Остановить расписание", "pending": "Останавливаю", "done": "Расписание остановлено" },
+    "saveDraft": {
+      "label": "Сохранить черновик",
+      "pending": "Сохраняю",
+      "done": "Черновик сохранен"
+    },
+    "saveSchedule": {
+      "label": "Сохранить расписание",
+      "pending": "Сохраняю",
+      "done": "Расписание сохранено"
+    },
+    "stopSchedule": {
+      "label": "Остановить расписание",
+      "pending": "Останавливаю",
+      "done": "Расписание остановлено"
+    },
     "skipThisMonth": { "label": "Пропустить этот месяц", "done": "Этот месяц пропущен" },
     "useLastDay": { "label": "В последний день месяца" },
     "chooseOtherDay": { "label": "Выбрать другой день" },
@@ -76,7 +100,12 @@
     "cancel": { "label": "Отменить" },
     "close": { "label": "Закрыть" },
     "retry": { "label": "Повторить", "pending": "Повторяю" },
-    "resendCode": { "label": "Отправить код снова", "pending": "Отправляю", "done": "Код отправлен", "wait": "Отправить код снова через {seconds} {seconds:секунду|секунды|секунд}" },
+    "resendCode": {
+      "label": "Отправить код снова",
+      "pending": "Отправляю",
+      "done": "Код отправлен",
+      "wait": "Отправить код снова через {seconds} {seconds:секунду|секунды|секунд}"
+    },
     "createPayment": { "label": "Создать платеж" },
     "repeatPayment": { "label": "Повторить платеж" },
     "repeatLast": { "label": "Повторить последний" },
@@ -314,15 +343,51 @@
   },
 
   "notifications": {
-    "paymentsSent": { "title": "{count:Платеж отправлен|Платежи отправлены|Платежи отправлены} в банк", "text": "{count} на {total}", "action": "openPayments" },
-    "paymentExecuted": { "title": "Платеж исполнен", "text": "Платеж {docNo} на {amount}, получатель: {counterparty}", "action": "openPayment" },
-    "paymentRejected": { "title": "Банк отклонил платеж", "text": "Платеж {docNo} на {amount}. Деньги не списаны", "action": "openPayment" },
-    "paymentRevoked": { "title": "Платеж отозван", "text": "Платеж {docNo} на {amount}. Деньги не списаны", "action": "openPayment" },
-    "moneyReceived": { "title": "Поступили деньги", "text": "{amount}, отправитель: {counterparty}. Оплатить счет {invoice}?", "action": "pay" },
-    "recurringDue": { "title": "Пора платить", "text": "{purpose}, {amount}. Получатель: {counterparty}. Подписать?", "action": "sign" },
-    "taxDueSoon": { "title": "Скоро платить", "text": "{taxName}: {taxAmount} до {taxDueDate}", "action": "preparePayment" },
-    "reminder": { "title": "Напоминаю про счет {invoice}", "text": "{amount}, срок {dueDate}", "action": "pay" },
-    "draftSaved": { "title": "Черновик сохранен", "text": "Платеж на {amount}. Подписать можно в разделе «Документы»", "action": "openPayments" },
+    "paymentsSent": {
+      "title": "{count:Платеж отправлен|Платежи отправлены|Платежи отправлены} в банк",
+      "text": "{count} на {total}",
+      "action": "openPayments"
+    },
+    "paymentExecuted": {
+      "title": "Платеж исполнен",
+      "text": "Платеж {docNo} на {amount}, получатель: {counterparty}",
+      "action": "openPayment"
+    },
+    "paymentRejected": {
+      "title": "Банк отклонил платеж",
+      "text": "Платеж {docNo} на {amount}. Деньги не списаны",
+      "action": "openPayment"
+    },
+    "paymentRevoked": {
+      "title": "Платеж отозван",
+      "text": "Платеж {docNo} на {amount}. Деньги не списаны",
+      "action": "openPayment"
+    },
+    "moneyReceived": {
+      "title": "Поступили деньги",
+      "text": "{amount}, отправитель: {counterparty}. Оплатить счет {invoice}?",
+      "action": "pay"
+    },
+    "recurringDue": {
+      "title": "Пора платить",
+      "text": "{purpose}, {amount}. Получатель: {counterparty}. Подписать?",
+      "action": "sign"
+    },
+    "taxDueSoon": {
+      "title": "Скоро платить",
+      "text": "{taxName}: {taxAmount} до {taxDueDate}",
+      "action": "preparePayment"
+    },
+    "reminder": {
+      "title": "Напоминаю про счет {invoice}",
+      "text": "{amount}, срок {dueDate}",
+      "action": "pay"
+    },
+    "draftSaved": {
+      "title": "Черновик сохранен",
+      "text": "Платеж на {amount}. Подписать можно в разделе «Документы»",
+      "action": "openPayments"
+    },
     "codeSent": { "title": "Код отправлен", "text": "На номер {maskedPhone}" }
   },
 

@@ -4,7 +4,20 @@
 //запуск: npm run design:screens:moves
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, sprite, nb, byn, ico, mark, amt, status, ACCOUNT, ACCOUNT_GLASS, accountGlow, LOG, chainJournal } from './screens-lib.mjs';
+import {
+  ROOT,
+  sprite,
+  nb,
+  byn,
+  ico,
+  amt,
+  status,
+  ACCOUNT,
+  ACCOUNT_GLASS,
+  accountGlow,
+  LOG,
+  chainJournal,
+} from './screens-lib.mjs';
 import { createShell } from './desktop-shell.mjs';
 
 const OUT = join(ROOT, 'docs/design/screens/moves');
@@ -97,7 +110,15 @@ const docPanel = vera({
       ${her(`Открыла платежное поручение № 000215 на ${amt('600,00')}. Банк исполнил его в 14:52. Все поля проверены до подписи, у каждой проверки указан источник.`)}`,
   footer: foot('normal', ['Скачать PDF', 'Что уже оплачено']),
 });
-screens.push(page({ file: '01-document.html', title: 'Платежное поручение', section: 'payments', main: docMain(), panel: docPanel }));
+screens.push(
+  page({
+    file: '01-document.html',
+    title: 'Платежное поручение',
+    section: 'payments',
+    main: docMain(),
+    panel: docPanel,
+  }),
+);
 
 //2. Скачивание: предпросмотр формы на бумаге. Лист всегда светлый, как распечатка, подписи полей – из формы СПР
 const paperRow = (label, value) => `<tr><td>${label}</td><td>${value}</td></tr>`;
@@ -300,7 +321,9 @@ const PLAN = series(EVENTS_PLAN);
 const ALL = series(EVENTS_ALL);
 const groupDigits = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const money = (k) => {
-  const v = Math.abs(k / 100).toFixed(2).replace('.', ',');
+  const v = Math.abs(k / 100)
+    .toFixed(2)
+    .replace('.', ',');
   const [int, frac] = v.split(',');
   return (k < 0 ? '−' : '') + byn(`${groupDigits(int)},${frac}`);
 };
@@ -309,7 +332,10 @@ const money = (k) => {
 function callout(x, y, w, lines) {
   const h = 18 + lines.length * 22;
   const text = lines
-    .map(([t, cls = ''], i) => `<text class="${cls || 'body'}" x="${x + 14}" y="${y + 26 + i * 22}">${t}</text>`)
+    .map(
+      ([t, cls = ''], i) =>
+        `<text class="${cls || 'body'}" x="${x + 14}" y="${y + 26 + i * 22}">${t}</text>`,
+    )
     .join('');
   return `<rect class="call" x="${x}" y="${y}" width="${w}" height="${h}" rx="12"/>${text}`;
 }
@@ -349,7 +375,12 @@ function forecastSvg({ week = false } = {}) {
         const note = { 0: 'налоги', 5: '+2 400' }[i];
         return `<text class="axis${note ? ' strong' : ''}" x="${x(i)}" y="${plotB + 22}" text-anchor="middle">${WEEKDAYS[dayDate(i).getUTCDay()]}, ${dayLabel(i)}</text>${note ? `<text class="axis-note" x="${x(i)}" y="${plotB + 42}" text-anchor="middle">${nb(note)}</text>` : ''}`;
       }).join('')
-    : [0, 7, 14, 21, 28].map((i) => `<text class="axis" x="${x(i)}" y="${plotB + 26}" text-anchor="middle">${dayLabel(i)}</text>`).join('');
+    : [0, 7, 14, 21, 28]
+        .map(
+          (i) =>
+            `<text class="axis" x="${x(i)}" y="${plotB + 26}" text-anchor="middle">${dayLabel(i)}</text>`,
+        )
+        .join('');
   //нехватка: «все сразу» ниже нуля с 23.11 до поступления 28.11, на налоги не хватает
   const hatch = `<rect class="hatch" x="${left(0)}" y="${y(0)}" width="${left(5) - left(0)}" height="${y(ALL[0]) - y(0)}"/>`;
   const band = `<rect class="later" x="${left(5)}" y="${T}" width="${right - left(5)}" height="${plotB - T}"/><text class="band-t" x="${left(5) + 12}" y="${plotB - 14}">Дальше – если деньги придут 28.11</text>`;
@@ -381,8 +412,14 @@ function forecastSvg({ week = false } = {}) {
   const points = {
     vb: W,
     x: Array.from({ length: n }, (_, i) => +x(i).toFixed(1)),
-    y: { plan: PLAN.slice(0, n).map((v) => +y(v).toFixed(1)), all: ALL.slice(0, n).map((v) => +y(v).toFixed(1)) },
-    days: Array.from({ length: n }, (_, i) => `${WEEKDAYS[dayDate(i).getUTCDay()]}, ${dayLabel(i)}`),
+    y: {
+      plan: PLAN.slice(0, n).map((v) => +y(v).toFixed(1)),
+      all: ALL.slice(0, n).map((v) => +y(v).toFixed(1)),
+    },
+    days: Array.from(
+      { length: n },
+      (_, i) => `${WEEKDAYS[dayDate(i).getUTCDay()]}, ${dayLabel(i)}`,
+    ),
     plan: PLAN.slice(0, n),
     all: ALL.slice(0, n),
     reserve: [0],
@@ -468,10 +505,19 @@ const RULES = {
   check_schema: ['Правило Веры: закрытый список команд', 'AGENTS.md, раздел 2, правило 3'],
   check_numbers: ['Правило Веры: числа только из запроса', 'AGENTS.md, раздел 6, шаг 6'],
   compare_parses: ['Правило Веры: двойной разбор для денег', 'AGENTS.md, раздел 6, шаг 7'],
-  check_iban: ['Структура IBAN в Беларуси, раздел 4', 'Связь с СТБ ISO/IEC 7064, системы контрольных знаков'],
-  check_purpose_length: ['СПР 2.02-2-2018, таблица 5.1, поле 70', 'Формат 35x [3*35x]: до 3 строк по 35 знаков'],
+  check_iban: [
+    'Структура IBAN в Беларуси, раздел 4',
+    'Связь с СТБ ISO/IEC 7064, системы контрольных знаков',
+  ],
+  check_purpose_length: [
+    'СПР 2.02-2-2018, таблица 5.1, поле 70',
+    'Формат 35x [3*35x]: до 3 строк по 35 знаков',
+  ],
   check_duplicate: ['Источник не найден, сверим на лекции 1 декабря', '', 'warn'],
-  check_tax_reserve: ['НК, ст. 290, п. 5 и ст. 108, п. 3', 'Налоги до 23.11: 22.11 – воскресенье, ч. 7 ст. 4'],
+  check_tax_reserve: [
+    'НК, ст. 290, п. 5 и ст. 108, п. 3',
+    'Налоги до 23.11: 22.11 – воскресенье, ч. 7 ст. 4',
+  ],
   verify_answer: ['Правило Веры: в ответе нет чисел вне меток', 'AGENTS.md, раздел 6, шаг 11'],
 };
 const GROUPS = [
@@ -512,7 +558,9 @@ const filters = (active) =>
     ['llm', 'Модель 2'],
     ['bank', 'Банк 4'],
   ]
-    .map(([k, l]) => `<button type="button" role="tab" aria-selected="${k === active}">${l}</button>`)
+    .map(
+      ([k, l]) => `<button type="button" role="tab" aria-selected="${k === active}">${l}</button>`,
+    )
     .join('')}</div>`;
 const workCard = `<article class="card" aria-label="Ход работы">
         <div class="work-head">

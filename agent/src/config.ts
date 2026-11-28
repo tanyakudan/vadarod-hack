@@ -1,0 +1,40 @@
+//настройки сервера Веры из .env. Схема ловит опечатки сразу при запуске: на защите
+//LLM_MODE=adversarail не должен молча превратиться в обычный режим
+import { z } from 'zod';
+import { BANKS, type BankName } from '@vera/gateway';
+
+//режимы модели из docs/plan/app-build.md, «Режимы для показа»
+export const LLM_MODES = ['ollama', 'replay', 'adversarial'] as const;
+export type LlmMode = (typeof LLM_MODES)[number];
+
+//адрес из contracts/README.md, «Где что работает». Наружу Вера не смотрит, к ней ходит только интерфейс
+const schema = z.object({
+  VERA_HOST: z.string().default('127.0.0.1'),
+  VERA_PORT: z.coerce.number().int().positive().default(4020),
+  BANK_GATEWAY: z.enum(BANKS).default('demo'),
+  LLM_MODE: z.enum(LLM_MODES).default('ollama'),
+  LLM_MODEL: z.string().min(1).default('qwen2.5:14b'),
+});
+
+export type VeraConfig = {
+  host: string;
+  port: number;
+  bank: BankName;
+  llmMode: LlmMode;
+  llmModel: string;
+};
+
+export function readConfig(env: NodeJS.ProcessEnv = process.env): VeraConfig {
+  const result = schema.safeParse(env);
+  //текст вместо трассы стека: человеку на защите нужно видеть, какая строка .env неверна
+  if (!result.success)
+    throw new Error(`Неверные настройки в .env:\n${z.prettifyError(result.error)}`);
+  const parsed = result.data;
+  return {
+    host: parsed.VERA_HOST,
+    port: parsed.VERA_PORT,
+    bank: parsed.BANK_GATEWAY,
+    llmMode: parsed.LLM_MODE,
+    llmModel: parsed.LLM_MODEL,
+  };
+}

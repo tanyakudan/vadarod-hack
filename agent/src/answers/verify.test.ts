@@ -1,5 +1,5 @@
 //verify должен ловить то, что режим нечестной модели подсунет в ответ в обход шаблона
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { verify } from './verify.ts';
 import type { Segment } from './render.ts';

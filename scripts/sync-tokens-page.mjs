@@ -9,7 +9,8 @@ const BLOCK = /(<script type="application\/json" id="tokens">\n)[\s\S]*?(\n<\/sc
 
 const tokens = JSON.stringify(JSON.parse(readFileSync(JSON_PATH, 'utf8')));
 const page = readFileSync(PAGE_PATH, 'utf8');
-if (!BLOCK.test(page)) throw new Error('в tokens.html нет блока <script id="tokens">, копию некуда положить');
+if (!BLOCK.test(page))
+  throw new Error('в tokens.html нет блока <script id="tokens">, копию некуда положить');
 
 const next = page.replace(BLOCK, (_, open, close) => `${open}${tokens}${close}`);
 

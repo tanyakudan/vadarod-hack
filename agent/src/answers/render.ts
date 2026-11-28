@@ -3,8 +3,9 @@
 //так verify.ts точно знает, откуда каждая цифра, а интерфейс рисует суммы чернилами
 import templatesJson from './templates.json' with { type: 'json' };
 
-//повторяет тип Money из AGENTS.md, раздел 12. Когда появится packages/domain, импортируем оттуда
-export type Money = { kopecks: number; currency: 'BYN' };
+//тип денег один на весь репозиторий, отдаем его дальше, чтобы импорты ответов не менялись
+import type { Money } from '@vera/domain';
+export type { Money };
 export type ListItem = { label: string; amount: Money };
 
 export type PlaceholderType =
@@ -33,7 +34,11 @@ export type Segment =
 
 export type RenderResult =
   | { ok: true; segments: Segment[] }
-  | { ok: false; code: 'unknown_template' | 'unknown_placeholder' | 'missing_value' | 'bad_value'; name: string };
+  | {
+      ok: false;
+      code: 'unknown_template' | 'unknown_placeholder' | 'missing_value' | 'bad_value';
+      name: string;
+    };
 
 const NBSP = ' ';
 const PLACEHOLDER = /\{([A-Za-z]+)(?::([^{}]*))?\}/g;
@@ -62,7 +67,9 @@ export function formatMoney(m: Money): string {
 function dateParts(iso: string): { y: string; m: string; d: string; time: string } | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}:\d{2}))?/.exec(iso);
   if (!match) return null;
-  return { y: match[1]!, m: match[2]!, d: match[3]!, time: match[4] ?? '' };
+  //группы года, месяца и дня обязательны в выражении, пустые строки по умолчанию только для типов
+  const [, y = '', m = '', d = '', time = ''] = match;
+  return { y, m, d, time };
 }
 
 function isMoney(v: Value): v is Money {
