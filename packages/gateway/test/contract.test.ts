@@ -1,5 +1,9 @@
-//контрактные тесты, contracts/bank-api.md, раздел 11: обе реализации BankGateway проходят один набор.
-//Банков еще нет (С17), поэтому тесты идут против тестового банка с данными сида из раздела 12
+//контрактные тесты, contracts/bank-api.md, раздел 11: обе реализации BankGateway проходят один набор
+//против тестового банка в памяти и против настоящего банка в bank/ на SQLite
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import type { AddressInfo } from 'node:net';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import {
   HashMismatchError,
@@ -14,26 +18,77 @@ import { FakeBank } from './fake-bank/core.ts';
 import { startDemoBank } from './fake-bank/demo-server.ts';
 import { startSecondBank } from './fake-bank/second-server.ts';
 import { ACCOUNT, DEMO_CODE } from './fake-bank/seed.ts';
-import type { FakeServer } from './fake-bank/http-server.ts';
+import { BankContext } from '../../../bank/src/sandboxes.ts';
+import { buildDemoBank } from '../../../bank/src/server.ts';
+import { buildSecondBank } from '../../../bank/src/second/server.ts';
 
-type Setup = { fake: FakeBank; gateway: BankGateway; server: FakeServer };
+type Controller = { accept(id: string): void };
+type Setup = { bank: Controller; gateway: BankGateway; close: () => Promise<void> };
+
+function tempLogDir(): string {
+  return mkdtempSync(join(tmpdir(), 'vera-contract-'));
+}
 
 //у Второго банка страница в тестах по два элемента: так адаптер обязан дочитать все страницы
-const IMPLEMENTATIONS: [string, (fake: FakeBank) => Promise<Omit<Setup, 'fake'>>][] = [
+const IMPLEMENTATIONS: [string, () => Promise<Setup>][] = [
   [
-    'MockBankGateway, Демобанк',
-    async (fake) => {
+    'MockBankGateway, Демобанк (в памяти)',
+    async () => {
+      const fake = new FakeBank();
       const server = await startDemoBank(fake);
-      return { server, gateway: new MockBankGateway({ baseUrl: server.url }) };
+      return {
+        bank: fake,
+        gateway: new MockBankGateway({ baseUrl: server.url }),
+        close: () => server.close(),
+      };
     },
   ],
   [
-    'HttpBankGateway, Второй банк',
-    async (fake) => {
+    'HttpBankGateway, Второй банк (в памяти)',
+    async () => {
+      const fake = new FakeBank();
       const server = await startSecondBank(fake, { pageSize: 2 });
       return {
-        server,
+        bank: fake,
         gateway: new HttpBankGateway({ baseUrl: server.url, accounts: { acc_1: ACCOUNT.iban } }),
+        close: () => server.close(),
+      };
+    },
+  ],
+  [
+    'MockBankGateway, Демобанк (bank/ SQLite)',
+    async () => {
+      const ctx = new BankContext({ logDir: tempLogDir() });
+      const app = buildDemoBank(ctx);
+      await app.listen({ host: '127.0.0.1', port: 0 });
+      const { port } = app.server.address() as AddressInfo;
+      return {
+        bank: ctx.store,
+        gateway: new MockBankGateway({ baseUrl: `http://127.0.0.1:${port}` }),
+        close: async () => {
+          await app.close();
+          ctx.close();
+        },
+      };
+    },
+  ],
+  [
+    'HttpBankGateway, Второй банк (bank/ SQLite)',
+    async () => {
+      const ctx = new BankContext({ logDir: tempLogDir() });
+      const app = buildSecondBank(ctx, { pageSize: 2 });
+      await app.listen({ host: '127.0.0.1', port: 0 });
+      const { port } = app.server.address() as AddressInfo;
+      return {
+        bank: ctx.store,
+        gateway: new HttpBankGateway({
+          baseUrl: `http://127.0.0.1:${port}`,
+          accounts: { acc_1: ACCOUNT.iban },
+        }),
+        close: async () => {
+          await app.close();
+          ctx.close();
+        },
       };
     },
   ],
@@ -42,10 +97,9 @@ const IMPLEMENTATIONS: [string, (fake: FakeBank) => Promise<Omit<Setup, 'fake'>>
 describe.each(IMPLEMENTATIONS)('%s', (_name, start) => {
   let s: Setup;
   beforeEach(async () => {
-    const fake = new FakeBank();
-    s = { fake, ...(await start(fake)) };
+    s = await start();
   });
-  afterEach(() => s.server.close());
+  afterEach(() => s.close());
 
   const batch = async (gateway: BankGateway) => {
     const results = [];
@@ -209,7 +263,7 @@ describe.each(IMPLEMENTATIONS)('%s', (_name, start) => {
     const revoked = await s.gateway.revokeDocument(d17.document.id, revoke.id, DEMO_CODE);
     expect(revoked.documents).toEqual([{ id: d17.document.id, status: 'revoked', hash: d17.hash }]);
 
-    s.fake.accept(d21.document.id);
+    s.bank.accept(d21.document.id);
     await expect(
       s.gateway.requestSignCode([{ id: d21.document.id, hash: d21.hash }], 'revoke'),
     ).rejects.toBeInstanceOf(RevokeTooLateError);
@@ -224,7 +278,7 @@ describe.each(IMPLEMENTATIONS)('%s', (_name, start) => {
       [{ id: d17.document.id, hash: d17.hash }],
       'revoke',
     );
-    s.fake.accept(d17.document.id);
+    s.bank.accept(d17.document.id);
     await expect(
       s.gateway.revokeDocument(d17.document.id, revoke.id, DEMO_CODE),
     ).rejects.toBeInstanceOf(RevokeTooLateError);
@@ -327,42 +381,130 @@ describe.each(IMPLEMENTATIONS)('%s', (_name, start) => {
   });
 });
 
-describe('оба банка дают Вере одинаковые ответы', () => {
-  test('счет, остаток, счета, налоги, контрагенты, черновик и документ совпадают поле в поле', async () => {
+describe('оба банка дают Вере одинаковые ответы и общее состояние POST /demo/state', () => {
+  test('счет, остаток, счета, налоги, контрагенты, черновик и документ совпадают поле в поле (в памяти и в bank/)', async () => {
     const demoFake = new FakeBank();
     const secondFake = new FakeBank();
     const demoServer = await startDemoBank(demoFake);
     const secondServer = await startSecondBank(secondFake, { pageSize: 2 });
+
+    const demoCtx = new BankContext({ logDir: tempLogDir() });
+    const secondCtx = new BankContext({ logDir: tempLogDir() });
+    const realDemoApp = buildDemoBank(demoCtx);
+    const realSecondApp = buildSecondBank(secondCtx, { pageSize: 2 });
+    await realDemoApp.listen({ host: '127.0.0.1', port: 0 });
+    await realSecondApp.listen({ host: '127.0.0.1', port: 0 });
+    const demoPort = (realDemoApp.server.address() as AddressInfo).port;
+    const secondPort = (realSecondApp.server.address() as AddressInfo).port;
+
     try {
-      const demo = new MockBankGateway({ baseUrl: demoServer.url });
-      const second = new HttpBankGateway({
-        baseUrl: secondServer.url,
-        accounts: { acc_1: ACCOUNT.iban },
-      });
-      const ask = (g: BankGateway) =>
-        Promise.all([
-          g.getAccount('acc_1'),
-          g.getBalance('acc_1'),
-          g.listInvoices({ direction: 'payable' }),
-          g.listInvoices({ direction: 'receivable' }),
-          g.getTaxCalendar({ from: '2026-11-01', to: '2026-11-30' }),
-          g.findCounterparties('Иванову'),
-          g.getStatement({ accountId: 'acc_1', from: '2026-09-01', to: '2026-11-23' }),
-        ]);
-      expect(await ask(second)).toEqual(await ask(demo));
-      const draft = {
-        accountId: 'acc_1',
-        type: 'invoice',
-        invoiceId: 'inv_21',
-        batchId: 'b_1',
-      } as const;
-      const [a, b] = [await demo.createDraft(draft), await second.createDraft(draft)];
-      expect(b).toEqual(a);
-      expect(await second.getDocument(b.document.id)).toEqual(
-        await demo.getDocument(a.document.id),
-      );
+      const pairs: [BankGateway, BankGateway][] = [
+        [
+          new MockBankGateway({ baseUrl: demoServer.url }),
+          new HttpBankGateway({ baseUrl: secondServer.url, accounts: { acc_1: ACCOUNT.iban } }),
+        ],
+        [
+          new MockBankGateway({ baseUrl: `http://127.0.0.1:${demoPort}` }),
+          new HttpBankGateway({
+            baseUrl: `http://127.0.0.1:${secondPort}`,
+            accounts: { acc_1: ACCOUNT.iban },
+          }),
+        ],
+      ];
+
+      for (const [demo, second] of pairs) {
+        const ask = (g: BankGateway) =>
+          Promise.all([
+            g.getAccount('acc_1'),
+            g.getBalance('acc_1'),
+            g.listInvoices({ direction: 'payable' }),
+            g.listInvoices({ direction: 'receivable' }),
+            g.getTaxCalendar({ from: '2026-11-01', to: '2026-11-30' }),
+            g.findCounterparties('Иванову'),
+            g.getStatement({ accountId: 'acc_1', from: '2026-09-01', to: '2026-11-23' }),
+          ]);
+        expect(await ask(second)).toEqual(await ask(demo));
+        const draft = {
+          accountId: 'acc_1',
+          type: 'invoice',
+          invoiceId: 'inv_21',
+          batchId: 'b_1',
+        } as const;
+        const [a, b] = [await demo.createDraft(draft), await second.createDraft(draft)];
+        expect(b).toEqual(a);
+        expect(await second.getDocument(b.document.id)).toEqual(
+          await demo.getDocument(a.document.id),
+        );
+      }
     } finally {
-      await Promise.all([demoServer.close(), secondServer.close()]);
+      await Promise.all([
+        demoServer.close(),
+        secondServer.close(),
+        realDemoApp.close(),
+        realSecondApp.close(),
+      ]);
+      demoCtx.close();
+      secondCtx.close();
+    }
+  });
+
+  test('POST /demo/state ставит batch_signed (d_21 № 000215 sent) и rejected (d_23 № 000218 rejected) для обоих шлюзов', async () => {
+    const sharedCtx = new BankContext({ logDir: tempLogDir() });
+    const demoApp = buildDemoBank(sharedCtx);
+    const secondApp = buildSecondBank(sharedCtx, { pageSize: 2 });
+    await demoApp.listen({ host: '127.0.0.1', port: 0 });
+    await secondApp.listen({ host: '127.0.0.1', port: 0 });
+    const demoUrl = `http://127.0.0.1:${(demoApp.server.address() as AddressInfo).port}`;
+    const secondUrl = `http://127.0.0.1:${(secondApp.server.address() as AddressInfo).port}`;
+
+    try {
+      const demo = new MockBankGateway({ baseUrl: demoUrl });
+      const second = new HttpBankGateway({ baseUrl: secondUrl, accounts: { acc_1: ACCOUNT.iban } });
+
+      const setState = async (state: 'seed' | 'batch_signed' | 'rejected') => {
+        const res = await fetch(`${demoUrl}/demo/state`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ state }),
+        });
+        expect(res.status).toBe(200);
+      };
+
+      await setState('batch_signed');
+      for (const gw of [demo, second]) {
+        const d21 = await gw.getDocument('d_21');
+        expect(d21).toMatchObject({
+          id: 'd_21',
+          number: '000215',
+          status: 'sent',
+          amount: { kopecks: 60000, currency: 'BYN' },
+        });
+        const bal = await gw.getBalance('acc_1');
+        expect(bal.balance.kopecks).toBe(395000);
+        expect(bal.pending.kopecks).toBe(184000);
+      }
+
+      await setState('rejected');
+      for (const gw of [demo, second]) {
+        const d23 = await gw.getDocument('d_23');
+        expect(d23).toMatchObject({
+          id: 'd_23',
+          number: '000218',
+          status: 'rejected',
+          rejectedAt: '2026-11-28T11:05:00+03:00',
+          rejectReason: {
+            code: 'account_closed',
+            ruleRef: 'docs/sources/01-platezhi/07, раздел 3',
+            field: 'beneficiary.iban',
+          },
+        });
+        const bal = await gw.getBalance('acc_1');
+        expect(bal.balance.kopecks).toBe(252000);
+        expect(bal.pending.kopecks).toBe(0);
+      }
+    } finally {
+      await Promise.all([demoApp.close(), secondApp.close()]);
+      sharedCtx.close();
     }
   });
 });
