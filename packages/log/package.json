@@ -10,6 +10,7 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@vera/domain": "*"
+    "@vera/domain": "*",
+    "zod": "^4.6.7"
   }
 }

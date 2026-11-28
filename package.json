@@ -20,6 +20,7 @@
     "test:watch": "vitest",
     "eval": "npm run eval --workspace @vera/agent --",
     "seed": "npm run seed --workspace @vera/bank",
+    "log:verify": "node packages/log/src/verify-cli.ts",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run check:text",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
