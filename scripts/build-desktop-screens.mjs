@@ -496,7 +496,7 @@ screens.push(
         <hr class="rule">
         <dl class="facts">
           <dt>Назначение</dt><dd>Оплата по счету № 23</dd>
-          <dt>Код назначения</dt><dd><span class="mono">OTHR 1 30201</span></dd>
+          <dt>Код назначения</dt><dd><span class="mono">OTHR 1 12601</span></dd>
           <dt>Валюта</dt><dd>BYN, код <span class="tnum">933</span></dd>
         </dl>
         <div class="card-actions">
@@ -634,7 +634,7 @@ screens.push(
         <div class="form-group">
           ${fieldRow('Сумма', `<span class="input input-sum"><input id="f-sum" class="tnum" value="320,00" aria-describedby="f-sum-hint"><span class="unit">BYN</span></span>`, '<span class="form-hint" id="f-sum-hint">Как в счете № 23</span>', 'f-sum')}
           ${fieldRow('Назначение платежа', '<textarea class="input" id="f-purpose" rows="2">Оплата по счету № 23</textarea>', '<span class="form-hint">1 строка из 3, до 35 знаков в строке</span>', 'f-purpose')}
-          ${fieldRow('Код назначения', `<button class="input input-select" type="button" id="f-code" aria-haspopup="listbox"><span class="mono">OTHR 1 30201</span>${ico('down', true)}</button>`, '<span class="form-hint">Из кодификатора назначения платежа</span>', 'f-code')}
+          ${fieldRow('Код назначения', `<button class="input input-select" type="button" id="f-code" aria-haspopup="listbox"><span class="mono">OTHR 1 12601</span>${ico('down', true)}</button>`, '<span class="form-hint">Из кодификатора назначения платежа</span>', 'f-code')}
         </div>
         <div class="card-actions">
           <button class="btn btn-primary" type="submit">Проверить</button>
