@@ -7,12 +7,12 @@
 Одна запись – одна строка JSON, файлы в формате JSON Lines.
 
 ```json
-{"ts":"2026-11-24T11:05:03.391Z","requestId":"r_7f3a91c2","step":16,"actor":"rules","action":"check_tax_reserve","input":{"draftIds":["d_17","d_21","d_23"]},"output":{"shortageKopecks":20000,"warnDraftIds":["d_23"]},"result":"warn","reason":"after_payment_below_tax","ruleRef":"docs/sources/03-nalogi/03","durationMs":4,"prevHash":"7403bc02789d30a3365492c0b022e802ceb79ddbc6371d0969cca2bc6d975a81","hash":"6a1409cd868b1e72de5aad84ea4cd536c6ad9104c9fb34082b51aec8ecb7fb15"}
+{"ts":"2026-11-23T11:05:03.391Z","requestId":"r_7f3a91c2","step":16,"actor":"rules","action":"check_tax_reserve","input":{"draftIds":["d_17","d_21","d_23"]},"output":{"shortageKopecks":20000,"warnDraftIds":["d_23"]},"result":"warn","reason":"after_payment_below_tax","ruleRef":"docs/sources/03-nalogi/03","durationMs":4,"prevHash":"144947e5a578a8ceac1958e8f9401d12f274dad3a749203b80397a709bfd313c","hash":"9244604cb8168b78a954e7eeb81d56d58c9eac755e9b9bffeaaf91ca046a8aa7"}
 ```
 
 | Поле | Обязательно | Тип | Что в нем |
 |---|---|---|---|
-| `ts` | Да | Строка | Время записи в UTC с миллисекундами: `2026-11-24T11:05:03.391Z`. 14:05 по Минску – это 11:05 UTC, экран показывает местное время |
+| `ts` | Да | Строка | Время записи в UTC с миллисекундами: `2026-11-23T11:05:03.391Z`. 14:05 по Минску – это 11:05 UTC, экран показывает местное время |
 | `requestId` | Да | Строка | `r_` и 8 знаков `0-9a-f`. Один на весь запрос человека, включая подпись и смену статусов по этому запросу |
 | `step` | Да | Целое от 1 | Порядковый номер шага внутри `requestId`. Подпись продолжает нумерацию того же запроса |
 | `actor` | Да | Перечисление | `user`, `llm`, `rules`, `bank`, `ui`. На экране: «Вы», «Модель», «Алгоритм», «Банк», «Интерфейс» (`templates.json`, `log.actors`, `decisions.md`, 76) |
@@ -22,6 +22,7 @@
 | `result` | Да | Перечисление | Итог шага, раздел 2 |
 | `reason` | Нет | Строка `snake_case` | Почему такой итог: `after_payment_below_tax`, `llm_unavailable`. Коды те же, что у правил и ошибок в `bank-api.md` |
 | `ruleRef` | Только у проверок | Строка | Источник правила: `docs/sources/01-platezhi/06, поле 70`. Нет источника – `источник не найден, сверить на лекции` |
+| `sandboxId` | Только при `DEMO_MODE=1` | Строка | Песочница устройства: `sb_` и 16 знаков (`bank-api.md`, раздел 10.1). Экран «Как получен ответ» показывает только записи своей песочницы |
 | `bank` | Только у `actor: bank` | Перечисление | `demo` или `second`: какой банк ответил. По нему экран пишет «Второй банк» у шагов банка |
 | `durationMs` | Да | Целое | Сколько длился шаг |
 | `prevHash` | Да | Строка | `hash` предыдущей записи в этом файле |
@@ -97,7 +98,7 @@
 
 Все с `actor: rules` и обязательным `ruleRef`, коды `reason` и источники – в `bank-api.md`, раздел 7.
 
-`check_iban`, `check_bic`, `check_unp`, `check_purpose_length`, `check_payment_code`, `check_budget_fields`, `check_balance`, `check_duplicate`, `check_tax_reserve`, `check_new_counterparty`, `check_draft_age`.
+`check_iban`, `check_bic`, `check_unp`, `check_purpose_length`, `check_payment_code`, `check_budget_fields`, `check_balance`, `check_duplicate`, `check_tax_reserve`, `check_bank_day`, `check_new_counterparty`, `check_draft_age`.
 
 ### Ответ человеку
 
@@ -141,7 +142,7 @@
 
 На экране хватает первых 8 знаков хеша, как в примере из `AGENTS.md`, раздел 9. В файле хеш полный: по 8 знакам подделать запись слишком легко.
 
-Файлов два, у каждого своя цепочка: `logs/agent.jsonl` пишет сервер Веры, `logs/bank.jsonl` – имитация банка. Писатель в каждом файле один, поэтому цепочка не ломается от двух процессов сразу. Экран «Как получен ответ» читает журнал Веры: шаги банка там уже есть, их пишет шлюз, когда получает ответ. Журнал банка – для самого банка и для проверки на защите. Папка `logs/` в `.gitignore`.
+Файлов два, у каждого своя цепочка: `logs/agent.jsonl` пишет сервер Веры, `logs/bank.jsonl` – имитация банка. В демо-режиме цепочка своя у каждой песочницы: `logs/agent/{sandboxId}.jsonl` и `logs/bank/{sandboxId}.jsonl`. Писатель в каждом файле один, поэтому цепочка не ломается от двух процессов сразу. Экран «Как получен ответ» читает журнал Веры: шаги банка там уже есть, их пишет шлюз, когда получает ответ. Журнал банка – для самого банка и для проверки на защите. Папка `logs/` в `.gitignore`.
 
 Проверку цепочки предлагаем отдельной командой `npm run log:verify`: она идет по файлу и показывает первую запись, на которой хеш не сошелся.
 
@@ -150,13 +151,13 @@
 Выдержка из `logs/agent.jsonl`: показаны не все шаги, поэтому номера шагов идут с пропусками, а цепочка посчитана по этим строкам. Хеши настоящие, их можно пересчитать по правилам выше.
 
 ```json
-{"action":"request_received","actor":"user","durationMs":0,"hash":"90635b6abf3675441cb44fcc06d1ed4fb6cf96bd53600c9f7972d03e9d9376d3","input":{"length":55,"section":"home"},"prevHash":"0000000000000000000000000000000000000000000000000000000000000000","requestId":"r_7f3a91c2","result":"ok","step":1,"ts":"2026-11-24T11:05:00.112Z"}
-{"action":"anonymize","actor":"rules","durationMs":3,"hash":"8b35f161e9673fa745b67fecbbd2ec7d1025383b3692b383d641b74642b4b109","input":{},"output":{"labels":{"ACC":0,"CP":0,"PHONE":0,"UNP":0}},"prevHash":"90635b6abf3675441cb44fcc06d1ed4fb6cf96bd53600c9f7972d03e9d9376d3","requestId":"r_7f3a91c2","result":"ok","step":2,"ts":"2026-11-24T11:05:00.118Z"}
-{"action":"parse_plan","actor":"llm","durationMs":1281,"hash":"841da13e34b6fb69f3e945f4297d1e20de6bcc7d97631b42b6bd53e892795c80","input":{"model":"qwen2.5:14b","promptVersion":"tools@1"},"output":{"calls":[{"args":{"counterparty":null,"invoices":null,"keepTaxReserve":true,"period":"на этой неделе"},"command":"draft_batch"}]},"prevHash":"8b35f161e9673fa745b67fecbbd2ec7d1025383b3692b383d641b74642b4b109","requestId":"r_7f3a91c2","result":"ok","step":3,"ts":"2026-11-24T11:05:01.402Z"}
-{"action":"check_schema","actor":"rules","durationMs":1,"hash":"0b85c123dc7d801808a3383ad46d7d5102bd40cafc5b023ad527ac5e863e4bf0","input":{"command":"draft_batch"},"prevHash":"841da13e34b6fb69f3e945f4297d1e20de6bcc7d97631b42b6bd53e892795c80","requestId":"r_7f3a91c2","result":"ok","step":4,"ts":"2026-11-24T11:05:01.405Z"}
-{"action":"check_numbers","actor":"rules","durationMs":1,"hash":"128c4b292885ca9d284e560f35b3cb6509fe57ca5c30e8d59a777a4a45cd455c","input":{"planNumbers":[],"textNumbers":[]},"prevHash":"0b85c123dc7d801808a3383ad46d7d5102bd40cafc5b023ad527ac5e863e4bf0","requestId":"r_7f3a91c2","result":"ok","step":5,"ts":"2026-11-24T11:05:01.406Z"}
-{"action":"list_invoices","actor":"bank","bank":"demo","durationMs":12,"hash":"7403bc02789d30a3365492c0b022e802ceb79ddbc6371d0969cca2bc6d975a81","input":{"direction":"payable","dueFrom":"2026-11-24","dueTo":"2026-11-30","status":["unpaid"]},"output":{"invoiceIds":["inv_17","inv_21","inv_23"],"totalKopecks":216000},"prevHash":"128c4b292885ca9d284e560f35b3cb6509fe57ca5c30e8d59a777a4a45cd455c","requestId":"r_7f3a91c2","result":"ok","step":8,"ts":"2026-11-24T11:05:03.020Z"}
-{"action":"check_tax_reserve","actor":"rules","durationMs":4,"hash":"6a1409cd868b1e72de5aad84ea4cd536c6ad9104c9fb34082b51aec8ecb7fb15","input":{"draftIds":["d_17","d_21","d_23"]},"output":{"shortageKopecks":20000,"warnDraftIds":["d_23"]},"prevHash":"7403bc02789d30a3365492c0b022e802ceb79ddbc6371d0969cca2bc6d975a81","reason":"after_payment_below_tax","requestId":"r_7f3a91c2","result":"warn","ruleRef":"docs/sources/03-nalogi/03","step":16,"ts":"2026-11-24T11:05:03.391Z"}
+{"action":"request_received","actor":"user","durationMs":0,"hash":"ad8693a7cccc6c91bf74a811e0683a6f37bcccb8b4e3d7dafe1084bcdf9f9a34","input":{"length":55,"section":"home"},"prevHash":"0000000000000000000000000000000000000000000000000000000000000000","requestId":"r_7f3a91c2","result":"ok","step":1,"ts":"2026-11-23T11:05:00.112Z"}
+{"action":"anonymize","actor":"rules","durationMs":3,"hash":"7f6d8ae3aa3bff4c516b5c2470a6935d769da4ec4f6c2b4412f228172b73a9dd","input":{},"output":{"labels":{"ACC":0,"CP":0,"PHONE":0,"UNP":0}},"prevHash":"ad8693a7cccc6c91bf74a811e0683a6f37bcccb8b4e3d7dafe1084bcdf9f9a34","requestId":"r_7f3a91c2","result":"ok","step":2,"ts":"2026-11-23T11:05:00.118Z"}
+{"action":"parse_plan","actor":"llm","durationMs":1281,"hash":"487e144b71cb8f7fe46bc6d65df1086f5200dd4f8fdd0c70805d37ba385b7a64","input":{"model":"qwen2.5:14b","promptVersion":"tools@1"},"output":{"calls":[{"args":{"counterparty":null,"invoices":null,"keepTaxReserve":true,"period":"на этой неделе"},"command":"draft_batch"}]},"prevHash":"7f6d8ae3aa3bff4c516b5c2470a6935d769da4ec4f6c2b4412f228172b73a9dd","requestId":"r_7f3a91c2","result":"ok","step":3,"ts":"2026-11-23T11:05:01.402Z"}
+{"action":"check_schema","actor":"rules","durationMs":1,"hash":"1945f84f2d0fcde68fc91407bdff28a05942d22855bb7a61c475d3729baba0c1","input":{"command":"draft_batch"},"prevHash":"487e144b71cb8f7fe46bc6d65df1086f5200dd4f8fdd0c70805d37ba385b7a64","requestId":"r_7f3a91c2","result":"ok","step":4,"ts":"2026-11-23T11:05:01.405Z"}
+{"action":"check_numbers","actor":"rules","durationMs":1,"hash":"e7b9ee1d4b2c9be6afe75c88d85b35638775b7f6b14d2edc9f97413cc614f8f8","input":{"planNumbers":[],"textNumbers":[]},"prevHash":"1945f84f2d0fcde68fc91407bdff28a05942d22855bb7a61c475d3729baba0c1","requestId":"r_7f3a91c2","result":"ok","step":5,"ts":"2026-11-23T11:05:01.406Z"}
+{"action":"list_invoices","actor":"bank","bank":"demo","durationMs":12,"hash":"144947e5a578a8ceac1958e8f9401d12f274dad3a749203b80397a709bfd313c","input":{"direction":"payable","dueFrom":"2026-11-23","dueTo":"2026-11-30","status":["unpaid"]},"output":{"invoiceIds":["inv_17","inv_21","inv_23"],"totalKopecks":216000},"prevHash":"e7b9ee1d4b2c9be6afe75c88d85b35638775b7f6b14d2edc9f97413cc614f8f8","requestId":"r_7f3a91c2","result":"ok","step":8,"ts":"2026-11-23T11:05:03.020Z"}
+{"action":"check_tax_reserve","actor":"rules","durationMs":4,"hash":"9244604cb8168b78a954e7eeb81d56d58c9eac755e9b9bffeaaf91ca046a8aa7","input":{"draftIds":["d_17","d_21","d_23"]},"output":{"shortageKopecks":20000,"warnDraftIds":["d_23"]},"prevHash":"144947e5a578a8ceac1958e8f9401d12f274dad3a749203b80397a709bfd313c","reason":"after_payment_below_tax","requestId":"r_7f3a91c2","result":"warn","ruleRef":"docs/sources/03-nalogi/03","step":16,"ts":"2026-11-23T11:05:03.391Z"}
 ```
 
 Суммы в журнале – целые копейки в полях с окончанием `Kopecks`, а не объект `Money`: так их проще сложить и сравнить при разборе журнала.

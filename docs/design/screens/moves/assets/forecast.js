@@ -31,7 +31,7 @@
       const diff = d.plan[at] - d.all[at];
       //нехватку называем словами: ниже нуля или ниже суммы, которую нужно оставить на налог
       const reserve = d.reserve[at] || 0;
-      const short = d.all[at] < reserve ? `<span class="tip-warn">! Не хватит ${money(reserve - d.all[at])}${reserve ? ' на налог' : ''}</span>` : '';
+      const short = d.all[at] < reserve ? `<span class="tip-warn">! Не хватит ${money(reserve - d.all[at])} на налоги</span>` : '';
       tip.innerHTML = `<b>${d.days[at]}</b>${d.notes[at] ? `<span class="tip-note">${d.notes[at]}</span>` : ''}
         <span class="tip-row"><i class="swatch" aria-hidden="true"></i>По плану<span>${money(d.plan[at])}</span></span>
         <span class="tip-row"><i class="swatch alt" aria-hidden="true"></i>Все сразу<span>${money(d.all[at])}</span></span>

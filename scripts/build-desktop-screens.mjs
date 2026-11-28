@@ -24,8 +24,8 @@ function accountCard({ balance, free, keep, freeShare, time }) {
           <p class="free-sum">${byn(free)}</p>
         </div>
       </div>
-      <div class="meter" role="img" aria-label="Свободно ${nb(free)} BYN, оставить на налог ${nb(keep)} BYN"><span class="m-free" style="width:${freeShare}%"></span><span class="m-keep"></span></div>
-      <div class="legend"><span><i class="key k-free"></i>Свободно <b>${byn(free)}</b></span><span><i class="key k-keep"></i>Оставить на налог до 25.11 <b>${byn(keep)}</b></span></div>
+      <div class="meter" role="img" aria-label="Свободно ${nb(free)} BYN, оставить на налоги ${nb(keep)} BYN"><span class="m-free" style="width:${freeShare}%"></span><span class="m-keep"></span></div>
+      <div class="legend"><span><i class="key k-free"></i>Свободно <b>${byn(free)}</b></span><span><i class="key k-keep"></i>Оставить на налоги до 23.11 <b>${byn(keep)}</b></span></div>
       <div class="account-foot"><span class="mono">${ACCOUNT}</span><span class="appbar-tools"><button class="btn btn-text" type="button">${ico('copy')}Скопировать</button><button class="btn btn-text" type="button">Показать реквизиты</button></span></div>
     </section>`;
 }
@@ -57,7 +57,8 @@ const OPS_BEFORE = [
   row('ООО «Бета»', '15.11, оплата по счету № 9', '+' + byn('1 150,00'), '', ' in'),
 ];
 const SOON_BEFORE = [
-  row('Налог', 'до 25.11, завтра', byn('1 990,00'), 'Обязательный'),
+  row('Налог при УСН', 'за октябрь, до 23.11, сегодня', byn('1 190,00'), 'Обязательный'),
+  row('НДС', 'за октябрь, до 23.11, сегодня', byn('800,00'), 'Обязательный'),
   row('Счет № 17, ООО «Ромашка»', 'до 26.11', byn('1 240,00'), 'Не оплачен'),
   row('Счет № 21, ООО «Вектор»', 'до 27.11', byn('600,00'), 'Не оплачен'),
   row('Счет № 23, ООО «Север»', 'до 30.11', byn('320,00'), 'Не оплачен'),
@@ -65,7 +66,7 @@ const SOON_BEFORE = [
   row('ООО «Альфа-Сервис»', '28.11, оплата от клиента', '+' + byn('2 400,00'), '', ' in'),
 ];
 
-const DATE = 'Вторник, 24.11.2026';
+const DATE = 'Понедельник, 23.11.2026';
 const createBtn = `<button class="btn btn-secondary" type="button">${ico('plus')}Создать платеж</button>`;
 
 //«Вера заметила» видна, пока человек не спросил сам: дальше разговор идет в панели, и карточка только повторяла бы его
@@ -75,7 +76,7 @@ function home({ account, noticed = true, soon = SOON_BEFORE, ops = OPS_BEFORE })
       ${mark}
       <div class="noticed-body">
         <h2 class="noticed-title" id="noticed">Вера заметила</h2>
-        <p>Скоро налог: ${amt('1 990,00')} до 25.11. Если оплатить все счета недели, на него не хватит ${amt('200,00')}.</p>
+        <p>До 23.11 нужно заплатить налоги: ${amt('1 990,00')}. Если оплатить все счета недели, не хватит ${amt('200,00')}.</p>
       </div>
       <button class="btn btn-secondary" type="button">Показать план</button>
     </section>`
@@ -91,7 +92,7 @@ function home({ account, noticed = true, soon = SOON_BEFORE, ops = OPS_BEFORE })
     </div>`;
 }
 
-const ACC_BEFORE = { balance: '3 950,00', free: '1 960,00', keep: '1 990,00', freeShare: 49.6, time: '24.11, 14:05' };
+const ACC_BEFORE = { balance: '3 950,00', free: '1 960,00', keep: '1 990,00', freeShare: 49.6, time: '23.11, 14:05' };
 const REQUEST = 'Оплати счета на этой неделе, но чтобы хватило на налог';
 
 //1. Главная и приветствие Веры
@@ -144,7 +145,7 @@ const warning = `<article class="card notice" aria-labelledby="warn">
         <span class="notice-icon" aria-hidden="true">${ico('bang', true)}</span>
         <div class="notice-body">
           <h3 class="notice-title" id="warn">На налог не хватит <span class="tnum">${byn('200,00')}</span></h3>
-          <p>Нашла 3 счета на ${amt('2 160,00')}. Если оплатить все сразу, 25.11 на налог не хватит ${amt('200,00')}. Предлагаю сегодня оплатить счета № 17 и № 21, а счет № 23 перенести на 28.11: в этот день ожидается поступление ${amt('2 400,00')}.</p>
+          <p>Нашла 3 счета на ${amt('2 160,00')}. Если оплатить все сразу, 23.11 на налоги не хватит ${amt('200,00')}. Предлагаю сегодня оплатить счета № 17 и № 21, а счет № 23 перенести на 28.11: в этот день ожидается поступление ${amt('2 400,00')}.</p>
           <div class="card-actions"><button class="btn btn-primary" type="button">Оплатить по плану</button><button class="btn btn-secondary" type="button">Оплатить все сейчас</button></div>
           <a class="link" href="#">Показать прогноз</a>
         </div>
@@ -176,11 +177,11 @@ function understood({ signDone = false, calcOpen = false } = {}) {
   const calc = calcOpen
     ? `<div class="calc pop" id="calc-left" data-for="amt-left" role="group" aria-label="Как посчитано">
             <span class="calc-title">Как посчитано</span>
-            <span class="calc-row"><span>Остаток на 24.11, 14:05</span><span>${byn('3 950,00')}</span></span>
+            <span class="calc-row"><span>Остаток на 23.11, 14:05</span><span>${byn('3 950,00')}</span></span>
             <span class="calc-row"><span>Счет № 17</span><span>−${byn('1 240,00')}</span></span>
             <span class="calc-row"><span>Счет № 21</span><span>−${byn('600,00')}</span></span>
             <span class="calc-row total"><span>Останется</span><span>${byn('2 110,00')}</span></span>
-            <span class="calc-row"><span>Налог до 25.11</span><span>${byn('1 990,00')}</span></span>
+            <span class="calc-row"><span>Налоги до 23.11</span><span>${byn('1 990,00')}</span></span>
             <span class="calc-note">Остаток взят из банка, расчет сделал алгоритм</span>
           </div>`
     : '';
@@ -189,10 +190,10 @@ function understood({ signDone = false, calcOpen = false } = {}) {
         <ol class="plan">
           <li><span>Оплатить сегодня счета № 17 и № 21, всего ${amt('1 840,00')}</span></li>
           <li><span>Счет № 23 оплатить 28.11, когда придет оплата. Отправитель: ООО «Альфа-Сервис»</span></li>
-          <li><span>Оставить на налог ${amt('1 990,00')} до 25.11</span></li>
+          <li><span>Оставить на налоги ${amt('1 990,00')} до 23.11</span></li>
         </ol>
         <dl class="facts">
-          <dt>Период</dt><dd>24.11-30.11, «на этой неделе»</dd>
+          <dt>Период</dt><dd>23.11-30.11, «на этой неделе»</dd>
           <dt>Со счета</dt><dd><span class="mono">${ACCOUNT}</span></dd>
         </dl>
         <hr class="rule">
@@ -270,7 +271,8 @@ screens.push(
 const docMini = (who, sub, sum, st) =>
   `<a class="card doc-link doc-mini" href="07-documents.html"><span class="row"><span class="who">${who}</span><span class="num">${byn(sum)}</span></span><span class="row"><span class="cap">${sub}</span>${status(st)}</span></a>`;
 const SOON_AFTER = [
-  row('Налог', 'до 25.11, завтра', byn('1 990,00'), 'Обязательный'),
+  row('Налог при УСН', 'за октябрь, до 23.11, сегодня', byn('1 190,00'), 'Обязательный'),
+  row('НДС', 'за октябрь, до 23.11, сегодня', byn('800,00'), 'Обязательный'),
   row('Счет № 17, ООО «Ромашка»', 'до 26.11', byn('1 240,00'), 'В работе'),
   row('Счет № 21, ООО «Вектор»', 'до 27.11', byn('600,00'), 'В работе'),
   row('Счет № 23, ООО «Север»', 'до 30.11, напомню 28.11', byn('320,00'), 'Не оплачен'),
@@ -282,7 +284,7 @@ screens.push(
     file: '06-result.html',
     title: 'Платежи отправлены',
     section: 'home',
-    main: home({ account: { ...ACC_BEFORE, time: '24.11, 14:06' }, noticed: false, soon: SOON_AFTER }),
+    main: home({ account: { ...ACC_BEFORE, time: '23.11, 14:06' }, noticed: false, soon: SOON_AFTER }),
     panel: vera({
       thread: `${me(REQUEST, '14:05')}
       ${done(4, '1,2')}
@@ -291,8 +293,8 @@ screens.push(
       ${her(`Платежи отправлены в банк: 2 на ${amt('1 840,00')}. После исполнения на счете останется ${amt('2 110,00')}.`, false)}
       ${her('Напомню про счет № 23 28.11.')}
       <div class="stack">
-        ${docMini('ООО «Ромашка», № 000214', 'Счет № 17, 24.11.2026', '1 240,00', 'sent')}
-        ${docMini('ООО «Вектор», № 000215', 'Счет № 21, 24.11.2026', '600,00', 'sent')}
+        ${docMini('ООО «Ромашка», № 000214', 'Счет № 17, 23.11.2026', '1 240,00', 'sent')}
+        ${docMini('ООО «Вектор», № 000215', 'Счет № 21, 23.11.2026', '600,00', 'sent')}
       </div>`,
       footer: foot('normal', ['Что уже оплачено', 'Сколько денег свободно']),
     }),
@@ -319,7 +321,7 @@ screens.push(
     file: '07-documents.html',
     title: 'Платежи',
     section: 'payments',
-    main: `${appbar('Платежи', 'Вторник, 24.11.2026, 14:20', createBtn)}
+    main: `${appbar('Платежи', 'Понедельник, 23.11.2026, 14:20', createBtn)}
     <div class="content">
       <div class="toolbar-row">
         ${payTabs('documents')}
@@ -328,8 +330,8 @@ screens.push(
       <section class="card flush" aria-label="Документы">
         <div class="table" role="table" style="${DOC_COLS}">
           <div class="t-row t-head" role="row"><span>Номер и дата</span><span>Получатель и назначение</span><span class="end">Сумма</span><span>Статус</span></div>
-          ${docRow('№ 000215', '24.11.2026', 'ООО «Вектор»', 'Оплата по счету № 21', '600,00', 'sent', ' is-hover')}
-          ${docRow('№ 000214', '24.11.2026', 'ООО «Ромашка»', 'Оплата по счету № 17', '1 240,00', 'executed')}
+          ${docRow('№ 000215', '23.11.2026', 'ООО «Вектор»', 'Оплата по счету № 21', '600,00', 'sent', ' is-hover')}
+          ${docRow('№ 000214', '23.11.2026', 'ООО «Ромашка»', 'Оплата по счету № 17', '1 240,00', 'executed')}
           ${docRow('№ 000213', '20.11.2026', 'ИП Лис Д. А.', 'Аренда офиса за ноябрь', '650,00', 'executed')}
           ${docRow('№ 000212', '12.11.2026', 'ИП Иванов А. С.', 'Оплата за доставку', '280,00', 'executed')}
           ${docRow('№ 000211', '06.11.2026', 'ООО «Ромашка»', 'Оплата по счету № 12', '1 480,00', 'executed')}
@@ -343,7 +345,7 @@ screens.push(
       thread: `${me('Что с платежом Вектору', '14:20')}
       ${her(`Платеж № 000215 на ${amt('600,00')} отправлен в банк, банк его еще не принял. Пока его можно отозвать.`)}
       <div class="stack">
-        ${docMini('ООО «Вектор», № 000215', 'Счет № 21, 24.11.2026', '600,00', 'sent')}
+        ${docMini('ООО «Вектор», № 000215', 'Счет № 21, 23.11.2026', '600,00', 'sent')}
         <div><button class="btn btn-secondary" type="button">${ico('undo')}Отозвать</button></div>
       </div>`,
       footer: foot('normal', ['Что уже оплачено', 'Оплатить счета на неделе']),
@@ -362,21 +364,21 @@ screens.push(
     file: '08-statement.html',
     title: 'Выписка',
     section: 'statement',
-    main: `${appbar('Выписка', 'Вторник, 24.11.2026, 14:35', `<button class="btn btn-secondary" type="button">${ico('download')}Скачать</button>`)}
+    main: `${appbar('Выписка', 'Понедельник, 23.11.2026, 14:35', `<button class="btn btn-secondary" type="button">${ico('download')}Скачать</button>`)}
     <div class="content">
       <div class="toolbar-row">
         <div class="segmented" role="tablist" aria-label="Выписка"><button type="button" role="tab" aria-selected="true">Операции</button><button type="button" role="tab" aria-selected="false">Аналитика</button></div>
-        <div class="group-btns">${filter('Период', '<span class="tnum">01.11.2026-24.11.2026</span>')}${filter('Контрагент', 'Все')}${filter('Категория', 'Все')}</div>
+        <div class="group-btns">${filter('Период', '<span class="tnum">01.11.2026-23.11.2026</span>')}${filter('Контрагент', 'Все')}${filter('Категория', 'Все')}</div>
       </div>
       <section class="card flush stats" aria-label="Обороты за период" style="padding:0">
         <div class="stat"><span class="s-label">Остаток на 01.11</span><span class="s-value">${byn('2 497,90')}</span></div>
         <div class="stat"><span class="s-label">Пришло</span><span class="s-value in">+${byn('4 350,00')}</span></div>
         <div class="stat"><span class="s-label">Ушло</span><span class="s-value">−${byn('4 737,90')}</span></div>
-        <div class="stat"><span class="s-label">Остаток на 24.11</span><span class="s-value">${byn('2 110,00')}</span></div>
+        <div class="stat"><span class="s-label">Остаток на 23.11</span><span class="s-value">${byn('2 110,00')}</span></div>
       </section>
       <section class="card flush" aria-label="Операции">
         <div class="table" role="table" style="${OP_COLS}">
-          ${day('24.11.2026, вторник')}
+          ${day('23.11.2026, понедельник')}
           ${op('ООО «Вектор»', 'Оплата по счету № 21, платеж № 000215', 'Товары', '600,00')}
           ${op('ООО «Ромашка»', 'Оплата по счету № 17, платеж № 000214', 'Товары', '1 240,00', false, opMenu)}
           ${day('21.11.2026, суббота')}
@@ -416,7 +418,7 @@ screens.push(
     file: '09-counterparties.html',
     title: 'Контрагенты',
     section: 'counterparties',
-    main: `${appbar('Контрагенты', 'Вторник, 24.11.2026, 14:40', `<button class="btn btn-secondary" type="button">${ico('plus')}Новый контрагент</button>`)}
+    main: `${appbar('Контрагенты', 'Понедельник, 23.11.2026, 14:40', `<button class="btn btn-secondary" type="button">${ico('plus')}Новый контрагент</button>`)}
     <div class="content">
       <div class="toolbar-row">
         <label class="field">${ico('search', true)}<span class="sr">Поиск контрагента</span><input type="search" placeholder="Имя или УНП"></label>
@@ -427,11 +429,11 @@ screens.push(
           <div class="t-row t-head" role="row"><span>Контрагент</span><span>Счет</span><span class="end">Последняя операция</span></div>
           ${cp('ООО «Альфа-Сервис»', '999000041', 'BY75 DEMO 3013 0000 0000 0000 0041', '21.11.2026', '3 200,00', true)}
           ${cp('ООО «Бета»', '999000043', 'BY21 DEMO 3013 0000 0000 0000 0043', '15.11.2026', '1 150,00', true)}
-          ${cp('ООО «Вектор»', '999000021', 'BY33 DEMO 3013 0000 0000 0000 0021', '24.11.2026', '600,00')}
+          ${cp('ООО «Вектор»', '999000021', 'BY33 DEMO 3013 0000 0000 0000 0021', '23.11.2026', '600,00')}
           ${cp('ИП Иванов А. С.', '999000031', 'BY54 DEMO 3013 0000 0000 0000 0031', '12.11.2026', '280,00')}
           ${cp('ИП Иванова Е. Н.', '999000032', 'BY27 DEMO 3013 0000 0000 0000 0032', '03.10.2026', '180,00')}
           ${cp('ИП Лис Д. А.', '999000051', 'BY96 DEMO 3013 0000 0000 0000 0051', '20.11.2026', '650,00')}
-          ${cp('ООО «Ромашка»', '999000017', 'BY44 DEMO 3013 0000 0000 0000 0017', '24.11.2026', '1 240,00')}
+          ${cp('ООО «Ромашка»', '999000017', 'BY44 DEMO 3013 0000 0000 0000 0017', '23.11.2026', '1 240,00')}
           ${cp('ООО «Север»', '999000023', 'BY76 DEMO 3013 0000 0000 0000 0023', '03.11.2026', '410,00')}
         </div>
       </section>
@@ -527,13 +529,14 @@ screens.push(
 
 //11. Модель недоступна: банк на месте, заметок и подсказок нет, поле ввода недоступно
 const OPS_AFTER = [
-  row('ООО «Вектор»', '24.11, оплата по счету № 21', '−' + byn('600,00')),
-  row('ООО «Ромашка»', '24.11, оплата по счету № 17', '−' + byn('1 240,00')),
+  row('ООО «Вектор»', '23.11, оплата по счету № 21', '−' + byn('600,00')),
+  row('ООО «Ромашка»', '23.11, оплата по счету № 17', '−' + byn('1 240,00')),
   row('ООО «Альфа-Сервис»', '21.11, по договору № 14', '+' + byn('3 200,00'), '', ' in'),
   row('ИП Лис Д. А.', '20.11, аренда офиса за ноябрь', '−' + byn('650,00')),
 ];
 const SOON_PAID = [
-  row('Налог', 'до 25.11, завтра', byn('1 990,00'), 'Обязательный'),
+  row('Налог при УСН', 'за октябрь, до 23.11, сегодня', byn('1 190,00'), 'Обязательный'),
+  row('НДС', 'за октябрь, до 23.11, сегодня', byn('800,00'), 'Обязательный'),
   row('Счет № 23, ООО «Север»', 'до 30.11, напомню 28.11', byn('320,00'), 'Не оплачен'),
   '<li class="sep"><span>Ожидается</span></li>',
   row('ООО «Альфа-Сервис»', '28.11, оплата от клиента', '+' + byn('2 400,00'), '', ' in'),
@@ -544,7 +547,7 @@ screens.push(
     title: 'Вера недоступна',
     section: 'home',
     main: home({
-      account: { balance: '2 110,00', free: '120,00', keep: '1 990,00', freeShare: 5.7, time: '24.11, 14:52' },
+      account: { balance: '2 110,00', free: '120,00', keep: '1 990,00', freeShare: 5.7, time: '23.11, 14:52' },
       noticed: false,
       soon: SOON_PAID,
       ops: OPS_AFTER,
@@ -573,7 +576,7 @@ screens.push(
     file: '12-invoices.html',
     title: 'К оплате',
     section: 'payments',
-    main: `${appbar('Платежи', 'Вторник, 24.11.2026, 14:04', createBtn)}
+    main: `${appbar('Платежи', 'Понедельник, 23.11.2026, 14:04', createBtn)}
     <div class="content">
       <div class="toolbar-row">
         ${payTabs('invoices')}
@@ -582,15 +585,15 @@ screens.push(
       <section class="card flush" aria-label="Счета к оплате">
         <div class="table" role="table" style="${INV_COLS}">
           <div class="t-row t-head" role="row"><span></span><span>Счет и контрагент</span><span>Срок</span><span class="end">Сумма</span><span>Статус</span></div>
-          ${inv(true, '№ 17', 'ООО «Ромашка»', '26.11.2026', '1 240,00', invStatus(false), 'через 2 дня')}
-          ${inv(true, '№ 21', 'ООО «Вектор»', '27.11.2026', '600,00', invStatus(false), 'через 3 дня')}
-          ${inv(false, '№ 23', 'ООО «Север»', '30.11.2026', '320,00', invStatus(false), 'через 6 дней')}
+          ${inv(true, '№ 17', 'ООО «Ромашка»', '26.11.2026', '1 240,00', invStatus(false), 'через 3 дня')}
+          ${inv(true, '№ 21', 'ООО «Вектор»', '27.11.2026', '600,00', invStatus(false), 'через 4 дня')}
+          ${inv(false, '№ 23', 'ООО «Север»', '30.11.2026', '320,00', invStatus(false), 'через 7 дней')}
         </div>
       </section>
       <section class="card pickbar" aria-label="Выбранные счета">
         <div class="pick-text">
           <span class="t-name">Выбрано 2 счета на <span class="tnum">${byn('1 840,00')}</span></span>
-          <span class="r-sub">После оплаты останется <span class="tnum">${byn('2 110,00')}</span>, налог <span class="tnum">${byn('1 990,00')}</span> до 25.11 покрыт</span>
+          <span class="r-sub">После оплаты останется <span class="tnum">${byn('2 110,00')}</span>, налоги <span class="tnum">${byn('1 990,00')}</span> до 23.11 покрыты</span>
         </div>
         <button class="btn btn-primary" type="button">Подготовить платежи</button>
       </section>
@@ -679,16 +682,17 @@ screens.push(
             <p class="balance">${nb('1 990,00')}<span class="cur">&nbsp;BYN</span></p>
           </div>
           <div class="free">
-            <span class="account-label">Остаток на 24.11, 14:05</span>
+            <span class="account-label">Остаток на 23.11, 14:05</span>
             <p class="free-sum">${byn('3 950,00')}</p>
           </div>
         </div>
         <p class="r-sub">Эти деньги Вера не трогает, когда подбирает платежи. Список берем из налогового календаря банка</p>
       </section>
       <section class="card flush" aria-labelledby="tx">
-        <div class="block-head"><h2 class="card-title" id="tx">Ноябрь</h2><span class="r-sub">Источник: Календарь бухгалтера на 2026 год</span></div>
+        <div class="block-head"><h2 class="card-title" id="tx">Ноябрь</h2><span class="r-sub">Источник: НК, ст. 290, 108, ч. 7 ст. 4</span></div>
         <ul class="rows">
-          <li class="tax-row"><span class="r-main"><span class="r-title">Налог</span><span class="r-sub">Срок 25.11.2026, завтра</span></span><span class="tax-end"><span class="sum">${byn('1 990,00')}</span><button class="btn btn-primary" type="button">Подготовить платеж</button></span></li>
+          <li class="tax-row"><span class="r-main"><span class="r-title">Налог при УСН за октябрь</span><span class="r-sub">Срок 23.11.2026, сегодня: 22.11 – воскресенье, срок перенесен</span></span><span class="tax-end"><span class="sum">${byn('1 190,00')}</span><button class="btn btn-secondary" type="button">Подготовить платеж</button></span></li>
+          <li class="tax-row"><span class="r-main"><span class="r-title">НДС за октябрь</span><span class="r-sub">Срок 23.11.2026, сегодня: 22.11 – воскресенье, срок перенесен</span></span><span class="tax-end"><span class="sum">${byn('800,00')}</span><button class="btn btn-secondary" type="button">Подготовить платеж</button></span></li>
         </ul>
       </section>
       <section class="card flush" aria-labelledby="tx2">
@@ -699,7 +703,7 @@ screens.push(
     panel: vera({
       thread: `${me('Сколько налога в этом месяце', '14:05')}
       ${done(2, '0,6')}
-      ${her(`Ближайший обязательный платеж: налог, ${amt('1 990,00')}, срок 25.11. До конца месяца нужно оставить ${amt('1 990,00')}.`)}
+      ${her(`До 30.11 2 обязательных платежа на ${amt('1 990,00')}. Ближайший: налог при УСН, ${amt('1 190,00')}, срок 23.11.`)}
       ${after('<button class="btn btn-secondary" type="button">Подготовить платеж</button>')}`,
       footer: foot('normal', ['Оплатить счета на неделе', 'Сколько денег свободно']),
     }),
@@ -719,8 +723,8 @@ const bars = CATS.map(
   ([name, now, n, prev, p, diff]) => `<div class="bar-row">
           <span class="bar-name">${name}</span>
           <span class="bar-pair">
-            <span class="bar-line"><span class="bar-track"><i class="b-now" style="width:${((n / MAX) * 100).toFixed(1)}%" title="С 01.11 по 24.11: ${nb(now)} BYN"></i></span><span class="bar-val">${byn(now)}</span></span>
-            <span class="bar-line"><span class="bar-track"><i class="b-prev" style="width:${((p / MAX) * 100).toFixed(1)}%" title="С 01.10 по 24.10: ${nb(prev)} BYN"></i></span><span class="bar-val prev">${byn(prev)}</span></span>
+            <span class="bar-line"><span class="bar-track"><i class="b-now" style="width:${((n / MAX) * 100).toFixed(1)}%" title="С 01.11 по 23.11: ${nb(now)} BYN"></i></span><span class="bar-val">${byn(now)}</span></span>
+            <span class="bar-line"><span class="bar-track"><i class="b-prev" style="width:${((p / MAX) * 100).toFixed(1)}%" title="С 01.10 по 23.10: ${nb(prev)} BYN"></i></span><span class="bar-val prev">${byn(prev)}</span></span>
           </span>
           <span class="bar-diff tnum">${diff === '0,00' ? 'без изменений' : byn(diff)}</span>
         </div>`,
@@ -730,21 +734,21 @@ screens.push(
     file: '15-analytics.html',
     title: 'Аналитика',
     section: 'statement',
-    main: `${appbar('Выписка', 'Вторник, 24.11.2026, 14:45', '')}
+    main: `${appbar('Выписка', 'Понедельник, 23.11.2026, 14:45', '')}
     <div class="content">
       <div class="toolbar-row">
         <div class="segmented" role="tablist" aria-label="Выписка"><button type="button" role="tab" aria-selected="false">Операции</button><button type="button" role="tab" aria-selected="true">Аналитика</button></div>
-        <div class="group-btns">${filter('Сравнить', '<span class="tnum">01.11-24.11 и 01.10-24.10</span>')}</div>
+        <div class="group-btns">${filter('Сравнить', '<span class="tnum">01.11-23.11 и 01.10-23.10</span>')}</div>
       </div>
       <section class="card flush stats three" aria-label="Расходы за два периода" style="padding:0">
-        <div class="stat"><span class="s-label">Ушло с 01.11 по 24.11</span><span class="s-value">${byn('4 737,90')}</span></div>
-        <div class="stat"><span class="s-label">Ушло с 01.10 по 24.10</span><span class="s-value">${byn('3 057,90')}</span></div>
+        <div class="stat"><span class="s-label">Ушло с 01.11 по 23.11</span><span class="s-value">${byn('4 737,90')}</span></div>
+        <div class="stat"><span class="s-label">Ушло с 01.10 по 23.10</span><span class="s-value">${byn('3 057,90')}</span></div>
         <div class="stat"><span class="s-label">Разница</span><span class="s-value">+${byn('1 680,00')}</span></div>
       </section>
       <section class="card chart" aria-labelledby="ch">
         <div class="block-head" style="padding:0">
           <h2 class="card-title" id="ch">Расходы по категориям</h2>
-          <span class="legend-inline"><span><i class="key k-now"></i>01.11-24.11</span><span><i class="key k-prev"></i>01.10-24.10</span></span>
+          <span class="legend-inline"><span><i class="key k-now"></i>01.11-23.11</span><span><i class="key k-prev"></i>01.10-23.10</span></span>
         </div>
         <p class="r-sub">Ноябрь еще не закончился, поэтому сравниваем равные части месяцев</p>
         <div class="bars" role="table" aria-label="Расходы по категориям, два периода">
@@ -755,7 +759,7 @@ screens.push(
     panel: vera({
       thread: `${me('Куда ушли деньги в этом месяце', '14:45')}
       ${done(4, '1,1')}
-      ${her('Месяц еще не закончился, поэтому сравниваю равные части: с 01.11 по 24.11 и с 01.10 по 24.10.', false)}
+      ${her('Месяц еще не закончился, поэтому сравниваю равные части: с 01.11 по 23.11 и с 01.10 по 23.10.', false)}
       ${her(`Больше всего ушло: товары ${amt('3 730,00')}, аренда ${amt('650,00')}, доставка ${amt('280,00')}. Сильнее всего выросли расходы в категории «Товары»: ${amt('3 730,00')} против ${amt('2 150,00')}.`)}
       ${after('<button class="btn btn-secondary" type="button">Открыть выписку</button>')}`,
       footer: foot('normal', ['Выписка за прошлый месяц', 'Доходы за квартал']),
@@ -779,7 +783,7 @@ screens.push(
     file: '16-answer-trace.html',
     title: 'Как получен ответ',
     section: 'home',
-    main: `${appbar('Как получен ответ', 'Запрос r_7f3a91c2, 24.11.2026, 14:05', `<button class="btn btn-secondary" type="button">${ico('download')}Скачать журнал</button>`)}
+    main: `${appbar('Как получен ответ', 'Запрос r_7f3a91c2, 23.11.2026, 14:05', `<button class="btn btn-secondary" type="button">${ico('download')}Скачать журнал</button>`)}
     <div class="content">
       <a class="btn btn-text back" href="06-result.html">${ico('left', true)}Главная</a>
       <div class="trace-grid">
@@ -788,7 +792,7 @@ screens.push(
           <dl class="facts">
             <dt>Остаток</dt><dd><span class="tnum">${byn('3 950,00')}</span>, 14:05:03</dd>
             <dt>Счета к оплате</dt><dd>№ 17, № 21, № 23 на <span class="tnum">${byn('2 160,00')}</span></dd>
-            <dt>Обязательные</dt><dd>Налог <span class="tnum">${byn('1 990,00')}</span> до 25.11</dd>
+            <dt>Обязательные</dt><dd>Налоги <span class="tnum">${byn('1 990,00')}</span> до 23.11</dd>
             <dt>Ожидается</dt><dd><span class="tnum">${byn('2 400,00')}</span> 28.11</dd>
           </dl>
         </section>
@@ -820,7 +824,7 @@ screens.push(
           ${rule(true, 'Счет получателя без ошибок, оба платежа', 'Источник: Структура IBAN в Беларуси')}
           ${rule(true, 'Назначение помещается в поручение', 'Источник: СПР 2.02-2-2018, поле 70')}
           ${rule(true, 'Похожих платежей за 30 дней не было', 'Источник не найден, сверим на лекции 1 декабря')}
-          ${rule(false, 'Все три счета сразу: 25.11 на налог не хватит 200,00 BYN. По плану из двух счетов хватит', 'Источник: Календарь бухгалтера на 2026 год')}
+          ${rule(false, 'Все три счета сразу: 23.11 на налоги не хватит 200,00 BYN. По плану из двух счетов хватит', 'Источник: Календарь бухгалтера на 2026 год')}
           ${rule(true, 'Подпись: хеши черновиков совпали с подписанными', 'Код из СМС, 14:06:25')}
         </ul>
       </section>
@@ -887,7 +891,7 @@ screens.push(
     file: '19-recurring.html',
     title: 'Регулярные платежи',
     section: 'payments',
-    main: `${appbar('Платежи', 'Вторник, 24.11.2026, 15:10', createBtn)}
+    main: `${appbar('Платежи', 'Понедельник, 23.11.2026, 15:10', createBtn)}
     <div class="content">
       <div class="toolbar-row">
         ${payTabs('recurring')}
