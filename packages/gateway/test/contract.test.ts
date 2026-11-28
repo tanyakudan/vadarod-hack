@@ -119,10 +119,23 @@ describe.each(IMPLEMENTATIONS)('%s', (_name, start) => {
     });
   });
 
+  test('календарь по сроку, при равном сроке по числу в id; налоги за сентябрь уплачены', async () => {
+    const taxes = await s.gateway.getTaxCalendar({ from: '2026-10-01', to: '2026-11-30' });
+    expect(taxes.map((t) => [t.id, t.status, t.documentId])).toEqual([
+      ['tax_9', 'paid', 'd_206'],
+      ['tax_10', 'paid', 'd_207'],
+      ['tax_11', 'due', null],
+      ['tax_12', 'due', null],
+    ]);
+  });
+
   test('«Иванову» – два контрагента, по УНП – один, «Андрею» – никого', async () => {
     const ivanovs = await s.gateway.findCounterparties('Иванову');
     expect(ivanovs.map((c) => c.id)).toEqual(['cp_31', 'cp_32']);
-    expect(ivanovs[0]).toMatchObject({ paymentCount: 4, lastPayment: { documentId: 'd_188' } });
+    expect(ivanovs[0]).toMatchObject({
+      paymentCount: 4,
+      lastPayment: { documentId: 'd_212', amount: { kopecks: 28000 } },
+    });
     expect((await s.gateway.findCounterparties('999000031')).map((c) => c.id)).toEqual(['cp_31']);
     expect(await s.gateway.findCounterparties('Андрею')).toEqual([]);
   });
@@ -230,16 +243,42 @@ describe.each(IMPLEMENTATIONS)('%s', (_name, start) => {
     });
   });
 
-  test('выписка за октябрь и будущий период', async () => {
+  test('выписка за октябрь: на начало 3 305,80, пришло 4 150,00, ушло 4 957,90, на конец 2 497,90', async () => {
     const october = await s.gateway.getStatement({
       accountId: 'acc_1',
       from: '2026-10-01',
       to: '2026-10-31',
     });
-    expect(october.operations.map((o) => [o.id, o.direction, o.amount.kopecks])).toEqual([
-      ['op_203', 'outgoing', 18000],
-    ]);
-    expect(october.expense.kopecks).toBe(18000);
+    const totals = [
+      october.openingBalance,
+      october.income,
+      october.expense,
+      october.closingBalance,
+    ];
+    expect(totals.map((m) => m?.kopecks)).toEqual([330580, 415000, 495790, 249790]);
+    expect(october.operations).toHaveLength(11);
+    expect(october.operations[0]).toMatchObject({
+      id: 'op_11',
+      counterpartyId: 'cp_32',
+      documentId: 'd_202',
+    });
+    //обслуживание счета идет без контрагента (bank-api.md, раздел 12.3)
+    expect(october.operations.find((o) => o.id === 'op_13')?.counterpartyId).toBeNull();
+  });
+
+  test('ноябрь до 23.11 сходится с остатком 3 950,00, будущий период – period_in_future', async () => {
+    const november = await s.gateway.getStatement({
+      accountId: 'acc_1',
+      from: '2026-11-01',
+      to: '2026-11-23',
+    });
+    const totals = [
+      november.openingBalance,
+      november.income,
+      november.expense,
+      november.closingBalance,
+    ];
+    expect(totals.map((m) => m?.kopecks)).toEqual([249790, 435000, 289790, 395000]);
     await expect(
       s.gateway.getStatement({ accountId: 'acc_1', from: '2026-12-01', to: '2026-12-31' }),
     ).rejects.toBeInstanceOf(PeriodInFutureError);

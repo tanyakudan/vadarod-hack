@@ -76,8 +76,9 @@ export class FakeBank {
   private readonly docs = new Map<string, Stored>();
   private readonly signRequests = new Map<string, StoredSignRequest>();
   private readonly schedules = new Map<string, Schedule>();
-  private nextDoc = 201;
-  private nextNumber = 215;
+  //история сида кончается на № 000213, новые документы идут дальше (bank-api.md, раздел 12.2)
+  private nextDoc = 214;
+  private nextNumber = 214;
   private nextSignRequest = 1;
   private nextSchedule = 3;
   //переключатели для тестов шлюза: сколько ответов подряд банк недоступен или молчит
@@ -177,7 +178,11 @@ export class FakeBank {
   }
 
   getTaxCalendar(range: { from: string; to: string }): TaxItem[] {
-    return this.taxes.filter((t) => t.dueDate >= range.from && t.dueDate <= range.to);
+    //по сроку, при равном сроке по числу в id: tax_11 раньше tax_12 (bank-api.md, раздел 4.6)
+    const n = (t: TaxItem) => Number(t.id.slice(4));
+    return this.taxes
+      .filter((t) => t.dueDate >= range.from && t.dueDate <= range.to)
+      .sort((a, b) => a.dueDate.localeCompare(b.dueDate) || n(a) - n(b));
   }
 
   private counterparty(id: string) {

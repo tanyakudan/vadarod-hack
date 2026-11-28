@@ -49,7 +49,8 @@ export const SecondStatementRow = z.object({
   op_date: SecondDate,
   dc: z.enum(['D', 'C']),
   amount: SecondAmount,
-  partner_id: Num,
+  //без контрагента – null, как у Демобанка (bank-api.md, раздел 12.3)
+  partner_id: Num.nullable(),
   details: z.string(),
   category: z.string(),
   doc_id: Num.nullable(),

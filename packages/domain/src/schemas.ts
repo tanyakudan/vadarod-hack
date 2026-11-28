@@ -107,7 +107,8 @@ export const OperationSchema = z.object({
   date: IsoDateSchema,
   direction: DirectionSchema,
   amount: MoneySchema,
-  counterpartyId: CounterpartyId,
+  //у операций без контрагента (взнос, обслуживание счета, ЕРИП) null: bank-api.md, раздел 12.3
+  counterpartyId: CounterpartyId.nullable(),
   purpose: z.string(),
   category: z.string().min(1),
   //у входящей оплаты нашего документа нет

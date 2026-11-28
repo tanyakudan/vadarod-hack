@@ -38,6 +38,7 @@ export const LOG_ACTIONS = [
   'check_numbers',
   'parse_plan_second',
   'compare_parses',
+  'check_injection',
   'llm_tampered',
   //шаги команд
   'resolve_period',
@@ -83,6 +84,7 @@ export const LOG_ACTIONS = [
   'demo_clock_set',
   'demo_reject_next',
   'demo_reset',
+  'demo_state_set',
 ] as const;
 export type LogAction = (typeof LOG_ACTIONS)[number];
 

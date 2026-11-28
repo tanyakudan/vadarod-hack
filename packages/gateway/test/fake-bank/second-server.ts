@@ -296,7 +296,7 @@ export function startSecondBank(bank: FakeBank, options: { pageSize?: number } =
           op_date: date(o.date),
           dc: o.direction === 'outgoing' ? 'D' : 'C',
           amount: sum(o.amount),
-          partner_id: num(o.counterpartyId),
+          partner_id: o.counterpartyId ? num(o.counterpartyId) : null,
           details: o.purpose,
           category: o.category,
           doc_id: o.documentId ? num(o.documentId) : null,
