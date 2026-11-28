@@ -1,0 +1,20 @@
+{
+  "name": "@vera/agent",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=../.env --watch src/main.ts",
+    "start": "node --env-file-if-exists=../.env src/main.ts",
+    "eval": "node --env-file-if-exists=../.env src/eval/run.ts",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@vera/domain": "*",
+    "@vera/forecast": "*",
+    "@vera/gateway": "*",
+    "@vera/log": "*",
+    "fastify": "^5.12.8",
+    "zod": "^4.6.7"
+  }
+}

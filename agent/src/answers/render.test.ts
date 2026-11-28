@@ -1,6 +1,6 @@
-//тесты на встроенном node:test: зависимостей в репозитории пока нет, а Node 22 запускает .ts сам.
-//когда появится Vitest, меняются только две строки импорта
-import { test } from 'node:test';
+//тесты на Vitest, как весь репозиторий: npm test. assert из node:assert/strict оставлен,
+//поэтому при переезде с node:test поменялась только строка импорта test
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import templatesJson from './templates.json' with { type: 'json' };
 import uiJson from '../../../web/src/copy/ui.json' with { type: 'json' };
@@ -52,12 +52,24 @@ function sampleValues(): Values {
 }
 
 //все строки файла, кроме служебных разделов
-function collectStrings(node: unknown, path: string[] = [], out: [string, string][] = []): [string, string][] {
+function collectStrings(
+  node: unknown,
+  path: string[] = [],
+  out: [string, string][] = [],
+): [string, string][] {
   if (typeof node === 'string') out.push([path.join('.'), node]);
-  else if (Array.isArray(node)) node.forEach((v, i) => collectStrings(v, [...path, String(i)], out));
+  else if (Array.isArray(node))
+    node.forEach((v, i) => collectStrings(v, [...path, String(i)], out));
   else if (node && typeof node === 'object') {
     for (const [k, v] of Object.entries(node)) {
-      if (k.startsWith('$') || k === 'placeholders' || k === 'actions' || k === 'action' || k === 'opens') continue;
+      if (
+        k.startsWith('$') ||
+        k === 'placeholders' ||
+        k === 'actions' ||
+        k === 'action' ||
+        k === 'opens'
+      )
+        continue;
       collectStrings(v, [...path, k], out);
     }
   }
@@ -114,11 +126,13 @@ test('главный сценарий демо собирается как в fl
 });
 
 test('суммы приходят отдельными кусками, чтобы интерфейс нарисовал их чернилами', () => {
-  const result = render('commands.get_balance.answerNoTaxes', { balance: { kopecks: 395000, currency: 'BYN' } });
+  const result = render('commands.get_balance.answerNoTaxes', {
+    balance: { kopecks: 395000, currency: 'BYN' },
+  });
   assert.ok(result.ok);
   const money = result.segments.filter((s) => s.kind === 'value' && s.type === 'money');
   assert.equal(money.length, 1);
-  assert.equal(plain(money[0]!.text), '3 950,00 BYN');
+  assert.equal(plain(money[0]?.text ?? ''), '3 950,00 BYN');
 });
 
 test('даты и номера в своих форматах', () => {
@@ -130,7 +144,10 @@ test('даты и номера в своих форматах', () => {
     invoiceList: ['17', '21', '23'],
   });
   assert.ok(r.ok);
-  assert.equal(plain(toPlainText(r.segments)), '01.09.2026 23.11 23.11 в 14:05 № 000215 № 17, № 21 и № 23');
+  assert.equal(
+    plain(toPlainText(r.segments)),
+    '01.09.2026 23.11 23.11 в 14:05 № 000215 № 17, № 21 и № 23',
+  );
 });
 
 test('без значения ответ не собирается, а не показывает пустое место', () => {
@@ -143,12 +160,19 @@ test('без значения ответ не собирается, а не по
 
 test('сумма не того вида отклоняется: дробные копейки и строка вместо денег', () => {
   assert.equal(render('commands.get_balance.answerNoTaxes', { balance: '3950' }).ok, false);
-  assert.equal(render('commands.get_balance.answerNoTaxes', { balance: { kopecks: 1.5, currency: 'BYN' } }).ok, false);
+  assert.equal(
+    render('commands.get_balance.answerNoTaxes', { balance: { kopecks: 1.5, currency: 'BYN' } }).ok,
+    false,
+  );
 });
 
 test('неизвестный шаблон и неизвестная метка', () => {
   assert.equal(render('commands.nope.answer', {}).ok, false);
-  assert.deepEqual(renderText('{nope}', {}), { ok: false, code: 'unknown_placeholder', name: 'nope' });
+  assert.deepEqual(renderText('{nope}', {}), {
+    ok: false,
+    code: 'unknown_placeholder',
+    name: 'nope',
+  });
 });
 
 test('каждый шаблон Веры собирается и проходит verify', () => {

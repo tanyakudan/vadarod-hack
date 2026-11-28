@@ -9,7 +9,13 @@ import { createRequire } from 'node:module';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 //папку можно передать первым аргументом: так же снимаются макеты пяти ходов
 const DIR = process.argv[2] || 'docs/design/screens/desktop';
-const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.ttf': 'font/ttf', '.png': 'image/png' };
+const TYPES = {
+  '.html': 'text/html',
+  '.css': 'text/css',
+  '.js': 'text/javascript',
+  '.ttf': 'font/ttf',
+  '.png': 'image/png',
+};
 
 let chromium;
 try {
@@ -38,17 +44,33 @@ const browser = await chromium.launch();
 const problems = [];
 for (const theme of ['light', 'dark']) {
   mkdirSync(join(ROOT, DIR, 'shots', theme), { recursive: true });
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, colorScheme: theme });
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    deviceScaleFactor: 2,
+    colorScheme: theme,
+  });
   //Google Fonts не ждем: те же шрифты лежат в репозитории, так снимки не зависят от сети
   await context.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
   for (const file of pages) {
     const page = await context.newPage();
     //ширину окна экран задает сам: так снимается и узкое окно 1180
-    const width = Number((readFileSync(join(ROOT, DIR, file), 'utf8').match(/name="shot-width" content="(\d+)"/) || [])[1] || 1440);
+    const width = Number(
+      (readFileSync(join(ROOT, DIR, file), 'utf8').match(/name="shot-width" content="(\d+)"/) ||
+        [])[1] || 1440,
+    );
     await page.setViewportSize({ width, height: 900 });
     //отказ Google Fonts мы устроили сами, остальные потерянные файлы считаем ошибкой
-    page.on('requestfailed', (r) => !/fonts\.(googleapis|gstatic)/.test(r.url()) && problems.push(`${file}: ${r.url()}`));
-    page.on('console', (m) => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && problems.push(`${file}: ${m.text()}`));
+    page.on(
+      'requestfailed',
+      (r) => !/fonts\.(googleapis|gstatic)/.test(r.url()) && problems.push(`${file}: ${r.url()}`),
+    );
+    page.on(
+      'console',
+      (m) =>
+        m.type() === 'error' &&
+        !/Failed to load resource/.test(m.text()) &&
+        problems.push(`${file}: ${m.text()}`),
+    );
     page.on('pageerror', (e) => problems.push(`${file}: ${e.message}`));
     await page.goto(`${base}${file}?theme=${theme}`, { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);

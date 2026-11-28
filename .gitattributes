@@ -1,0 +1,16 @@
+#все текстовые файлы в репозитории с переносом LF, иначе на Windows Prettier ругается на каждый файл
+* text=auto eol=lf
+#картинки и шрифты не трогаем
+*.png binary
+*.jpg binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.pdf binary
+*.pptx binary
+*.sqlite binary
+*.docx binary
+#официальные документы храним байт в байт, как скачали: в них текст как есть
+docs/sources/** -text

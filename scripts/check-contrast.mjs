@@ -59,7 +59,9 @@ if (process.argv.includes('--md')) {
   ];
   for (const row of rows) {
     const cells = row.values.map((v) => `${fmt(v.r)}${v.ok ? '' : ' (ниже порога)'}`);
-    lines.push(`| \`${row.fg}\` | \`${row.bg}\` | ${row.use} | ${KIND_LABEL[row.kind]} | ${cells.join(' | ')} |`);
+    lines.push(
+      `| \`${row.fg}\` | \`${row.bg}\` | ${row.use} | ${KIND_LABEL[row.kind]} | ${cells.join(' | ')} |`,
+    );
   }
   process.stdout.write(`${lines.join('\n')}\n`);
 } else {
@@ -70,7 +72,8 @@ if (process.argv.includes('--md')) {
       );
     }
   }
-  if (!failed.length) process.stdout.write(`Контраст в порядке, пар проверено: ${rows.length} в двух темах\n`);
+  if (!failed.length)
+    process.stdout.write(`Контраст в порядке, пар проверено: ${rows.length} в двух темах\n`);
 }
 
 if (failed.length) process.exit(1);
