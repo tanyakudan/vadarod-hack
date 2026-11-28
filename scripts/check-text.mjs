@@ -3,7 +3,7 @@
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-const TEXT_EXT = /\.(md|ts|tsx|js|mjs|cjs|json|css|html|txt|yml|yaml)$/;
+const TEXT_EXT = /\.(md|ts|tsx|js|mjs|cjs|json|jsonl|css|html|txt|yml|yaml)$/;
 const CODE_EXT = /\.(ts|tsx|js|mjs|cjs)$/;
 //официальные документы не трогаем: в них текст как есть
 const SKIP = [/^docs\/sources\//, /^node_modules\//, /package-lock\.json$/];
