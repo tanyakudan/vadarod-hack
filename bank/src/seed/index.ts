@@ -1,3 +1,27 @@
-//npm run seed пересоздает данные имитации по contracts/bank-api.md, раздел 12. Сам сид появится в С17,
-//а команда уже есть, чтобы ее можно было вызывать из скриптов и панели демо
-process.stdout.write('Сида пока нет: данные имитации появятся вместе с банком в С17\n');
+//npm run seed пересоздает базу данных имитации по contracts/bank-api.md, раздел 12
+import { rmSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { DEFAULT_DB_PATH, readRuntimeConfig } from '../config.ts';
+import { openDatabase, seedDatabase } from './schema.ts';
+
+export function recreateSeedDatabase(dbPath = DEFAULT_DB_PATH, bankDayEnd = '16:00'): void {
+  if (dbPath !== ':memory:') {
+    for (const suffix of ['', '-wal', '-shm']) {
+      rmSync(`${dbPath}${suffix}`, { force: true });
+    }
+  }
+  const db = openDatabase(dbPath);
+  try {
+    seedDatabase(db, bankDayEnd);
+  } finally {
+    db.close();
+  }
+}
+
+const isMain = process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1];
+
+if (isMain) {
+  const cfg = readRuntimeConfig();
+  recreateSeedDatabase(cfg.dbPath, cfg.bankDayEnd);
+  process.stdout.write(`Сид банка создан: ${cfg.dbPath}\n`);
+}
