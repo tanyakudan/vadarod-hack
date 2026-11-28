@@ -69,6 +69,7 @@
 | `check_numbers` | `rules` | Числа из текста и из плана | Лишние числа |
 | `parse_plan_second` | `llm` | Имя модели, версия промпта: `extract@1` | Цитаты второго разбора |
 | `compare_parses` | `rules` | – | Поле расхождения |
+| `check_injection` | `rules` | – | `warn` и номер правила словаря, если в назначении просьба к Вере (`commands.md`, раздел 8). Текста назначения нет |
 | `llm_tampered` | `llm` | Только в режиме `LLM_MODE=adversarial`: что подменено, в каком поле | – |
 
 ### Шаги команд
@@ -128,7 +129,7 @@
 
 Каждое переключение на панели демо пишется с `actor: ui` и своим `requestId` (`decisions.md`, 31).
 
-`bank_switched`, `llm_mode_switched`, `demo_clock_set`, `demo_reject_next`, `demo_reset`.
+`bank_switched`, `llm_mode_switched`, `demo_clock_set`, `demo_reject_next`, `demo_reset`, `demo_state_set`.
 
 ## 4. Цепочка хешей
 
