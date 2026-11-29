@@ -122,3 +122,10 @@ export function toast({ kind = 'ok', title, text, time = 'сейчас', action 
   if (href && !action) return `<a class="toast" href="${href}">${body}</a>`;
   return `<div class="toast">${body}<button class="toast-close" type="button" aria-label="Закрыть уведомление">${ico('close')}</button></div>`;
 }
+
+//демо-режим на защите: метка «Демо» у всего, чего нет в настоящем банке, чтобы жюри не путало показ и продукт
+export const DEMO_TAG = '<span class="demo-tag">Демо</span>';
+//код подписи в демо виден прямо в окне подписи: СМС на защите не отправляем, а спрашивать код у команды неудобно.
+//Код настоящий, его выдал банк методом GET /demo/sign-code (contracts/bank-api.md, раздел 10), проверка подписи та же
+export const demoCode = (code) =>
+  `<div class="demo-code" role="note" aria-labelledby="demo-code-t">${DEMO_TAG}<span class="demo-code-text" id="demo-code-t">СМС на показе не отправляем. Код для этой подписи</span><span class="demo-code-value">${code}</span><button class="btn btn-secondary" type="button">Вставить код</button></div>`;

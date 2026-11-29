@@ -86,7 +86,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 <div class="page">
   <header class="hero">
     <h1>Пять ходов Веры</h1>
-    <p class="lead">То, что отличает Веру от других команд: <b>настоящее поручение</b> по СПР, <b>смена банка</b> одной настройкой, <b>прогноз денег</b> на 30 дней и <b>ход выполнения</b> со ссылками на пункты документов. Восемь экранов в оболочке Демобанка. Как показать жюри живую атаку, решим отдельно.</p>
+    <p class="lead">То, что отличает Веру от других команд: <b>настоящее поручение</b> по СПР, <b>смена банка</b> одной настройкой, <b>прогноз денег</b> на 30 дней и <b>ход выполнения</b> со ссылками на пункты документов. Восемь экранов в оболочке Демобанка. Отдельной частью – <b>демо-режим</b> для защиты: экран «Сценарии», код подписи на экране и QR-код для телефонов жюри.</p>
     <div class="meta"><span>ИП Котова А. В.</span><span>23.11.2026</span><span>Остаток 3&nbsp;950,00&nbsp;BYN, налоги 1&nbsp;990,00&nbsp;BYN до 23.11</span></div>
   </header>
 
@@ -96,7 +96,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       <button type="button" data-shots="light" aria-pressed="false">Светлая</button>
       <button type="button" data-shots="dark" aria-pressed="false">Темная</button>
     </div>
-    <nav class="toc" aria-label="Ходы"><a href="#document">Поручение</a><a href="#bank">Смена банка</a><a href="#forecast">Прогноз</a><a href="#run">Ход выполнения</a><a href="#notes">Решения</a></nav>
+    <nav class="toc" aria-label="Ходы"><a href="#document">Поручение</a><a href="#bank">Смена банка</a><a href="#forecast">Прогноз</a><a href="#run">Ход выполнения</a><a href="#demo">Демо-режим</a><a href="#notes">Решения</a></nav>
   </div>
 
   <section class="part" id="document" aria-labelledby="document-t">
@@ -135,10 +135,10 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       <div class="shot-text">
         <div class="step"><span class="step-no">2.1</span><h3>Панель демо</h3></div>
         <span class="code">Д-1</span>
-        <p>Банк, режим модели, события. Справа <b>два разных ответа банков</b> и один тип, который получает Вера.</p>
+        <p>«Начать заново», банк, модель, события и <b>QR-код с адресом</b> для телефонов. Справа <b>два разных ответа банков</b> и один тип, который получает Вера.</p>
         <div class="files"><a href="03-demo-panel.html">Макет</a></div>
       </div>
-      <a class="frame" href="03-demo-panel.html"><img data-shot="03-demo-panel" src="shots/light/03-demo-panel.png" alt="Панель демо: переключатели банка и режима модели, сравнение ответов Демобанка и Второго банка" loading="lazy"></a>
+      <a class="frame" href="03-demo-panel.html"><img data-shot="03-demo-panel" src="shots/light/03-demo-panel.png" alt="Панель демо: Начать заново, переключатели банка и модели, события, QR-код с адресом и сравнение ответов двух банков" loading="lazy"></a>
     </article>
     <article class="shot">
       <div class="shot-text">
@@ -203,10 +203,54 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     </article>
   </section>
 
+  <section class="part" id="demo" aria-labelledby="demo-t">
+    <div class="part-head">
+      <div class="kicker"><span class="code">Для защиты</span></div>
+      <h2 id="demo-t">Демо-режим</h2>
+      <p>Чтобы жюри не стояло перед пустым чатом: «Сценарии» готовят данные и подставляют запрос, «Отправить» человек нажимает сам. У каждого устройства своя копия данных.</p>
+    </div>
+    <article class="shot">
+      <div class="shot-text">
+        <div class="step"><span class="step-no">5.1</span><h3>Сценарии</h3></div>
+        <span class="code">С22</span>
+        <p>Все сценарии показа: название, <b>что увидите</b> и «Запустить». Критериев оценки на экране нет. На телефоне – высокая шторка со списком.</p>
+        <div class="files"><a href="09-scenarios.html">Макет</a><a href="phone/01-scenarios.html">Телефон</a></div>
+      </div>
+      <div class="duo"><a class="frame" href="09-scenarios.html"><img data-shot="09-scenarios" src="shots/light/09-scenarios.png" alt="Окно Сценарии поверх главной: двенадцать карточек с кнопкой Запустить и Начать заново внизу" loading="lazy"></a><a class="frame phone" href="phone/01-scenarios.html"><img data-dir="phone/" data-shot="01-scenarios" src="phone/shots/light/01-scenarios.png" alt="Шторка Сценарии на телефоне: список сценариев с кнопками Запустить" loading="lazy"></a></div>
+    </article>
+    <article class="shot">
+      <div class="shot-text">
+        <div class="step"><span class="step-no">5.2</span><h3>Сценарий запущен</h3></div>
+        <span class="code">С22</span>
+        <p>Окно закрылось, данные на нужный день, <b>запрос в поле Веры</b>, «Отправить» доступна, подсказка над полем. На телефоне – «Отказ банка» на 28.11.</p>
+        <div class="files"><a href="10-scenario-ready.html">Макет</a><a href="phone/02-scenario-ready.html">Телефон</a></div>
+      </div>
+      <div class="duo"><a class="frame" href="10-scenario-ready.html"><img data-shot="10-scenario-ready" src="shots/light/10-scenario-ready.png" alt="Главная и панель Веры: запрос Оплати счета на этой неделе в поле и подсказка нажать Отправить" loading="lazy"></a><a class="frame phone" href="phone/02-scenario-ready.html"><img data-dir="phone/" data-shot="02-scenario-ready" src="phone/shots/light/02-scenario-ready.png" alt="Разговор с Верой на телефоне: сценарий Отказ банка запущен, запрос в поле" loading="lazy"></a></div>
+    </article>
+    <article class="shot">
+      <div class="shot-text">
+        <div class="step"><span class="step-no">5.3</span><h3>Подпись в демо</h3></div>
+        <span class="code">С22</span>
+        <p>Код виден в окне подписи с меткой <b>«Демо»</b> и кнопкой «Вставить код». Проверка подписи та же, что в банке.</p>
+        <div class="files"><a href="11-demo-sign.html">Макет</a><a href="phone/03-demo-sign.html">Телефон</a></div>
+      </div>
+      <div class="duo"><a class="frame" href="11-demo-sign.html"><img data-shot="11-demo-sign" src="shots/light/11-demo-sign.png" alt="Окно подписи с пунктирным блоком Демо, кодом 481529 и кнопкой Вставить код" loading="lazy"></a><a class="frame phone" href="phone/03-demo-sign.html"><img data-dir="phone/" data-shot="03-demo-sign" src="phone/shots/light/03-demo-sign.png" alt="Шторка подписи на телефоне с демо-кодом и клавиатурой" loading="lazy"></a></div>
+    </article>
+    <article class="shot">
+      <div class="shot-text">
+        <div class="step"><span class="step-no">5.4</span><h3>QR-код во весь экран</h3></div>
+        <span class="code">Д-1</span>
+        <p>Для проектора: код по высоте окна, под ним <b>адрес крупно</b>, чтобы набрать руками с дальнего ряда. Адрес берется из того, по которому открыт сайт.</p>
+        <div class="files"><a href="12-qr.html">Макет</a></div>
+      </div>
+      <a class="frame" href="12-qr.html"><img data-shot="12-qr" src="shots/light/12-qr.png" alt="QR-код во весь экран и адрес vera-demo-bank-show.trycloudflare.com под ним" loading="lazy"></a>
+    </article>
+  </section>
+
   <section class="part" id="notes" aria-labelledby="notes-t">
     <div class="part-head">
       <h2 id="notes-t">Решения и проверка</h2>
-      <p>Подробности и источники в README рядом с макетами, решения в decisions.md, пункты 69-75.</p>
+      <p>Подробности и источники в README рядом с макетами, решения в decisions.md, пункты 69-75 и 112-116.</p>
     </div>
     <div class="notes">
       <div class="note">
@@ -229,9 +273,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       <div class="note">
         <h3>Что дальше</h3>
         <ul>
-          <li>Как показать живую атаку жюри – решаем отдельно.</li>
+          <li>Живая атака – сценарий «Попробуйте обмануть Веру» на экране «Сценарии».</li>
           <li>Сверить поля одиночного поручения на лекции 1 декабря.</li>
-          <li>С12: ходы в коде – нечестная модель, второй банк, прогноз, журнал.</li>
+          <li>С12 и С20: ходы и демо-режим в коде – сценарии, песочницы, QR-код, нечестная модель, второй банк, прогноз, журнал.</li>
         </ul>
       </div>
     </div>
@@ -252,7 +296,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   function apply() {
     const theme = mode === 'auto' ? (pageIsDark() ? 'dark' : 'light') : mode;
     document.querySelectorAll('img[data-shot]').forEach((img) => {
-      img.src = 'shots/' + theme + '/' + img.dataset.shot + '.png';
+      img.src = (img.dataset.dir || '') + 'shots/' + theme + '/' + img.dataset.shot + '.png';
     });
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.shots === mode)));
   }
