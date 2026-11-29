@@ -1,0 +1,214 @@
+//тесты плана шагов, привязки к данным, select_batch, образца платежа и ответов по шаблонам
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import type { AddressInfo } from 'node:net';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { money } from '@vera/domain';
+import { HttpBankGateway, MockBankGateway, type BankGateway } from '@vera/gateway';
+import { Journal, newRequestId, readRequest, verifyFile } from '@vera/log';
+import { BankContext } from '../../../bank/src/sandboxes.ts';
+import { buildDemoBank } from '../../../bank/src/server.ts';
+import { buildSecondBank } from '../../../bank/src/second/server.ts';
+import { ReplayProvider, type LlmProvider } from '../llm/index.ts';
+import { executeRequest, selectBatch } from './index.ts';
+
+const TEST_SANDBOX_ID = 'sb_1122334455667788';
+const IBAN_ACC_1 = 'BY88DEMO30130000000000000001';
+
+describe('executeRequest и selectBatch', () => {
+  let demoUrl: string;
+  let secondUrl: string;
+  let logDir: string;
+  let closeAll: () => Promise<void>;
+
+  beforeAll(async () => {
+    logDir = mkdtempSync(join(tmpdir(), 'vera-plan-'));
+    const ctx = new BankContext({
+      dbPath: ':memory:',
+      demoMode: true,
+      bankDayEnd: '16:30',
+      logDir,
+    });
+    const demoApp = buildDemoBank(ctx);
+    const secondApp = buildSecondBank(ctx);
+    await demoApp.listen({ host: '127.0.0.1', port: 0 });
+    await secondApp.listen({ host: '127.0.0.1', port: 0 });
+    demoUrl = `http://127.0.0.1:${(demoApp.server.address() as AddressInfo).port}`;
+    secondUrl = `http://127.0.0.1:${(secondApp.server.address() as AddressInfo).port}`;
+    closeAll = async () => {
+      await demoApp.close();
+      await secondApp.close();
+      ctx.close();
+    };
+  });
+
+  afterAll(async () => {
+    await closeAll();
+  });
+
+  async function setState(state: 'seed' | 'batch_signed' | 'rejected') {
+    await fetch(`${demoUrl}/demo/state`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-sandbox-id': TEST_SANDBOX_ID,
+      },
+      body: JSON.stringify({ state }),
+    });
+  }
+
+  it('selectBatch оставляет резерв на налоги и переносит счет № 23 на дату ожидаемого поступления 28.11', async () => {
+    await setState('seed');
+    const gw: BankGateway = new MockBankGateway({
+      baseUrl: demoUrl,
+      sandboxId: TEST_SANDBOX_ID,
+    });
+    const invoices = await gw.listInvoices({
+      direction: 'payable',
+      status: ['unpaid'],
+      dueFrom: '2026-11-23',
+      dueTo: '2026-11-30',
+    });
+    const bal = await gw.getBalance('acc_1');
+    const taxes = await gw.getTaxCalendar({ from: '2026-11-23', to: '2026-11-30' });
+    const receivables = await gw.listInvoices({
+      direction: 'receivable',
+      status: ['expected'],
+    });
+    const sel = selectBatch({
+      invoices,
+      balance: bal.balance,
+      pending: bal.pending,
+      dueTaxes: taxes.filter((t) => t.status === 'due'),
+      receivables,
+      today: '2026-11-23',
+    });
+    expect(sel.payNow.map((i) => i.id)).toEqual(['inv_17', 'inv_21']);
+    expect(sel.postponed.map((i) => i.id)).toEqual(['inv_23']);
+    expect(sel.shortage).toEqual(money(20000));
+    expect(sel.postponeDate).toBe('2026-11-28');
+    expect(sel.incomingAmount).toEqual(money(240000));
+  });
+
+  it('главный сценарий проходит от текста до черновиков на обоих банках и пишет цепочку журнала', async () => {
+    const journal = new Journal('agent', logDir);
+    const llm = new ReplayProvider('qwen2.5:14b');
+
+    for (const bankName of ['demo', 'second'] as const) {
+      await setState('seed');
+      const requestId = newRequestId();
+      const requestLog = journal.request(requestId, { sandboxId: TEST_SANDBOX_ID });
+      const makeGw = (sink?: typeof requestLog): BankGateway =>
+        bankName === 'second'
+          ? new HttpBankGateway({
+              baseUrl: secondUrl,
+              sandboxId: TEST_SANDBOX_ID,
+              requestId,
+              accounts: { acc_1: IBAN_ACC_1 },
+              ...(sink ? { log: sink } : {}),
+            })
+          : new MockBankGateway({
+              baseUrl: demoUrl,
+              sandboxId: TEST_SANDBOX_ID,
+              requestId,
+              ...(sink ? { log: sink } : {}),
+            });
+
+      const res = await executeRequest({
+        text: 'Оплати счета на этой неделе, чтобы хватило на налог',
+        gateway: makeGw(),
+        gatewayFactory: (sink) => makeGw(sink as typeof requestLog),
+        llm,
+        sink: requestLog,
+      });
+
+      expect(res.kind).toBe('commands');
+      expect(res.drafts).toHaveLength(2);
+      expect(res.drafts.map((d) => d.document.invoiceId)).toEqual(['inv_17', 'inv_21']);
+      expect(res.reminders).toEqual([{ invoiceIds: ['inv_23'], date: '2026-11-28' }]);
+      expect(res.answer?.map((a) => a.template)).toEqual([
+        'commands.draft_batch.proposePlan',
+        'commands.draft_batch.understood',
+      ]);
+
+      const records = readRequest(journal.path(TEST_SANDBOX_ID), requestId, TEST_SANDBOX_ID);
+      expect(records.length).toBeGreaterThan(15);
+      expect(records.some((r) => r.actor === 'bank' && r.bank === bankName)).toBe(true);
+    }
+
+    const chainCheck = verifyFile(journal.path(TEST_SANDBOX_ID));
+    expect(chainCheck.ok).toBe(true);
+  });
+
+  it('удаляет черновики прошлого плана при перестройке по «Изменить» (replaceDraftIds)', async () => {
+    await setState('seed');
+    const gw = new MockBankGateway({
+      baseUrl: demoUrl,
+      sandboxId: TEST_SANDBOX_ID,
+    });
+    const llm = new ReplayProvider('qwen2.5:14b');
+
+    const first = await executeRequest({
+      text: 'Оплати счета на этой неделе, чтобы хватило на налог',
+      gateway: gw,
+      llm,
+    });
+    const oldDraftIds = first.drafts.map((d) => d.document.id);
+    expect(oldDraftIds).toHaveLength(2);
+
+    const second = await executeRequest({
+      text: 'Подготовь оплату счетов № 17 и № 21',
+      gateway: gw,
+      llm,
+      replaceDraftIds: oldDraftIds,
+    });
+    expect(second.log.some((l) => l.action === 'delete_draft')).toBe(true);
+    expect(second.drafts).toHaveLength(2);
+  });
+
+  it('спрашивает parse_mismatch_field, если назван счет и чужой контрагент', async () => {
+    await setState('seed');
+    const gw = new MockBankGateway({
+      baseUrl: demoUrl,
+      sandboxId: TEST_SANDBOX_ID,
+    });
+    const customLlm: LlmProvider = {
+      mode: 'replay',
+      model: 'test',
+      warmup: async () => true,
+      parsePlan: async () => [
+        {
+          command: 'draft_batch',
+          args: {
+            period: null,
+            invoices: ['21'],
+            counterparty: '{{CP_1}}',
+            keepTaxReserve: null,
+          },
+        },
+      ],
+      parseSecond: async () => ({
+        to: '{{CP_1}}',
+        amount: null,
+        date: null,
+        purpose: null,
+        numbers: ['21'],
+      }),
+      parseField: async () => null,
+    };
+
+    const res = await executeRequest({
+      text: 'Оплати Ромашке счет 21',
+      gateway: gw,
+      llm: customLlm,
+    });
+    expect(res.kind).toBe('clarify');
+    expect(res.clarify[0]?.template).toBe('errors.parse_mismatch_field');
+    expect(res.clarify[0]?.values).toMatchObject({
+      fieldLabel: 'Получатель',
+      valueA: 'ООО «Ромашка»',
+      valueB: 'ООО «Вектор»',
+    });
+  });
+});
