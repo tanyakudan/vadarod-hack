@@ -1,0 +1,87 @@
+/* Демо-режим на защите (С22): экран «Сценарии», запрос в поле Веры, код подписи в окне, панель демо с QR-кодом.
+   Только то, чего нет в С3, С5 и С6. Все значения – токены из docs/design/tokens.json, своих цветов нет.
+   Чернила здесь не используем: они остаются у Веры и подписи, а демо – служебная часть, ее отмечает графит и метка «Демо» */
+
+/* Метка «Демо»: у всего, чего нет в настоящем банке. Графитовая рамка, как у статуса, без цвета: это пометка, а не тревога */
+.demo-tag { display: inline-flex; align-items: center; flex: none; min-height: 1.375rem; padding: 0 var(--space-2); border-radius: var(--radius-full); box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line-strong); font-size: var(--type-caption-size); line-height: var(--type-caption-line); font-weight: 600; letter-spacing: 0.005em; color: var(--color-text-secondary); white-space: nowrap; vertical-align: middle; }
+.demo-open { gap: var(--space-2); }
+.demo-open .demo-tag { margin-right: calc(-1 * var(--space-1)); }
+h2 .demo-tag { margin-left: var(--space-3); }
+
+/* Сценарии на компьютере: окно шире окна подписи, карточки в четыре колонки, у каждой название, «что увидите» и «Запустить» */
+.dialog.scenarios { width: min(100%, 72rem); gap: var(--space-4); padding: var(--space-6) var(--space-8) var(--space-6); }
+.dialog.scenarios .dialog-top h2 { display: flex; align-items: center; }
+.sc-lead { max-width: 40rem; font-size: var(--type-callout-size); line-height: var(--type-callout-line); color: var(--color-text-secondary); }
+.sc-grid { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); margin-top: var(--space-1); }
+/* Карточка сценария лежит на фоне страницы внутри окна: на белом окне белая карточка не видна */
+.sc-card { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--color-bg); --focus-gap: var(--color-bg); min-width: 0; }
+.sc-title { font-size: var(--type-body-strong-size); line-height: var(--type-body-strong-line); font-weight: 600; text-wrap: balance; }
+.sc-see { flex: 1; font-size: var(--type-callout-size); line-height: var(--type-callout-line); color: var(--color-text-secondary); }
+.sc-card .sc-run { align-self: flex-start; margin-top: var(--space-1); }
+.sc-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding-top: var(--space-3); border-top: var(--border-hairline) solid var(--color-line); font-size: var(--type-callout-size); line-height: var(--type-callout-line); color: var(--color-text-secondary); }
+.sc-foot .btn-text { margin-right: calc(-1 * var(--space-3)); }
+
+/* Сценарии на телефоне: высокая шторка, строки списка, «Запустить» справа, как «Загрузить» в списках App Store */
+.sheet.tall { height: calc(100% - var(--safe-top) - var(--space-3)); }
+.sheet .sheet-top .end { justify-self: end; }
+.sheet.tall .sheet-body { gap: var(--space-4); padding-bottom: var(--space-6); }
+.sheet .sc-lead { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); font-size: var(--type-sub-size); line-height: var(--type-sub-line); }
+.sc-list { list-style: none; display: flex; flex-direction: column; }
+.sc-row { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-3); border-top: var(--border-hairline) solid var(--color-line); }
+.sc-row:last-child { border-bottom: var(--border-hairline) solid var(--color-line); }
+.sc-row .r-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.sc-row .r-title { font-size: var(--type-body-strong-size); line-height: var(--type-body-strong-line); font-weight: 600; }
+.sc-row .r-sub { font-size: var(--type-sub-size); line-height: var(--type-sub-line); color: var(--color-text-secondary); }
+.mobile .sc-row .sc-run { flex: none; min-height: var(--size-touch-min); padding: var(--space-2) var(--space-4); border-radius: var(--radius-full); }
+.sheet .sc-foot { flex-direction: column; align-items: flex-start; gap: var(--space-2); border-top: 0; padding-top: 0; font-size: var(--type-sub-size); line-height: var(--type-sub-line); }
+.sheet .sc-foot .btn-text { margin: 0 0 0 calc(-1 * var(--space-3)); min-height: var(--size-touch-min); border-radius: var(--radius-full); }
+/* Длинный список целиком для галереи: шторка становится лентой, экран под ней не нужен */
+.full .device:has(.sheet.tall) .device-in, .full .device:has(.sheet.tall) .scrim { display: none; }
+.full .sheet.tall { position: relative; height: auto; max-height: none; border-radius: 0; box-shadow: none; }
+.full .sheet.tall .sheet-body { overflow: visible; }
+
+/* После «Запустить»: строка в разговоре, какой сценарий и на какой день данные */
+.demo-line { display: flex; align-items: flex-start; gap: var(--space-2); padding-left: calc(var(--size-vera-mark) + 0.625rem); font-size: var(--type-callout-size); line-height: var(--type-callout-line); color: var(--color-text-secondary); }
+.demo-line .demo-tag { margin-top: -0.0625rem; }
+.mobile .demo-line { font-size: var(--type-sub-size); line-height: var(--type-sub-line); }
+/* Подсказка над полем: запрос уже стоит, следующий шаг – «Отправить». Значок тот же, что на кнопке, текст цветом текста */
+.demo-hint { display: flex; align-items: flex-start; gap: var(--space-2); padding-inline: var(--space-1); font-size: var(--type-callout-size); line-height: var(--type-callout-line); font-weight: 500; color: var(--color-text); }
+.demo-hint .ico { flex: none; margin-top: 0.125rem; }
+.mobile .demo-hint { font-size: var(--type-sub-size); line-height: var(--type-sub-line); }
+
+/* Код подписи в демо: пунктирная рамка значит «служебное, в банке этого нет», как пунктир у модели в ходе выполнения.
+   Сверху метка и пояснение, снизу сам код и «Вставить код» */
+.demo-code {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "tag text text" "value value btn"; align-items: center; gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4); border-radius: var(--radius-md);
+  outline: var(--border-control) dashed var(--color-line-strong); outline-offset: calc(-1 * var(--border-control));
+}
+.demo-code .demo-tag { grid-area: tag; }
+.demo-code-text { grid-area: text; font-size: var(--type-sub-size); line-height: var(--type-sub-line); color: var(--color-text-secondary); }
+.demo-code-value { grid-area: value; font-family: var(--font-mono); font-feature-settings: "zero" 1; font-variant-numeric: tabular-nums; font-size: var(--type-title-2-size); line-height: var(--type-title-2-line); font-weight: 600; letter-spacing: 0.24em; color: var(--color-text); }
+.demo-code .btn { grid-area: btn; justify-self: end; }
+.mobile .demo-code .btn { min-height: var(--size-touch-min); padding: var(--space-2) var(--space-4); border-radius: var(--radius-full); }
+
+/* Панель демо: справа QR-код с адресом и сравнение двух банков */
+.demo-side { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
+.qr-panel { flex-direction: row; align-items: center; gap: var(--space-6); }
+.qr-text { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.qr-url { font-family: var(--font-mono); font-feature-settings: "zero" 1; font-size: var(--type-title-3-size); line-height: var(--type-title-3-line); font-weight: 600; overflow-wrap: anywhere; }
+/* QR-код всегда темный на белом в обеих темах: так его читает любая камера. Белая подложка с тихой зоной вокруг кода */
+.qr-plate { flex: none; background: #FFFFFF; border-radius: var(--radius-lg); line-height: 0; box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line); }
+.qr-panel .qr { width: 11rem; height: 11rem; }
+.demo-side .compare pre.code { display: block; min-height: 9rem; }
+/* четыре режима модели в одну строку: колонка настроек шире, чем на панели С7 */
+.stage .demo { grid-template-columns: 31rem minmax(0, 1fr); }
+.seg-wide { flex-wrap: nowrap; }
+.seg-wide button { padding-inline: var(--space-2); white-space: nowrap; }
+
+/* QR-код во весь экран для проектора: код по высоте окна, адрес крупно под ним, чтобы набрать руками с дальнего ряда */
+.qr-full { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-4); padding: var(--space-6) var(--space-10); text-align: center; position: relative; }
+.qr-full-top { position: absolute; top: var(--space-6); left: var(--space-10); right: var(--space-10); display: flex; justify-content: space-between; align-items: center; }
+.qr-full-top .pill { gap: var(--space-2); padding-left: var(--space-1); }
+.qr-full-title { font-size: var(--type-title-1-size); line-height: var(--type-title-1-line); font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+.qr-full .qr-plate { border-radius: var(--radius-2xl); }
+.qr-full .qr { width: min(34rem, calc(100vh - 21rem)); height: min(34rem, calc(100vh - 21rem)); }
+.qr-full-url { font-family: var(--font-mono); font-feature-settings: "zero" 1; font-size: var(--type-amount-xl-size); line-height: var(--type-amount-xl-line); font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.qr-full-note { max-width: 40rem; font-size: var(--type-body-size); line-height: var(--type-body-line); color: var(--color-text-secondary); }

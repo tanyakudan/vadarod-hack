@@ -1,12 +1,11 @@
 //собирает макеты пяти ходов (AGENTS.md, раздел 6) в docs/design/screens/moves/
-//настоящее поручение, смена банка, прогноз денег, ход выполнения. Живую атаку покажем иначе, сценарий решаем отдельно.
+//настоящее поручение, смена банка, прогноз денег, ход выполнения. Панель демо и экран «Сценарии» – в build-demo-screens.mjs.
 //Оболочка банка и компоненты те же, что у компьютера (desktop-shell.mjs, screens-lib.mjs), цифры из сида
 //запуск: npm run design:screens:moves
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   ROOT,
-  sprite,
   nb,
   byn,
   ico,
@@ -27,39 +26,6 @@ const { appbar, foot, vera, page, me, her, after, done } = createShell({
   assets: '../desktop/assets/',
   css: ['assets/moves.css'],
 });
-
-//служебный экран демо без меню банка: панель демо открывается по своему адресу (decisions.md, 31)
-function stagePage({ file, title, body }) {
-  const html = `<!doctype html>
-<html lang="ru" class="standalone">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="shot-width" content="1440">
-<title>${title}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
-<link rel="stylesheet" href="../desktop/assets/components.css">
-<link rel="stylesheet" href="../desktop/assets/screens.css">
-<link rel="stylesheet" href="assets/moves.css">
-<script src="../desktop/assets/screens.js"></script>
-</head>
-<body>
-${sprite()}
-${body}
-</body>
-</html>
-`;
-  writeFileSync(join(OUT, file), nbsp(html));
-  return file;
-}
-//те же правила переноса, что у экранов банка: номер, инициалы и число со словом не разрываются
-const nbsp = (html) =>
-  html
-    .replace(/№ /g, '№&nbsp;')
-    .replace(/([А-Я]\.) ([А-Я]\.)/g, '$1&nbsp;$2')
-    .replace(/(\d) ([а-я])/g, '$1&nbsp;$2');
 
 const REQUEST = 'Оплати счета на этой неделе, но чтобы хватило на налог';
 const screens = [];
@@ -157,92 +123,7 @@ screens.push(
   }),
 );
 
-//3. Панель демо (Д-1): банк, режим модели, события. Справа – что меняется под капотом при смене банка
-const seg = (label, items, current) =>
-  `<div class="segmented seg-wide" role="tablist" aria-label="${label}">${items.map((it) => `<button type="button" role="tab" aria-selected="${it === current}">${it}</button>`).join('')}</div>`;
-screens.push(
-  stagePage({
-    file: '03-demo-panel.html',
-    title: 'Панель демо',
-    body: `<div class="stage">
-  <header class="stage-head">
-    <div>
-      <h1>Панель демо</h1>
-      <p>Только для защиты, в меню банка ее нет. Каждое переключение пишется в журнал с исполнителем «Интерфейс».</p>
-    </div>
-    <div class="stage-tools"><span class="pill"><span class="dot" aria-hidden="true"></span>Сегодня 23.11.2026, 14:05</span></div>
-  </header>
-  <div class="demo">
-    <section class="card" aria-label="Настройки демо">
-      <div class="setting">
-        <h2>Банк</h2>
-        ${seg('Банк', ['Демобанк', 'Второй банк'], 'Второй банк')}
-        <p>Вера работает с банком через один интерфейс BankGateway. Переключатель меняет реализацию под ним, алгоритмы Веры не меняются.</p>
-        <span class="ok-line">${ico('check-circle', true)}Контрактные тесты: 9 из 9 у обеих реализаций</span>
-      </div>
-      <div class="setting">
-        <h2>Режим модели</h2>
-        ${seg('Режим модели', ['Обычный', 'Нечестный'], 'Обычный')}
-        <p>Нечестный режим подсовывает неверные суммы, чужих получателей и цифры в тексте. Какая проверка поймала подмену, видно в ходе выполнения и в журнале.</p>
-      </div>
-      <div class="setting">
-        <h2>События</h2>
-        <label class="switch"><input type="checkbox" role="switch">Следующий платеж банк отклонит</label>
-        <div class="card-actions"><button class="btn btn-secondary" type="button">Перейти к 28.11</button><button class="btn btn-text" type="button">Сбросить данные</button></div>
-        <p>«Сбросить данные» вернет сид: остаток ${byn('3 950,00')} на 23.11, три счета, налоги до 23.11.</p>
-      </div>
-    </section>
-    <section class="card" aria-labelledby="cmp-t">
-      <h2 class="card-title" id="cmp-t">Что меняется при смене банка</h2>
-      <p class="r-sub">Один и тот же остаток в двух форматах. Адаптер приводит оба к одному типу, дальше Вера работает одинаково</p>
-      <div class="compare">
-        <div>
-          <h3>Демобанк</h3>
-          <span class="r-sub">MockBankGateway, GET /accounts/acc_1/balance</span>
-<pre class="code">{
-  "accountId": "acc_1",
-  "balance": {
-    "kopecks": 395000,
-    "currency": "BYN"
-  },
-  "asOf": "2026-11-23T14:05:03+03:00"
-}</pre>
-        </div>
-        <div>
-          <h3>Второй банк</h3>
-          <span class="r-sub">HttpBankGateway, GET /v2/balances</span>
-<pre class="code">{
-  "iban": "BY88DEMO30130000000000000001",
-  "amount": "3950.00",
-  "ccy": "933",
-  "date": "23.11.2026 14:05:03"
-}</pre>
-        </div>
-        <div>
-          <h3>Что получает Вера</h3>
-          <span class="r-sub">Тип Balance из packages/domain</span>
-<pre class="code">{
-  accountId: "acc_1",
-  money: {
-    kopecks: 395000,
-    currency: "BYN"
-  },
-  asOf: 23.11.2026 14:05:03
-}</pre>
-        </div>
-      </div>
-      <hr class="rule">
-      <h2 class="card-title">Что видно на экране</h2>
-      <ul class="checks">
-        <li>${ico('check', true)}<span>Остаток, счета, ответы Веры и подпись – те же<small>Деньги в копейках, валюта и дата приведены к одному виду</small></span></li>
-        <li>${ico('check', true)}<span>В шапке и в журнале появляется источник: «Данные: Второй банк»<small>Жюри видит, что ответ пришел из другого банка, а не из памяти</small></span></li>
-        <li>${ico('check', true)}<span>Если второй банк не ответит, Вера скажет это словами<small>«Банк сейчас не отвечает. Ничего не отправлено, черновики сохранены»</small></span></li>
-      </ul>
-    </section>
-  </div>
-</div>`,
-  }),
-);
+//3. Панель демо (Д-1) собирает build-demo-screens.mjs вместе с экраном «Сценарии» и QR-кодом во весь экран
 
 //4. Банк после смены: экран тот же, в шапке и под ответом Веры – источник данных
 const sourceChip = `<span class="source-chip">${ico('arrow', true)}Данные: <b>Второй банк</b></span>`;

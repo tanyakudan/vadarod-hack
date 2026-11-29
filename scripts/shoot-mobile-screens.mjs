@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const DIR = 'docs/design/screens/mobile';
+//папку можно передать первым аргументом: так же снимаются экраны демо-режима на телефоне (moves/phone)
+const DIR = process.argv[2] || 'docs/design/screens/mobile';
 const TYPES = {
   '.html': 'text/html',
   '.css': 'text/css',
@@ -17,8 +18,8 @@ const TYPES = {
   '.ttf': 'font/ttf',
   '.png': 'image/png',
 };
-//длинные экраны снимаем еще и целиком, одной лентой
-const FULL = ['10-document', '13-rejected-document', '14-trace'];
+//длинные экраны снимаем еще и целиком, одной лентой. 01-scenarios – список сценариев в демо-режиме
+const FULL = ['10-document', '13-rejected-document', '14-trace', '01-scenarios'];
 //пороги из design-system.md: текст 4,5:1, текст от 13, цель касания от 44
 const MIN_CONTRAST = 4.5;
 const MIN_TEXT = 13;
@@ -147,6 +148,7 @@ function largeTextAudit() {
 }
 
 const pages = readdirSync(join(ROOT, DIR)).filter((f) => /^\d\d-.+\.html$/.test(f));
+const full = FULL.filter((name) => pages.includes(`${name}.html`));
 const browser = await chromium.launch();
 const problems = [];
 const report = [];
@@ -198,9 +200,11 @@ for (const theme of ['light', 'dark']) {
     if (theme === 'light') {
       await page.evaluate(() => {
         if (document.body.classList.contains('ax')) return;
+        //крупный текст лежит рядом с CSS компонентов: у экранов демо это папка экранов телефона
+        const base = document.querySelector('link[href$="components.css"]').getAttribute('href');
         const link = document.createElement('link');
         link.rel = 'stylesheet';
-        link.href = 'assets/large-text.css';
+        link.href = base.replace('components.css', 'large-text.css');
         document.head.append(link);
         document.body.classList.add('ax');
       });
@@ -236,5 +240,5 @@ if (problems.length) {
   process.exit(1);
 }
 process.stdout.write(
-  `Снято экранов: ${pages.length * 2}, целиком: ${FULL.length * 2}. Нарушений нет\n`,
+  `Снято экранов: ${pages.length * 2}, целиком: ${full.length * 2}. Нарушений нет\n`,
 );

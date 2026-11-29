@@ -4,6 +4,14 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { sprite, ico, mark } from './screens-lib.mjs';
 
+//знак номера не отрываем от числа: «№ 23» не должен разъехаться по строкам.
+//Инициалы тоже не разрываем: «Иванов А. С.» переносится целиком, и число не отрываем от слова после него
+const nbsp = (html) =>
+  html
+    .replace(/№ /g, '№&nbsp;')
+    .replace(/([А-Я]\.) ([А-Я]\.)/g, '$1&nbsp;$2')
+    .replace(/(\d) ([а-я])/g, '$1&nbsp;$2');
+
 //out – куда писать страницы, link – путь от страницы до экранов компьютера, assets – до их CSS и скрипта,
 //css – свои стили страницы поверх общих
 export function createShell({ out, link = '', assets = 'assets/', css = [] }) {
@@ -120,15 +128,33 @@ ${overlay}
 </body>
 </html>
 `;
-    //знак номера не отрываем от числа: «№ 23» не должен разъехаться по строкам
-    //инициалы тоже не разрываем: «Иванов А. С.» переносится целиком, и число не отрываем от слова после него
-    writeFileSync(
-      join(out, file),
-      html
-        .replace(/№ /g, '№&nbsp;')
-        .replace(/([А-Я]\.) ([А-Я]\.)/g, '$1&nbsp;$2')
-        .replace(/(\d) ([а-я])/g, '$1&nbsp;$2'),
-    );
+    writeFileSync(join(out, file), nbsp(html));
+    return file;
+  }
+
+  //служебный экран демо без меню банка: панель демо и QR-код открываются по своему адресу (decisions.md, 31)
+  function stage({ file, title, body }) {
+    const html = `<!doctype html>
+<html lang="ru" class="standalone">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="shot-width" content="1440">
+<title>${title}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="${assets}components.css">
+<link rel="stylesheet" href="${assets}screens.css">${css.map((href) => `\n<link rel="stylesheet" href="${href}">`).join('')}
+<script src="${assets}screens.js"></script>
+</head>
+<body>
+${sprite()}
+${body}
+</body>
+</html>
+`;
+    writeFileSync(join(out, file), nbsp(html));
     return file;
   }
 
@@ -142,5 +168,5 @@ ${overlay}
   const done = (steps, time) =>
     `<div class="work-line" aria-label="Ход работы"><span>${ico('check', true)}Готово за ${steps} шага, <span class="tnum">${time}</span> с</span><a class="link" href="${link}16-answer-trace.html">${ico('route', true)}Как получен ответ</a></div>`;
 
-  return { sidebar, appbar, NOTE, foot, vera, page, me, her, after, done };
+  return { sidebar, appbar, NOTE, foot, vera, page, stage, me, her, after, done };
 }
