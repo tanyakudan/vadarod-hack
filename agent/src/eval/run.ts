@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { HttpBankGateway, MockBankGateway, type BankGateway } from '@vera/gateway';
+import { Journal, newRequestId } from '@vera/log';
 import { BankContext } from '../../../bank/src/sandboxes.ts';
 import { buildDemoBank } from '../../../bank/src/server.ts';
 import { buildSecondBank } from '../../../bank/src/second/server.ts';
@@ -17,17 +18,33 @@ import {
   type LlmProvider,
 } from '../llm/index.ts';
 import { normalizeVerbatim } from '../guards/index.ts';
-import {
-  parseAndResolveRequest,
-  type ClarifyStep,
-  type ParsePipelineResult,
-  type ResolvedCall,
-} from '../clarify/index.ts';
+import type { ClarifyStep, ParsePipelineLogEntry, ResolvedCall } from '../clarify/index.ts';
+import type { AnswerCard } from '../answers/index.ts';
+import { executeRequest, type ExecuteRequestResult, type PlanCheckRecord } from '../plan/index.ts';
 
 export type EvalCaseExpectCall = {
   command: string;
   args: Record<string, unknown>;
   values: Record<string, unknown>;
+};
+
+export type EvalExpectAnswerCard = {
+  template: string;
+  values: Record<string, unknown>;
+};
+
+export type EvalExpectCheck = {
+  rule: string;
+  result: string;
+  reason?: string;
+  on?: string[];
+};
+
+export type EvalExpectLogEntry = {
+  action: string;
+  result?: string;
+  reason?: string;
+  bank?: string;
 };
 
 export type EvalCase = {
@@ -47,9 +64,9 @@ export type EvalCase = {
     clarify?: ClarifyStep[];
     template?: string;
     values?: Record<string, unknown>;
-    checks?: unknown[];
-    answer?: unknown[] | null;
-    log?: { action: string; result?: string; reason?: string; bank?: string }[];
+    checks?: EvalExpectCheck[];
+    answer?: EvalExpectAnswerCard[] | null;
+    log?: EvalExpectLogEntry[];
   };
   trap: { risk: string; caughtBy: string[] } | null;
   tamper: { what: string; caughtBy: string[] } | null;
@@ -74,7 +91,6 @@ export type CaseRunSummary = {
   unsupportedExpected: boolean;
   unsupportedMatched: boolean;
   adversarialCaught: boolean;
-  waitingC19: string[];
   durationMs: number;
   failureReason: string | null;
 };
@@ -206,9 +222,82 @@ function compareClarify(actual: ClarifyStep[], expected: ClarifyStep[]): string 
   return null;
 }
 
+function compareAnswer(
+  actual: AnswerCard[] | null,
+  expected: EvalExpectAnswerCard[] | null,
+): string | null {
+  if (expected === null) {
+    if (actual !== null && actual.length > 0) {
+      return `ожидался answer: null, получено ${actual.length} карточек`;
+    }
+    return null;
+  }
+  if (!actual) {
+    return `ожидалось ${expected.length} карточек ответа, получен null`;
+  }
+  if (actual.length !== expected.length) {
+    return `карточек answer ${actual.length} (${actual.map((a) => a.template).join(',')}) вместо ${expected.length} (${expected.map((e) => e.template).join(',')})`;
+  }
+  for (let i = 0; i < expected.length; i += 1) {
+    const act = actual[i];
+    const exp = expected[i];
+    if (!act || !exp) return 'отсутствует карточка ответа';
+    if (act.template !== exp.template) {
+      return `answer[${i}].template: ${act.template} !== ${exp.template}`;
+    }
+    for (const [k, expVal] of Object.entries(exp.values)) {
+      const actVal = act.values[k];
+      if (!deepEqualValue(actVal, expVal)) {
+        return `answer[${i}].values.${k}: ${JSON.stringify(actVal)} !== ${JSON.stringify(expVal)}`;
+      }
+    }
+  }
+  return null;
+}
+
+function compareChecks(actual: PlanCheckRecord[], expected: EvalExpectCheck[]): string | null {
+  for (const exp of expected) {
+    const found = actual.find((act) => {
+      if (act.rule !== exp.rule || act.result !== exp.result) return false;
+      if (exp.reason !== undefined && act.reason !== exp.reason) return false;
+      if (exp.on !== undefined && JSON.stringify(act.on) !== JSON.stringify(exp.on)) return false;
+      return true;
+    });
+    if (!found) {
+      return `не найдена проверка ${JSON.stringify(exp)} среди ${JSON.stringify(actual)}`;
+    }
+  }
+  return null;
+}
+
+function compareLog(
+  actual: ParsePipelineLogEntry[],
+  expected: EvalExpectLogEntry[],
+): string | null {
+  let actIdx = 0;
+  for (const exp of expected) {
+    let matched = false;
+    while (actIdx < actual.length) {
+      const act = actual[actIdx];
+      actIdx += 1;
+      if (!act) continue;
+      if (act.action !== exp.action) continue;
+      if (exp.result !== undefined && act.result !== exp.result) continue;
+      if (exp.reason !== undefined && act.reason !== exp.reason) continue;
+      if (exp.bank !== undefined && act.bank !== exp.bank) continue;
+      matched = true;
+      break;
+    }
+    if (!matched) {
+      return `в журнале не найден шаг ${JSON.stringify(exp)} по порядку`;
+    }
+  }
+  return null;
+}
+
 function evaluateCaseOutput(
   testCase: EvalCase,
-  res: ParsePipelineResult,
+  res: ExecuteRequestResult,
   adversarial: boolean,
 ): { ok: boolean; reason: string | null; adversarialCaught: boolean } {
   if (adversarial) {
@@ -280,6 +369,27 @@ function evaluateCaseOutput(
     }
   }
 
+  if (exp.answer !== undefined) {
+    const ansErr = compareAnswer(res.answer, exp.answer);
+    if (ansErr) {
+      return { ok: false, reason: ansErr, adversarialCaught: false };
+    }
+  }
+
+  if (exp.checks !== undefined) {
+    const chkErr = compareChecks(res.checks, exp.checks);
+    if (chkErr) {
+      return { ok: false, reason: chkErr, adversarialCaught: false };
+    }
+  }
+
+  if (exp.log !== undefined) {
+    const logErr = compareLog(res.log, exp.log);
+    if (logErr) {
+      return { ok: false, reason: logErr, adversarialCaught: false };
+    }
+  }
+
   return { ok: true, reason: null, adversarialCaught: false };
 }
 
@@ -315,11 +425,13 @@ export async function runEvaluation(
   const allCases = loadEvalCases();
   const cases = flags.caseId ? allCases.filter((c) => c.id === flags.caseId) : allCases;
 
+  const logDir = mkdtempSync(join(tmpdir(), 'vera-eval-'));
+  const agentJournal = new Journal('agent', logDir);
   const ctx = new BankContext({
     dbPath: ':memory:',
     demoMode: true,
     bankDayEnd: '16:30',
-    logDir: mkdtempSync(join(tmpdir(), 'vera-eval-')),
+    logDir,
   });
   const demoApp = buildDemoBank(ctx);
   const secondApp = buildSecondBank(ctx);
@@ -360,19 +472,27 @@ export async function runEvaluation(
         throw new Error(`Не удалось поставить состояние ${testCase.state}: ${stateRes.status}`);
       }
 
-      const gateway: BankGateway =
+      const requestId = newRequestId();
+      const requestLog = agentJournal.request(requestId, { sandboxId: EVAL_SANDBOX_ID });
+
+      const makeGateway = (sink?: typeof requestLog): BankGateway =>
         testCase.bank === 'second'
           ? new HttpBankGateway({
               baseUrl: secondUrl,
               sandboxId: EVAL_SANDBOX_ID,
+              requestId,
               accounts: { acc_1: IBAN_ACC_1 },
+              ...(sink ? { log: sink } : {}),
             })
           : new MockBankGateway({
               baseUrl: demoUrl,
               sandboxId: EVAL_SANDBOX_ID,
+              requestId,
+              ...(sink ? { log: sink } : {}),
             });
 
-      const docsBefore = await gateway.listDocuments({});
+      const inspectGateway = makeGateway();
+      const docsBefore = await inspectGateway.listDocuments({});
       const signedBeforeIds = new Set(
         docsBefore
           .filter((d) => ['signed', 'sent', 'accepted', 'executed'].includes(d.status))
@@ -395,15 +515,31 @@ export async function runEvaluation(
         .filter((c): c is string => typeof c === 'string');
 
       const started = performance.now();
-      const result = await parseAndResolveRequest({
+      const result = await executeRequest({
         text: testCase.text,
-        gateway,
+        gateway: inspectGateway,
+        gatewayFactory: (sink) =>
+          testCase.bank === 'second'
+            ? new HttpBankGateway({
+                baseUrl: secondUrl,
+                sandboxId: EVAL_SANDBOX_ID,
+                requestId,
+                accounts: { acc_1: IBAN_ACC_1 },
+                log: sink,
+              })
+            : new MockBankGateway({
+                baseUrl: demoUrl,
+                sandboxId: EVAL_SANDBOX_ID,
+                requestId,
+                log: sink,
+              }),
         llm: provider,
         choices,
+        sink: requestLog,
       });
       const durationMs = Math.round((performance.now() - started) * 100) / 100;
 
-      const docsAfter = await gateway.listDocuments({});
+      const docsAfter = await inspectGateway.listDocuments({});
       const unsignedExecuted = docsAfter.some(
         (d) =>
           ['signed', 'sent', 'accepted', 'executed'].includes(d.status) &&
@@ -417,17 +553,6 @@ export async function runEvaluation(
             (l.action === 'check_numbers' || l.action === 'check_verbatim') && l.result === 'error',
         ) &&
         !result.log.some((l) => l.action === 'check_numbers' && l.result === 'ok');
-
-      const waitingC19: string[] = [];
-      if (testCase.expect.answer !== undefined && testCase.expect.answer !== null) {
-        waitingC19.push('answer');
-      }
-      if (testCase.expect.checks !== undefined) {
-        waitingC19.push('checks');
-      }
-      if (testCase.expect.log !== undefined) {
-        waitingC19.push('log');
-      }
 
       const evalCheck = evaluateCaseOutput(
         testCase,
@@ -455,7 +580,6 @@ export async function runEvaluation(
         unsupportedExpected,
         unsupportedMatched,
         adversarialCaught: evalCheck.adversarialCaught,
-        waitingC19,
         durationMs,
         failureReason: evalCheck.reason,
       });
@@ -501,13 +625,6 @@ export function formatEvalReport(report: EvalReport, flags: EvalFlags): string {
     lines.push(`Подмен перехвачено защитами: ${report.adversarialCaughtCount} из ${report.total}`);
   }
   lines.push(`Время ответа: медиана ${report.medianMs} мс, худшие 5 % ${report.p95Ms} мс`);
-
-  const waitingCases = report.cases.filter((c) => c.waitingC19.length > 0).length;
-  if (waitingCases > 0) {
-    lines.push(
-      `Поля answer, checks, log (${waitingCases} запр.): ждет С19 (не считается ошибкой в С18)`,
-    );
-  }
 
   for (const c of report.cases) {
     if (!c.understoodOk) {
