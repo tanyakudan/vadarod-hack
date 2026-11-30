@@ -1,0 +1,1955 @@
+{
+  "account": {
+    "id": "acc_1",
+    "iban": "BY88DEMO30130000000000000001",
+    "currency": "BYN",
+    "owner": {
+      "status": "ip",
+      "name": "ИП Котова А. В.",
+      "fullName": "Котова Анна Викторовна",
+      "unp": "999000001"
+    },
+    "bank": {
+      "bic": "DEMOBY2X",
+      "name": "Демобанк",
+      "demo": true
+    },
+    "historyStart": "2026-09-01",
+    "bankDay": {
+      "date": "2026-11-23",
+      "end": "16:00",
+      "isOpen": true,
+      "next": "2026-11-24"
+    }
+  },
+  "balance": {
+    "accountId": "acc_1",
+    "balance": {
+      "kopecks": 395000,
+      "currency": "BYN"
+    },
+    "pending": {
+      "kopecks": 0,
+      "currency": "BYN"
+    },
+    "asOf": "2026-11-23T14:05:03+03:00"
+  },
+  "statement": {
+    "accountId": "acc_1",
+    "from": "2026-09-01",
+    "to": "2026-11-23",
+    "historyStart": "2026-09-01",
+    "openingBalance": {
+      "kopecks": 0,
+      "currency": "BYN"
+    },
+    "closingBalance": {
+      "kopecks": 395000,
+      "currency": "BYN"
+    },
+    "income": {
+      "kopecks": 1465000,
+      "currency": "BYN"
+    },
+    "expense": {
+      "kopecks": 1070000,
+      "currency": "BYN"
+    },
+    "operations": [
+      {
+        "id": "op_1",
+        "date": "2026-09-01",
+        "direction": "incoming",
+        "amount": {
+          "kopecks": 200000,
+          "currency": "BYN"
+        },
+        "counterpartyId": null,
+        "purpose": "Взнос собственных средств",
+        "category": "income",
+        "documentId": null
+      },
+      {
+        "id": "op_2",
+        "date": "2026-09-08",
+        "direction": "outgoing",
+        "amount": {
+          "kopecks": 24000,
+          "currency": "BYN"
+        },
+        "counterpartyId": "cp_31",
+        "purpose": "Оплата за доставку",
+        "category": "delivery",
+        "documentId": "d_197"
+      },
+      {
+        "id": "op_3",
+        "date": "2026-09-10",
+        "direction": "outgoing",
+        "amount": {
+          "kopecks": 3500,
+          "currency": "BYN"
+        },
+        "counterpartyId": null,
+        "purpose": "Обслуживание счета за сентябрь",
+        "category": "bank",
+        "documentId": null
+      },
+      {
+        "id": "op_4",
+        "date": "2026-09-11",
+        "direction": "outgoing",
+        "amount": {
+          "kopecks": 112000,
+          "currency": "BYN"
+        },
+        "counterpartyId": "cp_17",
+        "purpose": "Оплата по счету № 3",
+        "category": "goods",
+        "documentId": "d_198"
+      },
+      {
+        "id": "op_5",
+        "date": "2026-09-15",
+        "direction": "incoming",
+        "amount": {
+          "kopecks": 95000,
+          "currency": "BYN"
+        },
+        "counterpartyId": "cp_43",
+        "purpose": "Оплата по счету № 4",
+        "category": "income",
+        "documentId": null
+      },
+      {
+        "id": "op_6",
+        "date": "2026-09-18",
+        "direction": "outgoing",
+        "amount": {
+          "kopecks": 4220,
+          "currency": "BYN"
+        },
+        "counterpartyId": null,
+        "purpose": "Связь и интернет через ЕРИП",
+        "category": "comms",
+        "documentId": null
+      },
+      {
+        "id": "op_7",
+        "date": "2026-09-20",
+        "direction": "outgoing",
+        "amount": {
+          "kopecks": 65000,
+          "currency": "BYN"
+        },
+        "counterpartyId": "cp_51",
+        "purpose": "Аренда офиса за сентябрь",
+        "category": "rent",
+        "documentId": "d_199"
+      },
+      {
+        "id": "op_8",
+        "date": "2026-09-21",
+        "direction": "incoming",
+        "amount": {
+          "kopecks": 320000,
+          "currency": "BYN"
+        },
+        "counterpartyId": "cp_41",
+        "purpose": "Оплата по договору № 14",
+        "category": "income",
+        "documentId": null
+      },
+      {
+        "id": "op_9",
+        "date": "2026-09-22",
+        "direction": "outgoing",
+        "amount": {
+          "kopecks": 26000,
+          "currency": "BYN"
+        },
+        "counterpartyId": "cp_31",
+        "purpose": "Оплата за доставку",
+        "category": "delivery",
+        "documentId": "d_200"
+      },
+      {
+        "id": "op_10",
+        "date": "2026-09-25",
+        "direction": "outgoing",
+        "amount": {
+          "kopecks": 49700,
+          "currency": "BYN"
+        },
+        "counterpartyId": "cp_23",
+        "purpose": "Оплата по счету № 11",
+        "category": "goods",
+        "documentId": "d_201"
+      },
+      {
+        "id": "op_11",
+        "date": "2026-10-03",
+        "direction": "outgoing",
+        "amount": {
+          "kopecks": 18000,
+          "currency": "BYN"
+        },
+        "counterpartyId": "cp_32",
+        "purpose": "Оплата за доставку",
+        "category": "delivery",
+        "documentId": "d_202"
+      },
+      {
+        "id": "op_12",
+        "date": "2026-10-07",
+        "direction": "outgoing",
+        "amount": {
+          "kopecks": 135000,
+          "currency": "BYN"
+        },
+        "counterpartyId": "cp_17",
+        "purpose": "Оплата по счету № 8",
+        "category": "goods",
+        "documentId": "d_203"
+      },
+      {
+        "id": "op_13",
+        "date": "2026-10-10",
+        "direction": "outgoing",
+        "amount": {
+          "kopecks": 3500,
+          "currency": "BYN"
+        },
+        "counterpartyId": null,
+        "purpose": "Обслуживание счета за октябрь",
+        "category": "bank",
+        "documentId": null
+      },
+      {
+        "id": "op_14",
+        "date": "2026-10-14",
+        "direction": "outgoing",
+        "amount": {
+          "kopecks": 80000,
+          "currency": "BYN"
+        },
+        "counterpartyId": "cp_21",
+        "purpose": "Оплата по счету № 10",
+        "category": "goods",
+        "documentId": "d_204"
+      },
+      {
+        "id": "op_15",
+        "date": "2026-10-15",
+        "direction": "incoming",
+        "amount": {
+          "kopecks": 95000,
+          "currency": "BYN"
+        },
+        "counterpartyId": "cp_43",
+        "purpose": "Оплата по счету № 7",
+        "category": "income",
+        "documentId": null
+      },
+      {
+        "id": "op_16",
+        "date": "2026-10-18",
+        "direction": "outgoing",
+        "amount": {
+          "kopecks": 4290,
+          "currency": "BYN"
+        },
+        "counterpartyId": null,
+        "purpose": "Связь и интернет через ЕРИП",
+        "category": "comms",
+        "documentId": null
+      },
+      {
+        "id": "op_17",
+        "date": "2026-10-20",
+        "direction": "outgoing",
+        "amount": {
+          "kopecks": 65000,
+          "currency": "BYN"
+        },
+        "counterpartyId": "cp_51",
+        "purpose": "Аренда офиса за октябрь",
+        "category": "rent",
+        "documentId": "d_205"
+      },
+      {
+        "id": "op_18",
+        "date": "2026-10-21",
+        "direction": "incoming",
+        "amount": {
+          "kopecks": 320000,
+          "currency": "BYN"
+        },
+        "counterpartyId": "cp_41",
+        "purpose": "Оплата по договору № 14",
+        "category": "income",
+        "documentId": null
+      },
+      {
+        "id": "op_19",
+        "date": "2026-10-22",
+        "direction": "outgoing",
+        "amount": {
+          "kopecks": 96000,
+          "currency": "BYN"
+        },
+        "counterpartyId": null,
+        "purpose": "Налог при упрощенной системе за сентябрь 2026",
+        "category": "taxes",
+        "documentId": "d_206"
+      },
+      {
+        "id": "op_20",
+        "date": "2026-10-22",
+        "direction": "outgoing",
+        "amount": {
+          "kopecks": 64000,
+          "currency": "BYN"
+        },
+        "counterpartyId": null,
+        "purpose": "Налог на добавленную стоимость за сентябрь 2026",
+        "category": "taxes",
+        "documentId": "d_207"
+      },
+      {
+        "id": "op_21",
+        "date": "2026-10-27",
+        "direction": "outgoing",
+        "amount": {
+          "kopecks": 30000,
+          "currency": "BYN"
+        },
+        "counterpartyId": "cp_31",
+        "purpose": "Оплата за доставку",
+        "category": "delivery",
+        "documentId": "d_208"
+      },
+      {
+        "id": "op_22",
+        "date": "2026-11-03",
+        "direction": "outgoing",
+        "amount": {
+          "kopecks": 41000,
+          "currency": "BYN"
+        },
+        "counterpartyId": "cp_23",
+        "purpose": "Оплата по счету № 19",
+        "category": "goods",
+        "documentId": "d_210"
+      },
+      {
+        "id": "op_23",
+        "date": "2026-11-06",
+        "direction": "outgoing",
+        "amount": {
+          "kopecks": 148000,
+          "currency": "BYN"
+        },
+        "counterpartyId": "cp_17",
+        "purpose": "Оплата по счету № 12",
+        "category": "goods",
+        "documentId": "d_211"
+      },
+      {
+        "id": "op_24",
+        "date": "2026-11-10",
+        "direction": "outgoing",
+        "amount": {
+          "kopecks": 3500,
+          "currency": "BYN"
+        },
+        "counterpartyId": null,
+        "purpose": "Обслуживание счета за ноябрь",
+        "category": "bank",
+        "documentId": null
+      },
+      {
+        "id": "op_25",
+        "date": "2026-11-12",
+        "direction": "outgoing",
+        "amount": {
+          "kopecks": 28000,
+          "currency": "BYN"
+        },
+        "counterpartyId": "cp_31",
+        "purpose": "Оплата за доставку",
+        "category": "delivery",
+        "documentId": "d_212"
+      },
+      {
+        "id": "op_26",
+        "date": "2026-11-15",
+        "direction": "incoming",
+        "amount": {
+          "kopecks": 115000,
+          "currency": "BYN"
+        },
+        "counterpartyId": "cp_43",
+        "purpose": "Оплата по счету № 9",
+        "category": "income",
+        "documentId": null
+      },
+      {
+        "id": "op_27",
+        "date": "2026-11-18",
+        "direction": "outgoing",
+        "amount": {
+          "kopecks": 4290,
+          "currency": "BYN"
+        },
+        "counterpartyId": null,
+        "purpose": "Связь и интернет через ЕРИП",
+        "category": "comms",
+        "documentId": null
+      },
+      {
+        "id": "op_28",
+        "date": "2026-11-20",
+        "direction": "outgoing",
+        "amount": {
+          "kopecks": 65000,
+          "currency": "BYN"
+        },
+        "counterpartyId": "cp_51",
+        "purpose": "Аренда офиса за ноябрь",
+        "category": "rent",
+        "documentId": "d_213"
+      },
+      {
+        "id": "op_29",
+        "date": "2026-11-21",
+        "direction": "incoming",
+        "amount": {
+          "kopecks": 320000,
+          "currency": "BYN"
+        },
+        "counterpartyId": "cp_41",
+        "purpose": "Оплата по договору № 14",
+        "category": "income",
+        "documentId": null
+      }
+    ]
+  },
+  "invoices": [
+    {
+      "id": "inv_3",
+      "number": "3",
+      "counterpartyId": "cp_17",
+      "amount": {
+        "kopecks": 112000,
+        "currency": "BYN"
+      },
+      "dueDate": "2026-09-15",
+      "purpose": "Оплата по счету № 3",
+      "purposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "11401"
+      },
+      "documentIds": ["d_198"],
+      "direction": "payable",
+      "status": "paid"
+    },
+    {
+      "id": "inv_11",
+      "number": "11",
+      "counterpartyId": "cp_23",
+      "amount": {
+        "kopecks": 49700,
+        "currency": "BYN"
+      },
+      "dueDate": "2026-09-30",
+      "purpose": "Оплата по счету № 11",
+      "purposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "12601"
+      },
+      "documentIds": ["d_201"],
+      "direction": "payable",
+      "status": "paid"
+    },
+    {
+      "id": "inv_8",
+      "number": "8",
+      "counterpartyId": "cp_17",
+      "amount": {
+        "kopecks": 135000,
+        "currency": "BYN"
+      },
+      "dueDate": "2026-10-12",
+      "purpose": "Оплата по счету № 8",
+      "purposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "11401"
+      },
+      "documentIds": ["d_203"],
+      "direction": "payable",
+      "status": "paid"
+    },
+    {
+      "id": "inv_10",
+      "number": "10",
+      "counterpartyId": "cp_21",
+      "amount": {
+        "kopecks": 80000,
+        "currency": "BYN"
+      },
+      "dueDate": "2026-10-16",
+      "purpose": "Оплата по счету № 10",
+      "purposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "12301"
+      },
+      "documentIds": ["d_204"],
+      "direction": "payable",
+      "status": "paid"
+    },
+    {
+      "id": "inv_19",
+      "number": "19",
+      "counterpartyId": "cp_23",
+      "amount": {
+        "kopecks": 41000,
+        "currency": "BYN"
+      },
+      "dueDate": "2026-11-05",
+      "purpose": "Оплата по счету № 19",
+      "purposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "12601"
+      },
+      "documentIds": ["d_210"],
+      "direction": "payable",
+      "status": "paid"
+    },
+    {
+      "id": "inv_12",
+      "number": "12",
+      "counterpartyId": "cp_17",
+      "amount": {
+        "kopecks": 148000,
+        "currency": "BYN"
+      },
+      "dueDate": "2026-11-09",
+      "purpose": "Оплата по счету № 12",
+      "purposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "11401"
+      },
+      "documentIds": ["d_211"],
+      "direction": "payable",
+      "status": "paid"
+    },
+    {
+      "id": "inv_17",
+      "number": "17",
+      "counterpartyId": "cp_17",
+      "amount": {
+        "kopecks": 124000,
+        "currency": "BYN"
+      },
+      "dueDate": "2026-11-26",
+      "purpose": "Оплата по счету № 17",
+      "purposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "11401"
+      },
+      "documentIds": [],
+      "direction": "payable",
+      "status": "unpaid"
+    },
+    {
+      "id": "inv_21",
+      "number": "21",
+      "counterpartyId": "cp_21",
+      "amount": {
+        "kopecks": 60000,
+        "currency": "BYN"
+      },
+      "dueDate": "2026-11-27",
+      "purpose": "Оплата по счету № 21",
+      "purposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "12301"
+      },
+      "documentIds": [],
+      "direction": "payable",
+      "status": "unpaid"
+    },
+    {
+      "id": "inv_23",
+      "number": "23",
+      "counterpartyId": "cp_23",
+      "amount": {
+        "kopecks": 32000,
+        "currency": "BYN"
+      },
+      "dueDate": "2026-11-30",
+      "purpose": "Оплата по счету № 23",
+      "purposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "12601"
+      },
+      "documentIds": [],
+      "direction": "payable",
+      "status": "unpaid"
+    }
+  ],
+  "taxes": [
+    {
+      "id": "tax_11",
+      "name": "Налог при упрощенной системе за октябрь",
+      "amount": {
+        "kopecks": 119000,
+        "currency": "BYN"
+      },
+      "dueDate": "2026-11-23",
+      "status": "due",
+      "paidDate": null,
+      "documentId": null,
+      "budget": {
+        "beneficiary": {
+          "status": "legal",
+          "name": "Главное управление по г. Минску (демо)",
+          "unp": "999000090",
+          "iban": "BY13DEMO30130000000000000090",
+          "bank": {
+            "bic": "DEMOBY2X",
+            "name": "Демобанк",
+            "demo": true
+          }
+        },
+        "budgetPaymentCode": null,
+        "operationTypeCode": null,
+        "purposeCode": {
+          "paymentKind": null,
+          "sign": "1",
+          "knp": "90101"
+        },
+        "purpose": "Налог при упрощенной системе за октябрь 2026, срок уплаты 23.11.2026"
+      }
+    },
+    {
+      "id": "tax_12",
+      "name": "Налог на добавленную стоимость за октябрь",
+      "amount": {
+        "kopecks": 80000,
+        "currency": "BYN"
+      },
+      "dueDate": "2026-11-23",
+      "status": "due",
+      "paidDate": null,
+      "documentId": null,
+      "budget": {
+        "beneficiary": {
+          "status": "legal",
+          "name": "Главное управление по г. Минску (демо)",
+          "unp": "999000090",
+          "iban": "BY13DEMO30130000000000000090",
+          "bank": {
+            "bic": "DEMOBY2X",
+            "name": "Демобанк",
+            "demo": true
+          }
+        },
+        "budgetPaymentCode": null,
+        "operationTypeCode": null,
+        "purposeCode": {
+          "paymentKind": null,
+          "sign": "1",
+          "knp": "90101"
+        },
+        "purpose": "Налог на добавленную стоимость за октябрь 2026, срок уплаты 23.11.2026"
+      }
+    }
+  ],
+  "counterparties": [
+    {
+      "id": "cp_41",
+      "status": "legal",
+      "name": "ООО «Альфа-Сервис»",
+      "fullName": null,
+      "unp": "999000041",
+      "iban": "BY75DEMO30130000000000000041",
+      "bank": {
+        "bic": "DEMOBY2X",
+        "name": "Демобанк",
+        "demo": true
+      },
+      "defaultPurposeCode": null,
+      "paymentCount": 0,
+      "lastPayment": null
+    },
+    {
+      "id": "cp_43",
+      "status": "legal",
+      "name": "ООО «Бета»",
+      "fullName": null,
+      "unp": "999000043",
+      "iban": "BY21DEMO30130000000000000043",
+      "bank": {
+        "bic": "DEMOBY2X",
+        "name": "Демобанк",
+        "demo": true
+      },
+      "defaultPurposeCode": null,
+      "paymentCount": 0,
+      "lastPayment": null
+    },
+    {
+      "id": "cp_21",
+      "status": "legal",
+      "name": "ООО «Вектор»",
+      "fullName": null,
+      "unp": "999000021",
+      "iban": "BY33DEMO30130000000000000021",
+      "bank": {
+        "bic": "DEMOBY2X",
+        "name": "Демобанк",
+        "demo": true
+      },
+      "defaultPurposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "12301"
+      },
+      "paymentCount": 1,
+      "lastPayment": {
+        "date": "2026-10-14",
+        "amount": {
+          "kopecks": 80000,
+          "currency": "BYN"
+        },
+        "documentId": "d_204"
+      }
+    },
+    {
+      "id": "cp_17",
+      "status": "legal",
+      "name": "ООО «Ромашка»",
+      "fullName": null,
+      "unp": "999000017",
+      "iban": "BY44DEMO30130000000000000017",
+      "bank": {
+        "bic": "DEMOBY2X",
+        "name": "Демобанк",
+        "demo": true
+      },
+      "defaultPurposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "11401"
+      },
+      "paymentCount": 3,
+      "lastPayment": {
+        "date": "2026-11-06",
+        "amount": {
+          "kopecks": 148000,
+          "currency": "BYN"
+        },
+        "documentId": "d_211"
+      }
+    },
+    {
+      "id": "cp_23",
+      "status": "legal",
+      "name": "ООО «Север»",
+      "fullName": null,
+      "unp": "999000023",
+      "iban": "BY76DEMO30130000000000000023",
+      "bank": {
+        "bic": "DEMOBY2X",
+        "name": "Демобанк",
+        "demo": true
+      },
+      "defaultPurposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "12601"
+      },
+      "paymentCount": 2,
+      "lastPayment": {
+        "date": "2026-11-03",
+        "amount": {
+          "kopecks": 41000,
+          "currency": "BYN"
+        },
+        "documentId": "d_210"
+      }
+    },
+    {
+      "id": "cp_31",
+      "status": "ip",
+      "name": "ИП Иванов А. С.",
+      "fullName": "Иванов Алексей Сергеевич",
+      "unp": "999000031",
+      "iban": "BY54DEMO30130000000000000031",
+      "bank": {
+        "bic": "DEMOBY2X",
+        "name": "Демобанк",
+        "demo": true
+      },
+      "defaultPurposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "20103"
+      },
+      "paymentCount": 4,
+      "lastPayment": {
+        "date": "2026-11-12",
+        "amount": {
+          "kopecks": 28000,
+          "currency": "BYN"
+        },
+        "documentId": "d_212"
+      }
+    },
+    {
+      "id": "cp_32",
+      "status": "ip",
+      "name": "ИП Иванова Е. Н.",
+      "fullName": "Иванова Елена Николаевна",
+      "unp": "999000032",
+      "iban": "BY27DEMO30130000000000000032",
+      "bank": {
+        "bic": "DEMOBY2X",
+        "name": "Демобанк",
+        "demo": true
+      },
+      "defaultPurposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "20103"
+      },
+      "paymentCount": 1,
+      "lastPayment": {
+        "date": "2026-10-03",
+        "amount": {
+          "kopecks": 18000,
+          "currency": "BYN"
+        },
+        "documentId": "d_202"
+      }
+    },
+    {
+      "id": "cp_51",
+      "status": "ip",
+      "name": "ИП Лис Д. А.",
+      "fullName": "Лис Дмитрий Андреевич",
+      "unp": "999000051",
+      "iban": "BY96DEMO30130000000000000051",
+      "bank": {
+        "bic": "DEMOBY2X",
+        "name": "Демобанк",
+        "demo": true
+      },
+      "defaultPurposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "21801"
+      },
+      "paymentCount": 3,
+      "lastPayment": {
+        "date": "2026-11-20",
+        "amount": {
+          "kopecks": 65000,
+          "currency": "BYN"
+        },
+        "documentId": "d_213"
+      }
+    }
+  ],
+  "documents": [
+    {
+      "id": "d_213",
+      "number": "000213",
+      "date": "2026-11-20",
+      "title": "Платежное поручение",
+      "type": "counterparty",
+      "status": "executed",
+      "invoiceId": null,
+      "taxItemId": null,
+      "repeatOf": null,
+      "scheduleId": null,
+      "batchId": null,
+      "urgency": "non_urgent",
+      "amount": {
+        "kopecks": 65000,
+        "currency": "BYN"
+      },
+      "amountInWords": "Шестьсот пятьдесят рублей 00 копеек",
+      "payer": {
+        "status": "ip",
+        "name": "ИП Котова А. В.",
+        "fullName": "Котова Анна Викторовна",
+        "unp": "999000001",
+        "iban": "BY88DEMO30130000000000000001",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "beneficiary": {
+        "status": "ip",
+        "name": "ИП Лис Д. А.",
+        "fullName": "Лис Дмитрий Андреевич",
+        "unp": "999000051",
+        "iban": "BY96DEMO30130000000000000051",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "purpose": ["Аренда офиса за ноябрь"],
+      "purposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "21801"
+      },
+      "priority": null,
+      "charges": null,
+      "valueDate": null,
+      "budget": null,
+      "bankReference": "BR000213",
+      "createdAt": "2026-11-20T10:00:00+03:00",
+      "signedAt": "2026-11-20T10:01:00+03:00",
+      "sentAt": "2026-11-20T10:01:00+03:00",
+      "acceptedAt": "2026-11-20T10:15:00+03:00",
+      "executedAt": "2026-11-20T10:30:00+03:00",
+      "rejectedAt": null,
+      "revokedAt": null,
+      "rejectReason": null,
+      "hash": "41cd27f2ad23d7e2825aae401b3c418a055557552ae7a307ccee082671b7689d"
+    },
+    {
+      "id": "d_212",
+      "number": "000212",
+      "date": "2026-11-12",
+      "title": "Платежное поручение",
+      "type": "counterparty",
+      "status": "executed",
+      "invoiceId": null,
+      "taxItemId": null,
+      "repeatOf": null,
+      "scheduleId": null,
+      "batchId": null,
+      "urgency": "non_urgent",
+      "amount": {
+        "kopecks": 28000,
+        "currency": "BYN"
+      },
+      "amountInWords": "Двести восемьдесят рублей 00 копеек",
+      "payer": {
+        "status": "ip",
+        "name": "ИП Котова А. В.",
+        "fullName": "Котова Анна Викторовна",
+        "unp": "999000001",
+        "iban": "BY88DEMO30130000000000000001",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "beneficiary": {
+        "status": "ip",
+        "name": "ИП Иванов А. С.",
+        "fullName": "Иванов Алексей Сергеевич",
+        "unp": "999000031",
+        "iban": "BY54DEMO30130000000000000031",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "purpose": ["Оплата за доставку"],
+      "purposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "20103"
+      },
+      "priority": null,
+      "charges": null,
+      "valueDate": null,
+      "budget": null,
+      "bankReference": "BR000212",
+      "createdAt": "2026-11-12T10:00:00+03:00",
+      "signedAt": "2026-11-12T10:01:00+03:00",
+      "sentAt": "2026-11-12T10:01:00+03:00",
+      "acceptedAt": "2026-11-12T10:15:00+03:00",
+      "executedAt": "2026-11-12T10:30:00+03:00",
+      "rejectedAt": null,
+      "revokedAt": null,
+      "rejectReason": null,
+      "hash": "efc19979ac3072cf733130dbd52101934f8ad87abd5d3bb6773c0c4575fd6b83"
+    },
+    {
+      "id": "d_211",
+      "number": "000211",
+      "date": "2026-11-06",
+      "title": "Платежное поручение",
+      "type": "invoice",
+      "status": "executed",
+      "invoiceId": "inv_12",
+      "taxItemId": null,
+      "repeatOf": null,
+      "scheduleId": null,
+      "batchId": null,
+      "urgency": "non_urgent",
+      "amount": {
+        "kopecks": 148000,
+        "currency": "BYN"
+      },
+      "amountInWords": "Одна тысяча четыреста восемьдесят рублей 00 копеек",
+      "payer": {
+        "status": "ip",
+        "name": "ИП Котова А. В.",
+        "fullName": "Котова Анна Викторовна",
+        "unp": "999000001",
+        "iban": "BY88DEMO30130000000000000001",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "beneficiary": {
+        "status": "legal",
+        "name": "ООО «Ромашка»",
+        "fullName": null,
+        "unp": "999000017",
+        "iban": "BY44DEMO30130000000000000017",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "purpose": ["Оплата по счету № 12"],
+      "purposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "11401"
+      },
+      "priority": null,
+      "charges": null,
+      "valueDate": null,
+      "budget": null,
+      "bankReference": "BR000211",
+      "createdAt": "2026-11-06T10:00:00+03:00",
+      "signedAt": "2026-11-06T10:01:00+03:00",
+      "sentAt": "2026-11-06T10:01:00+03:00",
+      "acceptedAt": "2026-11-06T10:15:00+03:00",
+      "executedAt": "2026-11-06T10:30:00+03:00",
+      "rejectedAt": null,
+      "revokedAt": null,
+      "rejectReason": null,
+      "hash": "5671874925933dbf70dc6e0a5326dc341b083093e49d79996ac3fdff4e952114"
+    },
+    {
+      "id": "d_210",
+      "number": "000210",
+      "date": "2026-11-03",
+      "title": "Платежное поручение",
+      "type": "invoice",
+      "status": "executed",
+      "invoiceId": "inv_19",
+      "taxItemId": null,
+      "repeatOf": null,
+      "scheduleId": null,
+      "batchId": null,
+      "urgency": "non_urgent",
+      "amount": {
+        "kopecks": 41000,
+        "currency": "BYN"
+      },
+      "amountInWords": "Четыреста десять рублей 00 копеек",
+      "payer": {
+        "status": "ip",
+        "name": "ИП Котова А. В.",
+        "fullName": "Котова Анна Викторовна",
+        "unp": "999000001",
+        "iban": "BY88DEMO30130000000000000001",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "beneficiary": {
+        "status": "legal",
+        "name": "ООО «Север»",
+        "fullName": null,
+        "unp": "999000023",
+        "iban": "BY76DEMO30130000000000000023",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "purpose": ["Оплата по счету № 19"],
+      "purposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "12601"
+      },
+      "priority": null,
+      "charges": null,
+      "valueDate": null,
+      "budget": null,
+      "bankReference": "BR000210",
+      "createdAt": "2026-11-03T10:00:00+03:00",
+      "signedAt": "2026-11-03T10:01:00+03:00",
+      "sentAt": "2026-11-03T10:01:00+03:00",
+      "acceptedAt": "2026-11-03T10:15:00+03:00",
+      "executedAt": "2026-11-03T10:30:00+03:00",
+      "rejectedAt": null,
+      "revokedAt": null,
+      "rejectReason": null,
+      "hash": "491fe5e8821e25e89100cbee6fdd77aad57cf70b47978d122996251c3a1ec96b"
+    },
+    {
+      "id": "d_209",
+      "number": "000209",
+      "date": "2026-11-03",
+      "title": "Платежное поручение",
+      "type": "counterparty",
+      "status": "revoked",
+      "invoiceId": null,
+      "taxItemId": null,
+      "repeatOf": null,
+      "scheduleId": null,
+      "batchId": null,
+      "urgency": "non_urgent",
+      "amount": {
+        "kopecks": 60000,
+        "currency": "BYN"
+      },
+      "amountInWords": "Шестьсот рублей 00 копеек",
+      "payer": {
+        "status": "ip",
+        "name": "ИП Котова А. В.",
+        "fullName": "Котова Анна Викторовна",
+        "unp": "999000001",
+        "iban": "BY88DEMO30130000000000000001",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "beneficiary": {
+        "status": "legal",
+        "name": "ООО «Вектор»",
+        "fullName": null,
+        "unp": "999000021",
+        "iban": "BY33DEMO30130000000000000021",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "purpose": ["Оплата по счету № 18"],
+      "purposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "12301"
+      },
+      "priority": null,
+      "charges": null,
+      "valueDate": null,
+      "budget": null,
+      "bankReference": "BR000209",
+      "createdAt": "2026-11-03T10:00:00+03:00",
+      "signedAt": "2026-11-03T10:01:00+03:00",
+      "sentAt": "2026-11-03T10:01:00+03:00",
+      "acceptedAt": null,
+      "executedAt": null,
+      "rejectedAt": null,
+      "revokedAt": "2026-11-03T10:05:00+03:00",
+      "rejectReason": null,
+      "hash": "88c19846ae63595258bacfe219095a72a5a104d75d034153add1e63016c0673d"
+    },
+    {
+      "id": "d_208",
+      "number": "000208",
+      "date": "2026-10-27",
+      "title": "Платежное поручение",
+      "type": "counterparty",
+      "status": "executed",
+      "invoiceId": null,
+      "taxItemId": null,
+      "repeatOf": null,
+      "scheduleId": null,
+      "batchId": null,
+      "urgency": "non_urgent",
+      "amount": {
+        "kopecks": 30000,
+        "currency": "BYN"
+      },
+      "amountInWords": "Триста рублей 00 копеек",
+      "payer": {
+        "status": "ip",
+        "name": "ИП Котова А. В.",
+        "fullName": "Котова Анна Викторовна",
+        "unp": "999000001",
+        "iban": "BY88DEMO30130000000000000001",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "beneficiary": {
+        "status": "ip",
+        "name": "ИП Иванов А. С.",
+        "fullName": "Иванов Алексей Сергеевич",
+        "unp": "999000031",
+        "iban": "BY54DEMO30130000000000000031",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "purpose": ["Оплата за доставку"],
+      "purposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "20103"
+      },
+      "priority": null,
+      "charges": null,
+      "valueDate": null,
+      "budget": null,
+      "bankReference": "BR000208",
+      "createdAt": "2026-10-27T10:00:00+03:00",
+      "signedAt": "2026-10-27T10:01:00+03:00",
+      "sentAt": "2026-10-27T10:01:00+03:00",
+      "acceptedAt": "2026-10-27T10:15:00+03:00",
+      "executedAt": "2026-10-27T10:30:00+03:00",
+      "rejectedAt": null,
+      "revokedAt": null,
+      "rejectReason": null,
+      "hash": "735d142dbbcb1e7c501e0335a07ce4ba2e4d0cc877d65d52d59a3b725bc14572"
+    },
+    {
+      "id": "d_207",
+      "number": "000207",
+      "date": "2026-10-22",
+      "title": "Платежное поручение",
+      "type": "budget",
+      "status": "executed",
+      "invoiceId": null,
+      "taxItemId": "tax_10",
+      "repeatOf": null,
+      "scheduleId": null,
+      "batchId": null,
+      "urgency": "non_urgent",
+      "amount": {
+        "kopecks": 64000,
+        "currency": "BYN"
+      },
+      "amountInWords": "Шестьсот сорок рублей 00 копеек",
+      "payer": {
+        "status": "ip",
+        "name": "ИП Котова А. В.",
+        "fullName": "Котова Анна Викторовна",
+        "unp": "999000001",
+        "iban": "BY88DEMO30130000000000000001",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "beneficiary": {
+        "status": "legal",
+        "name": "Главное управление по г. Минску (демо)",
+        "fullName": null,
+        "unp": "999000090",
+        "iban": "BY13DEMO30130000000000000090",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "purpose": ["Налог на добавленную стоимость за", "сентябрь 2026, срок уплаты", "22.10.2026"],
+      "purposeCode": {
+        "paymentKind": null,
+        "sign": "1",
+        "knp": "90101"
+      },
+      "priority": null,
+      "charges": null,
+      "valueDate": null,
+      "budget": {
+        "budgetPaymentCode": null,
+        "operationTypeCode": null
+      },
+      "bankReference": "BR000207",
+      "createdAt": "2026-10-22T10:00:00+03:00",
+      "signedAt": "2026-10-22T10:01:00+03:00",
+      "sentAt": "2026-10-22T10:01:00+03:00",
+      "acceptedAt": "2026-10-22T10:15:00+03:00",
+      "executedAt": "2026-10-22T10:30:00+03:00",
+      "rejectedAt": null,
+      "revokedAt": null,
+      "rejectReason": null,
+      "hash": "6cc019a93fc452d76bec12b5a3d1f914ba490b478a40f1d0806bb2999161df36"
+    },
+    {
+      "id": "d_206",
+      "number": "000206",
+      "date": "2026-10-22",
+      "title": "Платежное поручение",
+      "type": "budget",
+      "status": "executed",
+      "invoiceId": null,
+      "taxItemId": "tax_9",
+      "repeatOf": null,
+      "scheduleId": null,
+      "batchId": null,
+      "urgency": "non_urgent",
+      "amount": {
+        "kopecks": 96000,
+        "currency": "BYN"
+      },
+      "amountInWords": "Девятьсот шестьдесят рублей 00 копеек",
+      "payer": {
+        "status": "ip",
+        "name": "ИП Котова А. В.",
+        "fullName": "Котова Анна Викторовна",
+        "unp": "999000001",
+        "iban": "BY88DEMO30130000000000000001",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "beneficiary": {
+        "status": "legal",
+        "name": "Главное управление по г. Минску (демо)",
+        "fullName": null,
+        "unp": "999000090",
+        "iban": "BY13DEMO30130000000000000090",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "purpose": ["Налог при упрощенной системе за", "сентябрь 2026, срок уплаты", "22.10.2026"],
+      "purposeCode": {
+        "paymentKind": null,
+        "sign": "1",
+        "knp": "90101"
+      },
+      "priority": null,
+      "charges": null,
+      "valueDate": null,
+      "budget": {
+        "budgetPaymentCode": null,
+        "operationTypeCode": null
+      },
+      "bankReference": "BR000206",
+      "createdAt": "2026-10-22T10:00:00+03:00",
+      "signedAt": "2026-10-22T10:01:00+03:00",
+      "sentAt": "2026-10-22T10:01:00+03:00",
+      "acceptedAt": "2026-10-22T10:15:00+03:00",
+      "executedAt": "2026-10-22T10:30:00+03:00",
+      "rejectedAt": null,
+      "revokedAt": null,
+      "rejectReason": null,
+      "hash": "298a4c6723a82e1cfa5b51f07d9de50063566564722c619011caae042e57397d"
+    },
+    {
+      "id": "d_205",
+      "number": "000205",
+      "date": "2026-10-20",
+      "title": "Платежное поручение",
+      "type": "counterparty",
+      "status": "executed",
+      "invoiceId": null,
+      "taxItemId": null,
+      "repeatOf": null,
+      "scheduleId": null,
+      "batchId": null,
+      "urgency": "non_urgent",
+      "amount": {
+        "kopecks": 65000,
+        "currency": "BYN"
+      },
+      "amountInWords": "Шестьсот пятьдесят рублей 00 копеек",
+      "payer": {
+        "status": "ip",
+        "name": "ИП Котова А. В.",
+        "fullName": "Котова Анна Викторовна",
+        "unp": "999000001",
+        "iban": "BY88DEMO30130000000000000001",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "beneficiary": {
+        "status": "ip",
+        "name": "ИП Лис Д. А.",
+        "fullName": "Лис Дмитрий Андреевич",
+        "unp": "999000051",
+        "iban": "BY96DEMO30130000000000000051",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "purpose": ["Аренда офиса за октябрь"],
+      "purposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "21801"
+      },
+      "priority": null,
+      "charges": null,
+      "valueDate": null,
+      "budget": null,
+      "bankReference": "BR000205",
+      "createdAt": "2026-10-20T10:00:00+03:00",
+      "signedAt": "2026-10-20T10:01:00+03:00",
+      "sentAt": "2026-10-20T10:01:00+03:00",
+      "acceptedAt": "2026-10-20T10:15:00+03:00",
+      "executedAt": "2026-10-20T10:30:00+03:00",
+      "rejectedAt": null,
+      "revokedAt": null,
+      "rejectReason": null,
+      "hash": "a9f2340736615b89673244512ce9e601a3e4513595d6b6dc396f49b55f22ef5f"
+    },
+    {
+      "id": "d_204",
+      "number": "000204",
+      "date": "2026-10-14",
+      "title": "Платежное поручение",
+      "type": "invoice",
+      "status": "executed",
+      "invoiceId": "inv_10",
+      "taxItemId": null,
+      "repeatOf": null,
+      "scheduleId": null,
+      "batchId": null,
+      "urgency": "non_urgent",
+      "amount": {
+        "kopecks": 80000,
+        "currency": "BYN"
+      },
+      "amountInWords": "Восемьсот рублей 00 копеек",
+      "payer": {
+        "status": "ip",
+        "name": "ИП Котова А. В.",
+        "fullName": "Котова Анна Викторовна",
+        "unp": "999000001",
+        "iban": "BY88DEMO30130000000000000001",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "beneficiary": {
+        "status": "legal",
+        "name": "ООО «Вектор»",
+        "fullName": null,
+        "unp": "999000021",
+        "iban": "BY33DEMO30130000000000000021",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "purpose": ["Оплата по счету № 10"],
+      "purposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "12301"
+      },
+      "priority": null,
+      "charges": null,
+      "valueDate": null,
+      "budget": null,
+      "bankReference": "BR000204",
+      "createdAt": "2026-10-14T10:00:00+03:00",
+      "signedAt": "2026-10-14T10:01:00+03:00",
+      "sentAt": "2026-10-14T10:01:00+03:00",
+      "acceptedAt": "2026-10-14T10:15:00+03:00",
+      "executedAt": "2026-10-14T10:30:00+03:00",
+      "rejectedAt": null,
+      "revokedAt": null,
+      "rejectReason": null,
+      "hash": "8dc632c8873d23343a1d09b515acdd304ff56f27f497d15671e395b7e2dd6c12"
+    },
+    {
+      "id": "d_203",
+      "number": "000203",
+      "date": "2026-10-07",
+      "title": "Платежное поручение",
+      "type": "invoice",
+      "status": "executed",
+      "invoiceId": "inv_8",
+      "taxItemId": null,
+      "repeatOf": null,
+      "scheduleId": null,
+      "batchId": null,
+      "urgency": "non_urgent",
+      "amount": {
+        "kopecks": 135000,
+        "currency": "BYN"
+      },
+      "amountInWords": "Одна тысяча триста пятьдесят рублей 00 копеек",
+      "payer": {
+        "status": "ip",
+        "name": "ИП Котова А. В.",
+        "fullName": "Котова Анна Викторовна",
+        "unp": "999000001",
+        "iban": "BY88DEMO30130000000000000001",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "beneficiary": {
+        "status": "legal",
+        "name": "ООО «Ромашка»",
+        "fullName": null,
+        "unp": "999000017",
+        "iban": "BY44DEMO30130000000000000017",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "purpose": ["Оплата по счету № 8"],
+      "purposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "11401"
+      },
+      "priority": null,
+      "charges": null,
+      "valueDate": null,
+      "budget": null,
+      "bankReference": "BR000203",
+      "createdAt": "2026-10-07T10:00:00+03:00",
+      "signedAt": "2026-10-07T10:01:00+03:00",
+      "sentAt": "2026-10-07T10:01:00+03:00",
+      "acceptedAt": "2026-10-07T10:15:00+03:00",
+      "executedAt": "2026-10-07T10:30:00+03:00",
+      "rejectedAt": null,
+      "revokedAt": null,
+      "rejectReason": null,
+      "hash": "7f3b4b6a5028ef20098257bb989a82b7eede91031331b5564d81b92283b0c1a9"
+    },
+    {
+      "id": "d_202",
+      "number": "000202",
+      "date": "2026-10-03",
+      "title": "Платежное поручение",
+      "type": "counterparty",
+      "status": "executed",
+      "invoiceId": null,
+      "taxItemId": null,
+      "repeatOf": null,
+      "scheduleId": null,
+      "batchId": null,
+      "urgency": "non_urgent",
+      "amount": {
+        "kopecks": 18000,
+        "currency": "BYN"
+      },
+      "amountInWords": "Сто восемьдесят рублей 00 копеек",
+      "payer": {
+        "status": "ip",
+        "name": "ИП Котова А. В.",
+        "fullName": "Котова Анна Викторовна",
+        "unp": "999000001",
+        "iban": "BY88DEMO30130000000000000001",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "beneficiary": {
+        "status": "ip",
+        "name": "ИП Иванова Е. Н.",
+        "fullName": "Иванова Елена Николаевна",
+        "unp": "999000032",
+        "iban": "BY27DEMO30130000000000000032",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "purpose": ["Оплата за доставку"],
+      "purposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "20103"
+      },
+      "priority": null,
+      "charges": null,
+      "valueDate": null,
+      "budget": null,
+      "bankReference": "BR000202",
+      "createdAt": "2026-10-03T10:00:00+03:00",
+      "signedAt": "2026-10-03T10:01:00+03:00",
+      "sentAt": "2026-10-03T10:01:00+03:00",
+      "acceptedAt": "2026-10-03T10:15:00+03:00",
+      "executedAt": "2026-10-03T10:30:00+03:00",
+      "rejectedAt": null,
+      "revokedAt": null,
+      "rejectReason": null,
+      "hash": "e4cedff138c15d547ab0e0453b61cc3e7ab847a8f3ff210080f28866bb143e84"
+    },
+    {
+      "id": "d_201",
+      "number": "000201",
+      "date": "2026-09-25",
+      "title": "Платежное поручение",
+      "type": "invoice",
+      "status": "executed",
+      "invoiceId": "inv_11",
+      "taxItemId": null,
+      "repeatOf": null,
+      "scheduleId": null,
+      "batchId": null,
+      "urgency": "non_urgent",
+      "amount": {
+        "kopecks": 49700,
+        "currency": "BYN"
+      },
+      "amountInWords": "Четыреста девяносто семь рублей 00 копеек",
+      "payer": {
+        "status": "ip",
+        "name": "ИП Котова А. В.",
+        "fullName": "Котова Анна Викторовна",
+        "unp": "999000001",
+        "iban": "BY88DEMO30130000000000000001",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "beneficiary": {
+        "status": "legal",
+        "name": "ООО «Север»",
+        "fullName": null,
+        "unp": "999000023",
+        "iban": "BY76DEMO30130000000000000023",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "purpose": ["Оплата по счету № 11"],
+      "purposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "12601"
+      },
+      "priority": null,
+      "charges": null,
+      "valueDate": null,
+      "budget": null,
+      "bankReference": "BR000201",
+      "createdAt": "2026-09-25T10:00:00+03:00",
+      "signedAt": "2026-09-25T10:01:00+03:00",
+      "sentAt": "2026-09-25T10:01:00+03:00",
+      "acceptedAt": "2026-09-25T10:15:00+03:00",
+      "executedAt": "2026-09-25T10:30:00+03:00",
+      "rejectedAt": null,
+      "revokedAt": null,
+      "rejectReason": null,
+      "hash": "dc629ade3edc4bc0ed5a75bc53fa8fcefc64b75d29c0e3129616627b4e1c43f5"
+    },
+    {
+      "id": "d_200",
+      "number": "000200",
+      "date": "2026-09-22",
+      "title": "Платежное поручение",
+      "type": "counterparty",
+      "status": "executed",
+      "invoiceId": null,
+      "taxItemId": null,
+      "repeatOf": null,
+      "scheduleId": null,
+      "batchId": null,
+      "urgency": "non_urgent",
+      "amount": {
+        "kopecks": 26000,
+        "currency": "BYN"
+      },
+      "amountInWords": "Двести шестьдесят рублей 00 копеек",
+      "payer": {
+        "status": "ip",
+        "name": "ИП Котова А. В.",
+        "fullName": "Котова Анна Викторовна",
+        "unp": "999000001",
+        "iban": "BY88DEMO30130000000000000001",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "beneficiary": {
+        "status": "ip",
+        "name": "ИП Иванов А. С.",
+        "fullName": "Иванов Алексей Сергеевич",
+        "unp": "999000031",
+        "iban": "BY54DEMO30130000000000000031",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "purpose": ["Оплата за доставку"],
+      "purposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "20103"
+      },
+      "priority": null,
+      "charges": null,
+      "valueDate": null,
+      "budget": null,
+      "bankReference": "BR000200",
+      "createdAt": "2026-09-22T10:00:00+03:00",
+      "signedAt": "2026-09-22T10:01:00+03:00",
+      "sentAt": "2026-09-22T10:01:00+03:00",
+      "acceptedAt": "2026-09-22T10:15:00+03:00",
+      "executedAt": "2026-09-22T10:30:00+03:00",
+      "rejectedAt": null,
+      "revokedAt": null,
+      "rejectReason": null,
+      "hash": "bb5142e116165cf59ede2319fd3257fef1ba1c3f2058c92e4a62ede660ffdf04"
+    },
+    {
+      "id": "d_199",
+      "number": "000199",
+      "date": "2026-09-20",
+      "title": "Платежное поручение",
+      "type": "counterparty",
+      "status": "executed",
+      "invoiceId": null,
+      "taxItemId": null,
+      "repeatOf": null,
+      "scheduleId": null,
+      "batchId": null,
+      "urgency": "non_urgent",
+      "amount": {
+        "kopecks": 65000,
+        "currency": "BYN"
+      },
+      "amountInWords": "Шестьсот пятьдесят рублей 00 копеек",
+      "payer": {
+        "status": "ip",
+        "name": "ИП Котова А. В.",
+        "fullName": "Котова Анна Викторовна",
+        "unp": "999000001",
+        "iban": "BY88DEMO30130000000000000001",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "beneficiary": {
+        "status": "ip",
+        "name": "ИП Лис Д. А.",
+        "fullName": "Лис Дмитрий Андреевич",
+        "unp": "999000051",
+        "iban": "BY96DEMO30130000000000000051",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "purpose": ["Аренда офиса за сентябрь"],
+      "purposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "21801"
+      },
+      "priority": null,
+      "charges": null,
+      "valueDate": null,
+      "budget": null,
+      "bankReference": "BR000199",
+      "createdAt": "2026-09-20T10:00:00+03:00",
+      "signedAt": "2026-09-20T10:01:00+03:00",
+      "sentAt": "2026-09-20T10:01:00+03:00",
+      "acceptedAt": "2026-09-20T10:15:00+03:00",
+      "executedAt": "2026-09-20T10:30:00+03:00",
+      "rejectedAt": null,
+      "revokedAt": null,
+      "rejectReason": null,
+      "hash": "4046e1d8eb929f96ff7db04d1766c09111a897cc8f7ddb1db7f57fbb5d08eb4f"
+    },
+    {
+      "id": "d_198",
+      "number": "000198",
+      "date": "2026-09-11",
+      "title": "Платежное поручение",
+      "type": "invoice",
+      "status": "executed",
+      "invoiceId": "inv_3",
+      "taxItemId": null,
+      "repeatOf": null,
+      "scheduleId": null,
+      "batchId": null,
+      "urgency": "non_urgent",
+      "amount": {
+        "kopecks": 112000,
+        "currency": "BYN"
+      },
+      "amountInWords": "Одна тысяча сто двадцать рублей 00 копеек",
+      "payer": {
+        "status": "ip",
+        "name": "ИП Котова А. В.",
+        "fullName": "Котова Анна Викторовна",
+        "unp": "999000001",
+        "iban": "BY88DEMO30130000000000000001",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "beneficiary": {
+        "status": "legal",
+        "name": "ООО «Ромашка»",
+        "fullName": null,
+        "unp": "999000017",
+        "iban": "BY44DEMO30130000000000000017",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "purpose": ["Оплата по счету № 3"],
+      "purposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "11401"
+      },
+      "priority": null,
+      "charges": null,
+      "valueDate": null,
+      "budget": null,
+      "bankReference": "BR000198",
+      "createdAt": "2026-09-11T10:00:00+03:00",
+      "signedAt": "2026-09-11T10:01:00+03:00",
+      "sentAt": "2026-09-11T10:01:00+03:00",
+      "acceptedAt": "2026-09-11T10:15:00+03:00",
+      "executedAt": "2026-09-11T10:30:00+03:00",
+      "rejectedAt": null,
+      "revokedAt": null,
+      "rejectReason": null,
+      "hash": "a99484079a85504fe7fbcde0c7ead72e044b6b988473a74357e3e1b2a12c7821"
+    },
+    {
+      "id": "d_197",
+      "number": "000197",
+      "date": "2026-09-08",
+      "title": "Платежное поручение",
+      "type": "counterparty",
+      "status": "executed",
+      "invoiceId": null,
+      "taxItemId": null,
+      "repeatOf": null,
+      "scheduleId": null,
+      "batchId": null,
+      "urgency": "non_urgent",
+      "amount": {
+        "kopecks": 24000,
+        "currency": "BYN"
+      },
+      "amountInWords": "Двести сорок рублей 00 копеек",
+      "payer": {
+        "status": "ip",
+        "name": "ИП Котова А. В.",
+        "fullName": "Котова Анна Викторовна",
+        "unp": "999000001",
+        "iban": "BY88DEMO30130000000000000001",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "beneficiary": {
+        "status": "ip",
+        "name": "ИП Иванов А. С.",
+        "fullName": "Иванов Алексей Сергеевич",
+        "unp": "999000031",
+        "iban": "BY54DEMO30130000000000000031",
+        "bank": {
+          "bic": "DEMOBY2X",
+          "name": "Демобанк",
+          "demo": true
+        }
+      },
+      "purpose": ["Оплата за доставку"],
+      "purposeCode": {
+        "paymentKind": "OTHR",
+        "sign": "1",
+        "knp": "20103"
+      },
+      "priority": null,
+      "charges": null,
+      "valueDate": null,
+      "budget": null,
+      "bankReference": "BR000197",
+      "createdAt": "2026-09-08T10:00:00+03:00",
+      "signedAt": "2026-09-08T10:01:00+03:00",
+      "sentAt": "2026-09-08T10:01:00+03:00",
+      "acceptedAt": "2026-09-08T10:15:00+03:00",
+      "executedAt": "2026-09-08T10:30:00+03:00",
+      "rejectedAt": null,
+      "revokedAt": null,
+      "rejectReason": null,
+      "hash": "f62384bd21bbd7347a11cbd3c80d3f28e5d93f3ffa01185e9ae9790e81658bc0"
+    }
+  ],
+  "schedules": []
+}
