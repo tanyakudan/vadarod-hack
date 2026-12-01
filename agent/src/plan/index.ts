@@ -280,6 +280,13 @@ function daysBetween(dateA: string, dateB: string): number {
   return Math.round(Math.abs(a - b) / 86400000);
 }
 
+function periodTextFromChoice(choice: string): string {
+  if (choice === 'periodThisMonth') return 'этот месяц';
+  if (choice === 'periodLastMonth') return 'прошлый месяц';
+  if (choice === 'periodQuarter') return 'квартал';
+  return choice;
+}
+
 function formatPeriodLabel(periodText: string, period: { from: string; to: string }): string {
   const cleaned = periodText
     .trim()
@@ -1258,22 +1265,26 @@ export async function executeRequest(
 
     //3.2. get_statement
     if (call.command === 'get_statement') {
-      if (call.args.period === null) {
-        clarifySteps.push({
-          template: 'errors.ask_period',
-          options: ['periodThisMonth', 'periodLastMonth', 'periodQuarter'],
-          values: {},
-        });
-        return stopClarify(null);
-      }
-      const period = resolvePeriod(call.args.period, today, 'get_statement');
+      let periodText = call.args.period;
+      let period = periodText !== null ? resolvePeriod(periodText, today, 'get_statement') : null;
       if (!period) {
+        const chosen = takeChoice();
         clarifySteps.push({
           template: 'errors.ask_period',
           options: ['periodThisMonth', 'periodLastMonth', 'periodQuarter'],
           values: {},
+          ...(chosen ? { choose: chosen } : {}),
         });
-        return stopClarify(null);
+        if (!chosen) return stopClarify(null);
+        tracker.writeStep({
+          actor: 'user',
+          action: 'clarify_answered',
+          result: 'ok',
+          input: { choice: chosen },
+        });
+        periodText = periodTextFromChoice(chosen);
+        period = resolvePeriod(periodText, today, 'get_statement');
+        if (!period) return stopClarify(null);
       }
       tracker.writeStep({
         actor: 'rules',
@@ -1340,7 +1351,7 @@ export async function executeRequest(
 
       if (period.from > today) {
         emitCard(answerCards, tracker, catalog, 'errors.no_data_future', {
-          periodLabel: formatPeriodLabel(call.args.period, period),
+          periodLabel: formatPeriodLabel(periodText ?? '', period),
           forecastDays: 30,
         });
         continue;
@@ -1357,7 +1368,7 @@ export async function executeRequest(
 
         if (st.openingBalance === null || period.to < st.historyStart) {
           emitCard(answerCards, tracker, catalog, 'errors.no_data_before_history', {
-            periodLabel: formatPeriodLabel(call.args.period, period),
+            periodLabel: formatPeriodLabel(periodText ?? '', period),
             historyStart: st.historyStart,
           });
           continue;
@@ -1397,7 +1408,7 @@ export async function executeRequest(
       } catch (err) {
         if (isBankError(err, 'period_in_future')) {
           emitCard(answerCards, tracker, catalog, 'errors.no_data_future', {
-            periodLabel: formatPeriodLabel(call.args.period, period),
+            periodLabel: formatPeriodLabel(periodText ?? '', period),
             forecastDays: 30,
           });
           continue;
@@ -1409,14 +1420,24 @@ export async function executeRequest(
 
     //3.3. compare_periods
     if (call.command === 'compare_periods') {
-      const cmpPeriods = resolveComparePeriods(call.args.period, call.args.comparePeriod, today);
+      let cmpPeriods = resolveComparePeriods(call.args.period, call.args.comparePeriod, today);
       if (!cmpPeriods) {
+        const chosen = takeChoice();
         clarifySteps.push({
           template: 'errors.ask_period',
           options: ['periodThisMonth', 'periodLastMonth', 'periodQuarter'],
           values: {},
+          ...(chosen ? { choose: chosen } : {}),
         });
-        return stopClarify(null);
+        if (!chosen) return stopClarify(null);
+        tracker.writeStep({
+          actor: 'user',
+          action: 'clarify_answered',
+          result: 'ok',
+          input: { choice: chosen },
+        });
+        cmpPeriods = resolveComparePeriods(periodTextFromChoice(chosen), null, today);
+        if (!cmpPeriods) return stopClarify(null);
       }
       values.period = cmpPeriods.period;
       values.comparePeriod = cmpPeriods.comparePeriod;
@@ -1720,18 +1741,28 @@ export async function executeRequest(
 
     //3.8. draft_batch
     if (call.command === 'draft_batch') {
-      if (call.args.period === null && call.args.invoices === null) {
+      let batchPeriodText = call.args.period;
+      if (batchPeriodText === null && call.args.invoices === null) {
+        const chosen = takeChoice();
         clarifySteps.push({
           template: 'errors.ask_period',
           options: ['periodThisMonth', 'periodLastMonth', 'periodQuarter'],
           values: {},
+          ...(chosen ? { choose: chosen } : {}),
         });
-        return stopClarify(null);
+        if (!chosen) return stopClarify(null);
+        tracker.writeStep({
+          actor: 'user',
+          action: 'clarify_answered',
+          result: 'ok',
+          input: { choice: chosen },
+        });
+        batchPeriodText = periodTextFromChoice(chosen);
       }
 
       let periodObj: { from: string; to: string } | undefined;
-      if (call.args.period !== null) {
-        const p = resolvePeriod(call.args.period, today, 'draft_batch');
+      if (batchPeriodText !== null) {
+        const p = resolvePeriod(batchPeriodText, today, 'draft_batch');
         if (p) {
           periodObj = p;
           values.period = p;
