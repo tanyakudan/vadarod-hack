@@ -8,6 +8,7 @@ import { pendingClarify, useVera, visibleCards, type Exchange } from '../state/v
 import {
   AnswerCardView,
   ClarifyCard,
+  ErrorCard,
   SignedResult,
   UserBubble,
   VeraBubble,
@@ -58,20 +59,14 @@ function ExchangeView({ ex, latest }: { ex: Exchange; latest: boolean }) {
         <AnswerCardView key={`${c.template}-${i}`} ex={ex} card={c} delay={delay} />
       ))}
       {ex.phase === 'done' && cards.length === 0 && pendingClarify(ex) && <ClarifyCard ex={ex} />}
-      {ex.phase === 'error' && <ErrorAnswer code={ex.errorCode ?? 'llm_unavailable'} />}
+      {ex.phase === 'error' && <ErrorAnswer ex={ex} code={ex.errorCode ?? 'llm_unavailable'} />}
       <SignedResult ex={ex} />
     </>
   );
 }
 
-function ErrorAnswer({ code }: { code: string }) {
-  const segments = answer(ERROR_TEMPLATE[code] ?? 'errors.not_understood', {});
-  if (!segments) return null;
-  return (
-    <VeraBubble>
-      <SegmentsText segments={segments} />
-    </VeraBubble>
-  );
+function ErrorAnswer({ ex, code }: { ex: Exchange; code: string }) {
+  return <ErrorCard ex={ex} template={ERROR_TEMPLATE[code] ?? 'errors.not_understood'} />;
 }
 
 function Thread() {

@@ -1,6 +1,6 @@
 //разговор с Верой. Один обмен – одна просьба человека и ответ сервера: ход работы, карточки, уточнение, подпись.
 //Текст ответа интерфейс не сочиняет: карточки приходят собранными из шаблонов, а итог подписи собирается тем же шаблоном
-import { formatMoney, type Money } from '@vera/domain';
+import { formatMoney, type Money, type PaymentDocument } from '@vera/domain';
 import {
   createContext,
   useCallback,
@@ -10,11 +10,12 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { ApiError } from '../lib/api.ts';
-import { answer, type Segment } from '../lib/copy.ts';
+import { ApiError, bank } from '../lib/api.ts';
+import { answer, t, type Segment } from '../lib/copy.ts';
 import { chat, stopChat, type AnswerCard, type ChatInput, type ChatResult } from '../lib/vera.ts';
 import { useBank, type BankData } from './bank.tsx';
 import { useSign, type SignDoc } from './sign.tsx';
+import { useToasts } from './toasts.tsx';
 
 export type SignedInfo = { docIds: string[]; segments: Segment[][] };
 
@@ -68,6 +69,12 @@ type VeraState = {
   edit: (ex: Exchange) => void;
   stop: () => void;
   sign: (ex: Exchange) => void;
+  //отзыв документа из ответа Веры: то же окно с кодом, что и подпись
+  revoke: (ex: Exchange, doc: PaymentDocument) => void;
+  //кнопки, которые закрывают предложение Веры: «Отменить», «Сохранить расписание», «Перенести на 28.11»
+  settle: (ex: Exchange, label: string, opts?: { dropDrafts?: boolean }) => void;
+  deleteDraft: (ex: Exchange, doc: PaymentDocument, label: string) => void;
+  retry: (ex: Exchange) => void;
   section: string;
   setSection: (section: string) => void;
 };
@@ -89,6 +96,7 @@ export function VeraProvider({ children }: { children: ReactNode }) {
   const dataRef = useRef(data);
   dataRef.current = data;
   const signer = useSign();
+  const toasts = useToasts();
 
   const patch = useCallback((id: number, change: Partial<Exchange>) => {
     setExchanges((list) => list.map((e) => (e.id === id ? { ...e, ...change } : e)));
@@ -176,6 +184,9 @@ export function VeraProvider({ children }: { children: ReactNode }) {
       patch(ex.id, { superseded: true });
       setDraft(ex.input.text);
       pendingReplace.current = ex.result?.drafts.map((d) => d.document.id) ?? [];
+      //у регулярного платежа Вера уже создала расписание: при «Изменить» его останавливаем, иначе останется лишнее
+      for (const sch of ex.result?.schedules ?? [])
+        void bank.stopSchedule(sch.id).catch(() => undefined);
     },
     [patch],
   );
@@ -214,6 +225,63 @@ export function VeraProvider({ children }: { children: ReactNode }) {
     [patch, refresh, signer],
   );
 
+  const revoke = useCallback(
+    (ex: Exchange, doc: PaymentDocument) => {
+      signer.open({
+        action: 'revoke',
+        documents: [
+          {
+            id: doc.id,
+            hash: doc.hash,
+            title: doc.beneficiary.name,
+            note: doc.purpose.join(' '),
+            amount: doc.amount,
+          },
+        ],
+        requestId: ex.requestId,
+        onDone: (outcome) => {
+          if (!outcome.ok) return;
+          patch(ex.id, { choice: t('buttons.revoke.done'), superseded: true });
+          void refresh();
+        },
+      });
+    },
+    [patch, refresh, signer],
+  );
+
+  const settle = useCallback(
+    (ex: Exchange, label: string, opts: { dropDrafts?: boolean } = {}) => {
+      patch(ex.id, { choice: label, superseded: true });
+      if (!opts.dropDrafts) return;
+      //«Перенести»: черновик не ждет подписи, а удаляется, деньги остаются на налог
+      const ids = ex.result?.drafts.map((d) => d.document.id) ?? [];
+      void Promise.all(ids.map((id) => bank.deleteDraft(id).catch(() => null))).then(refresh);
+    },
+    [patch, refresh],
+  );
+
+  const deleteDraft = useCallback(
+    (ex: Exchange, doc: PaymentDocument, label: string) => {
+      bank
+        .deleteDraft(doc.id)
+        .then(() => {
+          patch(ex.id, { choice: label, superseded: true });
+          return refresh();
+        })
+        .catch(() => toasts.show({ tone: 'fail', title: t('errors.system.bankUnavailable') }));
+    },
+    [patch, refresh, toasts],
+  );
+
+  //«Повторить» после «Банк не отвечает»: тот же запрос еще раз, прошлый ответ уходит в историю
+  const retry = useCallback(
+    (ex: Exchange) => {
+      patch(ex.id, { superseded: true });
+      run(ex.text, ex.input);
+    },
+    [patch, run],
+  );
+
   const sendWithReplace = useCallback(
     (text: string, extra: Partial<ChatInput> = {}) => {
       const replace = pendingReplace.current;
@@ -235,10 +303,28 @@ export function VeraProvider({ children }: { children: ReactNode }) {
       edit,
       stop,
       sign,
+      revoke,
+      settle,
+      deleteDraft,
+      retry,
       section,
       setSection,
     }),
-    [exchanges, draft, sendWithReplace, answerClarify, choose, edit, stop, sign, section],
+    [
+      exchanges,
+      draft,
+      sendWithReplace,
+      answerClarify,
+      choose,
+      edit,
+      stop,
+      sign,
+      revoke,
+      settle,
+      deleteDraft,
+      retry,
+      section,
+    ],
   );
   return <VeraContext.Provider value={value}>{children}</VeraContext.Provider>;
 }

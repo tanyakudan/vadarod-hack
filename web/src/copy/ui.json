@@ -163,6 +163,15 @@
     "suggestRecurring": "Платить аренду каждый месяц",
     "suggestPayInvoice": "Оплатить счет {invoice}"
   },
+  "requests": {
+    "$about": "Просьбы, которые кнопка в ответе Веры отправляет от имени человека. Это его слова, они видны в разговоре облаком человека, и модель разбирает их как обычный запрос",
+    "payCounterparty": "Переведи {counterparty}",
+    "payInvoice": "Оплати счет {invoice}",
+    "payTax": "Подготовь платеж: {taxName}",
+    "payInvoicesUntil": "Оплати счета до {periodEnd}",
+    "payAllInvoices": "Оплати все неоплаченные счета",
+    "statementFromHistory": "Покажи выписку с {historyStart}"
+  },
 
   "statuses": {
     "document": {
