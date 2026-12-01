@@ -66,6 +66,9 @@ function compareNullableMoney(a: Money | null, b: Money | null): boolean {
   return equalMoney(a, b);
 }
 
+const FREQUENCY_PHRASE_RE =
+  /^(?:кажд(?:ый|ую|ое|ые)\s+(?:месяц|неделю|год)|ежемесячн\w*|еженедельн\w*|раз\s+в\s+(?:месяц|неделю))$/i;
+
 //сравнение значений первого и второго разборов по таблице contracts/commands.md, раздел 6
 export function compareParses(
   call: CommandCall,
@@ -95,7 +98,15 @@ export function compareParses(
   const dateKey = ['date', 'startDate', 'basedOn', 'period'].find((k) => k in args);
   if (dateKey !== undefined) {
     const firstRaw = typeof args[dateKey] === 'string' ? (args[dateKey] as string) : null;
-    const secondRaw = second.date;
+    //в draft_recurring второй разбор часто кладет в date частоту («каждый месяц») – это не startDate
+    const rawSecondDate = second.date;
+    const secondRaw =
+      dateKey === 'startDate' &&
+      rawSecondDate !== null &&
+      FREQUENCY_PHRASE_RE.test(normalizeVerbatim(rawSecondDate)) &&
+      resolveDate(rawSecondDate, today, 'forward') === null
+        ? null
+        : rawSecondDate;
     if ((firstRaw === null) !== (secondRaw === null)) {
       return {
         match: false,

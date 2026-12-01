@@ -311,4 +311,44 @@ describe('executeRequest и selectBatch', () => {
     expect(second.kind).toBe('commands');
     expect(second.answer && second.answer.length > 0).toBe(true);
   });
+
+  it('не переносит «налог за октябрь» в следующий год и находит УСН в текущем календаре', async () => {
+    expect(resolvePeriod('за октябрь', '2026-11-23', 'draft_budget_payment')).toEqual({
+      from: '2026-10-01',
+      to: '2026-10-31',
+    });
+
+    await setState('seed');
+    const gw = new MockBankGateway({
+      baseUrl: demoUrl,
+      sandboxId: TEST_SANDBOX_ID,
+    });
+    const taxLlm: LlmProvider = {
+      mode: 'replay',
+      model: 'test',
+      warmup: async () => true,
+      parsePlan: async () => [
+        {
+          command: 'draft_budget_payment',
+          args: { tax: 'налог при упрощенной системе', period: 'за октябрь', amount: null },
+        },
+      ],
+      parseSecond: async () => ({
+        to: null,
+        amount: null,
+        date: 'за октябрь',
+        purpose: 'налог при упрощенной системе',
+        numbers: [],
+      }),
+      parseField: async () => null,
+    };
+
+    const res = await executeRequest({
+      text: 'Подготовить платеж: налог при упрощенной системе за октябрь',
+      gateway: gw,
+      llm: taxLlm,
+    });
+    expect(res.kind).toBe('commands');
+    expect(res.drafts.length).toBeGreaterThan(0);
+  });
 });

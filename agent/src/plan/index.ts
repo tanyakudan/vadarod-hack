@@ -2250,8 +2250,24 @@ export async function executeRequest(
 
       const taxes = await gateway.getTaxCalendar(range);
       for (const t of taxes) catalog.taxes.set(t.id, t);
-      const dueTaxes = taxes.filter((t) => t.status === 'due');
-      const matched = call.args.tax !== null ? matchTaxItems(dueTaxes, call.args.tax) : dueTaxes;
+      let dueTaxes = taxes.filter((t) => t.status === 'due');
+      let matched = call.args.tax !== null ? matchTaxItems(dueTaxes, call.args.tax) : dueTaxes;
+
+      //если человек указал отчетный период («налог за октябрь»), срок уплаты идет в текущем месяце – ищем там
+      if (matched.length === 0 && call.args.period !== null) {
+        const currentRange = { from: today, to: endOfMonth(today) };
+        if (currentRange.from !== range.from || currentRange.to !== range.to) {
+          const currentTaxes = await gateway.getTaxCalendar(currentRange);
+          for (const t of currentTaxes) catalog.taxes.set(t.id, t);
+          const currentDue = currentTaxes.filter((t) => t.status === 'due');
+          const currentMatched =
+            call.args.tax !== null ? matchTaxItems(currentDue, call.args.tax) : currentDue;
+          if (currentMatched.length > 0) {
+            dueTaxes = currentDue;
+            matched = currentMatched;
+          }
+        }
+      }
 
       if (matched.length === 0) {
         const firstDue = dueTaxes[0];

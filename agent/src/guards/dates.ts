@@ -281,6 +281,7 @@ export function resolvePeriod(
   }
 
   //месяц словами (с годом или без года): «за сентябрь», «в октябре», «с августом»
+  const isReportingFor = /^за\s+/.test(text);
   const words = text.replace(/^(?:за|в|во|с|со|на)\s+/, '').split(/\s+/);
   const monthNum = words[0] ? detectMonth(words[0]) : null;
   if (monthNum !== null) {
@@ -288,10 +289,10 @@ export function resolvePeriod(
     if (explicitYear !== null) {
       return monthRange(monthNum, explicitYear, today, backward);
     }
-    if (backward) {
-      //последний такой месяц, который уже начался
+    if (backward || isReportingFor) {
+      //последний такой месяц, который уже начался (для «за октябрь» это отчетный период текущего года, не следующий год)
       const year = monthNum <= curMonth ? curYear : curYear - 1;
-      return monthRange(monthNum, year, today, true);
+      return monthRange(monthNum, year, today, backward);
     }
     //ближайший такой месяц, который еще не закончился
     const year = monthNum >= curMonth ? curYear : curYear + 1;
