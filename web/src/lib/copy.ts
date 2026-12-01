@@ -10,7 +10,9 @@ import {
   type Segment,
   type Values,
 } from '../../../agent/src/answers/render.ts';
+import { toDisplayValues } from '../../../agent/src/answers/index.ts';
 import ui from '../copy/ui.json';
+import type { BankData } from '../state/bank.tsx';
 
 export { ui };
 export type { Segment, Values };
@@ -45,4 +47,15 @@ export function answer(path: string, values: Values): Segment[] | null {
 
 export function buttonLabel(key: string, values: Values = {}): string | null {
   return uiText(`buttons.${key}.label`, values);
+}
+
+//план кладет в значения идентификаторы (counterparty: cp_51, invoice: inv_17), так их сверяет npm run eval.
+//Перед показом переводим их в имена и номера из банка той же функцией, что и сервер Веры
+export function displayValues(raw: Record<string, unknown>, data: BankData | null): Values {
+  return toDisplayValues(raw, {
+    counterparties: new Map((data?.counterparties ?? []).map((c) => [c.id, c])),
+    invoices: new Map((data?.invoices ?? []).map((i) => [i.id, i])),
+    taxes: new Map((data?.taxes ?? []).map((x) => [x.id, x])),
+    documents: new Map((data?.documents ?? []).map((d) => [d.id, d])),
+  });
 }

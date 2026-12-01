@@ -112,3 +112,19 @@ describe('провайдеры LLM: Ollama, Replay, Adversarial и пример�
     expect(reports).toEqual([{ what: 'Сумма больше: "85,50" → "855,0"', field: 'amount' }]);
   });
 });
+
+describe('запись и живая модель', () => {
+  //свои фразы жюри в режиме записи идут в живую модель, а не в «модель недоступна»
+  test('фразы нет в записи – ReplayProvider спрашивает живую модель', async () => {
+    const asked: string[] = [];
+    const live = {
+      parsePlan: async (text: string) => {
+        asked.push(text);
+        return [{ command: 'get_balance', args: {} }];
+      },
+    } as unknown as OllamaProvider;
+    const calls = await new ReplayProvider('m', live).parsePlan('Фраза, которой нет в записи');
+    expect(asked).toEqual(['Фраза, которой нет в записи']);
+    expect(calls).toEqual([{ command: 'get_balance', args: {} }]);
+  });
+});

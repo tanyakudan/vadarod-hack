@@ -4,6 +4,7 @@
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import {
+  endOfMonth,
   isBankError,
   PaymentDraftSchema,
   ScheduleDraftSchema,
@@ -179,14 +180,16 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
       }
       return options.llmProvider;
     }
-    if (currentLlmMode === 'replay') {
-      return new ReplayProvider(rt.llmModel);
-    }
     const base = new OllamaProvider({
       baseUrl: rt.ollamaUrl,
       model: rt.llmModel,
       timeoutMs: rt.llmTimeoutMs,
     });
+    //запроса нет в записи – идем в живую модель: свои фразы жюри не должны превращаться
+    //в «модель недоступна» (docs/plan/app-build.md, «Режимы для показа»)
+    if (currentLlmMode === 'replay') {
+      return new ReplayProvider(rt.llmModel, base);
+    }
     if (currentLlmMode === 'adversarial') {
       return new AdversarialProvider(base);
     }
@@ -347,6 +350,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
 
   //переключение банка и режима модели на панели демо
   app.post('/api/vera/demo/mode', async (req, reply) => {
+    if (!rt.demoMode) return reply.code(404).send({ error: { code: 'not_found' } });
     const parsed = ModeSwitchBodySchema.safeParse(req.body ?? {});
     if (!parsed.success) {
       return reply.code(400).send({ error: { code: 'validation_failed' } });
@@ -398,7 +402,8 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
   //прокси управления демо-состоянием банка (POST /demo/state, /demo/clock, /demo/reset, /demo/reject-next)
   app.post('/api/vera/demo/:action', async (req, reply) => {
     const { action } = req.params as { action: string };
-    if (!['state', 'clock', 'reset', 'reject-next'].includes(action)) {
+    //вне демо-режима человек не может переставить дату банка или сбросить данные
+    if (!rt.demoMode || !['state', 'clock', 'reset', 'reject-next'].includes(action)) {
       return reply.code(404).send({ error: { code: 'not_found' } });
     }
     const sandboxId = extractSandboxId(req);
@@ -511,7 +516,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
       const gw = makeGateway({ sandboxId });
       const acc = await gw.getAccount('acc_1');
       const from = query.from ?? `${acc.bankDay.date.slice(0, 7)}-01`;
-      const to = query.to ?? `${acc.bankDay.date.slice(0, 7)}-30`;
+      const to = query.to ?? endOfMonth(acc.bankDay.date);
       const items = await gw.getTaxCalendar({ from, to });
       return { items };
     } catch (err) {
