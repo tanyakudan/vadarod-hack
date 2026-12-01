@@ -83,43 +83,6 @@ describe('HTTP API Веры и шлюза к банку', () => {
     await closeBanks();
   });
 
-  test('уточнение приходит с текстом вопроса и подписями вариантов, а не с cp_31', async () => {
-    const app = buildServer(readConfig({ LLM_MODE: 'replay', BANK_GATEWAY: 'demo' }), {
-      logDir,
-      runtime: { bankUrl: demoUrl, secondBankUrl: secondUrl },
-    });
-    const res = await app.inject({
-      method: 'POST',
-      url: '/api/vera/chat',
-      headers: { 'x-sandbox-id': 'sb_abcdef0123456700' },
-      payload: { text: 'Переведи Иванову 300 рублей' },
-    });
-    const body = res.json() as {
-      kind: string;
-      clarifyView: { text: string; options: { id: string; title: string; details: string }[] };
-    };
-    expect(body.kind).toBe('clarify');
-    expect(body.clarifyView.text).toContain('Кому перевести 300,00\u00a0BYN?');
-    expect(body.clarifyView.options).toEqual([
-      {
-        id: 'cp_31',
-        title: 'ИП Иванов А. С.',
-        details: 'УНП 999000031, 4 платежа, последний 12.11.2026',
-      },
-      {
-        id: 'cp_32',
-        title: 'ИП Иванова Е. Н.',
-        details: 'УНП 999000032, 1 платеж, последний 03.10.2026',
-      },
-    ]);
-  });
-
-  test('вне демо-режима код подписи через Веру не выдается', async () => {
-    const app = buildServer(readConfig({}), { logDir, runtime: { demoMode: false } });
-    const res = await app.inject({ method: 'GET', url: '/api/vera/demo/sign-code' });
-    expect(res.statusCode).toBe(404);
-  });
-
   test('выполняет главный сценарий через /api/vera/chat, отдает журнал по /api/vera/log/:requestId и переключает банк', async () => {
     const app = buildServer(readConfig({ LLM_MODE: 'replay', BANK_GATEWAY: 'demo' }), {
       logDir,

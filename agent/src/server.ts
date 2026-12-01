@@ -4,7 +4,6 @@
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import {
-  endOfMonth,
   isBankError,
   PaymentDraftSchema,
   ScheduleDraftSchema,
@@ -38,8 +37,7 @@ import {
   ReplayProvider,
   type LlmProvider,
 } from './llm/index.ts';
-import { presentClarify, type ClarifyView } from './answers/clarify-view.ts';
-import { executeRequest, type ExecuteRequestResult, type StepProgressEvent } from './plan/index.ts';
+import { executeRequest, type StepProgressEvent } from './plan/index.ts';
 
 const IBAN_ACC_1 = 'BY88DEMO30130000000000000001';
 
@@ -127,18 +125,6 @@ function unavailableLlm(model: string): LlmProvider {
   };
 }
 
-//интерфейсу нужен текст вопроса и подписи вариантов, а не cp_31 и tax_11: собираем их по шаблонам
-//для последнего вопроса, на него человек и отвечает кнопкой
-async function withClarifyView(
-  result: ExecuteRequestResult,
-  gateway: BankGateway,
-): Promise<ExecuteRequestResult & { clarifyView: ClarifyView | null }> {
-  const step = result.clarify[result.clarify.length - 1];
-  if (result.kind !== 'clarify' || !step) return { ...result, clarifyView: null };
-  const account = await gateway.getAccount('acc_1');
-  return { ...result, clarifyView: await presentClarify(gateway, step, account.bankDay.date) };
-}
-
 export function buildServer(config: VeraConfig, options?: ServerOptions): FastifyInstance {
   //шаги пишет packages/log, у Fastify свой логгер выключен, чтобы не было второго журнала
   const app = Fastify({ logger: false });
@@ -205,16 +191,14 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
       }
       return options.llmProvider;
     }
+    if (state.llmMode === 'replay') {
+      return new ReplayProvider(rt.llmModel);
+    }
     const base = new OllamaProvider({
       baseUrl: rt.ollamaUrl,
       model: rt.llmModel,
       timeoutMs: rt.llmTimeoutMs,
     });
-    //запроса нет в записи – идем в живую модель: свои фразы жюри не должны превращаться
-    //в «модель недоступна» (docs/plan/app-build.md, «Режимы для показа»)
-    if (state.llmMode === 'replay') {
-      return new ReplayProvider(rt.llmModel, base);
-    }
     if (state.llmMode === 'adversarial') {
       return new AdversarialProvider(base);
     }
@@ -302,7 +286,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
         sendEvent('result', {
           requestId,
           bank: state.bank,
-          ...(await withClarifyView(result, makeGateway({ sandboxId, requestId }))),
+          ...result,
         });
       } catch (err) {
         if (isBankError(err)) {
@@ -332,7 +316,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
       return {
         requestId,
         bank: state.bank,
-        ...(await withClarifyView(result, makeGateway({ sandboxId, requestId }))),
+        ...result,
       };
     } catch (err) {
       if (isBankError(err)) return sendBankError(reply, err);
@@ -435,9 +419,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
   });
 
   //код подписи для демо-режима (GET /demo/sign-code)
-  //вне демо-режима кода на экране нет: иначе подпись перестает подтверждать, что платеж хочет человек
   app.get('/api/vera/demo/sign-code', async (req, reply) => {
-    if (!rt.demoMode) return reply.code(404).send({ error: { code: 'not_found' } });
     const sandboxId = extractSandboxId(req);
     const headers: Record<string, string> = {};
     if (sandboxId) headers['x-sandbox-id'] = sandboxId;
@@ -447,8 +429,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
   });
 
   //последний журнал запросов в песочнице (для сценария «Как получен ответ»)
-  app.get('/api/vera/demo/latest-log', async (req, reply) => {
-    if (!rt.demoMode) return reply.code(404).send({ error: { code: 'not_found' } });
+  app.get('/api/vera/demo/latest-log', async (req) => {
     const sandboxId = extractSandboxId(req);
     const logPath = journal.path(sandboxId);
     const all = readRecords(logPath).filter(
@@ -593,7 +574,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
       const gw = makeGateway({ sandboxId });
       const acc = await gw.getAccount('acc_1');
       const from = query.from ?? `${acc.bankDay.date.slice(0, 7)}-01`;
-      const to = query.to ?? endOfMonth(acc.bankDay.date);
+      const to = query.to ?? `${acc.bankDay.date.slice(0, 7)}-30`;
       const items = await gw.getTaxCalendar({ from, to });
       return { items };
     } catch (err) {

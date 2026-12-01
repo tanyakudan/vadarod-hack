@@ -93,7 +93,7 @@ export class OllamaProvider implements LlmProvider {
           stream: false,
           keep_alive: -1,
           think: false,
-          options: { temperature: 0, seed: 42, num_ctx: 8192 },
+          options: { temperature: 0, seed: 42, num_ctx: 8192, think: false },
           ...payload,
         }),
         signal: AbortSignal.timeout(this.timeoutMs),
