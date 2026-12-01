@@ -49,6 +49,11 @@ export function AnswerTrace({ requestId }: { requestId: string }) {
                         <small>
                           {t('labels.howAnswerMade.source')}: {r.ruleRef}
                         </small>
+                        {r.citation && (
+                          <small className="block">
+                            {r.citation.docTitle} ({r.citation.section}): «{r.citation.quote}»
+                          </small>
+                        )}
                       </span>
                     </li>
                   ))}

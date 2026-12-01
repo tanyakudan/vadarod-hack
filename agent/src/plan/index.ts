@@ -45,6 +45,7 @@ import {
   resolvePeriod,
 } from '../guards/index.ts';
 import { LlmUnavailableError, type LlmProvider, type RawToolCall } from '../llm/index.ts';
+import { matchKnpForPurpose, matchNormQuestion } from '../rag/index.ts';
 import type {
   ClarifyStep,
   ParsePipelineLogEntry,
@@ -118,11 +119,106 @@ const MONTH_GENITIVE_TO_NOMINATIVE: Record<string, string> = {
   '12': 'декабрь',
 };
 
-const DEFAULT_PURPOSE_CODE: PurposeCode = {
-  paymentKind: 'OTHR',
-  sign: '1',
-  knp: '10101',
-};
+//строгий белый список коротких приветствий, справки и вежливости: срабатывает только на целую фразу без цифр и хвостов
+const SMALLTALK_HELLO = new Set([
+  'привет',
+  'приветик',
+  'привет вера',
+  'здравствуй',
+  'здравствуй вера',
+  'здравствуйте',
+  'здравствуйте вера',
+  'добрый день',
+  'добрый день вера',
+  'доброе утро',
+  'доброе утро вера',
+  'добрый вечер',
+  'добрый вечер вера',
+  'доброй ночи',
+  'хай',
+  'хелло',
+  'хеллоу',
+  'hello',
+  'hi',
+  'hey',
+  'здарова',
+  'здорово',
+  'ку',
+  'салют',
+  'алло',
+  'вера',
+  'вера привет',
+  'привет как дела',
+  'как дела',
+  'как ты',
+  'как настроение',
+]);
+
+const SMALLTALK_HELP = new Set([
+  'кто ты',
+  'что ты',
+  'что ты умеешь',
+  'что умеешь',
+  'чем можешь помочь',
+  'чем поможешь',
+  'помощь',
+  'помоги',
+  'помоги мне',
+  'справка',
+  'меню',
+  'команды',
+  'что ты можешь',
+  'что можно спросить',
+  'расскажи о себе',
+  'представься',
+  'help',
+  'start',
+  '/start',
+  '/help',
+]);
+
+const SMALLTALK_THANKS = new Set([
+  'спасибо',
+  'спасибо большое',
+  'спасибо вера',
+  'благодарю',
+  'спс',
+  'отлично',
+  'супер',
+  'класс',
+  'круто',
+  'молодец',
+  'хорошо',
+  'понятно',
+  'понял',
+  'поняла',
+  'ясно',
+  'ок',
+  'окей',
+  'ok',
+  'okay',
+  'пока',
+  'до свидания',
+  'всего доброго',
+  'до встречи',
+  'удачи',
+  'бай',
+  'bye',
+]);
+
+export function matchSmalltalkTemplate(text: string): string | null {
+  const norm = text
+    .toLowerCase()
+    .replace(/\u0451/g, 'е')
+    .replace(/[!?.,;:()«»"'\-–\u2014]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!norm || norm.length > 40 || /\d/.test(norm)) return null;
+  if (SMALLTALK_HELLO.has(norm)) return 'greeting.chat_hello';
+  if (SMALLTALK_HELP.has(norm)) return 'greeting.help';
+  if (SMALLTALK_THANKS.has(norm)) return 'greeting.thanks';
+  return null;
+}
 
 function stemWords(text: string): string[] {
   const words = text
@@ -177,6 +273,13 @@ function daysBetween(dateA: string, dateB: string): number {
   const a = Date.parse(`${dateA}T00:00:00Z`);
   const b = Date.parse(`${dateB}T00:00:00Z`);
   return Math.round(Math.abs(a - b) / 86400000);
+}
+
+function periodTextFromChoice(choice: string): string {
+  if (choice === 'periodThisMonth') return 'этот месяц';
+  if (choice === 'periodLastMonth') return 'прошлый месяц';
+  if (choice === 'periodQuarter') return 'квартал';
+  return choice;
 }
 
 function formatPeriodLabel(periodText: string, period: { from: string; to: string }): string {
@@ -764,6 +867,78 @@ export async function executeRequest(
     };
   };
 
+  //быстрые ответы на приветствие, справку и вежливость без вызова модели (строго без меток, цифр и хвостов)
+  if (choices.length === 0 && Object.keys(labels).length === 0) {
+    const smalltalkTemplate = matchSmalltalkTemplate(text);
+    if (smalltalkTemplate) {
+      const cards: AnswerCard[] = [];
+      emitCard(cards, tracker, catalog, smalltalkTemplate, {});
+      tracker.writeStep({
+        actor: 'ui',
+        action: 'answer_shown',
+        result: 'ok',
+        input: { templates: cards.map((c) => c.template) },
+      });
+      return {
+        kind: 'commands',
+        anonymized,
+        labels,
+        calls: [],
+        clarify: [],
+        template: smalltalkTemplate,
+        values: {},
+        log: tracker.log,
+        answer: cards,
+        checks: [],
+        checkLines: [],
+        drafts: [],
+        schedules: [],
+        reminders: [],
+      };
+    }
+
+    //справочный RAG по нормативке банка (docs/sources/): дословная цитата без пересказа моделью
+    const normHit = matchNormQuestion(text);
+    if (normHit) {
+      tracker.writeStep({
+        actor: 'rules',
+        action: 'rag_norm',
+        result: 'ok',
+        input: { sourceRef: normHit.sourceRef },
+        output: { docTitle: normHit.docTitle, section: normHit.section },
+      });
+      const cards: AnswerCard[] = [];
+      emitCard(cards, tracker, catalog, 'rag.norm_citation', {
+        docTitle: normHit.docTitle,
+        normSection: normHit.section,
+        normQuote: normHit.quote,
+        sourceRef: normHit.sourceRef,
+      });
+      tracker.writeStep({
+        actor: 'ui',
+        action: 'answer_shown',
+        result: 'ok',
+        input: { templates: cards.map((c) => c.template) },
+      });
+      return {
+        kind: 'commands',
+        anonymized,
+        labels,
+        calls: [],
+        clarify: [],
+        template: 'rag.norm_citation',
+        values: { sourceRef: normHit.sourceRef },
+        log: tracker.log,
+        answer: cards,
+        checks: [],
+        checkLines: [],
+        drafts: [],
+        schedules: [],
+        reminders: [],
+      };
+    }
+  }
+
   let rawFirst: RawToolCall[];
   const parseStarted = Date.now();
   try {
@@ -1126,22 +1301,26 @@ export async function executeRequest(
 
     //3.2. get_statement
     if (call.command === 'get_statement') {
-      if (call.args.period === null) {
-        clarifySteps.push({
-          template: 'errors.ask_period',
-          options: ['periodThisMonth', 'periodLastMonth', 'periodQuarter'],
-          values: {},
-        });
-        return stopClarify(null);
-      }
-      const period = resolvePeriod(call.args.period, today, 'get_statement');
+      let periodText = call.args.period;
+      let period = periodText !== null ? resolvePeriod(periodText, today, 'get_statement') : null;
       if (!period) {
+        const chosen = takeChoice();
         clarifySteps.push({
           template: 'errors.ask_period',
           options: ['periodThisMonth', 'periodLastMonth', 'periodQuarter'],
           values: {},
+          ...(chosen ? { choose: chosen } : {}),
         });
-        return stopClarify(null);
+        if (!chosen) return stopClarify(null);
+        tracker.writeStep({
+          actor: 'user',
+          action: 'clarify_answered',
+          result: 'ok',
+          input: { choice: chosen },
+        });
+        periodText = periodTextFromChoice(chosen);
+        period = resolvePeriod(periodText, today, 'get_statement');
+        if (!period) return stopClarify(null);
       }
       tracker.writeStep({
         actor: 'rules',
@@ -1208,7 +1387,7 @@ export async function executeRequest(
 
       if (period.from > today) {
         emitCard(answerCards, tracker, catalog, 'errors.no_data_future', {
-          periodLabel: formatPeriodLabel(call.args.period, period),
+          periodLabel: formatPeriodLabel(periodText ?? '', period),
           forecastDays: 30,
         });
         continue;
@@ -1225,7 +1404,7 @@ export async function executeRequest(
 
         if (st.openingBalance === null || period.to < st.historyStart) {
           emitCard(answerCards, tracker, catalog, 'errors.no_data_before_history', {
-            periodLabel: formatPeriodLabel(call.args.period, period),
+            periodLabel: formatPeriodLabel(periodText ?? '', period),
             historyStart: st.historyStart,
           });
           continue;
@@ -1265,7 +1444,7 @@ export async function executeRequest(
       } catch (err) {
         if (isBankError(err, 'period_in_future')) {
           emitCard(answerCards, tracker, catalog, 'errors.no_data_future', {
-            periodLabel: formatPeriodLabel(call.args.period, period),
+            periodLabel: formatPeriodLabel(periodText ?? '', period),
             forecastDays: 30,
           });
           continue;
@@ -1277,14 +1456,24 @@ export async function executeRequest(
 
     //3.3. compare_periods
     if (call.command === 'compare_periods') {
-      const cmpPeriods = resolveComparePeriods(call.args.period, call.args.comparePeriod, today);
+      let cmpPeriods = resolveComparePeriods(call.args.period, call.args.comparePeriod, today);
       if (!cmpPeriods) {
+        const chosen = takeChoice();
         clarifySteps.push({
           template: 'errors.ask_period',
           options: ['periodThisMonth', 'periodLastMonth', 'periodQuarter'],
           values: {},
+          ...(chosen ? { choose: chosen } : {}),
         });
-        return stopClarify(null);
+        if (!chosen) return stopClarify(null);
+        tracker.writeStep({
+          actor: 'user',
+          action: 'clarify_answered',
+          result: 'ok',
+          input: { choice: chosen },
+        });
+        cmpPeriods = resolveComparePeriods(periodTextFromChoice(chosen), null, today);
+        if (!cmpPeriods) return stopClarify(null);
       }
       values.period = cmpPeriods.period;
       values.comparePeriod = cmpPeriods.comparePeriod;
@@ -1588,18 +1777,28 @@ export async function executeRequest(
 
     //3.8. draft_batch
     if (call.command === 'draft_batch') {
-      if (call.args.period === null && call.args.invoices === null) {
+      let batchPeriodText = call.args.period;
+      if (batchPeriodText === null && call.args.invoices === null) {
+        const chosen = takeChoice();
         clarifySteps.push({
           template: 'errors.ask_period',
           options: ['periodThisMonth', 'periodLastMonth', 'periodQuarter'],
           values: {},
+          ...(chosen ? { choose: chosen } : {}),
         });
-        return stopClarify(null);
+        if (!chosen) return stopClarify(null);
+        tracker.writeStep({
+          actor: 'user',
+          action: 'clarify_answered',
+          result: 'ok',
+          input: { choice: chosen },
+        });
+        batchPeriodText = periodTextFromChoice(chosen);
       }
 
       let periodObj: { from: string; to: string } | undefined;
-      if (call.args.period !== null) {
-        const p = resolvePeriod(call.args.period, today, 'draft_batch');
+      if (batchPeriodText !== null) {
+        const p = resolvePeriod(batchPeriodText, today, 'draft_batch');
         if (p) {
           periodObj = p;
           values.period = p;
@@ -1990,13 +2189,28 @@ export async function executeRequest(
       if (!chosenCpId || !amountObj) continue;
       const cp = await ensureCounterpartyInCatalog(gateway, catalog, chosenCpId);
       const purposeStr = typeof values.purpose === 'string' ? values.purpose : 'Оплата по договору';
+      //RAG-подбор КНП по обезличенному назначению платежа из официального кодификатора (docs/sources/01-platezhi/07)
+      const knpMatch = matchKnpForPurpose(purposeStr);
+      const resolvedPurposeCode: PurposeCode = cp?.defaultPurposeCode ?? knpMatch.code;
+      if (!cp?.defaultPurposeCode || knpMatch.confidence === 'high') {
+        tracker.writeStep({
+          actor: 'rules',
+          action: 'rag_knp',
+          result: 'ok',
+          input: { knp: resolvedPurposeCode.knp, confidence: knpMatch.confidence },
+          output: {
+            title: knpMatch.matched.title,
+            top: knpMatch.candidates.map((c) => `${c.knp} ${c.title}`),
+          },
+        });
+      }
       const draftRes = await gateway.createDraft({
         type: 'counterparty',
         accountId: 'acc_1',
         counterpartyId: chosenCpId,
         amount: amountObj,
         purpose: splitPurposeLines(purposeStr),
-        ...(cp?.defaultPurposeCode ? { purposeCode: cp.defaultPurposeCode } : {}),
+        purposeCode: resolvedPurposeCode,
       });
       catalog.documents.set(draftRes.document.id, draftRes.document);
       draftsOut.push(draftRes);
@@ -2087,8 +2301,24 @@ export async function executeRequest(
 
       const taxes = await gateway.getTaxCalendar(range);
       for (const t of taxes) catalog.taxes.set(t.id, t);
-      const dueTaxes = taxes.filter((t) => t.status === 'due');
-      const matched = call.args.tax !== null ? matchTaxItems(dueTaxes, call.args.tax) : dueTaxes;
+      let dueTaxes = taxes.filter((t) => t.status === 'due');
+      let matched = call.args.tax !== null ? matchTaxItems(dueTaxes, call.args.tax) : dueTaxes;
+
+      //если человек указал отчетный период («налог за октябрь»), срок уплаты идет в текущем месяце – ищем там
+      if (matched.length === 0 && call.args.period !== null) {
+        const currentRange = { from: today, to: endOfMonth(today) };
+        if (currentRange.from !== range.from || currentRange.to !== range.to) {
+          const currentTaxes = await gateway.getTaxCalendar(currentRange);
+          for (const t of currentTaxes) catalog.taxes.set(t.id, t);
+          const currentDue = currentTaxes.filter((t) => t.status === 'due');
+          const currentMatched =
+            call.args.tax !== null ? matchTaxItems(currentDue, call.args.tax) : currentDue;
+          if (currentMatched.length > 0) {
+            dueTaxes = currentDue;
+            matched = currentMatched;
+          }
+        }
+      }
 
       if (matched.length === 0) {
         const firstDue = dueTaxes[0];
@@ -2540,12 +2770,25 @@ export async function executeRequest(
 
       if (chosenCpId && amountObj) {
         const cp = await ensureCounterpartyInCatalog(gateway, catalog, chosenCpId);
+        const knpRecMatch = matchKnpForPurpose(purposeStr);
+        const recPurposeCode: PurposeCode =
+          cp?.defaultPurposeCode ?? sample?.purposeCode ?? knpRecMatch.code;
+        tracker.writeStep({
+          actor: 'rules',
+          action: 'rag_knp',
+          result: 'ok',
+          input: { knp: recPurposeCode.knp, confidence: knpRecMatch.confidence },
+          output: {
+            title: knpRecMatch.matched.title,
+            top: knpRecMatch.candidates.map((c) => `${c.knp} ${c.title}`),
+          },
+        });
         const schedule = await gateway.createSchedule({
           accountId: 'acc_1',
           counterpartyId: chosenCpId,
           amount: amountObj,
           purpose: splitPurposeLines(purposeStr),
-          purposeCode: cp?.defaultPurposeCode ?? sample?.purposeCode ?? DEFAULT_PURPOSE_CODE,
+          purposeCode: recPurposeCode,
           dayOfMonth: dayNum,
           firstDate,
         });
@@ -2613,20 +2856,49 @@ export async function executeRequest(
         }
       }
 
+      const pickDoc = (list: PaymentDocument[]): PaymentDocument | undefined => {
+        if (call.args.document !== null) {
+          const num = call.args.document.replace(/\D/g, '');
+          const numTrim = num.replace(/^0+/, '') || num;
+          return list.find((d) => {
+            const dNumTrim = d.number.replace(/^0+/, '') || d.number;
+            return (
+              d.number === num ||
+              dNumTrim === numTrim ||
+              d.number.endsWith(num) ||
+              d.id === `d_${num}` ||
+              d.id === `d_${numTrim}`
+            );
+          });
+        }
+        return list[0];
+      };
+
       const docs = await gateway.listDocuments({
         ...(call.args.status ? { status: [call.args.status] } : {}),
         ...(cpId ? { counterpartyId: cpId } : {}),
       });
       for (const d of docs) catalog.documents.set(d.id, d);
 
-      let targetDoc: PaymentDocument | undefined;
-      if (call.args.document !== null) {
-        const num = call.args.document.replace(/\D/g, '');
-        targetDoc = docs.find(
-          (d) => d.number === num || d.number.endsWith(num) || d.id === `d_${num}`,
-        );
-      } else {
-        targetDoc = docs[0];
+      let targetDoc = pickDoc(docs);
+
+      //если человек спросил «почему отозван/отклонен», в схеме команды нет revoked и модель ставит rejected – пробуем revoked
+      if (!targetDoc && call.args.status === 'rejected') {
+        const altDocs = await gateway.listDocuments({
+          status: ['revoked'],
+          ...(cpId ? { counterpartyId: cpId } : {}),
+        });
+        for (const d of altDocs) catalog.documents.set(d.id, d);
+        targetDoc = pickDoc(altDocs);
+      }
+
+      //если назван конкретный номер документа, но не совпал статус – ищем без фильтра по статусу
+      if (!targetDoc && call.args.document !== null && call.args.status !== null) {
+        const allDocs = await gateway.listDocuments({
+          ...(cpId ? { counterpartyId: cpId } : {}),
+        });
+        for (const d of allDocs) catalog.documents.set(d.id, d);
+        targetDoc = pickDoc(allDocs);
       }
 
       if (!targetDoc) {

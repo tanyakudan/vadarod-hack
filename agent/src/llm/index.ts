@@ -98,7 +98,7 @@ export class OllamaProvider implements LlmProvider {
         temperature: 0,
         seed: 42,
         num_ctx: 8192,
-        num_predict: 512,
+        num_predict: 192,
         ...payloadOptions,
       },
     };
@@ -178,11 +178,12 @@ export class OllamaProvider implements LlmProvider {
     return parsed.success ? parsed.data.value : null;
   }
 
-  //прогрев модели при старте с тем же num_ctx: 8192, чтобы Ollama не перезагружала ее на первом запросе
+  //прогрев модели с тем же префиксом инструментов и num_ctx: 8192, чтобы первый запрос человека сразу попал в KV-кэш
   async warmup(): Promise<boolean> {
     try {
       await this.chat({
-        messages: [{ role: 'user', content: 'привет' }],
+        messages: buildToolsMessages('Баланс'),
+        tools: buildOllamaTools(),
         options: { num_predict: 1 },
       });
       return true;

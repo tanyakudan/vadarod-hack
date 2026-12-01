@@ -118,6 +118,10 @@
     "valueA": { "type": "text", "about": "Значение поля из первого разбора" },
     "valueB": { "type": "text", "about": "Значение поля из второго разбора" },
     "ruleRef": { "type": "text", "about": "Источник правила: документ и пункт" },
+    "docTitle": { "type": "text", "about": "Название нормативного документа из базы знаний" },
+    "normSection": { "type": "text", "about": "Пункт или раздел нормативного документа" },
+    "normQuote": { "type": "text", "about": "Точная цитата нормы без пересказа моделью" },
+    "sourceRef": { "type": "text", "about": "Ссылка на документ в docs/sources/" },
     "rejectReason": { "type": "text", "about": "Причина отказа банка из rejectReasons" },
     "rejectFix": { "type": "text", "about": "Как исправить отказ, из rejectReasons" },
     "periodWords": { "type": "userText", "about": "Слова человека о периоде, как он их написал" },
@@ -922,10 +926,33 @@
       "kind": "answer",
       "text": "Здравствуйте, {firstName}. Помогаю с платежами, выпиской и налогами. Деньги уходят только после вашей подписи."
     },
+    "chat_hello": {
+      "kind": "answer",
+      "text": "Здравствуйте. Я Вера – помощник для ИП. Помогаю с балансом, выпиской, налогами и платежами. Деньги уходят только после вашей подписи.",
+      "actions": ["suggestBalance", "suggestPayInvoices", "suggestWhereMoney"]
+    },
+    "help": {
+      "kind": "answer",
+      "text": "Умею показать остаток и свободную сумму до конца месяца, выписку и траты по категориям, проверить налоги, подготовить платеж или регулярное расписание. Отправляю деньги только после вашей подписи.",
+      "actions": ["suggestBalance", "suggestPayInvoices", "suggestWhereMoney"]
+    },
+    "thanks": {
+      "kind": "answer",
+      "text": "Рада помочь. Если нужно проверить счет, налоги или подготовить платеж – напишите.",
+      "actions": ["suggestBalance", "suggestPayInvoices"]
+    },
     "noticed": {
       "kind": "answer",
       "text": "До {taxDueDate} нужно заплатить {taxName}: {taxAmount}. Если оплатить все счета недели, не хватит {shortage}.",
       "actions": ["askVeraPlan"]
+    }
+  },
+
+  "rag": {
+    "norm_citation": {
+      "kind": "answer",
+      "text": "По документу {docTitle} ({normSection}): «{normQuote}». Источник: {sourceRef}.",
+      "actions": ["suggestBalance", "suggestPayInvoices"]
     }
   },
 
@@ -960,6 +987,8 @@
       "create_schedule": "Сохранено расписание",
       "get_document": "Платеж получен из банка",
       "explain_reject": "Причина отказа найдена в шаблонах",
+      "rag_knp": "Подобран код назначения по кодификатору",
+      "rag_norm": "Найдена норма в базе документов банка",
       "check_iban": "Проверка счета получателя",
       "check_purpose_length": "Проверка длины назначения",
       "check_duplicate": "Проверка на повтор",

@@ -190,6 +190,55 @@ export function resolvePeriod(
     return monthRange(prevMonth, prevYear, today, false);
   }
 
+  //«прошлый квартал», «предыдущий квартал» – предыдущий календарный квартал
+  if ((text.includes('прошл') || text.includes('предыдущ')) && text.includes('квартал')) {
+    const curQ = Math.floor((curMonth - 1) / 3);
+    const prevQ = curQ === 0 ? 3 : curQ - 1;
+    const prevY = curQ === 0 ? curYear - 1 : curYear;
+    const startM = prevQ * 3 + 1;
+    const endM = startM + 2;
+    const from = `${String(prevY).padStart(4, '0')}-${String(startM).padStart(2, '0')}-01`;
+    const to = endOfMonth(`${String(prevY).padStart(4, '0')}-${String(endM).padStart(2, '0')}-01`);
+    return { from, to };
+  }
+
+  //явный номер квартала: «1 квартал», «3 квартал 2026», «за 4 квартал»
+  const numQuarter = /(?:^|\s)([1-4])\s*(?:-?[йм]?\s*)?квартал[ауе]?(?:\s+(\d{4}))?/.exec(text);
+  if (numQuarter && numQuarter[1]) {
+    const q = Number(numQuarter[1]);
+    const startM = (q - 1) * 3 + 1;
+    const endM = startM + 2;
+    let y = numQuarter[2] ? Number(numQuarter[2]) : curYear;
+    if (!numQuarter[2] && backward && startM > curMonth) y = curYear - 1;
+    const from = `${String(y).padStart(4, '0')}-${String(startM).padStart(2, '0')}-01`;
+    const fullEnd = endOfMonth(`${String(y).padStart(4, '0')}-${String(endM).padStart(2, '0')}-01`);
+    const to =
+      backward && y === curYear && curMonth >= startM && curMonth <= endM ? today : fullEnd;
+    return { from, to };
+  }
+
+  //«квартал», «за квартал», «этот квартал», «текущий квартал» – текущий месяц и два прошлых (как в Statement.tsx)
+  if (text.includes('квартал')) {
+    if (backward) {
+      let startM = curMonth - 2;
+      let startY = curYear;
+      if (startM <= 0) {
+        startM += 12;
+        startY -= 1;
+      }
+      const from = `${String(startY).padStart(4, '0')}-${String(startM).padStart(2, '0')}-01`;
+      return { from, to: today };
+    }
+    let endM = curMonth + 2;
+    let endY = curYear;
+    if (endM > 12) {
+      endM -= 12;
+      endY += 1;
+    }
+    const to = endOfMonth(`${String(endY).padStart(4, '0')}-${String(endM).padStart(2, '0')}-01`);
+    return { from: today, to };
+  }
+
   //«до пятницы», «до 28.11», «до 28 ноября» – с сегодня по этот день включительно
   if (text.startsWith('до ')) {
     const target = resolveDate(text.slice(3), today, 'forward');
@@ -232,6 +281,7 @@ export function resolvePeriod(
   }
 
   //месяц словами (с годом или без года): «за сентябрь», «в октябре», «с августом»
+  const isReportingFor = /^за\s+/.test(text);
   const words = text.replace(/^(?:за|в|во|с|со|на)\s+/, '').split(/\s+/);
   const monthNum = words[0] ? detectMonth(words[0]) : null;
   if (monthNum !== null) {
@@ -239,10 +289,10 @@ export function resolvePeriod(
     if (explicitYear !== null) {
       return monthRange(monthNum, explicitYear, today, backward);
     }
-    if (backward) {
-      //последний такой месяц, который уже начался
+    if (backward || isReportingFor) {
+      //последний такой месяц, который уже начался (для «за октябрь» это отчетный период текущего года, не следующий год)
       const year = monthNum <= curMonth ? curYear : curYear - 1;
-      return monthRange(monthNum, year, today, true);
+      return monthRange(monthNum, year, today, backward);
     }
     //ближайший такой месяц, который еще не закончился
     const year = monthNum >= curMonth ? curYear : curYear + 1;
