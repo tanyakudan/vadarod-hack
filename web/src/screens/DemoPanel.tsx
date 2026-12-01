@@ -93,12 +93,13 @@ export function DemoPanel() {
               </button>
             </div>
             <p>
-              Вера работает с банком через один интерфейс BankGateway. Переключатель меняет
-              реализацию под ним, алгоритмы Веры не меняются.
+              Вера работает с банком через один интерфейс BankGateway. Второй банк говорит по API v1
+              из архива хакатона (/api/v1/clients, balance, counterparties, PAYDOCBY), алгоритмы
+              Веры не меняются.
             </p>
             <span className="ok-line">
               <Icon id="check-circle" small />
-              Контрактные тесты: 9{' '}из 9{' '}у обеих реализаций
+              Контрактные тесты: 62{'\u00a0'}из 62{'\u00a0'}у обеих реализаций
             </span>
           </div>
 
@@ -247,10 +248,10 @@ export function DemoPanel() {
                 </pre>
               </div>
               <div>
-                <h3>Второй банк</h3>
+                <h3>Второй банк (API v1)</h3>
                 <span className="r-sub">HttpBankGateway</span>
                 <pre className="code">
-                  {`{\n  "iban": "BY88DEMO…0001",\n  "amount": "3950.00",\n  "ccy": "933"\n}`}
+                  {`{\n  "accountNumber": "BY88DEMO…0001",\n  "clientId": 2000000001,\n  "currency": { "code": "933", "alphaCode": "BYN" },\n  "balance": "3950.00"\n}`}
                 </pre>
               </div>
               <div>

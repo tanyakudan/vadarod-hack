@@ -13,7 +13,7 @@ export const DEFAULT_TIMEOUT_MS = 5000;
 //повтор один: «Повтор с тем же ключом идемпотентности, потом честное сообщение» (AGENTS.md, раздел 10)
 const MAX_ATTEMPTS = 2;
 
-export type HttpMethod = 'GET' | 'POST' | 'DELETE';
+export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 export type HttpRequest = {
   method: HttpMethod;
   path: string;
@@ -24,8 +24,14 @@ export type HttpRequest = {
 };
 export type HttpResponse = { status: number; body: unknown };
 
-//имена заголовков у банков разные: Idempotency-Key и X-Request-Id у Демобанка, Request-Key и X-Trace у Второго
-export type HeaderNames = { requestId: string; idempotencyKey: string; sandboxId: string };
+//имена заголовков у банков разные: Idempotency-Key и X-Request-Id у Демобанка, X-Idempotency-Key и X-Request-ID у API v1
+export type HeaderNames = {
+  requestId: string;
+  idempotencyKey: string;
+  sandboxId: string;
+  defaultHeaders?: Record<string, string>;
+  alwaysRequestId?: boolean;
+};
 
 export class BankHttp {
   private readonly baseUrl: string;
@@ -49,8 +55,9 @@ export class BankHttp {
     this.names = names;
     this.newKey = options.newKey ?? randomUUID;
     this.log = options.log;
-    this.headers = { accept: 'application/json' };
+    this.headers = { accept: 'application/json', ...(names.defaultHeaders ?? {}) };
     if (options.requestId) this.headers[names.requestId] = options.requestId;
+    else if (names.alwaysRequestId) this.headers[names.requestId] = randomUUID();
     if (options.sandboxId) this.headers[names.sandboxId] = options.sandboxId;
   }
 

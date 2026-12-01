@@ -105,7 +105,7 @@ describe('повтор при bank_unavailable и таймауте', () => {
     await expect(gateway.getBalance('acc_1')).rejects.toBeInstanceOf(BankUnavailableError);
   });
 
-  test('Второй банк: в демо-режиме без песочницы – ошибка 1004, sandbox_required', async () => {
+  test('Второй банк (API v1): в демо-режиме без песочницы – SANDBOX_REQUIRED', async () => {
     const server = await startSecondBank(new FakeBank(), { demoMode: true });
     servers.push(server);
     const accounts = { acc_1: ACCOUNT.iban };
@@ -114,9 +114,10 @@ describe('повтор при bank_unavailable и таймауте', () => {
     const withSandbox = new HttpBankGateway({ baseUrl: server.url, accounts, sandboxId: SANDBOX });
     expect((await withSandbox.getBalance('acc_1')).balance.kopecks).toBe(395000);
     expect(server.seen.at(-1)?.headers['x-sandbox-id']).toBe(SANDBOX);
+    expect(server.seen.at(-1)?.headers.authorization).toBe('Bearer vadarod-demo-token');
   });
 
-  test('Второй банк: Request-Key и X-Trace, повтор после 503 с пустым телом', async () => {
+  test('Второй банк (API v1): X-Idempotency-Key и X-Request-ID, повтор после 503 и цикл POST -> PATCH', async () => {
     const fake = new FakeBank();
     const server = await startSecondBank(fake);
     servers.push(server);
@@ -128,9 +129,11 @@ describe('повтор при bank_unavailable и таймауте', () => {
     fake.unavailableNext = 1;
     await gateway.createDraft({ accountId: 'acc_1', type: 'invoice', invoiceId: 'inv_17' });
     const posts = server.seen.filter((r) => r.method === 'POST');
+    const patches = server.seen.filter((r) => r.method === 'PATCH');
     expect(posts).toHaveLength(2);
-    expect(posts[0]?.headers['request-key']).toBe(posts[1]?.headers['request-key']);
-    expect(posts[0]?.headers['x-trace']).toBe(REQUEST);
+    expect(patches).toHaveLength(1);
+    expect(posts[0]?.headers['x-idempotency-key']).toBe(posts[1]?.headers['x-idempotency-key']);
+    expect(posts[0]?.headers['x-request-id']).toBe(REQUEST);
   });
 });
 
