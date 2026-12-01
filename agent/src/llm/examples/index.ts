@@ -198,6 +198,20 @@ export const FEW_SHOT_EXAMPLES: readonly FewShotExample[] = [
     ],
   },
   {
+    user: 'Подготовь оплату всех неоплаченных счетов',
+    calls: [
+      {
+        command: 'draft_batch',
+        args: {
+          period: null,
+          invoices: null,
+          counterparty: null,
+          keepTaxReserve: null,
+        },
+      },
+    ],
+  },
+  {
     user: 'Оплати взносы в ФСЗН 350 рублей',
     calls: [
       {
