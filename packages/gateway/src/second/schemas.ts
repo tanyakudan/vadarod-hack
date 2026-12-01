@@ -1,254 +1,309 @@
-//формат Второго банка, contracts/second-bank-api.md: другие имена полей, суммы строкой, даты по-русски,
-//свои статусы, ошибки числами и списки по страницам. Схемы проверяют ответ до того, как адаптер
-//переведет его в типы Веры
+//Zod-схемы ответов API v1 (спецификация из архива организаторов Хакатон.rar)
 import { z } from 'zod';
+import type { HeaderNames } from '../http.ts';
 
-//сумма строкой с точкой и двумя знаками: "3950.00" (раздел 1, «Как адаптер приводит значения»)
-export const SecondAmount = z.string().regex(/^\d+\.\d{2}$/);
-export const SecondDate = z.string().regex(/^\d{2}\.\d{2}\.\d{4}$/);
-export const SecondTime = z.string().regex(/^\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}:\d{2}$/);
-//валюту проверяет адаптер, а не схема: не 933 – это unsupported_currency, а не сломанный ответ
-const Ccy = z.string();
-const Num = z.int().nonnegative();
+export const MAX_PAGE_SIZE = 50;
+export const DEFAULT_VADAROD_CLIENT_ID = 2000000001;
+export const DEFAULT_VADAROD_CREATOR_ID = 30700001;
 
-export const SecondError = z.object({
-  err: z.object({ no: z.int(), text: z.string().optional(), tries: z.int().optional() }),
-});
+export function vadarodHeaders(authToken = 'vadarod-demo-token'): HeaderNames {
+  return {
+    requestId: 'x-request-id',
+    idempotencyKey: 'x-idempotency-key',
+    sandboxId: 'x-sandbox-id',
+    defaultHeaders: { authorization: `Bearer ${authToken}` },
+    alwaysRequestId: true,
+  };
+}
 
-export const pageOf = <T extends z.ZodType>(row: T) =>
-  z.object({ rows: z.array(row), page: z.int().min(1), pages: z.int().min(0) });
-
-const purposeCode = {
-  pay_kind: z.string().nullable(),
-  pay_sign: z.enum(['0', '1']),
-  knp: z.string(),
-};
-
-export const SecondAccount = z.object({
-  iban: z.string(),
-  ccy: Ccy,
-  owner_type: z.enum(['IP', 'UL']),
-  owner_name: z.string(),
-  owner_fio: z.string().nullable(),
-  owner_unp: z.string(),
-  bic: z.string(),
-  bank_name: z.string(),
-  opened: SecondDate,
-  //операционный день по часам банка (раздел 2.1)
-  op_day: SecondDate,
-  op_day_end: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
-  op_day_open: z.boolean(),
-  op_day_next: SecondDate,
-});
-
-export const SecondBalance = z.object({
-  iban: z.string(),
-  amount: SecondAmount,
-  hold: SecondAmount,
-  ccy: Ccy,
-  date: SecondTime,
-});
-
-export const SecondStatementRow = z.object({
-  op_id: Num,
-  op_date: SecondDate,
-  dc: z.enum(['D', 'C']),
-  amount: SecondAmount,
-  //без контрагента – null, как у Демобанка (bank-api.md, раздел 12.3)
-  partner_id: Num.nullable(),
-  details: z.string(),
-  category: z.string(),
-  doc_id: Num.nullable(),
-});
-
-export const SecondStatement = pageOf(SecondStatementRow).extend({
-  iban: z.string(),
-  date_from: SecondDate,
-  date_to: SecondDate,
-  opened: SecondDate,
-  saldo_in: SecondAmount,
-  saldo_out: SecondAmount,
-  turnover_dt: SecondAmount,
-  turnover_ct: SecondAmount,
-  ccy: Ccy,
-});
-
-export const SecondPartner = z.object({
-  partner_id: Num,
-  type: z.enum(['IP', 'UL']),
+export const VadarodClient = z.object({
+  id: z.number().int(),
   name: z.string(),
-  fio: z.string().nullable(),
+  branch: z.object({
+    id: z.number().int(),
+    bic: z.string(),
+    nameBic: z.string(),
+  }),
   unp: z.string(),
-  iban: z.string(),
+  type: z.object({
+    id: z.number().int().nullable(),
+    nameShort: z.string(),
+    description: z.string(),
+  }),
+  contacts: z
+    .object({
+      chiefName: z.string().optional(),
+      chiefPhone: z.string().optional(),
+    })
+    .optional(),
+  accounts: z.array(z.string()),
+  meta: z
+    .object({
+      historyStart: z.string(),
+      bankDay: z.object({
+        date: z.string(),
+        end: z.string(),
+        isOpen: z.boolean(),
+        next: z.string(),
+      }),
+    })
+    .optional(),
+});
+
+export const VadarodBalance = z.object({
+  accountNumber: z.string(),
+  clientId: z.number().int(),
+  currency: z.object({
+    code: z.string(),
+    alphaCode: z.string(),
+  }),
+  balance: z.string(),
+  pending: z.string().optional(),
+  asOf: z.string().optional(),
+});
+
+export const VadarodCounterparty = z.object({
+  counterparty_id: z.string(),
+  name: z.string(),
+  unp: z.string(),
+  account: z.string(),
+  bank: z.string(),
   bic: z.string(),
-  bank_name: z.string(),
-  pay_kind: z.string().nullable(),
-  pay_sign: z.enum(['0', '1']).nullable(),
-  knp: z.string().nullable(),
-  pay_count: Num,
-  last_pay_date: SecondDate.nullable(),
-  last_pay_amount: SecondAmount.nullable(),
-  last_pay_doc: Num.nullable(),
+  meta: z
+    .object({
+      type: z.enum(['IP', 'UL']),
+      fullName: z.string().nullable(),
+      paymentKind: z.string().nullable(),
+      sign: z.enum(['0', '1']).nullable(),
+      knp: z.string().nullable(),
+      paymentCount: z.number().int(),
+      lastPaymentDate: z.string().nullable(),
+      lastPaymentAmount: z.string().nullable(),
+      lastPaymentDocId: z.number().int().nullable(),
+    })
+    .optional(),
 });
 
-export const BILL_KINDS = ['TO_PAY', 'TO_RECEIVE'] as const;
-export const BILL_STATES = ['OPEN', 'IN_PAYMENT', 'PAID', 'EXPECTED', 'RECEIVED'] as const;
-export const SecondBill = z.object({
-  bill_id: Num,
-  bill_no: z.string().nullable(),
-  kind: z.enum(BILL_KINDS),
-  partner_id: Num,
-  sum: SecondAmount,
-  ccy: Ccy,
-  pay_till: SecondDate,
-  state: z.enum(BILL_STATES),
-  details: z.string().nullable(),
-  pay_kind: z.string().nullable(),
-  pay_sign: z.enum(['0', '1']).nullable(),
-  knp: z.string().nullable(),
-  doc_ids: z.array(Num),
+export const VadarodAttribute = z.object({
+  enumName: z.string(),
+  value: z.string().nullable(),
 });
 
-export const SecondBudgetItem = z.object({
-  item_id: Num,
-  title: z.string(),
-  sum: SecondAmount,
-  ccy: Ccy,
-  pay_till: SecondDate,
-  state: z.enum(['TO_PAY', 'PAID']),
-  paid_on: SecondDate.nullable(),
-  doc_id: Num.nullable(),
-  recipient_name: z.string(),
-  recipient_unp: z.string(),
-  recipient_iban: z.string(),
-  recipient_bic: z.string(),
-  recipient_bank_name: z.string(),
-  kpb: z.string().nullable(),
-  op_type: z.string().nullable(),
-  ...purposeCode,
-  details: z.string(),
+export const VadarodStatus = z.object({
+  id: z.number().int(),
+  name: z.string(),
+  businessDescription: z.string().nullable().optional(),
+  iconName: z.string().nullable().optional(),
+  statusColor: z.string().nullable().optional(),
 });
 
-export const SecondValidation = z.object({
+export const VadarodValidation = z.object({
   rule: z.string(),
   level: z.enum(['INFO', 'WARN', 'ERROR']),
   code: z.string().nullable(),
   vars: z.record(z.string(), z.string()),
 });
 
-export const SecondCreatedPayment = z.object({
-  doc_id: Num,
-  doc_no: z.string(),
-  doc_date: SecondDate,
-  state: z.string(),
-  checksum: z.string(),
-  can_sign: z.boolean(),
-  validation: z.array(SecondValidation),
+export const VadarodDocument = z.object({
+  id: z.number().int(),
+  docType: z.string(),
+  attributes: z.array(VadarodAttribute),
+  status: VadarodStatus,
+  customerCreatorId: z.number().int(),
+  postClientCreatorId: z.number().int().nullable().optional(),
+  serviceType: z.string(),
+  isFavorite: z.boolean(),
+  checksum: z.string().optional(),
+  canSign: z.boolean().optional(),
+  validation: z.array(VadarodValidation).optional(),
+  meta: z
+    .object({
+      title: z.string(),
+      type: z.enum(['counterparty', 'invoice', 'budget', 'repeat']),
+      amountInWords: z.string(),
+      payerName: z.string(),
+      payerFullName: z.string().nullable(),
+      payerStatus: z.enum(['ip', 'legal']),
+      payerBankBic: z.string(),
+      payerBankName: z.string(),
+      beneficiaryFullName: z.string().nullable(),
+      beneficiaryStatus: z.enum(['ip', 'legal']),
+      purposeCode: z
+        .object({
+          paymentKind: z.string().nullable(),
+          sign: z.enum(['0', '1']),
+          knp: z.string(),
+        })
+        .nullable(),
+      urgency: z.enum(['non_urgent', 'urgent', 'instant']),
+      priority: z.string().nullable(),
+      charges: z.string().nullable(),
+      valueDate: z.string().nullable(),
+      budget: z
+        .object({
+          budgetPaymentCode: z.string().nullable(),
+          operationTypeCode: z.string().nullable(),
+        })
+        .nullable(),
+      invoiceId: z.number().int().nullable(),
+      taxItemId: z.number().int().nullable(),
+      repeatOf: z.number().int().nullable(),
+      scheduleId: z.number().int().nullable(),
+      batchId: z.string().nullable(),
+      hash: z.string(),
+      createdAt: z.string(),
+      signedAt: z.string().nullable(),
+      sentAt: z.string().nullable(),
+      acceptedAt: z.string().nullable(),
+      executedAt: z.string().nullable(),
+      rejectedAt: z.string().nullable(),
+      revokedAt: z.string().nullable(),
+      decline: z
+        .object({
+          no: z.number().int(),
+          code: z.string(),
+          field: z.string().nullable(),
+          rawField: z.string().nullable(),
+        })
+        .nullable(),
+      statusHistory: z
+        .array(
+          z.object({
+            from: z
+              .enum(['draft', 'signed', 'sent', 'accepted', 'executed', 'rejected', 'revoked'])
+              .nullable(),
+            to: z.enum(['draft', 'signed', 'sent', 'accepted', 'executed', 'rejected', 'revoked']),
+            at: z.string(),
+          }),
+        )
+        .optional(),
+    })
+    .optional(),
 });
 
-export const PAYMENT_STATES = [
-  'NEW',
-  'SIGNED',
-  'IN_BANK',
-  'ACCEPTED',
-  'DONE',
-  'DECLINED',
-  'RECALLED',
-] as const;
-export const PAYMENT_KINDS = ['PARTNER', 'BILL', 'BUDGET', 'COPY'] as const;
+export const VadarodCreatedDoc = z.object({
+  id: z.number().int(),
+});
 
-export const SecondPayment = z.object({
-  doc_id: Num,
-  doc_no: z.string(),
-  doc_date: SecondDate,
-  doc_title: z.string(),
-  state: z.enum(PAYMENT_STATES),
-  kind: z.enum(PAYMENT_KINDS),
-  bill_id: Num.nullable(),
-  item_id: Num.nullable(),
-  copy_of: Num.nullable(),
-  standing_id: Num.nullable(),
-  //ссылки на источник документа есть у каждого, лишние – null (раздел 2.8)
-  group: z.string().nullable(),
-  urgency: z.enum(['N', 'U', 'I']),
-  f20: z.string().nullable(),
-  f21: z.string(),
-  f32b: z.object({ ccy: Ccy, sum: SecondAmount }),
-  sum_words: z.string(),
-  f50k: z.object({
-    acc: z.string(),
-    status: z.enum(['IP', 'UL']),
-    unp: z.string(),
-    name: z.string(),
-    fio: z.string().nullable(),
-  }),
-  f52d: z.object({ bic: z.string(), name: z.string() }),
-  f57d: z.object({ bic: z.string(), name: z.string() }),
-  f59: z.object({ acc: z.string(), inn: z.string(), name: z.string(), fio: z.string().nullable() }),
-  f70: z.array(z.string()),
-  pay_kind: z.string().nullable(),
-  pay_sign: z.enum(['0', '1']).nullable(),
-  knp: z.string().nullable(),
-  queue: z.string().nullable(),
-  f71a: z.string().nullable(),
-  f32a_date: SecondDate.nullable(),
-  f26t: z.string().nullable(),
-  f77b: z
+export const VadarodDeleted = z.object({
+  deleted: z.boolean(),
+});
+
+export const VadarodOtp = z.object({
+  otpId: z.number().int(),
+  action: z.enum(['sign', 'revoke']),
+  documentIds: z.array(z.number().int()),
+  codeLength: z.number().int(),
+  attemptsLeft: z.number().int(),
+  expiresAt: z.string(),
+  total: z.string(),
+  currencyCode: z.string(),
+});
+
+export const VadarodSignResponse = VadarodDocument.extend({
+  signedDocuments: z
+    .array(
+      z.object({
+        id: z.number().int(),
+        statusId: z.number().int(),
+        checksum: z.string(),
+      }),
+    )
+    .optional(),
+});
+
+export const VadarodRevokeResponse = z.object({
+  id: z.number().int(),
+  statusId: z.number().int(),
+  checksum: z.string(),
+});
+
+export const VadarodStatement = z.object({
+  accountNumber: z.string(),
+  dateFrom: z.string(),
+  dateTo: z.string(),
+  historyStart: z.string(),
+  beforeHistoryStart: z.boolean(),
+  currencyCode: z.string(),
+  openingBalance: z.string().nullable(),
+  closingBalance: z.string().nullable(),
+  income: z.string(),
+  expense: z.string(),
+  operations: z.array(
+    z.object({
+      id: z.number().int(),
+      date: z.string(),
+      direction: z.enum(['outgoing', 'incoming']),
+      amount: z.string(),
+      counterpartyId: z.string().nullable(),
+      purpose: z.string(),
+      category: z.string(),
+      documentId: z.number().int().nullable(),
+    }),
+  ),
+  totalCount: z.number().int(),
+});
+
+export const VadarodInvoice = z.object({
+  id: z.number().int(),
+  number: z.string().nullable(),
+  direction: z.enum(['payable', 'receivable']),
+  counterpartyId: z.string(),
+  amount: z.string(),
+  currencyCode: z.string(),
+  dueDate: z.string(),
+  status: z.enum(['unpaid', 'in_payment', 'paid', 'expected', 'received']),
+  purpose: z.string().nullable(),
+  purposeCode: z
     .object({
-      uno: z.string().nullable(),
-      kpb: z.string().nullable(),
-      unb: z.string().nullable(),
-      unn: z.string().nullable(),
+      paymentKind: z.string().nullable(),
+      sign: z.enum(['0', '1']),
+      knp: z.string(),
     })
     .nullable(),
-  checksum: z.string(),
-  decline: z.object({ no: z.int(), field: z.string().nullable() }).nullable(),
-  log: z.array(z.object({ state: z.enum(PAYMENT_STATES), at: SecondTime })).min(1),
+  documentIds: z.array(z.number().int()),
 });
 
-export const SecondOtp = z.object({
-  otp_id: Num,
-  op: z.enum(['SIGN', 'RECALL']),
-  len: z.int().positive(),
-  tries: z.int().nonnegative(),
-  valid_till: SecondTime,
-  total: SecondAmount,
-  ccy: Ccy,
+export const VadarodTaxItem = z.object({
+  id: z.number().int(),
+  name: z.string(),
+  amount: z.string(),
+  currencyCode: z.string(),
+  dueDate: z.string(),
+  status: z.enum(['due', 'paid']),
+  paidDate: z.string().nullable(),
+  documentId: z.number().int().nullable(),
+  beneficiary: z.object({
+    name: z.string(),
+    unp: z.string(),
+    account: z.string(),
+    bic: z.string(),
+    bankName: z.string(),
+  }),
+  budgetPaymentCode: z.string().nullable(),
+  operationTypeCode: z.string().nullable(),
+  purposeCode: z.object({
+    paymentKind: z.string().nullable(),
+    sign: z.enum(['0', '1']),
+    knp: z.string(),
+  }),
+  purpose: z.string(),
 });
 
-export const SecondOtpDone = z.object({
-  done: z.boolean(),
-  docs: z.array(z.object({ doc_id: Num, state: z.enum(PAYMENT_STATES), checksum: z.string() })),
+export const VadarodSchedule = z.object({
+  id: z.number().int(),
+  status: z.enum(['active', 'stopped']),
+  accountNumber: z.string(),
+  counterpartyId: z.string(),
+  amount: z.string(),
+  currencyCode: z.string(),
+  purpose: z.array(z.string()),
+  purposeCode: z.object({
+    paymentKind: z.string().nullable(),
+    sign: z.enum(['0', '1']),
+    knp: z.string(),
+  }),
+  dayOfMonth: z.number().int(),
+  nextDate: z.string(),
+  createdAt: z.string(),
 });
-
-//строка расписания в списке GET /v2/standing, раздел 2.11
-export const SecondStanding = z.object({
-  standing_id: Num,
-  state: z.enum(['ON', 'OFF']),
-  iban_from: z.string(),
-  partner_id: Num,
-  sum: SecondAmount,
-  ccy: Ccy,
-  details: z.string(),
-  ...purposeCode,
-  day: z.int().min(1).max(31),
-  next: SecondDate,
-  created: SecondTime,
-});
-
-export const SecondDeleted = z.object({ deleted: z.boolean() });
-export const SecondStandingCreated = z.object({
-  standing_id: Num,
-  state: z.enum(['ON', 'OFF']),
-  next: SecondDate,
-});
-
-//заголовки Второго банка, раздел 1. Песочницы у банков общие, поэтому X-Sandbox-Id тот же, что у Демобанка
-export const SECOND_HEADERS = {
-  requestId: 'X-Trace',
-  idempotencyKey: 'Request-Key',
-  sandboxId: 'X-Sandbox-Id',
-} as const;
-
-//размер страницы не больше 50 (раздел 1, «Списки»)
-export const MAX_PAGE_SIZE = 50;

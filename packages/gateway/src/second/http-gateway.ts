@@ -1,5 +1,6 @@
-//адаптер Второго банка, contracts/second-bank-api.md. Это и есть путь внедрения: для настоящего банка
-//пишется такой же класс, а Вера не меняется (AGENTS.md, раздел 8)
+//адаптер Второго банка по спецификации API v1 из архива организаторов (Хакатон.rar).
+//Реализует BankGateway поверх /api/v1/clients/{id}, /api/v1/accounts/{iban}/balance,
+//counterparties, EAV-документов PAYDOCBY и цикла POST -> PATCH -> /sign
 import { z } from 'zod';
 import {
   InternalError,
@@ -29,75 +30,60 @@ import {
   statementSummary,
 } from '../summaries.ts';
 import {
-  ERR_BEFORE_OPENED,
-  STATE_TO_STATUS,
-  STATUS_TO_STATE,
-  fromSecondDate,
+  DOMAIN_TO_STATUS_ID,
+  STATUS_ID_TO_DOMAIN,
   fromSecondSum,
   fromSecondTime,
   fromSecondValidation,
   numericId,
   secondError,
-  secondErrorNo,
-  toSecondDate,
-  toSecondPurposeCode,
+  toCounterpartyId,
   toSecondSum,
   withPrefix,
 } from './convert.ts';
 import {
+  DEFAULT_VADAROD_CLIENT_ID,
+  DEFAULT_VADAROD_CREATOR_ID,
   MAX_PAGE_SIZE,
-  SECOND_HEADERS,
-  SecondAccount,
-  SecondBalance,
-  SecondBill,
-  SecondBudgetItem,
-  SecondCreatedPayment,
-  SecondDeleted,
-  SecondOtp,
-  SecondOtpDone,
-  SecondPartner,
-  SecondPayment,
-  SecondStanding,
-  SecondStandingCreated,
-  SecondStatement,
-  pageOf,
+  VadarodBalance,
+  VadarodClient,
+  VadarodCounterparty,
+  VadarodCreatedDoc,
+  VadarodDeleted,
+  VadarodDocument,
+  VadarodInvoice,
+  VadarodOtp,
+  VadarodRevokeResponse,
+  VadarodSchedule,
+  VadarodSignResponse,
+  VadarodStatement,
+  VadarodTaxItem,
+  vadarodHeaders,
 } from './schemas.ts';
 import {
   checked,
-  emptyStatement,
-  mapAccount,
   mapBalance,
-  mapBill,
-  mapBudgetItem,
-  mapPartner,
-  mapPayment,
-  mapStanding,
+  mapClientToAccount,
+  mapCounterparty,
+  mapDocument,
+  mapInvoice,
+  mapSchedule,
   mapStatement,
+  mapTaxItem,
 } from './map.ts';
 
 export type SecondGatewayOptions = GatewayOptions & {
-  //счет у Второго банка задается номером IBAN, а не идентификатором: acc_1 → BY88… (раздел 2.1)
+  //соответствие внутреннего accountId и IBAN счета: acc_1 -> BY88...
   accounts: Record<string, string>;
+  //идентификатор клиента в API v1 (по умолчанию 2000000001 для демо-сценария, для архива 2000000020+)
+  clientId?: number;
+  //идентификатор пользователя-инициатора (customerCreatorId / signerId)
+  creatorId?: number;
+  //JWT-токен для заголовка Authorization: Bearer <token>
+  authToken?: string;
 };
 
-//сколько документов отдает список по умолчанию, как у Демобанка (bank-api.md, раздел 4.10)
 const DEFAULT_DOCUMENT_LIMIT = 20;
-
-const BILL_KIND = { payable: 'TO_PAY', receivable: 'TO_RECEIVE' } as const;
-const BILL_STATE = {
-  unpaid: 'OPEN',
-  in_payment: 'IN_PAYMENT',
-  paid: 'PAID',
-  expected: 'EXPECTED',
-  received: 'RECEIVED',
-} as const;
-const DRAFT_KIND = {
-  counterparty: 'PARTNER',
-  invoice: 'BILL',
-  budget: 'BUDGET',
-  repeat: 'COPY',
-} as const;
-const OTP_OP = { sign: 'SIGN', revoke: 'RECALL' } as const;
 
 function decodeWith<T extends z.ZodType>(schema: T) {
   return (res: HttpResponse): z.infer<T> => {
@@ -107,19 +93,22 @@ function decodeWith<T extends z.ZodType>(schema: T) {
   };
 }
 
-const commaList = <T extends string>(values: readonly T[] | undefined, map: Record<T, string>) =>
-  values?.map((v) => map[v]).join(',');
-
 export class HttpBankGateway implements BankGateway {
   readonly bank = 'second' as const;
   private readonly http: BankHttp;
   private readonly log: StepSink | undefined;
   private readonly accounts: Record<string, string>;
+  private readonly clientId: number;
+  private readonly creatorId: number;
+  //связь signRequestId -> список documentId для вызова POST /documents/{docId}/sign
+  private readonly otpDocs = new Map<string, number[]>();
 
   constructor(options: SecondGatewayOptions) {
-    this.http = new BankHttp(this.bank, options, SECOND_HEADERS);
+    this.http = new BankHttp(this.bank, options, vadarodHeaders(options.authToken));
     this.log = options.log;
     this.accounts = options.accounts;
+    this.clientId = options.clientId ?? DEFAULT_VADAROD_CLIENT_ID;
+    this.creatorId = options.creatorId ?? DEFAULT_VADAROD_CREATOR_ID;
   }
 
   private iban(accountId: string): string {
@@ -142,20 +131,26 @@ export class HttpBankGateway implements BankGateway {
     return this.http.call({ method: 'POST', path, body, idempotent }, decodeWith(schema));
   }
 
-  //списки по страницам: читаем по порядку, пока page не равна pages (раздел 1, «Списки»)
-  private async pages<T extends z.ZodType>(
+  private patch<T extends z.ZodType>(path: string, body: unknown, schema: T) {
+    return this.http.call({ method: 'PATCH', path, body }, decodeWith(schema));
+  }
+
+  //постраничное чтение списков API v1 через limit и offset
+  private async listPages<T extends z.ZodType>(
     path: string,
     row: T,
     query: HttpRequest['query'] = {},
     limit = Number.POSITIVE_INFINITY,
   ): Promise<z.infer<T>[]> {
-    const size = Math.min(MAX_PAGE_SIZE, limit);
-    const rows: z.infer<T>[] = [];
-    for (let page = 1; ; page += 1) {
-      const res = await this.get(path, pageOf(row), { ...query, page, size });
-      rows.push(...res.rows);
-      if (res.page >= res.pages || rows.length >= limit) return rows.slice(0, limit);
+    const out: z.infer<T>[] = [];
+    for (let offset = 0; out.length < limit;) {
+      const want = Math.min(MAX_PAGE_SIZE, limit - out.length);
+      const chunk = await this.get(path, z.array(row), { ...query, limit: want, offset });
+      out.push(...chunk);
+      if (chunk.length === 0 || out.length >= limit) break;
+      offset += chunk.length;
     }
+    return out.slice(0, limit);
   }
 
   getAccount(accountId: string) {
@@ -164,11 +159,11 @@ export class HttpBankGateway implements BankGateway {
       this.bank,
       'get_account',
       { accountId },
-      async () =>
-        mapAccount(
-          await this.get('/v2/accounts', SecondAccount, { iban: this.iban(accountId) }),
-          accountId,
-        ),
+      async () => {
+        const expectedIban = this.iban(accountId);
+        const client = await this.get(`/api/v1/clients/${this.clientId}`, VadarodClient);
+        return mapClientToAccount(client, accountId, expectedIban);
+      },
       accountSummary,
     );
   }
@@ -181,7 +176,7 @@ export class HttpBankGateway implements BankGateway {
       { accountId },
       async () =>
         mapBalance(
-          await this.get('/v2/balances', SecondBalance, { iban: this.iban(accountId) }),
+          await this.get(`/api/v1/accounts/${this.iban(accountId)}/balance`, VadarodBalance),
           accountId,
         ),
       (b) => ({ output: { balanceKopecks: b.balance.kopecks, pendingKopecks: b.pending.kopecks } }),
@@ -203,38 +198,30 @@ export class HttpBankGateway implements BankGateway {
   private async statement(query: StatementQuery) {
     const iban = this.iban(query.accountId);
     const params = {
-      iban,
-      date_from: toSecondDate(query.from),
-      date_to: toSecondDate(query.to),
-      partner_id:
-        query.counterpartyId === undefined ? undefined : numericId('cp_', query.counterpartyId),
-      dc: query.direction === undefined ? undefined : query.direction === 'outgoing' ? 'D' : 'C',
+      dateFrom: query.from,
+      dateTo: query.to,
+      counterpartyId:
+        query.counterpartyId === undefined ? undefined : toCounterpartyId(query.counterpartyId),
+      direction: query.direction,
     };
-    const pages: z.infer<typeof SecondStatement>[] = [];
+    const pages: z.infer<typeof VadarodStatement>[] = [];
     try {
-      for (let page = 1; ; page += 1) {
-        const res = await this.http.call(
-          { method: 'GET', path: '/v2/statement', query: { ...params, page, size: MAX_PAGE_SIZE } },
-          (r) =>
-            secondErrorNo(r.body) === ERR_BEFORE_OPENED ? null : decodeWith(SecondStatement)(r),
-        );
-        if (res === null) return this.beforeOpened(query);
-        pages.push(res);
-        if (res.page >= res.pages) return mapStatement(pages, query.accountId);
+      for (let offset = 0; ;) {
+        const page = await this.get(`/api/v1/accounts/${iban}/statement`, VadarodStatement, {
+          ...params,
+          limit: MAX_PAGE_SIZE,
+          offset,
+        });
+        pages.push(page);
+        offset += page.operations.length;
+        if (page.beforeHistoryStart || page.operations.length === 0 || offset >= page.totalCount) {
+          return mapStatement(pages, query.accountId);
+        }
       }
     } catch (error) {
       if (isBankError(error)) throw error;
       throw new InternalError({ details: { reason: 'second_statement' } });
     }
-  }
-
-  //ошибка 2201 – не ошибка для Веры: пустая выписка и дата открытия счета как начало истории
-  private async beforeOpened(query: StatementQuery) {
-    const account = await this.get('/v2/accounts', SecondAccount, {
-      iban: this.iban(query.accountId),
-    });
-    const historyStart = fromSecondDate(account.opened);
-    return emptyStatement(query.accountId, query.from, query.to, historyStart);
   }
 
   findCounterparties(query: string) {
@@ -243,8 +230,17 @@ export class HttpBankGateway implements BankGateway {
       this.bank,
       'find_counterparties',
       { queryLength: query.length },
-      async () =>
-        (await this.pages('/v2/partners', SecondPartner, { search: query })).map(mapPartner),
+      async () => {
+        const trimmed = query.trim();
+        const isUnp = /^\d{9}$/.test(trimmed);
+        const params = trimmed ? (isUnp ? { unp: trimmed } : { name: trimmed }) : undefined;
+        const rows = await this.get(
+          `/api/v1/clients/${this.clientId}/counterparties`,
+          z.array(VadarodCounterparty),
+          params,
+        );
+        return rows.map(mapCounterparty);
+      },
       (items) => ({
         output: { count: items.length, counterpartyIds: items.map((c) => c.id) },
         result: items.length === 0 ? 'empty' : 'ok',
@@ -254,32 +250,41 @@ export class HttpBankGateway implements BankGateway {
 
   listInvoices(query: InvoiceQuery) {
     const params = {
-      kind: BILL_KIND[query.direction ?? 'payable'],
-      state: commaList(query.status, BILL_STATE),
-      pay_till_from: query.dueFrom === undefined ? undefined : toSecondDate(query.dueFrom),
-      pay_till_to: query.dueTo === undefined ? undefined : toSecondDate(query.dueTo),
-      partner_id:
-        query.counterpartyId === undefined ? undefined : numericId('cp_', query.counterpartyId),
+      direction: query.direction ?? 'payable',
+      status: query.status?.join(','),
+      dueFrom: query.dueFrom,
+      dueTo: query.dueTo,
+      counterpartyId:
+        query.counterpartyId === undefined ? undefined : toCounterpartyId(query.counterpartyId),
     };
     return bankStep(
       this.log,
       this.bank,
       'list_invoices',
       { ...query },
-      async () => (await this.pages('/v2/bills', SecondBill, params)).map(mapBill),
+      async () =>
+        (
+          await this.listPages(`/api/v1/clients/${this.clientId}/invoices`, VadarodInvoice, params)
+        ).map(mapInvoice),
       invoiceSummary,
     );
   }
 
   getTaxCalendar(range: DateRange) {
-    const params = { from: toSecondDate(range.from), to: toSecondDate(range.to) };
+    const params = { dateFrom: range.from, dateTo: range.to };
     return bankStep(
       this.log,
       this.bank,
       'get_tax_calendar',
       { ...range },
       async () =>
-        (await this.pages('/v2/budget-calendar', SecondBudgetItem, params)).map(mapBudgetItem),
+        (
+          await this.listPages(
+            `/api/v1/clients/${this.clientId}/tax-calendar`,
+            VadarodTaxItem,
+            params,
+          )
+        ).map(mapTaxItem),
       (items) => ({
         output: {
           taxItemIds: items.map((t) => t.id),
@@ -289,26 +294,7 @@ export class HttpBankGateway implements BankGateway {
     );
   }
 
-  //тело черновика в формате Второго банка, раздел 2.7
-  private draftBody(draft: PaymentDraft) {
-    const body: Record<string, unknown> = {
-      iban_from: this.iban(draft.accountId),
-      kind: DRAFT_KIND[draft.type],
-    };
-    if (draft.type === 'counterparty') {
-      body.partner_id = numericId('cp_', draft.counterpartyId);
-      if (draft.purposeCode) Object.assign(body, toSecondPurposeCode(draft.purposeCode));
-    }
-    if (draft.type === 'invoice') body.bill_id = numericId('inv_', draft.invoiceId);
-    if (draft.type === 'budget') body.item_id = numericId('tax_', draft.taxItemId);
-    if (draft.type === 'repeat') body.copy_of = numericId('d_', draft.repeatOf);
-    if (draft.amount) body.sum = toSecondSum(draft.amount);
-    if (draft.purpose) body.details = draft.purpose.join('\n');
-    if (draft.scheduleId) body.standing_id = numericId('sch_', draft.scheduleId);
-    if (draft.batchId) body.group = draft.batchId;
-    return body;
-  }
-
+  //двухшаговое создание черновика строго по архиву: POST /documents -> PATCH /documents/{id}
   createDraft(draft: PaymentDraft) {
     return bankStep(
       this.log,
@@ -316,18 +302,56 @@ export class HttpBankGateway implements BankGateway {
       'create_draft',
       draftInput(draft),
       async () => {
+        const iban = this.iban(draft.accountId);
+        //шаг 1: инициализация пустого черновика (API Создание документа.docx)
         const created = await this.post(
-          '/v2/payments',
-          this.draftBody(draft),
-          SecondCreatedPayment,
+          `/api/v1/clients/${this.clientId}/documents`,
+          {
+            docType: 'PAYDOCBY',
+            serviceType: 'INTERNET_CLIENT',
+            customerCreatorId: this.creatorId,
+          },
+          VadarodCreatedDoc,
+          true,
         );
-        //документ целиком адаптер дочитывает отдельным запросом (раздел 2.7)
-        const document = await this.document(created.doc_id, false);
+        //шаг 2: заполнение EAV-атрибутов и валидация (API Заполнение документа.docx)
+        const attributes: { enumName: string; value: string | null }[] = [
+          { enumName: 'PAYMENT_TYPE', value: '1' },
+          { enumName: 'PAYMENT_URGENCY', value: '21' },
+          { enumName: 'CHARGES_TYPE', value: '1' },
+          { enumName: 'COMMON_COLUMNS_CUSTOMER_ACCOUNT', value: iban },
+          { enumName: 'COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE', value: '933' },
+        ];
+        if (draft.amount) {
+          attributes.push({ enumName: 'COMMON_COLUMNS_AMOUNT', value: toSecondSum(draft.amount) });
+        }
+        if (draft.purpose) {
+          attributes.push({ enumName: 'PAYMENT_PURPOSE', value: draft.purpose.join('\n') });
+        }
+
+        const draftMeta: Record<string, unknown> = { type: draft.type };
+        if (draft.type === 'counterparty') {
+          draftMeta.counterpartyId = toCounterpartyId(draft.counterpartyId);
+          if (draft.purposeCode) draftMeta.purposeCode = draft.purposeCode;
+        }
+        if (draft.type === 'invoice') draftMeta.invoiceId = numericId('inv_', draft.invoiceId);
+        if (draft.type === 'budget') draftMeta.taxItemId = numericId('tax_', draft.taxItemId);
+        if (draft.type === 'repeat') draftMeta.repeatOf = numericId('d_', draft.repeatOf);
+        if (draft.scheduleId) draftMeta.scheduleId = numericId('sch_', draft.scheduleId);
+        if (draft.batchId) draftMeta.batchId = draft.batchId;
+
+        const patched = await this.patch(
+          `/api/v1/clients/${this.clientId}/documents/${created.id}`,
+          { isFavorite: false, attributes, draftMeta },
+          VadarodDocument,
+        );
+
+        const document = withoutHistory(mapDocument(patched));
         return {
           document,
-          hash: created.checksum,
-          signable: created.can_sign,
-          checks: created.validation.map(fromSecondValidation),
+          hash: patched.checksum ?? document.hash,
+          signable: patched.canSign ?? true,
+          checks: (patched.validation ?? []).map(fromSecondValidation),
         };
       },
       draftSummary,
@@ -342,19 +366,16 @@ export class HttpBankGateway implements BankGateway {
       { documentId: id },
       async () => {
         const res = await this.http.call(
-          { method: 'DELETE', path: `/v2/payments/${numericId('d_', id)}` },
-          decodeWith(SecondDeleted),
+          {
+            method: 'DELETE',
+            path: `/api/v1/clients/${this.clientId}/documents/${numericId('d_', id)}`,
+          },
+          decodeWith(VadarodDeleted),
         );
         if (!res.deleted) throw new InternalError({ details: { reason: 'second_not_deleted' } });
       },
       () => ({}),
     );
-  }
-
-  //история статусов есть только у одного документа, как у Демобанка (bank-api.md, раздел 4.9)
-  private async document(docId: number, withHistory: boolean): Promise<PaymentDocument> {
-    const doc = mapPayment(await this.get(`/v2/payments/${docId}`, SecondPayment));
-    return withHistory ? doc : withoutHistory(doc);
   }
 
   getDocument(id: string) {
@@ -363,20 +384,27 @@ export class HttpBankGateway implements BankGateway {
       this.bank,
       'get_document',
       { documentId: id },
-      () => this.document(numericId('d_', id), true),
+      async () =>
+        mapDocument(
+          await this.get(
+            `/api/v1/clients/${this.clientId}/documents/${numericId('d_', id)}`,
+            VadarodDocument,
+          ),
+        ),
       documentSummary,
     );
   }
 
   listDocuments(query: DocumentQuery) {
     const params = {
-      partner_id:
-        query.counterpartyId === undefined ? undefined : numericId('cp_', query.counterpartyId),
-      state: query.status?.map((s) => STATUS_TO_STATE[s]).join(','),
-      doc_no: query.number,
-      date_from: query.from === undefined ? undefined : toSecondDate(query.from),
-      date_to: query.to === undefined ? undefined : toSecondDate(query.to),
-      standing_id: query.scheduleId === undefined ? undefined : numericId('sch_', query.scheduleId),
+      docType: 'PAYDOCBY',
+      counterpartyId:
+        query.counterpartyId === undefined ? undefined : toCounterpartyId(query.counterpartyId),
+      statusId: query.status?.map((s) => DOMAIN_TO_STATUS_ID[s]).join(','),
+      docNumber: query.number,
+      dateFrom: query.from,
+      dateTo: query.to,
+      scheduleId: query.scheduleId === undefined ? undefined : numericId('sch_', query.scheduleId),
     };
     const limit = query.limit ?? DEFAULT_DOCUMENT_LIMIT;
     return bankStep(
@@ -385,56 +413,51 @@ export class HttpBankGateway implements BankGateway {
       'list_documents',
       { ...query },
       async () =>
-        (await this.pages('/v2/payments', SecondPayment, params, limit)).map((row) =>
-          withoutHistory(mapPayment(row)),
-        ),
+        (
+          await this.listPages(
+            `/api/v1/clients/${this.clientId}/documents`,
+            VadarodDocument,
+            params,
+            limit,
+          )
+        ).map((row) => withoutHistory(mapDocument(row))),
       (items) => ({ output: { documentIds: items.map((d) => d.id) } }),
     );
   }
 
   requestSignCode(documents: { id: string; hash: string }[], action: SignAction) {
     const body = {
-      op: OTP_OP[action],
-      docs: documents.map((d) => ({ doc_id: numericId('d_', d.id), checksum: d.hash })),
+      action,
+      documents: documents.map((d) => ({ documentId: numericId('d_', d.id), checksum: d.hash })),
     };
     return bankStep(
       this.log,
       this.bank,
       'code_sent',
-      { action, documentIds: documents.map((d) => d.id), hashes: documents.map((d) => d.hash) },
+      { documentIds: documents.map((d) => d.id), action },
       async () => {
-        const otp = await this.post('/v2/otp', body, SecondOtp);
+        const res = await this.post(`/api/v1/clients/${this.clientId}/otp`, body, VadarodOtp, true);
+        const signRequestId = withPrefix('sr_', res.otpId);
+        this.otpDocs.set(signRequestId, res.documentIds);
         return {
-          id: withPrefix('sr_', otp.otp_id),
-          action: otp.op === 'SIGN' ? ('sign' as const) : ('revoke' as const),
-          documentIds: documents.map((d) => d.id),
-          total: fromSecondSum(otp.total, otp.ccy),
-          //канала Второй банк не называет, другого в имитации нет: код приходит в СМС
+          id: signRequestId,
+          action: res.action,
+          documentIds: res.documentIds.map((id) => withPrefix('d_', id)),
           channel: 'sms' as const,
-          codeLength: otp.len,
-          attemptsLeft: otp.tries,
-          expiresAt: fromSecondTime(otp.valid_till),
+          codeLength: res.codeLength,
+          attemptsLeft: res.attemptsLeft,
+          expiresAt: fromSecondTime(res.expiresAt),
+          total: fromSecondSum(res.total, res.currencyCode),
         };
       },
       (sr) => ({
-        output: { signRequestId: sr.id, channel: sr.channel, attemptsLeft: sr.attemptsLeft },
+        output: {
+          signRequestId: sr.id,
+          documentIds: sr.documentIds,
+          totalKopecks: sr.total.kopecks,
+        },
       }),
     );
-  }
-
-  //действия в ответе нет: адаптер знает его сам, потому что подпись и отзыв – разные методы
-  private async confirm(signRequestId: string, code: string) {
-    const done = await this.post(
-      `/v2/otp/${numericId('sr_', signRequestId)}`,
-      { otp: code },
-      SecondOtpDone,
-    );
-    if (!done.done) throw new InternalError({ details: { reason: 'second_otp_not_done' } });
-    return done.docs.map((d) => ({
-      id: withPrefix('d_', d.doc_id),
-      status: STATE_TO_STATUS[d.state],
-      hash: d.checksum,
-    }));
   }
 
   signDrafts(signRequestId: string, code: string) {
@@ -443,13 +466,35 @@ export class HttpBankGateway implements BankGateway {
       this.bank,
       'sign_verified',
       { signRequestId },
-      async () => ({
-        signRequestId,
-        action: 'sign' as const,
-        result: 'ok' as const,
-        documents: await this.confirm(signRequestId, code),
-      }),
-      (r) => ({ output: { documents: r.documents.map((d) => ({ id: d.id, status: d.status })) } }),
+      async () => {
+        const docIds = this.otpDocs.get(signRequestId) ?? [0];
+        const firstDocId = docIds[0] ?? 0;
+        const res = await this.post(
+          `/api/v1/clients/${this.clientId}/documents/${firstDocId}/sign`,
+          {
+            signerId: this.creatorId,
+            signType: 'OTP_SMS',
+            signature: code,
+            signRequestId: numericId('sr_', signRequestId),
+          },
+          VadarodSignResponse,
+          true,
+        );
+        const signed = res.signedDocuments ?? [
+          { id: res.id, statusId: res.status.id, checksum: res.checksum ?? res.meta?.hash ?? '' },
+        ];
+        return {
+          signRequestId,
+          action: 'sign' as const,
+          result: 'ok' as const,
+          documents: signed.map((d) => {
+            const status = STATUS_ID_TO_DOMAIN[d.statusId];
+            if (!status) throw new InternalError({ details: { reason: 'second_unknown_status' } });
+            return { id: withPrefix('d_', d.id), status, hash: d.checksum };
+          }),
+        };
+      },
+      (res) => ({ output: { documentIds: res.documents.map((d) => d.id) } }),
     );
   }
 
@@ -460,50 +505,60 @@ export class HttpBankGateway implements BankGateway {
       'revoke_document',
       { documentId: id, signRequestId },
       async () => {
-        const documents = await this.confirm(signRequestId, code);
-        if (documents.length !== 1 || documents[0]?.id !== id) {
-          throw new InternalError({ details: { reason: 'revoke_document_mismatch' } });
-        }
-        return { signRequestId, action: 'revoke' as const, result: 'ok' as const, documents };
+        const res = await this.post(
+          `/api/v1/clients/${this.clientId}/documents/${numericId('d_', id)}/revoke`,
+          {
+            signerId: this.creatorId,
+            signType: 'OTP_SMS',
+            signature: code,
+            signRequestId: numericId('sr_', signRequestId),
+          },
+          VadarodRevokeResponse,
+          true,
+        );
+        const status = STATUS_ID_TO_DOMAIN[res.statusId];
+        if (!status) throw new InternalError({ details: { reason: 'second_unknown_status' } });
+        return {
+          signRequestId,
+          action: 'revoke' as const,
+          result: 'ok' as const,
+          documents: [{ id: withPrefix('d_', res.id), status, hash: res.checksum }],
+        };
       },
-      (r) => ({ output: { status: r.documents[0]?.status ?? null } }),
+      (res) => {
+        const doc = res.documents[0];
+        return doc ? { output: { documentId: doc.id, status: doc.status } } : {};
+      },
     );
   }
 
   createSchedule(schedule: ScheduleDraft) {
     const body = {
-      iban_from: this.iban(schedule.accountId),
-      partner_id: numericId('cp_', schedule.counterpartyId),
-      sum: toSecondSum(schedule.amount),
-      details: schedule.purpose.join('\n'),
-      ...toSecondPurposeCode(schedule.purposeCode),
-      day: schedule.dayOfMonth,
-      start: toSecondDate(schedule.firstDate),
+      accountNumber: this.iban(schedule.accountId),
+      counterpartyId: toCounterpartyId(schedule.counterpartyId),
+      amount: toSecondSum(schedule.amount),
+      purpose: schedule.purpose,
+      purposeCode: schedule.purposeCode,
+      dayOfMonth: schedule.dayOfMonth,
+      firstDate: schedule.firstDate,
     };
     return bankStep(
       this.log,
       this.bank,
       'create_schedule',
-      {
-        counterpartyId: schedule.counterpartyId,
-        dayOfMonth: schedule.dayOfMonth,
-        amountKopecks: schedule.amount.kopecks,
-      },
-      async () => {
-        const created = await this.post('/v2/standing', body, SecondStandingCreated);
-        return this.findSchedule(schedule.accountId, created.standing_id);
-      },
+      { accountId: schedule.accountId, counterpartyId: schedule.counterpartyId },
+      async () =>
+        mapSchedule(
+          await this.post(
+            `/api/v1/clients/${this.clientId}/schedules`,
+            body,
+            VadarodSchedule,
+            true,
+          ),
+          schedule.accountId,
+        ),
       (s) => ({ output: { scheduleId: s.id, dayOfMonth: s.dayOfMonth } }),
     );
-  }
-
-  //ответ на создание и остановку короткий, расписание целиком адаптер берет из списка
-  private async findSchedule(accountId: string, standingId: number) {
-    const found = (await this.schedules(accountId)).find(
-      (s) => s.id === withPrefix('sch_', standingId),
-    );
-    if (!found) throw new NotFoundError({ details: { resource: 'schedule' } });
-    return found;
   }
 
   listSchedules(accountId: string) {
@@ -512,33 +567,30 @@ export class HttpBankGateway implements BankGateway {
       this.bank,
       'list_schedules',
       { accountId },
-      () => this.schedules(accountId),
+      async () =>
+        (
+          await this.listPages(`/api/v1/clients/${this.clientId}/schedules`, VadarodSchedule, {
+            accountNumber: this.iban(accountId),
+          })
+        ).map((row) => mapSchedule(row, this.accountIdOf(row.accountNumber))),
       scheduleListSummary,
     );
   }
 
-  //без шага в журнале: этим чтением создание и остановка дочитывают свое расписание
-  private async schedules(accountId: string) {
-    const rows = await this.pages('/v2/standing', SecondStanding, { iban: this.iban(accountId) });
-    return rows.map((row) => mapStanding(row, this.accountIdOf(row.iban_from)));
-  }
-
   stopSchedule(id: string) {
-    const standingId = numericId('sch_', id);
     return bankStep(
       this.log,
       this.bank,
       'stop_schedule',
       { scheduleId: id },
       async () => {
-        //формат ответа на остановку в контракте не описан, важно только, что ошибки нет
-        await this.post(`/v2/standing/${standingId}/off`, {}, z.unknown(), false);
-        //у расписания один счет-плательщик, ищем его по всем счетам адаптера
-        for (const accountId of Object.keys(this.accounts)) {
-          const found = (await this.schedules(accountId)).find((s) => s.id === id);
-          if (found) return found;
-        }
-        throw new NotFoundError({ details: { resource: 'schedule' } });
+        const res = await this.post(
+          `/api/v1/clients/${this.clientId}/schedules/${numericId('sch_', id)}/stop`,
+          {},
+          VadarodSchedule,
+          false,
+        );
+        return mapSchedule(res, this.accountIdOf(res.accountNumber));
       },
       (s) => ({ output: { scheduleId: s.id, status: s.status } }),
     );
