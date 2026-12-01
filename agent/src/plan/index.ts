@@ -2792,20 +2792,49 @@ export async function executeRequest(
         }
       }
 
+      const pickDoc = (list: PaymentDocument[]): PaymentDocument | undefined => {
+        if (call.args.document !== null) {
+          const num = call.args.document.replace(/\D/g, '');
+          const numTrim = num.replace(/^0+/, '') || num;
+          return list.find((d) => {
+            const dNumTrim = d.number.replace(/^0+/, '') || d.number;
+            return (
+              d.number === num ||
+              dNumTrim === numTrim ||
+              d.number.endsWith(num) ||
+              d.id === `d_${num}` ||
+              d.id === `d_${numTrim}`
+            );
+          });
+        }
+        return list[0];
+      };
+
       const docs = await gateway.listDocuments({
         ...(call.args.status ? { status: [call.args.status] } : {}),
         ...(cpId ? { counterpartyId: cpId } : {}),
       });
       for (const d of docs) catalog.documents.set(d.id, d);
 
-      let targetDoc: PaymentDocument | undefined;
-      if (call.args.document !== null) {
-        const num = call.args.document.replace(/\D/g, '');
-        targetDoc = docs.find(
-          (d) => d.number === num || d.number.endsWith(num) || d.id === `d_${num}`,
-        );
-      } else {
-        targetDoc = docs[0];
+      let targetDoc = pickDoc(docs);
+
+      //если человек спросил «почему отозван/отклонен», в схеме команды нет revoked и модель ставит rejected – пробуем revoked
+      if (!targetDoc && call.args.status === 'rejected') {
+        const altDocs = await gateway.listDocuments({
+          status: ['revoked'],
+          ...(cpId ? { counterpartyId: cpId } : {}),
+        });
+        for (const d of altDocs) catalog.documents.set(d.id, d);
+        targetDoc = pickDoc(altDocs);
+      }
+
+      //если назван конкретный номер документа, но не совпал статус – ищем без фильтра по статусу
+      if (!targetDoc && call.args.document !== null && call.args.status !== null) {
+        const allDocs = await gateway.listDocuments({
+          ...(cpId ? { counterpartyId: cpId } : {}),
+        });
+        for (const d of allDocs) catalog.documents.set(d.id, d);
+        targetDoc = pickDoc(allDocs);
       }
 
       if (!targetDoc) {

@@ -351,4 +351,43 @@ describe('executeRequest и selectBatch', () => {
     expect(res.kind).toBe('commands');
     expect(res.drafts.length).toBeGreaterThan(0);
   });
+
+  it('находит отозванный документ, даже если модель передала статус rejected', async () => {
+    await setState('seed');
+    const gw = new MockBankGateway({
+      baseUrl: demoUrl,
+      sandboxId: TEST_SANDBOX_ID,
+    });
+    const docs = await gw.listDocuments({});
+    const revoked = docs.find((d) => d.status === 'revoked');
+    if (!revoked) return;
+
+    const statusLlm: LlmProvider = {
+      mode: 'replay',
+      model: 'test',
+      warmup: async () => true,
+      parsePlan: async () => [
+        {
+          command: 'get_document_status',
+          args: { document: revoked.number, counterparty: null, status: 'rejected' },
+        },
+      ],
+      parseSecond: async () => ({
+        to: null,
+        amount: null,
+        date: null,
+        purpose: null,
+        numbers: [],
+      }),
+      parseField: async () => null,
+    };
+
+    const res = await executeRequest({
+      text: `Почему отозвано Платежное поручение № ${revoked.number}`,
+      gateway: gw,
+      llm: statusLlm,
+    });
+    expect(res.kind).toBe('commands');
+    expect(res.answer?.[0]?.template).toBe('commands.get_document_status.revoked');
+  });
 });
