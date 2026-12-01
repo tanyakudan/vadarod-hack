@@ -101,8 +101,43 @@ export type ChatInput = {
 
 export type StepEvent = { step: number; steps: number; action: string; status: string };
 
-//поток событий сервера: started – номер запроса для «Остановить», step – шаг начался, result – ответ целиком
+//номер запроса создаем до отправки: если туннель придержит поток SSE и событие started придет позже,
+//кнопка «Остановить» все равно уже знает requestId и сразу остановит план на сервере
+function createRequestId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `r_${crypto.randomUUID().replace(/-/g, '').slice(0, 8)}`;
+  }
+  const hex = Math.floor(Math.random() * 0xffffffff)
+    .toString(16)
+    .padStart(8, '0');
+  return `r_${hex}`;
+}
+
+//поток событий сервера: started – номер запроса для «Остановить», step – шаг начался, result – ответ целиком.
+//Если туннель или прокси оборвали SSE без итогового события, делаем запасной обычный JSON-запрос без потока
 export async function chat(
+  input: ChatInput,
+  on: { started?: (requestId: string) => void; step?: (ev: StepEvent) => void },
+  signal?: AbortSignal,
+): Promise<ChatResult> {
+  const requestId =
+    input.requestId && /^r_[0-9a-f]{8}$/.test(input.requestId)
+      ? input.requestId
+      : createRequestId();
+  const payload: ChatInput = { ...input, requestId };
+  on.started?.(requestId);
+
+  try {
+    return await chatStream(payload, on, signal);
+  } catch (err) {
+    //человек нажал «Остановить» или сервер вернул осмысленную ошибку банка – запасной запрос не нужен
+    if (signal?.aborted) throw err;
+    if (err instanceof ApiError && err.status >= 400 && err.status < 500) throw err;
+    return await chatPlain(payload, signal);
+  }
+}
+
+async function chatStream(
   input: ChatInput,
   on: { started?: (requestId: string) => void; step?: (ev: StepEvent) => void },
   signal?: AbortSignal,
@@ -129,6 +164,19 @@ export async function chat(
     }
   }
   throw new ApiError('llm_unavailable', 0);
+}
+
+//запасной путь без SSE: на случай, если временный туннель режет или обрывает event-stream
+async function chatPlain(input: ChatInput, signal?: AbortSignal): Promise<ChatResult> {
+  const res = await fetch('/api/vera/chat', {
+    method: 'POST',
+    headers: apiHeaders({ 'content-type': 'application/json', accept: 'application/json' }),
+    body: JSON.stringify(input),
+    signal,
+  });
+  if (!res.ok) throw new ApiError('llm_unavailable', res.status);
+  const data: unknown = await res.json();
+  return ChatResultSchema.parse(data);
 }
 
 function handleEvent(

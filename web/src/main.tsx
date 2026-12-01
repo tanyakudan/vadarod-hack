@@ -16,3 +16,10 @@ if (root) {
     </StrictMode>,
   );
 }
+
+//регистрируем Service Worker только в собранном приложении, чтобы не мешать горячей перезагрузке Vite
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    void navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+  });
+}
