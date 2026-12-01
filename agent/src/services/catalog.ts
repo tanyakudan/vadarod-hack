@@ -1,5 +1,5 @@
 //каталог из 9 категорий и 44 банковских функций для сборки структурированных JSON-заявок
-//(РКО, эквайринг, ВЭД, зарплатные проекты, онлайн-сервисы, кредитование, фин. инструменты, нефинансовые и специфические услуги)
+//у каждой функции есть эталонные примеры пользовательских запросов для векторного семантического роутинга
 
 export type ServiceCategoryId =
   | 'rko'
@@ -33,6 +33,7 @@ export type BankServiceSpec = {
   requiredParams: readonly ServiceParamName[];
   optionalParams: readonly ServiceParamName[];
   requiresSign: boolean;
+  examples: readonly string[];
   keywords: string;
 };
 
@@ -47,6 +48,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: ['currency'],
     optionalParams: ['comment'],
     requiresSign: true,
+    examples: [
+      'Открой расчетный счет в белорусских рублях',
+      'Хочу открыть новый рублевый счет для ИП',
+      'Оформи открытие расчетного счета по РКО',
+    ],
     keywords: 'открыть расчетный счет рублевый счет рко ведение счета новый счет в рублях',
   },
   {
@@ -58,6 +64,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: ['currency'],
     optionalParams: ['comment'],
     requiresSign: true,
+    examples: [
+      'Открой валютный счет в долларах',
+      'Нужен счет в евро или юанях',
+      'Открыть счет в иностранной валюте для расчетов',
+    ],
     keywords:
       'открыть валютный счет иностранная валюта счет в долларах евро юанях usd eur cny валютный',
   },
@@ -70,7 +81,12 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: ['counterparty', 'amount'],
     optionalParams: ['currency', 'comment'],
     requiresSign: true,
-    keywords: 'перевод контрагенту поставщику подрядчику оплата поставщикам рко перевод',
+    examples: [
+      'Переведи оплату поставщику по договору',
+      'Скинь деньги подрядчику за выполненные работы',
+      'Отправь перевод контрагенту за поставку товара',
+    ],
+    keywords: 'перевод контрагенту поставщику подрядчику оплата поставщикам рко перевод скинь',
   },
   {
     id: 'rko.transfer_individual',
@@ -81,7 +97,13 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: ['amount'],
     optionalParams: ['counterparty', 'currency', 'comment'],
     requiresSign: true,
-    keywords: 'перевод физическому лицу физлицу физлицам выплата партнеру возврат клиенту на карту',
+    examples: [
+      'Переведи 500 рублей физическому лицу',
+      'Скинь 500 рублей физлицу на карту',
+      'Сделай выплату партнеру физлицу или возврат клиенту',
+    ],
+    keywords:
+      'перевод физическому лицу физлицу физлицам скинь выплата партнеру возврат клиенту на карту',
   },
   {
     id: 'rko.transfer_internal',
@@ -92,6 +114,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: ['amount'],
     optionalParams: ['currency', 'comment'],
     requiresSign: true,
+    examples: [
+      'Переведи 1000 рублей между своими счетами',
+      'Скинь деньги на мой второй счет внутри банка',
+      'Сделай внутрибанковский перевод клиенту этого же банка',
+    ],
     keywords: 'внутрибанковский перевод между своими счетами перекинуть на свой счет внутри банка',
   },
   {
@@ -103,6 +130,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: ['amount'],
     optionalParams: ['counterparty', 'currency', 'comment'],
     requiresSign: true,
+    examples: [
+      'Отправь срочный межбанковский перевод по системе БЭСП',
+      'Скинь срочно деньги через БЭСП в другой банк',
+      'Проведи моментальный срочный платеж БЭСП',
+    ],
     keywords:
       'бэсп срочный межбанковский перевод срочный платеж система бэсп моментально в другой банк',
   },
@@ -115,6 +147,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: ['amount'],
     optionalParams: ['channel', 'currency', 'comment'],
     requiresSign: true,
+    examples: [
+      'Внести 2000 рублей наличными на счет через банкомат',
+      'Хочу положить наличку на расчетный счет через кассу',
+      'Пополнение счета наличными деньгами',
+    ],
     keywords: 'внести наличные положить наличные на счет пополнение наличными через кассу банкомат',
   },
   {
@@ -126,6 +163,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: ['amount'],
     optionalParams: ['channel', 'currency', 'comment'],
     requiresSign: true,
+    examples: [
+      'Снять 1500 рублей наличными на хозяйственные нужды',
+      'Закажи выдачу наличных как личный доход ИП',
+      'Хочу обналичить деньги со счета в кассе',
+    ],
     keywords: 'снять наличные выдача наличных обналичить на хозяйственные нужды личный доход ип',
   },
   {
@@ -137,6 +179,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: [],
     optionalParams: ['amount', 'comment'],
     requiresSign: true,
+    examples: [
+      'Закажи размен купюр и монет в кассе',
+      'Нужно кассовое обслуживание и размен наличных',
+      'Оформи заявку на размен денег для торговой точки',
+    ],
     keywords: 'кассовое обслуживание размен денег размен купюр монет заказ размена касса',
   },
   {
@@ -148,6 +195,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: [],
     optionalParams: ['channel', 'comment'],
     requiresSign: false,
+    examples: [
+      'Закажи справку об остатке на счете на бумаге',
+      'Нужна электронная справка об открытии расчетного счета',
+      'Выдай официальную справку по счету с печатью',
+    ],
     keywords:
       'справка по счету заказать справку справка об остатке справка об открытии счета на бумаге бумажная выписка',
   },
@@ -162,6 +214,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: [],
     optionalParams: ['quantity', 'comment'],
     requiresSign: true,
+    examples: [
+      'Подключи торговый эквайринг на 2 POS-терминала',
+      'Хочу принимать оплату банковскими картами в магазине на кассе',
+      'Закажи терминал эквайринга для торговой точки',
+    ],
     keywords:
       'торговый эквайринг pos терминал пос терминал прием карт в магазине точке подключить эквайринг терминалы',
   },
@@ -174,6 +231,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: [],
     optionalParams: ['comment'],
     requiresSign: true,
+    examples: [
+      'Подключи интернет-эквайринг для моего сайта',
+      'Хочу принимать онлайн-оплату картами в мобильном приложении',
+      'Настрой прием платежей на сайте интернет-магазина',
+    ],
     keywords:
       'интернет эквайринг прием оплат на сайте онлайн оплата в приложении эквайринг для сайта',
   },
@@ -186,6 +248,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: [],
     optionalParams: ['quantity', 'comment'],
     requiresSign: true,
+    examples: [
+      'Подключи QR-эквайринг для оплаты по QR-коду',
+      'Хочу принимать платежи от покупателей по QR коду через СБП',
+      'Закажи куар-эквайринг в кофейню',
+    ],
     keywords: 'qr эквайринг оплата по qr коду куар эквайринг прием по qr сбп',
   },
   {
@@ -197,6 +264,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: [],
     optionalParams: ['quantity', 'comment'],
     requiresSign: true,
+    examples: [
+      'Подключи мобильный эквайринг через смартфон',
+      'Хочу принимать карты курьером через телефон или mPOS',
+      'Оформи SoftPOS мобильный терминал для выездной торговли',
+    ],
     keywords: 'мобильный эквайринг mpos прием оплаты смартфоном телефоном софтпос softpos',
   },
 
@@ -210,6 +282,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: [],
     optionalParams: ['amount', 'currency', 'counterparty', 'comment'],
     requiresSign: true,
+    examples: [
+      'Поставь внешнеторговый контракт на учет в банке',
+      'Нужно оформить паспорт сделки по ВЭД договору',
+      'Зарегистрируй валютный контракт для импорта',
+    ],
     keywords:
       'паспорт сделки постановка контракта на учет вэд валютный контракт зарегистрировать контракт',
   },
@@ -222,6 +299,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: ['amount', 'currency'],
     optionalParams: ['counterparty', 'comment'],
     requiresSign: true,
+    examples: [
+      'Отправь валютный перевод 2000 долларов за границу',
+      'Скинь международный SWIFT перевод в евро зарубежному партнеру',
+      'Как провести платеж в иностранной валюте за рубеж',
+    ],
     keywords:
       'валютный перевод за границу международный перевод swift свифт оплата в долларах евро за рубеж вэд',
   },
@@ -234,8 +316,13 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: ['amount', 'currency'],
     optionalParams: ['direction', 'comment'],
     requiresSign: true,
+    examples: [
+      'Купи 1000 долларов по текущему курсу',
+      'Поменяй 500 баксов на рубли',
+      'Продай 800 евро и проведи конверсию валюты',
+    ],
     keywords:
-      'конверсия валюты купить валюту продать валюту купить доллары продать евро обмен валюты курс',
+      'конверсия валюты купить валюту продать валюту купить доллары продать евро обмен валюты курс поменяй баксы',
   },
   {
     id: 'ved.fx_control_docs',
@@ -246,6 +333,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: [],
     optionalParams: ['comment'],
     requiresSign: true,
+    examples: [
+      'Отправь документы валютного контроля в электронном виде',
+      'Подай справку о подтверждающих документах по ВЭД',
+      'Загрузи инвойс и акт для валютного контроля',
+    ],
     keywords:
       'документы валютного контроля отправить в валютный контроль справка о подтверждающих документах вэд',
   },
@@ -260,6 +352,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: [],
     optionalParams: ['quantity', 'comment'],
     requiresSign: true,
+    examples: [
+      'Выпусти 5 зарплатных карт для сотрудников',
+      'Подключи зарплатный проект и оформи карты работникам',
+      'Закажи перевыпуск зарплатной карты сотруднику',
+    ],
     keywords:
       'зарплатный проект зарплатные карты выпустить карты сотрудникам оформить зарплатную карту',
   },
@@ -272,6 +369,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: [],
     optionalParams: ['amount', 'quantity', 'comment'],
     requiresSign: true,
+    examples: [
+      'Создай реестр на выплату зарплаты сотрудникам',
+      'Подготовь зарплатную ведомость и перечисли аванс персоналу',
+      'Сформируй реестр на зачисление заработной платы',
+    ],
     keywords:
       'реестр на выплату зарплаты зарплатная ведомость выплатить зарплату сотрудникам реестр',
   },
@@ -284,6 +386,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: [],
     optionalParams: ['quantity', 'comment'],
     requiresSign: true,
+    examples: [
+      'Подключи кадровый ЭДО для обмена документами с сотрудниками',
+      'Настрой электронный кадровый документооборот в компании',
+      'Хочу подписывать кадровые приказы и заявления онлайн',
+    ],
     keywords: 'кадровый эдо электронный документооборот с сотрудниками кадровые документы',
   },
 
@@ -297,6 +404,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: [],
     optionalParams: ['channel', 'comment'],
     requiresSign: false,
+    examples: [
+      'Подключи мобильный и интернет-банк для управления счетом 24/7',
+      'Настрой доступ в онлайн-банк с телефона',
+      'Активируй систему ДБО для круглосуточного управления счетом',
+    ],
     keywords: 'мобильный банк интернет банк доступ 24 7 подключить дбо сдбо приложение банка',
   },
   {
@@ -308,6 +420,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: [],
     optionalParams: ['accountingSystem', 'comment'],
     requiresSign: true,
+    examples: [
+      'Настрой интеграцию банка с 1С Бухгалтерией',
+      'Подключи обмен выписками с Мое дело или Контур',
+      'Сделай автоматическую выгрузку платежей в 1С',
+    ],
     keywords: 'интеграция с 1с мое дело контур подключить бухгалтерию обмен с 1с выгрузка в 1с',
   },
   {
@@ -319,6 +436,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: [],
     optionalParams: ['amount', 'counterparty', 'comment'],
     requiresSign: true,
+    examples: [
+      'Создай шаблон платежа и настрой автоплатеж',
+      'Хочу настроить автоматическую оплату по шаблону',
+      'Сохрани шаблон для частых переводов',
+    ],
     keywords: 'автоплатеж автоматические платежи создать шаблон платежа шаблоны автооплата',
   },
   {
@@ -330,6 +452,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: [],
     optionalParams: ['comment'],
     requiresSign: true,
+    examples: [
+      'Выпусти электронную подпись ЭЦП для сдачи отчетности',
+      'Продли сертификат ключа ЭЦП на токене',
+      'Оформи новую ЭЦП для налоговой отчетности',
+    ],
     keywords:
       'выпустить эцп оформить электронную подпись для отчетности токен ключ эцп продлить эцп',
   },
@@ -342,6 +469,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: [],
     optionalParams: ['comment'],
     requiresSign: false,
+    examples: [
+      'Выгрузи данные учета и аналитики для налоговой',
+      'Сформируй книгу учета доходов и расходов КУДиР',
+      'Экспортируй отчетность по операциям для налоговой инспекции',
+    ],
     keywords:
       'выгрузка данных для налоговой аналитика и учет книга учета доходов кудир выгрузить для налоговой',
   },
@@ -356,6 +488,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: ['amount'],
     optionalParams: ['termMonths', 'currency', 'comment'],
     requiresSign: true,
+    examples: [
+      'Подключи овердрафт на 10000 рублей на 12 месяцев',
+      'Нужен лимит овердрафта на случай нехватки денег на счете',
+      'Оформи овердрафт для расчетного счета ИП',
+    ],
     keywords: 'овердрафт подключить овердрафт лимит овердрафта при недостатке средств на счете',
   },
   {
@@ -367,6 +504,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: ['amount'],
     optionalParams: ['termMonths', 'currency', 'comment'],
     requiresSign: true,
+    examples: [
+      'Оформи кредит на развитие бизнеса 20000 рублей на 24 месяца',
+      'Хочу взять оборотный или инвестиционный кредит для ИП',
+      'Подай заявку на бизнес-кредит',
+    ],
     keywords:
       'кредит на развитие бизнеса оборотный кредит инвестиционный кредит заявка на бизнес кредит',
   },
@@ -379,6 +521,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: ['amount'],
     optionalParams: ['termMonths', 'currency', 'comment'],
     requiresSign: true,
+    examples: [
+      'Открой возобновляемую кредитную линию на 30000 рублей',
+      'Нужна кредитная линия с выдачей траншами на год',
+      'Оформи невозобновляемую кредитную линию для бизнеса',
+    ],
     keywords: 'кредитная линия возобновляемая невозобновляемая открыть кредитную линию транш',
   },
   {
@@ -390,6 +537,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: ['amount'],
     optionalParams: ['termMonths', 'counterparty', 'comment'],
     requiresSign: true,
+    examples: [
+      'Оформи банковскую гарантию на 15000 рублей для тендера',
+      'Нужна гарантия исполнения контракта на 6 месяцев',
+      'Выпусти тендерную банковскую гарантию',
+    ],
     keywords:
       'банковская гарантия гарантия исполнения контракта тендерная гарантия обеспечение контракта',
   },
@@ -402,7 +554,13 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: [],
     optionalParams: ['amount', 'termMonths', 'comment'],
     requiresSign: true,
-    keywords: 'лизинг оборудования лизинг транспорта авто в лизинг оформить лизинг спецтехника',
+    examples: [
+      'Оформи лизинг оборудования для производства',
+      'Хочу взять автомобиль или фургон в лизинг на 36 месяцев',
+      'Подай заявку на лизинг транспорта и спецтехники',
+    ],
+    keywords:
+      'лизинг оборудования лизинг транспорта авто в лизинг оформить лизинг спецтехника тачка',
   },
 
   //7. Дополнительные финансовые инструменты
@@ -415,6 +573,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: ['amount'],
     optionalParams: ['termMonths', 'currency', 'comment'],
     requiresSign: true,
+    examples: [
+      'Открой депозит на 5000 рублей на 6 месяцев',
+      'Хочу положить свободные деньги на вклад или накопительный счет под процент',
+      'Размести средства на депозит овернайт',
+    ],
     keywords:
       'депозит депозиты открой депозит открыть депозит вклад накопительный счет разместить свободные средства под процент овернайт',
   },
@@ -427,6 +590,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: ['amount'],
     optionalParams: ['currency', 'counterparty', 'comment'],
     requiresSign: true,
+    examples: [
+      'Открой документарный аккредитив на 12000 рублей',
+      'Хочу провести безопасный расчет с поставщиком через аккредитив',
+      'Оформи аккредитив по контракту',
+    ],
     keywords:
       'аккредитив открыть аккредитив документарный аккредитив безопасные расчеты с контрагентом',
   },
@@ -439,6 +607,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: [],
     optionalParams: ['amount', 'comment'],
     requiresSign: true,
+    examples: [
+      'Закажи инкассацию выручки из магазина',
+      'Подключи регулярную инкассацию наличной выручки',
+      'Вызови инкассаторов на торговую точку',
+    ],
     keywords: 'инкассация выручки заказать инкассацию инкассатор подключить инкассацию',
   },
   {
@@ -450,6 +623,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: [],
     optionalParams: ['termMonths', 'comment'],
     requiresSign: true,
+    examples: [
+      'Арендуй сейфовую ячейку на 6 месяцев',
+      'Нужна банковская ячейка для хранения документов и ценностей',
+      'Забронируй сейф в депозитарии банка',
+    ],
     keywords: 'сейфовая ячейка арендовать ячейку банковская ячейка хранение документов и ценностей',
   },
 
@@ -463,6 +641,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: [],
     optionalParams: ['entityType', 'comment'],
     requiresSign: false,
+    examples: [
+      'Помоги зарегистрировать бизнес и открыть ООО',
+      'Хочу оформить регистрацию ИП через банк',
+      'Подготовь документы для открытия новой фирмы',
+    ],
     keywords: 'регистрация бизнеса открыть ип открыть ооо зарегистрировать бизнес фирму юрлицо',
   },
   {
@@ -474,6 +657,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: [],
     optionalParams: ['counterparty', 'comment'],
     requiresSign: false,
+    examples: [
+      'Закажи юридическую консультацию по договору',
+      'Подключи сервис юридического сопровождения и проверки контрагентов на надежность',
+      'Нужна помощь юриста для составления претензии',
+    ],
     keywords:
       'юридическое сопровождение консультация юриста проверить контрагента на надежность юрпомощь договор',
   },
@@ -486,6 +674,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: [],
     optionalParams: ['comment'],
     requiresSign: true,
+    examples: [
+      'Подключи бухгалтерский аутсорсинг от банка',
+      'Нужна онлайн-бухгалтерия и автоматический расчет налогов',
+      'Закажи ведение бухучета для ИП',
+    ],
     keywords:
       'бухгалтерский аутсорсинг подключить бухгалтера онлайн бухгалтерия сервис расчета налогов',
   },
@@ -498,6 +691,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: [],
     optionalParams: ['comment'],
     requiresSign: false,
+    examples: [
+      'Подключи сервис налогового планирования для ИП',
+      'Помоги подобрать оптимальный налоговый режим и рассчитать нагрузку',
+      'Нужен налоговый план на год',
+    ],
     keywords: 'налоговое планирование оптимизация налогов подбор налогового режима налоговый план',
   },
   {
@@ -509,6 +707,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: [],
     optionalParams: ['amount', 'termMonths', 'comment'],
     requiresSign: true,
+    examples: [
+      'Оформи страхование бизнеса и офисного имущества',
+      'Хочу застраховать склад и товар на 12 месяцев',
+      'Закажи страховой полис гражданской ответственности бизнеса',
+    ],
     keywords:
       'страхование бизнеса страховка имущества застраховать офис товар ответственность полис',
   },
@@ -523,6 +726,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: [],
     optionalParams: ['amount', 'comment'],
     requiresSign: true,
+    examples: [
+      'Подключи Систему быстрых платежей СБП для приема оплат',
+      'Скинь деньги через СБП с низкой комиссией',
+      'Настрой мгновенные переводы по СБП',
+    ],
     keywords: 'сбп система быстрых платежей подключить сбп перевод по сбп прием через сбп',
   },
   {
@@ -534,7 +742,13 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: ['amount'],
     optionalParams: ['counterparty', 'quantity', 'comment'],
     requiresSign: true,
-    keywords: 'выплата самозанятым оплатить самозанятому сервис работы с самозанятыми чеки нпд',
+    examples: [
+      'Выплати 600 рублей самозанятому через сервис банка',
+      'Скинь оплату самозанятому с автоматическим чеком НПД',
+      'Подключи массовые выплаты самозанятым исполнителям',
+    ],
+    keywords:
+      'выплата самозанятым оплатить самозанятому сервис работы с самозанятыми чеки нпд скинь',
   },
   {
     id: 'special.corporate_cards',
@@ -545,6 +759,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: [],
     optionalParams: ['quantity', 'amount', 'comment'],
     requiresSign: true,
+    examples: [
+      'Выпусти 3 корпоративные карты на хозяйственные расходы',
+      'Закажи бизнес-карту с лимитом 2000 рублей в месяц',
+      'Оформи корпоративную карту для командировок и хознужд',
+    ],
     keywords:
       'корпоративная карта бизнес карта выпустить корпоративную карту на хозрасходы лимит карты',
   },
@@ -557,6 +776,11 @@ export const BANK_SERVICES: readonly BankServiceSpec[] = [
     requiredParams: [],
     optionalParams: ['comment'],
     requiresSign: true,
+    examples: [
+      'Подключи интеграцию с ФНС и личным кабинетом налоговой',
+      'Настрой автоматическую сверку и оплату налогов через интеграцию с налоговой',
+      'Свяжи онлайн-банк с кабинетом ФНС для оплаты взносов',
+    ],
     keywords: 'интеграция с фнс подключить интеграцию с налоговой автооплата налогов кабинет фнс',
   },
 ];

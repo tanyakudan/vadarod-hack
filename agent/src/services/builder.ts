@@ -18,7 +18,8 @@ export type ServiceRequestJson = {
 export type BuiltServiceRequest = {
   spec: BankServiceSpec;
   score: number;
-  source: 'llm' | 'lexical';
+  source: 'vector' | 'llm' | 'lexical';
+  matchedExample?: string;
   json: ServiceRequestJson;
   formattedJson: string;
 };
@@ -168,12 +169,13 @@ function numberGroundedInText(num: number | null | undefined, text: string): num
   return null;
 }
 
-function assembleServiceRequest(
+export function assembleServiceRequest(
   spec: BankServiceSpec,
   anonymizedText: string,
-  source: 'llm' | 'lexical',
+  source: 'vector' | 'llm' | 'lexical',
   score: number,
   llmHints?: ServiceClassification | null,
+  matchedExample?: string,
 ): BuiltServiceRequest {
   const safe = stripPiiForRag(anonymizedText);
   const clean = safe.toLowerCase().replace(/\u0451/g, 'е');
@@ -237,6 +239,7 @@ function assembleServiceRequest(
     spec,
     score,
     source,
+    ...(matchedExample ? { matchedExample } : {}),
     json,
     formattedJson: JSON.stringify(json, null, 2),
   };

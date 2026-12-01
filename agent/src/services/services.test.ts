@@ -5,6 +5,7 @@ import {
   buildServiceCatalogPrompt,
   buildServiceRequestFromClassification,
   buildServiceRequestJson,
+  SemanticServiceRouter,
 } from './index.ts';
 
 describe('реестр 44 банковских функций и сборщик JSON-заявок', () => {
@@ -145,5 +146,35 @@ describe('реестр 44 банковских функций и сборщик 
     expect(
       buildServiceRequestFromClassification({ serviceId: 'none' }, 'Придумай стих про кота'),
     ).toBeNull();
+  });
+
+  it('векторный SemanticServiceRouter выбирает JSON только при высокой уверенности, иначе возвращает null для перехода в RAG', async () => {
+    //синтетический эмбеддер: близкие вектора для физлица («скинь» == «переведи») и ортогональный для оффтопа
+    const fakeEmbed = async (texts: string[]): Promise<number[][]> =>
+      texts.map((t) => {
+        const lower = t.toLowerCase();
+        if (lower.includes('физлиц') || lower.includes('физическому лицу'))
+          return [0.95, 0.31, 0, 0];
+        if (lower.includes('эквайринг') || lower.includes('терминал')) return [0, 0.98, 0.2, 0];
+        if (lower.includes('стих') || lower.includes('кота')) return [0, 0, 0, 1];
+        return [0.2, 0.2, 0.95, 0];
+      });
+
+    const router = new SemanticServiceRouter(fakeEmbed, 0.8);
+    const res1 = await router.buildRequest('Скинь 500 рублей физлицу');
+    const res2 = await router.buildRequest('Переведи 500 рублей физлицу');
+    expect(res1?.source).toBe('vector');
+    expect(res1?.json.serviceId).toBe('rko.transfer_individual');
+    expect(res2?.json.serviceId).toBe('rko.transfer_individual');
+    expect(res1?.json.params.amount).toBe(500);
+    expect(res2?.json.params.amount).toBe(500);
+
+    //низкая уверенность на оффтопе -> null (запрос идет в RAG / not_found)
+    const off = await router.buildRequest('Придумай стих про кота');
+    expect(off).toBeNull();
+
+    //теоретические вопросы сразу пропускаются в RAG
+    const theory = await router.buildRequest('Что такое эквайринг?');
+    expect(theory).toBeNull();
   });
 });
