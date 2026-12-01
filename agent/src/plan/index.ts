@@ -282,6 +282,39 @@ function daysBetween(dateA: string, dateB: string): number {
   return Math.round(Math.abs(a - b) / 86400000);
 }
 
+function detectStatementAnalytics(
+  rawText: string,
+  argDirection: 'incoming' | 'outgoing' | null,
+): { mode: 'counterparties' | 'count' | 'top'; direction: 'incoming' | 'outgoing' | null } | null {
+  const clean = rawText.toLowerCase().replace(/\u0451/g, 'е');
+  const inferredDirection: 'incoming' | 'outgoing' | null =
+    argDirection ??
+    (/(?:от\s+кого|приход|поступ|присыл|получил|входящ)/.test(clean)
+      ? 'incoming'
+      : /(?:кому|отправ|платил|перевод|ушл|потрат|исходящ)/.test(clean)
+        ? 'outgoing'
+        : null);
+
+  if (
+    /(?:скольк[а-я]*\s+контрагент|кому\s+(?:я\s+)?(?:отправ|плат|перевод)|от\s+кого\s+(?:мне\s+)?(?:приход|поступ|были)|кто\s+(?:мне\s+)?(?:плат|перевод|присыл)|список\s+контрагент)/.test(
+      clean,
+    )
+  ) {
+    return { mode: 'counterparties', direction: inferredDirection };
+  }
+  if (
+    /(?:сам[а-я]*\s+(?:крупн|больш)|максимальн|кому\s+больше\s+всего|больше\s+всего\s+(?:ушло|потрат|пришло|получил|перевел|платил))/.test(
+      clean,
+    )
+  ) {
+    return { mode: 'top', direction: inferredDirection };
+  }
+  if (/(?:сколько\s+(?:было\s+)?(?:платеж|операц|перевод|поступлен|списан))/.test(clean)) {
+    return { mode: 'count', direction: inferredDirection };
+  }
+  return null;
+}
+
 function periodTextFromChoice(choice: string): string {
   if (choice === 'periodThisMonth') return 'этот месяц';
   if (choice === 'periodLastMonth') return 'прошлый месяц';
@@ -1492,6 +1525,7 @@ export async function executeRequest(
         }
 
         const effectiveStart = period.from < st.historyStart ? st.historyStart : period.from;
+        const analytics = !filterCpId ? detectStatementAnalytics(text, call.args.direction) : null;
         if (filterCpId) {
           emitCard(answerCards, tracker, catalog, 'commands.get_statement.answerFiltered', {
             periodStart: effectiveStart,
@@ -1501,6 +1535,82 @@ export async function executeRequest(
             expense: st.expense,
             operationCount: st.operations.length,
           });
+        } else if (analytics) {
+          const ops = analytics.direction
+            ? st.operations.filter((op) => op.direction === analytics.direction)
+            : st.operations;
+          if (analytics.mode === 'count') {
+            emitCard(answerCards, tracker, catalog, 'commands.get_statement.operationsCount', {
+              periodStart: effectiveStart,
+              periodEnd: period.to,
+              operationCount: ops.length,
+              total: sumMoney(ops.map((op) => op.amount)),
+            });
+          } else {
+            const byCp = new Map<string, { total: Money; count: number }>();
+            for (const op of ops) {
+              if (!op.counterpartyId) continue;
+              const cur = byCp.get(op.counterpartyId);
+              if (cur) {
+                cur.total = sumMoney([cur.total, op.amount]);
+                cur.count += 1;
+              } else {
+                byCp.set(op.counterpartyId, { total: op.amount, count: 1 });
+              }
+            }
+            const ranked = [...byCp.entries()].sort(
+              (a, b) => b[1].total.kopecks - a[1].total.kopecks,
+            );
+            if (ranked.length === 0) {
+              emitCard(
+                answerCards,
+                tracker,
+                catalog,
+                'commands.get_statement.counterpartiesEmpty',
+                {
+                  periodStart: effectiveStart,
+                  periodEnd: period.to,
+                },
+              );
+            } else if (analytics.mode === 'top') {
+              const topEntry = ranked[0];
+              if (topEntry) {
+                const [topCpId, topStat] = topEntry;
+                await ensureCounterpartyInCatalog(gateway, catalog, topCpId);
+                emitCard(answerCards, tracker, catalog, 'commands.get_statement.topCounterparty', {
+                  periodStart: effectiveStart,
+                  periodEnd: period.to,
+                  counterparty: topCpId,
+                  total: topStat.total,
+                  operationCount: topStat.count,
+                });
+              }
+            } else {
+              const listItems: { label: string; amount: Money }[] = [];
+              let cpOpsCount = 0;
+              const cpAmounts: Money[] = [];
+              for (const [cpKey, stat] of ranked) {
+                const cpObj = await ensureCounterpartyInCatalog(gateway, catalog, cpKey);
+                listItems.push({ label: cpObj?.name ?? cpKey, amount: stat.total });
+                cpOpsCount += stat.count;
+                cpAmounts.push(stat.total);
+              }
+              const tpl =
+                analytics.direction === 'outgoing'
+                  ? 'commands.get_statement.counterpartiesOutgoing'
+                  : analytics.direction === 'incoming'
+                    ? 'commands.get_statement.counterpartiesIncoming'
+                    : 'commands.get_statement.counterpartiesAll';
+              emitCard(answerCards, tracker, catalog, tpl, {
+                periodStart: effectiveStart,
+                periodEnd: period.to,
+                count: ranked.length,
+                operationCount: cpOpsCount,
+                total: sumMoney(cpAmounts),
+                counterpartyList: listItems,
+              });
+            }
+          }
         } else if (st.operations.length === 0) {
           emitCard(answerCards, tracker, catalog, 'commands.get_statement.answerNoOperations', {
             periodStart: effectiveStart,

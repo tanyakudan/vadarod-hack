@@ -110,6 +110,7 @@
     "purpose": { "type": "text", "about": "Назначение платежа" },
     "changeCategory": { "type": "text", "about": "Категория с самым большим изменением" },
     "topCategories": { "type": "list", "about": "Три крупные категории расходов с суммами" },
+    "counterpartyList": { "type": "list", "about": "Список контрагентов с суммами по выписке" },
     "periodLabel": {
       "type": "text",
       "about": "Период словами, его собирает код: октябрь, 2019 год"
@@ -260,6 +261,36 @@
       "answerNoOperations": {
         "kind": "answer",
         "text": "С {periodStart} по {periodEnd} операций не было. Остаток на {periodEnd} – {closingBalance}.",
+        "actions": ["openStatement"]
+      },
+      "counterpartiesOutgoing": {
+        "kind": "answer",
+        "text": "С {periodStart} по {periodEnd} вы отправили деньги {count} {count:контрагенту|контрагентам|контрагентам} ({operationCount} {operationCount:операция|операции|операций} на {total}): {counterpartyList}.",
+        "actions": ["openStatement"]
+      },
+      "counterpartiesIncoming": {
+        "kind": "answer",
+        "text": "С {periodStart} по {periodEnd} деньги приходили от {count} {count:контрагента|контрагентов|контрагентов} ({operationCount} {operationCount:операция|операции|операций} на {total}): {counterpartyList}.",
+        "actions": ["openStatement"]
+      },
+      "counterpartiesAll": {
+        "kind": "answer",
+        "text": "С {periodStart} по {periodEnd} операции прошли по {count} {count:контрагенту|контрагентам|контрагентам} ({operationCount} {operationCount:операция|операции|операций} на {total}): {counterpartyList}.",
+        "actions": ["openStatement"]
+      },
+      "counterpartiesEmpty": {
+        "kind": "answer",
+        "text": "С {periodStart} по {periodEnd} таких операций по контрагентам не было.",
+        "actions": ["openStatement"]
+      },
+      "operationsCount": {
+        "kind": "answer",
+        "text": "С {periodStart} по {periodEnd} прошло {operationCount} {operationCount:операция|операции|операций} на сумму {total}.",
+        "actions": ["openStatement"]
+      },
+      "topCounterparty": {
+        "kind": "answer",
+        "text": "С {periodStart} по {periodEnd} больше всего прошло по {counterparty}: {total} ({operationCount} {operationCount:операция|операции|операций}).",
         "actions": ["openStatement"]
       },
       "partialHistory": {
