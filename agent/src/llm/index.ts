@@ -95,7 +95,12 @@ export class OllamaProvider implements LlmProvider {
     this.model = options.model;
     this.baseUrl = (options.baseUrl ?? DEFAULT_OLLAMA_URL).replace(/\/$/, '');
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-    this.semanticRouter = new SemanticServiceRouter(createOllamaBatchEmbedder(this.baseUrl));
+    const embedModel = process.env.OLLAMA_EMBED_MODEL ?? 'qwen3-embedding:0.6b';
+    this.semanticRouter = new SemanticServiceRouter(
+      createOllamaBatchEmbedder(this.baseUrl, embedModel),
+      undefined,
+      `${this.baseUrl}|${embedModel}`,
+    );
   }
 
   private async chat(
@@ -311,7 +316,20 @@ export class ReplayProvider implements LlmProvider {
     return null;
   }
 
+  async answerGrounded(question: string, chunks: readonly GroundedChunk[]): Promise<string | null> {
+    if (!this.fallback) return null;
+    return this.fallback.answerGrounded(question, chunks);
+  }
+
+  async routeServiceByVector(
+    anonymizedText: string,
+  ): Promise<BuiltServiceRequest | null | undefined> {
+    if (!this.fallback) return undefined;
+    return this.fallback.routeServiceByVector(anonymizedText);
+  }
+
   async warmup(): Promise<boolean> {
+    if (this.fallback) void this.fallback.warmup();
     return true;
   }
 }
