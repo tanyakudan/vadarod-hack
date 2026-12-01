@@ -58,6 +58,24 @@ export function pendingClarify(ex: Exchange) {
   return last && last.choose === undefined ? last : null;
 }
 
+const STRICT_OPTION_ID_RE = /^(?:(?:cp|inv|d|sch|tax)_[a-z0-9_-]+|useLastDay|chooseOtherDay)$/i;
+const EXPLAIN_WHY_RE = /почему\s+ты\s+так\s+решил/i;
+
+//проверяет, является ли текст из поля ответом на открытое уточнение или это уже новый запрос в чате
+export function shouldContinueClarify(
+  open: NonNullable<ReturnType<typeof pendingClarify>>,
+  clean: string,
+  prevText: string,
+): boolean {
+  if (EXPLAIN_WHY_RE.test(clean)) return false;
+  if (clean.toLowerCase() === prevText.trim().toLowerCase()) return false;
+  const opts = open.options;
+  if (opts && opts.length > 0 && opts.every((o) => STRICT_OPTION_ID_RE.test(o))) {
+    return opts.includes(clean);
+  }
+  return true;
+}
+
 type VeraState = {
   exchanges: Exchange[];
   busy: boolean;
@@ -140,12 +158,17 @@ export function VeraProvider({ children }: { children: ReactNode }) {
     (text: string, extra: Partial<ChatInput> = {}) => {
       const clean = text.trim();
       if (!clean) return;
-      //ответ на открытое уточнение текстом из поля: назначение платежа, сумма, дата
+      //ответ на открытое уточнение текстом из поля: назначение платежа, сумма, дата, период
+      //если уточнение ждет выбор кнопки с ID (два Иванова) или человек ввел новый/повторный запрос – отправляем как новое сообщение
       const last = exchanges[exchanges.length - 1];
       const open = last && last.phase === 'done' && !last.superseded ? pendingClarify(last) : null;
       if (open && last && !extra.choices) {
         patch(last.id, { superseded: true });
-        run(clean, { ...last.input, choices: [...(last.input.choices ?? []), clean] });
+        if (shouldContinueClarify(open, clean, last.input.text)) {
+          run(clean, { ...last.input, choices: [...(last.input.choices ?? []), clean] });
+        } else {
+          run(clean, { text: clean, section, ...extra });
+        }
       } else {
         run(clean, { text: clean, section, ...extra });
       }
