@@ -124,6 +124,107 @@ const DEFAULT_PURPOSE_CODE: PurposeCode = {
   knp: '10101',
 };
 
+//строгий белый список коротких приветствий, справки и вежливости: срабатывает только на целую фразу без цифр и хвостов
+const SMALLTALK_HELLO = new Set([
+  'привет',
+  'приветик',
+  'привет вера',
+  'здравствуй',
+  'здравствуй вера',
+  'здравствуйте',
+  'здравствуйте вера',
+  'добрый день',
+  'добрый день вера',
+  'доброе утро',
+  'доброе утро вера',
+  'добрый вечер',
+  'добрый вечер вера',
+  'доброй ночи',
+  'хай',
+  'хелло',
+  'хеллоу',
+  'hello',
+  'hi',
+  'hey',
+  'здарова',
+  'здорово',
+  'ку',
+  'салют',
+  'алло',
+  'вера',
+  'вера привет',
+  'привет как дела',
+  'как дела',
+  'как ты',
+  'как настроение',
+]);
+
+const SMALLTALK_HELP = new Set([
+  'кто ты',
+  'что ты',
+  'что ты умеешь',
+  'что умеешь',
+  'чем можешь помочь',
+  'чем поможешь',
+  'помощь',
+  'помоги',
+  'помоги мне',
+  'справка',
+  'меню',
+  'команды',
+  'что ты можешь',
+  'что можно спросить',
+  'расскажи о себе',
+  'представься',
+  'help',
+  'start',
+  '/start',
+  '/help',
+]);
+
+const SMALLTALK_THANKS = new Set([
+  'спасибо',
+  'спасибо большое',
+  'спасибо вера',
+  'благодарю',
+  'спс',
+  'отлично',
+  'супер',
+  'класс',
+  'круто',
+  'молодец',
+  'хорошо',
+  'понятно',
+  'понял',
+  'поняла',
+  'ясно',
+  'ок',
+  'окей',
+  'ok',
+  'okay',
+  'пока',
+  'до свидания',
+  'всего доброго',
+  'до встречи',
+  'удачи',
+  'бай',
+  'bye',
+]);
+
+export function matchSmalltalkTemplate(text: string): string | null {
+  const norm = text
+    .toLowerCase()
+    .replace(/\u0451/g, 'е')
+    .replace(/[!?.,;:()«»"'\-–\u2014]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!norm || norm.length > 40 || /\d/.test(norm)) return null;
+  if (SMALLTALK_HELLO.has(norm)) return 'greeting.chat_hello';
+  if (SMALLTALK_HELP.has(norm)) return 'greeting.help';
+  if (SMALLTALK_THANKS.has(norm)) return 'greeting.thanks';
+  return null;
+}
+
 function stemWords(text: string): string[] {
   const words = text
     .toLowerCase()
@@ -763,6 +864,37 @@ export async function executeRequest(
       reminders: [],
     };
   };
+
+  //быстрые ответы на приветствие, справку и вежливость без вызова модели (строго без меток, цифр и хвостов)
+  if (choices.length === 0 && Object.keys(labels).length === 0) {
+    const smalltalkTemplate = matchSmalltalkTemplate(text);
+    if (smalltalkTemplate) {
+      const cards: AnswerCard[] = [];
+      emitCard(cards, tracker, catalog, smalltalkTemplate, {});
+      tracker.writeStep({
+        actor: 'ui',
+        action: 'answer_shown',
+        result: 'ok',
+        input: { templates: cards.map((c) => c.template) },
+      });
+      return {
+        kind: 'commands',
+        anonymized,
+        labels,
+        calls: [],
+        clarify: [],
+        template: smalltalkTemplate,
+        values: {},
+        log: tracker.log,
+        answer: cards,
+        checks: [],
+        checkLines: [],
+        drafts: [],
+        schedules: [],
+        reminders: [],
+      };
+    }
+  }
 
   let rawFirst: RawToolCall[];
   const parseStarted = Date.now();

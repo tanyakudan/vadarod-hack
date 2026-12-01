@@ -922,6 +922,21 @@
       "kind": "answer",
       "text": "Здравствуйте, {firstName}. Помогаю с платежами, выпиской и налогами. Деньги уходят только после вашей подписи."
     },
+    "chat_hello": {
+      "kind": "answer",
+      "text": "Здравствуйте. Я Вера – помощник для ИП. Помогаю с балансом, выпиской, налогами и платежами. Деньги уходят только после вашей подписи.",
+      "actions": ["suggestBalance", "suggestPayInvoices", "suggestWhereMoney"]
+    },
+    "help": {
+      "kind": "answer",
+      "text": "Умею показать остаток и свободную сумму до конца месяца, выписку и траты по категориям, проверить налоги, подготовить платеж или регулярное расписание. Отправляю деньги только после вашей подписи.",
+      "actions": ["suggestBalance", "suggestPayInvoices", "suggestWhereMoney"]
+    },
+    "thanks": {
+      "kind": "answer",
+      "text": "Рада помочь. Если нужно проверить счет, налоги или подготовить платеж – напишите.",
+      "actions": ["suggestBalance", "suggestPayInvoices"]
+    },
     "noticed": {
       "kind": "answer",
       "text": "До {taxDueDate} нужно заплатить {taxName}: {taxAmount}. Если оплатить все счета недели, не хватит {shortage}.",
