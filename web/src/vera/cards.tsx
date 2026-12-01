@@ -336,6 +336,23 @@ export function AnswerCardView({
         <Mark />
         <div className="bubble last">
           <SegmentsText segments={card.segments} calcs={calcs} />
+          {card.template.startsWith('services.') && ex.result?.serviceJson && (
+            <pre
+              className="mono"
+              style={{
+                margin: '0.6rem 0 0',
+                padding: '0.65rem 0.75rem',
+                borderRadius: '8px',
+                background: 'var(--bg-subtle, rgba(0, 0, 0, 0.05))',
+                fontSize: '0.78rem',
+                lineHeight: 1.4,
+                overflowX: 'auto',
+                whiteSpace: 'pre',
+              }}
+            >
+              {JSON.stringify(ex.result.serviceJson, null, 2)}
+            </pre>
+          )}
         </div>
       </div>
       <Actions ex={ex} card={card} primary={false} />

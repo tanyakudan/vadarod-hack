@@ -427,4 +427,57 @@ describe('executeRequest и selectBatch', () => {
     expect(res.answer?.[0]?.template).toBe('commands.get_statement.counterpartiesOutgoing');
     expect(res.answer?.[0]?.text).toMatch(/отправили деньги \d+ контрагент/);
   });
+
+  it('соблюдает каскад: JSON для 44 функций -> RAG -> честный ответ rag.not_found', async () => {
+    await setState('seed');
+    const gw = new MockBankGateway({
+      baseUrl: demoUrl,
+      sandboxId: TEST_SANDBOX_ID,
+    });
+    const unsupportedLlm: LlmProvider = {
+      mode: 'ollama',
+      model: 'test',
+      warmup: async () => true,
+      parsePlan: async () => [{ command: 'unsupported_request', args: { topic: 'other' } }],
+      parseSecond: async () => ({
+        to: null,
+        amount: null,
+        date: null,
+        purpose: null,
+        numbers: [],
+      }),
+      parseField: async () => null,
+    };
+
+    //1. Подходит под 44 банковские функции -> собирает JSON
+    const jsonRes = await executeRequest({
+      text: 'Подключи торговый эквайринг на 2 терминала',
+      gateway: gw,
+      llm: unsupportedLlm,
+    });
+    expect(jsonRes.kind).toBe('commands');
+    expect(jsonRes.template).toBe('services.json_draft');
+    expect(jsonRes.serviceJson).toMatchObject({
+      serviceId: 'acquiring.pos',
+      params: { quantity: 2 },
+    });
+
+    //2. Не подходит под 44 функции, но есть в RAG -> отвечает по RAG
+    const ragRes = await executeRequest({
+      text: 'Ошибка контрольной цифры УНП при проверке',
+      gateway: gw,
+      llm: unsupportedLlm,
+    });
+    expect(ragRes.kind).toBe('commands');
+    expect(ragRes.template).toBe('rag.grounded_answer');
+
+    //3. Нет ни в функциях, ни в RAG -> честное rag.not_found
+    const notFoundRes = await executeRequest({
+      text: 'Придумай стих про космического кота',
+      gateway: gw,
+      llm: unsupportedLlm,
+    });
+    expect(notFoundRes.kind).toBe('refusal');
+    expect(notFoundRes.template).toBe('rag.not_found');
+  });
 });

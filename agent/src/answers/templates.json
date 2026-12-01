@@ -127,6 +127,8 @@
       "type": "text",
       "about": "Объяснение последнего решения Веры по журналу аудита"
     },
+    "serviceTitle": { "type": "text", "about": "Название банковской функции из каталога" },
+    "serviceCategory": { "type": "text", "about": "Категория банковской функции" },
     "rejectReason": { "type": "text", "about": "Причина отказа банка из rejectReasons" },
     "rejectFix": { "type": "text", "about": "Как исправить отказ, из rejectReasons" },
     "periodWords": { "type": "userText", "about": "Слова человека о периоде, как он их написал" },
@@ -998,6 +1000,24 @@
       "kind": "answer",
       "text": "{normQuote}",
       "actions": ["suggestBalance", "suggestPayInvoices", "suggestWhereMoney"]
+    },
+    "not_found": {
+      "kind": "refusal",
+      "text": "Я не нашла ответа на этот запрос в банковских функциях и базе знаний. Могу помочь с другим:",
+      "actions": ["suggestBalance", "suggestPayInvoices", "suggestWhereMoney"]
+    }
+  },
+
+  "services": {
+    "json_draft": {
+      "kind": "answer",
+      "text": "Собрала JSON-заявку для функции «{serviceTitle}» ({serviceCategory}).",
+      "actions": ["howAnswerMade"]
+    },
+    "json_draft_missing": {
+      "kind": "answer",
+      "text": "Собрала черновик JSON-заявки для функции «{serviceTitle}» ({serviceCategory}). Уточните недостающие поля перед отправкой.",
+      "actions": ["howAnswerMade"]
     }
   },
 
@@ -1048,6 +1068,7 @@
       "rag_knp": "Подобран код назначения по кодификатору",
       "rag_norm": "Найдена норма в базе документов банка",
       "explain_decision": "Объяснено предыдущее решение по журналу",
+      "service_json": "Собран JSON для банковской функции",
       "check_iban": "Проверка счета получателя",
       "check_purpose_length": "Проверка длины назначения",
       "check_duplicate": "Проверка на повтор",

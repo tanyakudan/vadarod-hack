@@ -65,6 +65,7 @@ export const LOG_ACTIONS = [
   'rag_knp',
   'rag_norm',
   'explain_decision',
+  'service_json',
   //проверки правил банка
   ...RULE_NAMES,
   //ответ человеку

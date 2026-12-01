@@ -98,6 +98,7 @@ const STEP_LABELS: Readonly<Record<string, string>> = {
   check_revocable: 'проверила, можно ли отозвать платеж',
   rag_knp: 'подобрала код КНП по официальному кодификатору',
   rag_norm: 'нашла норму в базе документов банка',
+  service_json: 'собрала структурированный JSON-запрос для банковской функции',
 };
 
 const RULE_LABELS: Readonly<Record<string, string>> = {
