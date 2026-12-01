@@ -18,6 +18,7 @@ import {
   PROMPT_VERSION_TOOLS,
 } from './prompt.ts';
 import { findReplayCalls, synthesizeSecondParse, type RawToolCall } from './replay/index.ts';
+import type { GroundedChunk } from '../rag/index.ts';
 
 export { PROMPT_VERSION_EXTRACT, PROMPT_VERSION_FIELD, PROMPT_VERSION_TOOLS, type RawToolCall };
 
@@ -46,6 +47,7 @@ export interface LlmProvider {
     options?: { onTamper?: (report: TamperReport) => void },
   ): Promise<SecondParseResult>;
   parseField(anonymizedText: string, field: string): Promise<string | null>;
+  answerGrounded?(question: string, chunks: readonly GroundedChunk[]): Promise<string | null>;
   warmup(): Promise<boolean>;
 }
 
@@ -176,6 +178,34 @@ export class OllamaProvider implements LlmProvider {
     const content = data.message?.content ?? '{"value":null}';
     const parsed = NarrowFieldSchema.safeParse(JSON.parse(content));
     return parsed.success ? parsed.data.value : null;
+  }
+
+  //изолированный синтез осмысленного ответа строго по найденным RAG-чанкам (без инструментов и ПДн)
+  async answerGrounded(question: string, chunks: readonly GroundedChunk[]): Promise<string | null> {
+    if (chunks.length === 0) return null;
+    const context = chunks
+      .map((c, idx) => `[${idx + 1}] ${c.docTitle} (${c.section}): ${c.text}`)
+      .join('\n');
+    const systemPrompt =
+      'Ты Вера, банковский помощник для ИП в Беларуси. ' +
+      'Дай понятный и короткий ответ (2-3 предложения) прямо на вопрос пользователя, опираясь ТОЛЬКО на факты из фрагментов ниже. ' +
+      'Не придумывай новые числа, проценты, сроки, статьи законов или функции банка. ' +
+      'Пиши спокойно, без восклицательных знаков, без списков и без markdown-разметки.';
+    try {
+      const data = await this.chat({
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: `Фрагменты документов:\n${context}\n\nВопрос: ${question}` },
+        ],
+        options: {
+          temperature: 0.1,
+          num_predict: 160,
+        },
+      });
+      return data.message?.content?.trim() || null;
+    } catch {
+      return null;
+    }
   }
 
   //прогрев модели с тем же префиксом инструментов и num_ctx: 8192, чтобы первый запрос человека сразу попал в KV-кэш

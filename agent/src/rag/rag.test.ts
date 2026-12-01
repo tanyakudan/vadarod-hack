@@ -2,12 +2,14 @@
 import { describe, expect, it } from 'vitest';
 import { KNP_CODES } from '../../../bank/src/rules/catalogs.ts';
 import {
+  buildGroundedContext,
   HybridRagIndex,
   KNP_CATALOG,
   lookupNormByRuleRef,
   matchKnpForPurpose,
   matchNormQuestion,
   stripPiiForRag,
+  verifyGroundedAnswer,
 } from './index.ts';
 
 describe('локальный безопасный RAG Веры', () => {
@@ -66,5 +68,46 @@ describe('локальный безопасный RAG Веры', () => {
     idx.setVector('b', [0, 1]);
     const hits = await idx.searchHybrid('поломка', async () => [0, 1], 2);
     expect(hits[0]?.id).toBe('b');
+  });
+
+  it('собирает контекст для определений (УНП, IBAN/БИК) и подбора КНП, но отсекает оффтоп', () => {
+    const unp = buildGroundedContext('Что такое УНП и зачем он нужен?');
+    expect(unp?.kind).toBe('norm');
+    expect(unp?.fallbackText).toContain('учетный номер плательщика');
+
+    const diff = buildGroundedContext('Чем отличается IBAN от БИК?');
+    expect(diff?.kind).toBe('norm');
+    expect(diff?.chunks.length).toBeGreaterThanOrEqual(2);
+
+    const knp = buildGroundedContext('Какой КНП выбрать для ремонта кофемашины?');
+    expect(knp?.kind).toBe('knp');
+    expect(knp?.primarySection).toBe('КНП 21601');
+
+    expect(buildGroundedContext('Напиши стих про кота на луне', { minScore: 2.5 })).toBeNull();
+  });
+
+  it('Numbers Guard в verifyGroundedAnswer пропускает факты из чанков и блокирует выдуманные числа', () => {
+    const chunks = [
+      {
+        sourceRef: 'docs/sources/01-platezhi/01, п. 9 и 12',
+        docTitle: 'Инструкция НБ РБ № 66',
+        section: 'п. 9',
+        text: 'Платежное поручение действует 10 календарных дней со дня оформления.',
+      },
+    ];
+    const good = verifyGroundedAnswer(
+      'Черновик платежного поручения действует 10 календарных дней со дня оформления!',
+      chunks,
+    );
+    expect(good).toBe(
+      'Черновик платежного поручения действует 10 календарных дней со дня оформления.',
+    );
+
+    //выдуманное число 30 дней должно быть жестко заблокировано
+    const hallucinated = verifyGroundedAnswer(
+      'Черновик платежного поручения действует 30 календарных дней со дня оформления.',
+      chunks,
+    );
+    expect(hallucinated).toBeNull();
   });
 });

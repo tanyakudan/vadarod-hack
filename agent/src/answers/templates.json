@@ -953,6 +953,11 @@
       "kind": "answer",
       "text": "По документу {docTitle} ({normSection}): «{normQuote}». Источник: {sourceRef}.",
       "actions": ["suggestBalance", "suggestPayInvoices"]
+    },
+    "grounded_answer": {
+      "kind": "answer",
+      "text": "{normQuote} Источник: {docTitle} ({normSection}, {sourceRef}).",
+      "actions": ["suggestBalance", "suggestPayInvoices"]
     }
   },
 

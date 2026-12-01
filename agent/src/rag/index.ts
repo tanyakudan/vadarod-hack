@@ -18,6 +18,13 @@ export {
   type KnpMatchResult,
 } from './knp.ts';
 export {
+  buildGroundedContext,
+  verifyGroundedAnswer,
+  type GroundedChunk,
+  type GroundedContext,
+} from './grounded.ts';
+export {
+  isKnpAdviceQuestion,
   lookupNormByRuleRef,
   matchNormQuestion,
   NORM_CHUNKS,
