@@ -67,7 +67,7 @@ function compareNullableMoney(a: Money | null, b: Money | null): boolean {
 }
 
 const FREQUENCY_PHRASE_RE =
-  /^(?:кажд(?:ый|ую|ое|ые)\s+(?:месяц|неделю|год)|ежемесячн\w*|еженедельн\w*|раз\s+в\s+(?:месяц|неделю))$/i;
+  /^(?:кажд(?:ый|ую|ое|ые)\s+(?:месяц|неделю|год)|ежемесячн[а-я]*|еженедельн[а-я]*|раз\s+в\s+(?:месяц|неделю))$/i;
 
 //сравнение значений первого и второго разборов по таблице contracts/commands.md, раздел 6
 export function compareParses(

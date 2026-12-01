@@ -390,4 +390,41 @@ describe('executeRequest и selectBatch', () => {
     expect(res.kind).toBe('commands');
     expect(res.answer?.[0]?.template).toBe('commands.get_document_status.revoked');
   });
+
+  it('отвечает точным числом контрагентов и списком на «Скольким контрагентам я отправил деньги?»', async () => {
+    await setState('seed');
+    const gw = new MockBankGateway({
+      baseUrl: demoUrl,
+      sandboxId: TEST_SANDBOX_ID,
+    });
+    const stmtLlm: LlmProvider = {
+      mode: 'replay',
+      model: 'test',
+      warmup: async () => true,
+      parsePlan: async () => [
+        {
+          command: 'get_statement',
+          args: { period: null, counterparty: null, direction: 'outgoing' },
+        },
+      ],
+      parseSecond: async () => ({
+        to: null,
+        amount: null,
+        date: null,
+        purpose: null,
+        numbers: [],
+      }),
+      parseField: async () => null,
+    };
+
+    const res = await executeRequest({
+      text: 'Скольким контрагентам я отправил деньги?',
+      gateway: gw,
+      llm: stmtLlm,
+      choices: ['periodThisMonth'],
+    });
+    expect(res.kind).toBe('commands');
+    expect(res.answer?.[0]?.template).toBe('commands.get_statement.counterpartiesOutgoing');
+    expect(res.answer?.[0]?.text).toMatch(/отправили деньги \d+ контрагент/);
+  });
 });
