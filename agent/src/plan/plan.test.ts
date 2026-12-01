@@ -479,5 +479,92 @@ describe('executeRequest и selectBatch', () => {
     });
     expect(notFoundRes.kind).toBe('refusal');
     expect(notFoundRes.template).toBe('rag.not_found');
+
+    //4. При недостатке параметров просит уточнить у пользователя, а не кидает сырой JSON, и после ответа собирает заявку
+    const partialRes = await executeRequest({
+      text: 'Открой депозит для бизнеса',
+      gateway: gw,
+      llm: unsupportedLlm,
+    });
+    expect(partialRes.kind).toBe('clarify');
+    expect(partialRes.answer).toBeNull();
+    expect(partialRes.clarify[0]?.template).toBe('services.ask_params');
+    expect(partialRes.serviceJson?.missingParams).toEqual(['amount']);
+
+    const filledRes = await executeRequest({
+      text: 'Открой депозит для бизнеса',
+      choices: ['5000 рублей на 6 месяцев'],
+      gateway: gw,
+      llm: unsupportedLlm,
+    });
+    expect(filledRes.kind).toBe('commands');
+    expect(filledRes.template).toBe('services.json_draft');
+    expect(filledRes.serviceJson).toMatchObject({
+      serviceId: 'finance.deposit',
+      status: 'draft_ready',
+      params: { amount: 5000, termMonths: 6, currency: 'BYN' },
+    });
+    const chatText = filledRes.answer?.[0]?.text ?? '';
+    expect(chatText).not.toContain('{');
+    expect(chatText).not.toContain('serviceId');
+  });
+
+  it('«оформи перевод на иванова» при ошибочном add_counterparty от модели переходит в draft_payment с уточнением суммы', async () => {
+    const gw = new MockBankGateway({ baseUrl: demoUrl, sandboxId: TEST_SANDBOX_ID });
+    const addCpLlm: LlmProvider = {
+      mode: 'ollama',
+      model: 'test-add-cp',
+      warmup: async () => true,
+      parsePlan: async () => [
+        { command: 'unsupported_request', args: { topic: 'add_counterparty' } },
+      ],
+      parseSecond: async () => ({
+        to: '{{CP_1}}',
+        amount: null,
+        date: null,
+        purpose: null,
+        numbers: [],
+      }),
+      parseField: async () => null,
+    };
+
+    //перевод без суммы -> выбор из двух Ивановых -> запрос суммы -> создание черновика
+    const step1 = await executeRequest({
+      text: 'оформи перевод на иванова',
+      gateway: gw,
+      llm: addCpLlm,
+    });
+    expect(step1.kind).toBe('clarify');
+    expect(step1.clarify[0]?.template).toBe('errors.ambiguous_counterparty_no_amount');
+
+    const step2 = await executeRequest({
+      text: 'оформи перевод на иванова',
+      choices: ['cp_31'],
+      gateway: gw,
+      llm: addCpLlm,
+    });
+    expect(step2.kind).toBe('clarify');
+    expect(step2.clarify.at(-1)?.template).toBe('commands.draft_payment.askAmount');
+
+    const step3 = await executeRequest({
+      text: 'оформи перевод на иванова',
+      choices: ['cp_31', '150', 'Оплата по договору'],
+      gateway: gw,
+      llm: addCpLlm,
+    });
+    expect(step3.drafts).toHaveLength(1);
+    expect(step3.drafts[0]?.document.amount.kopecks).toBe(15000);
+    expect(step3.answer?.some((c) => c.template === 'commands.draft_payment.understood')).toBe(
+      true,
+    );
+
+    //явная просьба добавить контрагента по-прежнему честно отклоняется
+    const genuineAdd = await executeRequest({
+      text: 'добавь нового контрагента Иванов',
+      gateway: gw,
+      llm: addCpLlm,
+    });
+    expect(genuineAdd.kind).toBe('refusal');
+    expect(genuineAdd.template).toBe('unsupported.add_counterparty');
   });
 });

@@ -78,15 +78,15 @@ function extractCurrency(clean: string): string | null {
   if (/(?:доллар|бакс|usd|\$)/i.test(clean)) return 'USD';
   if (/(?:евро|eur|€)/i.test(clean)) return 'EUR';
   if (/(?:юан|cny)/i.test(clean)) return 'CNY';
-  if (/(?:рос\.?\s*рубл|российск|rub|₽)/i.test(clean)) return 'RUB';
+  if (/(?:рос\.?\s*рубл|российск|(?<![а-я])русск|rub|₽)/i.test(clean)) return 'RUB';
   if (/(?:byn|бел\.?\s*рубл|белорусск|рубл)/i.test(clean)) return 'BYN';
   return null;
 }
 
 function extractTermMonths(clean: string): number | null {
-  const mMonths = /на\s+(\d{1,3})\s*(?:месяц[а-я]*|мес\.?)/i.exec(clean);
+  const mMonths = /(?:на\s+)?(\d{1,3})\s*(?:месяц[а-я]*|мес\.?)/i.exec(clean);
   if (mMonths?.[1]) return Number(mMonths[1]);
-  const mYears = /на\s+(\d{1,2})\s*(?:год[а-я]*|лет)/i.exec(clean);
+  const mYears = /(?:на\s+)?(\d{1,2})\s*(?:год[а-я]*|лет)/i.exec(clean);
   if (mYears?.[1]) return Number(mYears[1]) * 12;
   if (/на\s+год\b/i.test(clean)) return 12;
   if (/на\s+полгода\b/i.test(clean)) return 6;
@@ -95,7 +95,7 @@ function extractTermMonths(clean: string): number | null {
 
 function extractQuantity(clean: string): number | null {
   const m =
-    /(\d{1,4})\s+(?:[а-я]{3,}\s+)?(?:карт[а-я]*|терминал[а-я]*|касс[а-я]*|сотрудник[а-я]*|яче[йе][а-я]*|самозанят[а-я]*|штук|шт\.?)/i.exec(
+    /(\d{1,4})\s+(?:[a-zа-я]{2,}[-\s]+)?(?:карт[а-я]*|терминал[а-я]*|касс[а-я]*|сотрудник[а-я]*|яче[йе][а-я]*|самозанят[а-я]*|штук|шт\.?)/i.exec(
       clean,
     );
   return m?.[1] ? Number(m[1]) : null;
@@ -105,6 +105,7 @@ function extractAmount(
   clean: string,
   termMonths: number | null,
   quantity: number | null,
+  allowBareNumber = false,
 ): number | null {
   const withUnit =
     /(\d[\d\s\u00A0]{0,12}(?:[.,]\d{1,2})?)\s*(?:byn|rub|usd|eur|cny|рубл[а-я]*|р\.|доллар[а-я]*|бакс[а-я]*|евро|юан[а-я]*|тыс\.?|тысяч[а-я]*)/i.exec(
@@ -125,6 +126,16 @@ function extractAmount(
       return num;
     }
   }
+  if (allowBareNumber) {
+    const matches = clean.matchAll(/(?:^|\s)(\d[\d\s\u00A0]{0,12}(?:[.,]\d{1,2})?)(?=\s|$)/g);
+    for (const m of matches) {
+      if (!m[1]) continue;
+      const num = Number(m[1].replace(/[\s\u00A0]+/g, '').replace(',', '.'));
+      if (Number.isFinite(num) && num > 0 && num !== termMonths && num !== quantity) {
+        return num;
+      }
+    }
+  }
   return null;
 }
 
@@ -140,12 +151,26 @@ function extractChannel(clean: string): string | null {
 function extractDirection(clean: string): string | null {
   if (/куп[иь]|покупк/i.test(clean)) return 'buy';
   if (/прода/i.test(clean)) return 'sell';
+  if (
+    /(?:перевед[а-я]*|обменя[а-я]*|поменя[а-я]*|конверт[а-я]*|сконверт[а-я]*).*\s+(?:в|на)\s+(?:доллар|бакс|евро|юан|рос|российск|русск|usd|eur|rub|cny)/i.test(
+      clean,
+    )
+  ) {
+    return 'buy';
+  }
+  if (
+    /(?:перевед[а-я]*|обменя[а-я]*|поменя[а-я]*|конверт[а-я]*|сконверт[а-я]*).*\s+(?:в|на)\s+(?:белорусск|бел\.?\s*рубл|byn)/i.test(
+      clean,
+    )
+  ) {
+    return 'sell';
+  }
   return null;
 }
 
 function extractEntityType(clean: string): string | null {
-  if (/\bооо\b/i.test(clean)) return 'OOO';
-  if (/\bип\b|индивидуальн/i.test(clean)) return 'IP';
+  if (/(?:^|[^а-я])ооо(?:$|[^а-я])/i.test(clean)) return 'OOO';
+  if (/(?:^|[^а-я])ип(?:$|[^а-я])|индивидуальн/i.test(clean)) return 'IP';
   return null;
 }
 
@@ -182,7 +207,7 @@ export function assembleServiceRequest(
 
   const detTerm = extractTermMonths(clean);
   const detQty = extractQuantity(clean);
-  const detAmount = extractAmount(clean, detTerm, detQty);
+  const detAmount = extractAmount(clean, detTerm, detQty, spec.requiredParams.includes('amount'));
 
   const termMonths = numberGroundedInText(llmHints?.termMonths, clean) ?? detTerm;
   const quantity = numberGroundedInText(llmHints?.quantity, clean) ?? detQty;
@@ -243,6 +268,78 @@ export function assembleServiceRequest(
     json,
     formattedJson: JSON.stringify(json, null, 2),
   };
+}
+
+const PARAM_MISSING_LABELS: Record<ServiceParamName, string> = {
+  amount: 'сумму',
+  currency: 'валюту',
+  termMonths: 'срок в месяцах',
+  quantity: 'количество',
+  channel: 'способ (банкомат, касса, онлайн или на бумаге)',
+  direction: 'направление (покупка или продажа валюты)',
+  entityType: 'форму бизнеса (ИП или ООО)',
+  accountingSystem: 'бухгалтерский сервис (например, 1С)',
+  counterparty: 'получателя',
+  comment: 'детали заявки',
+};
+
+const CHANNEL_LABELS: Record<string, string> = {
+  atm: 'через банкомат',
+  cash_desk: 'через кассу',
+  paper: 'на бумаге',
+  electronic: 'в электронном виде',
+  mobile: 'через смартфон',
+};
+
+const DIRECTION_LABELS: Record<string, string> = {
+  buy: 'покупка валюты',
+  sell: 'продажа валюты',
+};
+
+//перечень недостающих полей человеческим языком для уточнения у пользователя
+export function formatMissingServiceParams(missingParams: readonly string[]): string {
+  const labels = missingParams.map((p) => PARAM_MISSING_LABELS[p as ServiceParamName] ?? p);
+  if (labels.length <= 1) return labels[0] ?? 'параметры заявки';
+  return `${labels.slice(0, -1).join(', ')} и ${labels[labels.length - 1]}`;
+}
+
+//человекочитаемая сводка заполненных параметров заявки (без вывода сырого JSON в чат)
+export function formatServiceParamsSummary(
+  params: Record<string, string | number | null>,
+  requiresSign: boolean,
+): string {
+  const parts: string[] = [];
+  const amount = typeof params.amount === 'number' ? params.amount : null;
+  const currency = typeof params.currency === 'string' ? params.currency : null;
+  if (amount !== null) {
+    const numStr = amount.toLocaleString('ru-RU').replace(/\u00A0/g, ' ');
+    parts.push(currency ? `сумма ${numStr} ${currency}` : `сумма ${numStr}`);
+  } else if (currency) {
+    parts.push(`валюта ${currency}`);
+  }
+  if (typeof params.direction === 'string') {
+    parts.push(DIRECTION_LABELS[params.direction] ?? params.direction);
+  }
+  if (typeof params.termMonths === 'number') {
+    parts.push(`срок ${params.termMonths} мес.`);
+  }
+  if (typeof params.quantity === 'number') {
+    parts.push(`количество ${params.quantity}`);
+  }
+  if (typeof params.channel === 'string') {
+    parts.push(CHANNEL_LABELS[params.channel] ?? params.channel);
+  }
+  if (typeof params.entityType === 'string') {
+    parts.push(`форма бизнеса ${params.entityType}`);
+  }
+  if (typeof params.accountingSystem === 'string') {
+    parts.push(`сервис ${params.accountingSystem}`);
+  }
+  const suffix = requiresSign
+    ? 'Для завершения потребуется подпись.'
+    : 'Заявка готова к оформлению.';
+  if (parts.length === 0) return suffix;
+  return `Параметры: ${parts.join(', ')}. ${suffix}`;
 }
 
 //сборка JSON на основе ответа LLM-классификатора с жесткой пост-валидацией чисел и ПДн

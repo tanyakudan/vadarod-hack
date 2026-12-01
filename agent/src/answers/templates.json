@@ -129,6 +129,8 @@
     },
     "serviceTitle": { "type": "text", "about": "Название банковской функции из каталога" },
     "serviceCategory": { "type": "text", "about": "Категория банковской функции" },
+    "serviceSummary": { "type": "text", "about": "Сводка заполненных параметров заявки" },
+    "missingFields": { "type": "text", "about": "Перечень недостающих параметров заявки" },
     "rejectReason": { "type": "text", "about": "Причина отказа банка из rejectReasons" },
     "rejectFix": { "type": "text", "about": "Как исправить отказ, из rejectReasons" },
     "periodWords": { "type": "userText", "about": "Слова человека о периоде, как он их написал" },
@@ -1011,13 +1013,12 @@
   "services": {
     "json_draft": {
       "kind": "answer",
-      "text": "Собрала JSON-заявку для функции «{serviceTitle}» ({serviceCategory}).",
+      "text": "Подготовила заявку по услуге «{serviceTitle}» ({serviceCategory}). {serviceSummary}",
       "actions": ["howAnswerMade"]
     },
-    "json_draft_missing": {
-      "kind": "answer",
-      "text": "Собрала черновик JSON-заявки для функции «{serviceTitle}» ({serviceCategory}). Уточните недостающие поля перед отправкой.",
-      "actions": ["howAnswerMade"]
+    "ask_params": {
+      "kind": "clarify",
+      "text": "Для заявки по услуге «{serviceTitle}» уточните {missingFields}."
     }
   },
 
