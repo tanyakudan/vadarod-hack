@@ -25,11 +25,18 @@ export function Icon({ id, small = false }: { id: IconId; small?: boolean }) {
   );
 }
 
-//знак Веры – только чернилами: по нему человек отличает слова Веры от интерфейса банка (design-system.md, принцип 2)
+//знак Веры – только чернилами: по нему человек отличает слова Веры от интерфейса банка (design-system.md, принцип 2).
+//Собственная векторная геометрия из docs/design/brand/vera-mark.svg, без зависимости от чужих шрифтов
+const VERA_GLYPH =
+  'M86 58H165.5A33.25 33.25 0 0 1 165.5 124.5C153 124.5 130.5 105 130.5 76C130.5 105 108 124.5 95.5 124.5H67Z' +
+  'M65.57 129.5H95.5C108 129.5 130.5 149 130.5 178C130.5 149 153 129.5 165.5 129.5H168.5A34.25 34.25 0 0 1 168.5 198H46Z';
+
 export function Mark({ className = '' }: { className?: string }) {
   return (
     <span className={`mark ${className}`} aria-hidden="true">
-      В
+      <svg viewBox="0 0 256 256" width="100%" height="100%" focusable="false">
+        <path fill="currentColor" d={VERA_GLYPH} />
+      </svg>
     </span>
   );
 }
