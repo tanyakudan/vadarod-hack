@@ -29,7 +29,8 @@ describe('провайдеры LLM: Ollama, Replay, Adversarial и пример�
         evalTexts.add(normalizeVerbatim(item.anonymized));
       }
     }
-    expect(FEW_SHOT_EXAMPLES).toHaveLength(10);
+    expect(FEW_SHOT_EXAMPLES.length).toBeGreaterThanOrEqual(20);
+    expect(FEW_SHOT_EXAMPLES.length).toBeLessThanOrEqual(30);
     for (const ex of FEW_SHOT_EXAMPLES) {
       expect(evalTexts.has(normalizeVerbatim(ex.user))).toBe(false);
     }
@@ -74,13 +75,20 @@ describe('провайдеры LLM: Ollama, Replay, Adversarial и пример�
 
     try {
       const provider = new OllamaProvider({
-        model: 'qwen2.5:14b',
+        model: 'qwen3.5:9b',
         baseUrl: `http://127.0.0.1:${port}`,
       });
       const calls = await provider.parsePlan('Сколько денег на счете');
       expect(calls).toEqual([{ command: 'get_balance', args: {} }]);
       expect(seenBodies[0]?.keep_alive).toBe(-1);
-      expect(seenBodies[0]?.options).toMatchObject({ temperature: 0, num_ctx: 8192 });
+      expect(seenBodies[0]?.think).toBe(false);
+      expect(seenBodies[0]?.options).toMatchObject({
+        temperature: 0,
+        seed: 42,
+        num_ctx: 8192,
+        num_predict: 512,
+      });
+      expect((seenBodies[0]?.options as Record<string, unknown>)?.think).toBeUndefined();
 
       const second = await provider.parseSecond('Переведи {{CP_1}} 300 за доставку');
       expect(second.amount).toBe('300');
