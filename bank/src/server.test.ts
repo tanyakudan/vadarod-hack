@@ -36,7 +36,7 @@ describe('банки отвечают на /health', () => {
     const app = buildSecondBank({ logDir: tempLogDir() });
     try {
       const res = await app.inject({ method: 'GET', url: '/health' });
-      expect(res.json()).toEqual({ status: 'ok', service: 'second-bank' });
+      expect(res.json()).toEqual({ status: 'ok', service: 'second-bank', api: 'vadarod-v1' });
     } finally {
       await app.close();
       app.context.close();
@@ -199,10 +199,10 @@ describe('идемпотентность, подпись, панель демо 
 
       const noSbSecond = await second.inject({
         method: 'GET',
-        url: `/v2/balances?iban=${SEED_ACCOUNT_BASE.iban}`,
+        url: `/api/v1/accounts/${SEED_ACCOUNT_BASE.iban}/balance`,
       });
-      expect(noSbSecond.statusCode).toBe(200);
-      expect(noSbSecond.json().err.no).toBe(1004);
+      expect(noSbSecond.statusCode).toBe(400);
+      expect(noSbSecond.json().error.code).toBe('SANDBOX_REQUIRED');
 
       //в песочнице A ставим состояние batch_signed, песочница B остается в чистом сиде
       await demo.inject({
@@ -298,6 +298,81 @@ describe('идемпотентность, подпись, панель демо 
     } finally {
       await Promise.all([demo.close(), second.close()]);
       ctx.close();
+    }
+  });
+
+  test('Второй банк (API v1): клиенты, балансы, контрагенты, документы и цикл POST -> PATCH -> /sign из архива Хакатон.rar', async () => {
+    const app = buildSecondBank({ logDir: tempLogDir() });
+    try {
+      const clientRes = await app.inject({ method: 'GET', url: '/api/v1/clients/2000000020' });
+      expect(clientRes.statusCode).toBe(200);
+      expect(clientRes.json().unp).toBe('791006979');
+      expect(clientRes.json().accounts).toHaveLength(2);
+
+      const balRes = await app.inject({
+        method: 'GET',
+        url: '/api/v1/accounts/BY02BPSB30121962750139330010/balance',
+      });
+      expect(balRes.statusCode).toBe(200);
+      expect(balRes.json()).toMatchObject({
+        accountNumber: 'BY02BPSB30121962750139330010',
+        clientId: 2000000020,
+        currency: { code: '933', alphaCode: 'BYN' },
+        balance: '24950.00',
+      });
+
+      const cpRes = await app.inject({
+        method: 'GET',
+        url: '/api/v1/clients/2000000020/counterparties?name=%D0%90%D0%BB%D1%8C%D1%84%D0%B0',
+      });
+      expect(cpRes.statusCode).toBe(200);
+      expect(cpRes.json()).toHaveLength(1);
+      expect(cpRes.json()[0].counterparty_id).toBe('CP-001');
+
+      const docsRes = await app.inject({
+        method: 'GET',
+        url: '/api/v1/clients/2000000020/documents?docType=PAYDOCBY',
+      });
+      expect(docsRes.statusCode).toBe(200);
+      expect(docsRes.json()).toHaveLength(6);
+
+      //создание черновика POST -> заполнение PATCH -> подписание /sign
+      const createRes = await app.inject({
+        method: 'POST',
+        url: '/api/v1/clients/2000000020/documents',
+        headers: { 'x-idempotency-key': '11111111-1111-4111-8111-111111111111' },
+        payload: { docType: 'PAYDOCBY', serviceType: 'MOBILE_CLIENT', customerCreatorId: 30700047 },
+      });
+      expect(createRes.statusCode).toBe(201);
+      const docId = createRes.json().id as number;
+      expect(createRes.headers.location).toBe(`/api/v1/clients/2000000020/documents/${docId}`);
+
+      const patchRes = await app.inject({
+        method: 'PATCH',
+        url: `/api/v1/clients/2000000020/documents/${docId}`,
+        payload: {
+          isFavorite: false,
+          attributes: [
+            { enumName: 'PAYMENT_PURPOSE', value: 'Оплата по договору' },
+            { enumName: 'COMMON_COLUMNS_AMOUNT', value: '500.00' },
+          ],
+        },
+      });
+      expect(patchRes.statusCode).toBe(200);
+      expect(patchRes.json().status.id).toBe(17010);
+
+      const signRes = await app.inject({
+        method: 'POST',
+        url: `/api/v1/clients/2000000020/documents/${docId}/sign`,
+        headers: { 'x-idempotency-key': '22222222-2222-4222-8222-222222222222' },
+        payload: { signerId: 30700047, signType: 'OTP_SMS', signature: '482913' },
+      });
+      expect(signRes.statusCode).toBe(200);
+      expect(signRes.json().status.id).toBe(17020);
+      expect(signRes.json().status.name).toBe('Принят банком');
+    } finally {
+      await app.close();
+      app.context.close();
     }
   });
 });
