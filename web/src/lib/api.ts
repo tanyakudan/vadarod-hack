@@ -50,17 +50,29 @@ type Parser<T> = { parse: (data: unknown) => T };
 //песочница устройства для демо-режима (contracts/bank-api.md, раздел 10): у каждого телефона своя копия данных.
 //Без DEMO_MODE сервер заголовок не требует, а лишний заголовок ему не мешает
 const SANDBOX_KEY = 'vera.sandbox';
+function generateSandboxHex(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID().replace(/-/g, '').slice(0, 16);
+  }
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    const bytes = new Uint8Array(8);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  return Array.from({ length: 16 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+}
+
 function sandboxId(): string | null {
   try {
     let id = localStorage.getItem(SANDBOX_KEY);
     //формат банка: sb_ и 16 hex-знаков (packages/log, SANDBOX_ID). Старый номер из 12 знаков банк не примет
     if (!id || !/^sb_[0-9a-f]{16}$/.test(id)) {
-      id = `sb_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
+      id = `sb_${generateSandboxHex()}`;
       localStorage.setItem(SANDBOX_KEY, id);
     }
     return id;
   } catch {
-    return null;
+    return `sb_${generateSandboxHex()}`;
   }
 }
 

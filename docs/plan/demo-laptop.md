@@ -98,10 +98,16 @@ HTTPS нужен, чтобы на телефонах жюри работала �
 winget install Cloudflare.cloudflared
 ```
 
-Во втором окне PowerShell запустить временный туннель (бесплатно, без регистрации):
+Во втором **новом** окне PowerShell запустить временный туннель (бесплатно, без регистрации):
 
 ```powershell
 cloudflared tunnel --url http://localhost:5173
+```
+
+Если PowerShell пишет, что команда `cloudflared` не найдена (окно было открыто до установки), открыть новое окно PowerShell или запустить по полному пути:
+
+```powershell
+& "C:\Program Files (x86)\cloudflared\cloudflared.exe" tunnel --url http://localhost:5173
 ```
 
 В консоли появится адрес вида `https://слово-слово-слово.trycloudflare.com`.
