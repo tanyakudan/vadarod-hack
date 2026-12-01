@@ -95,8 +95,8 @@ describe('проверки, отказы и ошибки', () => {
     ).toEqual({ maxLines: 3, maxLineLength: 35 });
   });
 
-  test('отказ банка: номер причины и поле поручения', () => {
-    expect(fromDecline({ no: 11, field: 'f59.acc' })).toEqual({
+  test('отказ банка: номер причины и EAV-поле поручения', () => {
+    expect(fromDecline({ no: 11, field: 'COMMON_COLUMNS_CONTRAGENT_ACCOUNT' })).toEqual({
       code: 'account_closed',
       ruleRef: 'docs/sources/01-platezhi/07, раздел 3',
       field: 'beneficiary.iban',
@@ -108,25 +108,35 @@ describe('проверки, отказы и ошибки', () => {
     });
   });
 
-  test('ошибка приходит с HTTP 200 в поле err', () => {
+  test('ошибки API v1 по спецификации архива (4xx/5xx)', () => {
     const wrong = secondError({
-      status: 200,
-      body: { err: { no: 4101, text: 'otp mismatch', tries: 2 } },
+      status: 422,
+      body: { error: { code: 'WRONG_CODE', message: 'wrong_code', details: { attemptsLeft: 2 } } },
     });
     expect(isBankError(wrong, 'wrong_code') && wrong.details.attemptsLeft).toBe(2);
     expect(
-      isBankError(secondError({ status: 200, body: { err: { no: 3104 } } }), 'revoke_too_late'),
+      isBankError(
+        secondError({ status: 409, body: { error: { code: 'REVOKE_TOO_LATE' } } }),
+        'revoke_too_late',
+      ),
     ).toBe(true);
-    expect(isBankError(secondError({ status: 200, body: { err: { no: 7777 } } }), 'internal')).toBe(
-      true,
-    );
+    expect(
+      isBankError(
+        secondError({ status: 404, body: { error: { code: 'ACCOUNT_NOT_FOUND' } } }),
+        'not_found',
+      ),
+    ).toBe(true);
+    expect(
+      isBankError(secondError({ status: 500, body: { error: { code: 'OTHER' } } }), 'internal'),
+    ).toBe(true);
     expect(isBankError(secondError({ status: 502, body: null }), 'bank_unavailable')).toBe(true);
+    expect(isBankError(secondError({ status: 504, body: null }), 'bank_unavailable')).toBe(true);
     expect(
-      isBankError(secondError({ status: 200, body: { err: { no: 1004 } } }), 'sandbox_required'),
+      isBankError(
+        secondError({ status: 400, body: { error: { code: 'SANDBOX_REQUIRED' } } }),
+        'sandbox_required',
+      ),
     ).toBe(true);
-    expect(
-      isBankError(secondError({ status: 200, body: { err: { no: 5001 } } }), 'bank_unavailable'),
-    ).toBe(true);
-    expect(secondError({ status: 200, body: { iban: 'x' } })).toBeNull();
+    expect(secondError({ status: 200, body: { accountNumber: 'x' } })).toBeNull();
   });
 });

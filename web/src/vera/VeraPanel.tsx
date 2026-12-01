@@ -357,12 +357,12 @@ export function VeraPanel({
           </span>
           {demo.demoMode ? (
             <button
-              className="btn btn-text end"
+              className="btn demo-open demo-open-compact end"
               type="button"
               aria-haspopup="dialog"
               onClick={demo.openScenarios}
             >
-              Сценарии
+              Демосценарии
             </button>
           ) : (
             <span className="end" />

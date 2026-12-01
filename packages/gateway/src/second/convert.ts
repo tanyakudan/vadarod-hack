@@ -1,121 +1,138 @@
-//перевод формата Второго банка в типы Веры и обратно, contracts/second-bank-api.md, раздел 1,
-//«Как адаптер приводит значения». Вера про разницу не знает: это и есть работа адаптера
-import type { z } from 'zod';
+//перевод значений между API v1 (Хакатон.rar) и типами @vera/domain:
+//строки сумм без float, даты ДД.ММ.ГГГГ и ISO, статусы 17001-17060, проверки и ошибки
 import {
+  AlreadyExecutedError,
+  AlreadyRevokedError,
+  AttemptsExceededError,
+  BankUnavailableError,
+  CodeExpiredError,
+  HashMismatchError,
+  IdempotencyConflictError,
   InternalError,
-  KOPECKS_PER_RUBLE,
+  NotDraftError,
+  NotFoundError,
+  NotSentError,
+  PeriodInFutureError,
+  RevokeTooLateError,
+  RuleBlockedError,
+  SandboxRequiredError,
   UnsupportedCurrencyError,
   ValidationFailedError,
-  bankErrorFromCode,
-  money,
-  parseDateRu,
+  WrongCodeError,
   formatDateRu,
+  parseDateRu,
   rejectRefFor,
   ruleRefFor,
-  type BankErrorCode,
-  type BankInfo,
-  type ErrorDetails,
+  type BankError,
   type DocumentStatus,
+  type ErrorDetails,
   type Money,
-  type PurposeCode,
   type RejectCode,
+  type RejectReason,
   type RuleCheck,
   type RuleName,
   type RuleParam,
 } from '@vera/domain';
 import type { HttpResponse } from '../http.ts';
-import { SecondError, type SecondValidation } from './schemas.ts';
 
-//источник кода 933 не найден, В-12: принимаем только его и считаем рублями BYN
-export const SECOND_CURRENCY = '933';
-//вымышленный банк имитации помечен в справочнике как демо (AGENTS.md, раздел 7). Второй банк признака
-//demo не присылает, поэтому адаптер узнает демо-банк по БИК (раздел 2.6)
-export const DEMO_BIC = 'DEMOBY2X';
-//Минск живет по UTC+3 круглый год, без перехода на летнее время: Europe/Minsk из раздела 1
-const MINSK_OFFSET = '+03:00';
+const DECIMAL_SUM = /^(\d+)\.(\d{2})$/;
+const RU_TIME = /^(\d{2}\.\d{2}\.\d{4}) (\d{2}:\d{2}:\d{2})$/;
+const INTEGER = /^\d+$/;
+const INT_LIST = /^\d+(,\d+)*$/;
 
-//рубли и копейки берем из строки целыми числами: parseFloat и деление запрещены (AGENTS.md, правило 9)
-export function fromSecondSum(sum: string, ccy: string = SECOND_CURRENCY): Money {
-  if (ccy !== SECOND_CURRENCY) throw new UnsupportedCurrencyError({ details: { ccy } });
-  const match = /^(\d+)\.(\d{2})$/.exec(sum);
-  if (!match) throw new InternalError({ details: { reason: 'second_sum_format' } });
-  return money(Number(match[1]) * KOPECKS_PER_RUBLE + Number(match[2]));
+//строка с точкой в целые копейки без float (AGENTS.md, правило 9)
+export function fromSecondSum(value: string, ccy = '933'): Money {
+  if (ccy !== '933' && ccy !== 'BYN') {
+    throw new UnsupportedCurrencyError({ details: { ccy } });
+  }
+  const match = DECIMAL_SUM.exec(value);
+  if (!match) throw new InternalError({ details: { reason: 'second_bad_sum' } });
+  const kopecks = Number(match[1]) * 100 + Number(match[2]);
+  if (!Number.isSafeInteger(kopecks)) {
+    throw new InternalError({ details: { reason: 'second_bad_sum' } });
+  }
+  return { kopecks, currency: 'BYN' };
 }
 
-export function toSecondSum(m: Money): string {
-  const rubles = Math.trunc(m.kopecks / KOPECKS_PER_RUBLE);
-  return `${rubles}.${String(m.kopecks % KOPECKS_PER_RUBLE).padStart(2, '0')}`;
+export function toSecondSum(money: Money): string {
+  const rub = Math.floor(money.kopecks / 100);
+  const kop = String(money.kopecks % 100).padStart(2, '0');
+  return `${rub}.${kop}`;
 }
 
-export function fromSecondDate(text: string): string {
-  const iso = parseDateRu(text);
-  if (iso === null) throw new InternalError({ details: { reason: 'second_date_format' } });
+export function fromSecondDate(ru: string): string {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(ru)) return ru;
+  const iso = parseDateRu(ru);
+  if (!iso) throw new InternalError({ details: { reason: 'second_bad_date' } });
   return iso;
 }
 
-export const toSecondDate = formatDateRu;
-
-//"23.11.2026 14:05:03" по Минску → "2026-11-23T14:05:03+03:00"
-export function fromSecondTime(text: string): string {
-  const [date = '', time = ''] = text.split(' ');
-  return `${fromSecondDate(date)}T${time}${MINSK_OFFSET}`;
+export function toSecondDate(iso: string): string {
+  return formatDateRu(iso);
 }
 
-export function toSecondTime(timestamp: string): string {
-  const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2})/.exec(timestamp);
-  if (!match || match[1] === undefined)
-    throw new InternalError({ details: { reason: 'timestamp_format' } });
-  return `${formatDateRu(match[1])} ${match[2]}`;
+export function fromSecondTime(ru: string): string {
+  if (/^\d{4}-\d{2}-\d{2}T/.test(ru)) return ru;
+  const match = RU_TIME.exec(ru);
+  if (!match) throw new InternalError({ details: { reason: 'second_bad_time' } });
+  const isoDate = fromSecondDate(match[1] ?? '');
+  const time = match[2] ?? '';
+  const [h = 99, m = 99, s = 99] = time.split(':').map(Number);
+  if (h > 23 || m > 59 || s > 59) {
+    throw new InternalError({ details: { reason: 'second_bad_time' } });
+  }
+  return `${isoDate}T${time}+03:00`;
 }
 
-//числа Второго банка и идентификаторы Веры: 31 ↔ cp_31. В имитации числа совпадают с сидом Демобанка
+export function toSecondTime(iso: string): string {
+  return `${formatDateRu(iso.slice(0, 10))} ${iso.slice(11, 19)}`;
+}
+
+export function numericId(prefix: string, id: string): number {
+  if (!id.startsWith(prefix)) throw new InternalError({ details: { reason: 'second_bad_id' } });
+  const rest = id.slice(prefix.length);
+  if (!INTEGER.test(rest)) throw new InternalError({ details: { reason: 'second_bad_id' } });
+  return Number(rest);
+}
+
 export function withPrefix(prefix: string, id: number): string {
   return `${prefix}${id}`;
 }
 
-export function numericId(prefix: string, id: string): number {
-  const match = new RegExp(`^${prefix}(\\d+)$`).exec(id);
-  if (!match) throw new ValidationFailedError({ details: { reason: 'second_id_format', prefix } });
-  return Number(match[1]);
+export function fromCounterpartyId(raw: string): string {
+  const m = /^CP-0*(\d+)$/i.exec(raw);
+  if (m?.[1]) return `cp_${Number(m[1])}`;
+  if (INTEGER.test(raw)) return `cp_${Number(raw)}`;
+  return `cp_${raw}`;
 }
 
-export const partyStatus = (type: 'IP' | 'UL') => (type === 'IP' ? 'ip' : 'legal');
-export const toPartyType = (status: 'ip' | 'legal') => (status === 'ip' ? 'IP' : 'UL');
-
-export function bankInfo(bic: string, name: string): BankInfo {
-  return { bic, name, demo: bic === DEMO_BIC };
+export function toCounterpartyId(id: string): string {
+  return `CP-${String(numericId('cp_', id)).padStart(3, '0')}`;
 }
 
-//три поля кода назначения один к одному. Без КНП кода нет: его выбирает человек, а не модель
-export function fromSecondPurposeCode(
-  kind: string | null,
-  sign: '0' | '1' | null,
-  knp: string | null,
-): PurposeCode | null {
-  return sign === null || knp === null ? null : { paymentKind: kind, sign, knp };
-}
+//статусы документов из API v1 (Хакатон.rar)
+export const STATUS_ID_TO_DOMAIN: Record<number, DocumentStatus> = {
+  17001: 'draft',
+  17010: 'draft',
+  17015: 'signed',
+  17020: 'sent',
+  17025: 'accepted',
+  17041: 'executed',
+  17050: 'rejected',
+  17060: 'revoked',
+};
 
-export function toSecondPurposeCode(code: PurposeCode) {
-  return { pay_kind: code.paymentKind, pay_sign: code.sign, knp: code.knp };
-}
+export const DOMAIN_TO_STATUS_ID: Record<DocumentStatus, number> = {
+  draft: 17010,
+  signed: 17015,
+  sent: 17020,
+  accepted: 17025,
+  executed: 17041,
+  rejected: 17050,
+  revoked: 17060,
+};
 
-//статусы документа, раздел 2.8
-export const STATE_TO_STATUS = {
-  NEW: 'draft',
-  SIGNED: 'signed',
-  IN_BANK: 'sent',
-  ACCEPTED: 'accepted',
-  DONE: 'executed',
-  DECLINED: 'rejected',
-  RECALLED: 'revoked',
-} as const satisfies Record<string, DocumentStatus>;
-
-export const STATUS_TO_STATE = Object.fromEntries(
-  Object.entries(STATE_TO_STATUS).map(([state, status]) => [status, state]),
-) as Record<DocumentStatus, keyof typeof STATE_TO_STATUS>;
-
-//имена правил, раздел 2.7
-const RULES: Record<string, RuleName> = {
+const RULE_MAP: Record<string, RuleName> = {
   IBAN: 'check_iban',
   BIC: 'check_bic',
   UNP: 'check_unp',
@@ -129,57 +146,52 @@ const RULES: Record<string, RuleName> = {
   NEW_PARTNER: 'check_new_counterparty',
   AGE: 'check_draft_age',
 };
-const LEVELS = { INFO: 'ok', WARN: 'warn', ERROR: 'block' } as const;
 
-//vars – строки, список имен закрытый: раздел 2.7, таблица vars
-type VarRule = { key: string; kind: 'int' | 'money' | 'date' | 'taxIds' };
-const VARS: Record<string, VarRule> = {
-  lines: { key: 'maxLines', kind: 'int' },
-  line_len: { key: 'maxLineLength', kind: 'int' },
-  days: { key: 'duplicateDays', kind: 'int' },
-  shortage: { key: 'shortage', kind: 'money' },
-  tax_items: { key: 'taxItemIds', kind: 'taxIds' },
-  tax_due: { key: 'taxDueDate', kind: 'date' },
-  next_bank_day: { key: 'nextBankDay', kind: 'date' },
+const LEVEL_MAP = { INFO: 'ok', WARN: 'warn', ERROR: 'block' } as const;
+
+function parseVar(name: string, value: string): [string, RuleParam] {
+  if (name === 'lines' || name === 'line_len' || name === 'days') {
+    if (!INTEGER.test(value)) throw new InternalError({ details: { reason: 'second_bad_var' } });
+    const key =
+      name === 'lines' ? 'maxLines' : name === 'line_len' ? 'maxLineLength' : 'duplicateDays';
+    return [key, Number(value)];
+  }
+  if (name === 'shortage') return ['shortage', fromSecondSum(value)];
+  if (name === 'tax_items') {
+    if (!INT_LIST.test(value)) throw new InternalError({ details: { reason: 'second_bad_var' } });
+    return ['taxItemIds', value.split(',').map((n) => `tax_${n}`)];
+  }
+  if (name === 'tax_due') return ['taxDueDate', fromSecondDate(value)];
+  if (name === 'next_bank_day') return ['nextBankDay', fromSecondDate(value)];
+  throw new InternalError({ details: { reason: 'second_unknown_var', name } });
+}
+
+export type RawValidation = {
+  rule: string;
+  level: 'INFO' | 'WARN' | 'ERROR';
+  code: string | null;
+  vars: Record<string, string>;
 };
 
-function convertVar(rule: VarRule, value: string): RuleParam {
-  switch (rule.kind) {
-    case 'int':
-      if (!/^\d+$/.test(value))
-        throw new InternalError({ details: { reason: 'second_var_format' } });
-      return Number(value);
-    case 'money':
-      return fromSecondSum(value);
-    case 'date':
-      return fromSecondDate(value);
-    case 'taxIds':
-      if (!/^\d+(,\d+)*$/.test(value))
-        throw new InternalError({ details: { reason: 'second_var_format' } });
-      return value.split(',').map((id) => withPrefix('tax_', Number(id)));
-  }
-}
-
-export function fromSecondValidation(v: z.infer<typeof SecondValidation>): RuleCheck {
-  const rule = RULES[v.rule];
-  if (rule === undefined)
-    throw new InternalError({ details: { reason: 'second_rule_unknown', rule: v.rule } });
-  //коды совпадают с reason Демобанка, только в верхнем регистре: AFTER_PAYMENT_BELOW_TAX
-  const reason = v.code === null ? null : v.code.toLowerCase();
+export function fromSecondValidation(raw: RawValidation): RuleCheck {
+  const rule = RULE_MAP[raw.rule];
+  if (!rule) throw new InternalError({ details: { reason: 'second_unknown_rule' } });
   const params: Record<string, RuleParam> = {};
-  for (const [name, value] of Object.entries(v.vars)) {
-    //незнакомое имя – ответ не по контракту: догадываться, что оно значит, адаптер не должен
-    const varRule = VARS[name];
-    if (varRule === undefined)
-      throw new InternalError({ details: { reason: 'second_var_unknown', name } });
-    params[varRule.key] = convertVar(varRule, value);
+  for (const [k, v] of Object.entries(raw.vars)) {
+    const [mappedKey, mappedValue] = parseVar(k, v);
+    params[mappedKey] = mappedValue;
   }
-  //ruleRef Второй банк не присылает: источник – свойство правила, а не банка (раздел 2.7)
-  return { rule, result: LEVELS[v.level], reason, ruleRef: ruleRefFor(rule, reason), params };
+  const reason = raw.code === null ? null : raw.code.toLowerCase();
+  return {
+    rule,
+    result: LEVEL_MAP[raw.level],
+    reason,
+    ruleRef: ruleRefFor(rule, reason),
+    params,
+  };
 }
 
-//причины отказа, раздел 5. Любой другой номер – unknown
-const DECLINES: Record<number, RejectCode> = {
+const DECLINE_MAP: Record<number, RejectCode> = {
   11: 'account_closed',
   12: 'insufficient_funds',
   13: 'format_invalid',
@@ -192,76 +204,88 @@ const DECLINES: Record<number, RejectCode> = {
   20: 'technical_failure',
 };
 
-export function fromDeclineNo(no: number): RejectCode {
-  return DECLINES[no] ?? 'unknown';
-}
-
-export const DECLINE_NOS = Object.fromEntries(
-  Object.entries(DECLINES).map(([no, code]) => [code, Number(no)]),
-) as Partial<Record<RejectCode, number>>;
-
-//поле отказа – путь Второго банка по номерам полей СПР, раздел 2.8: f59.acc → beneficiary.iban
-const DECLINE_FIELDS: Record<string, string> = {
-  'f59.acc': 'beneficiary.iban',
-  'f59.inn': 'beneficiary.unp',
-  'f59.name': 'beneficiary.name',
-  'f59.fio': 'beneficiary.fullName',
-  'f57d.bic': 'beneficiary.bank.bic',
-  'f50k.acc': 'payer.iban',
-  'f50k.unp': 'payer.unp',
-  'f52d.bic': 'payer.bank.bic',
-  'f32b.sum': 'amount',
-  f70: 'purpose',
-  f26t: 'budget.operationTypeCode',
-  'f77b.kpb': 'budget.budgetPaymentCode',
+const ATTR_TO_FIELD: Record<string, string> = {
+  COMMON_COLUMNS_CONTRAGENT_ACCOUNT: 'beneficiary.iban',
+  COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER: 'beneficiary.unp',
+  COMMON_COLUMNS_CONTRAGENT: 'beneficiary.name',
+  COMMON_COLUMNS_CONTRAGENT_BANK_BIC: 'beneficiary.bank.bic',
+  COMMON_COLUMNS_CUSTOMER_ACCOUNT: 'payer.iban',
+  COMMON_COLUMNS_CUSTOMER_UNP: 'payer.unp',
+  COMMON_COLUMNS_AMOUNT: 'amount',
+  PAYMENT_PURPOSE: 'purpose',
 };
 
-export function fromDecline(decline: { no: number; field: string | null }) {
-  const code = fromDeclineNo(decline.no);
-  const field = decline.field === null ? null : (DECLINE_FIELDS[decline.field] ?? null);
-  return { code, ruleRef: rejectRefFor(code), field };
+export function fromDecline(raw: {
+  no: number;
+  field: string | null;
+  rawField?: string | null;
+}): RejectReason {
+  const code = DECLINE_MAP[raw.no] ?? 'unknown';
+  const mappedField =
+    raw.rawField ?? (raw.field === null ? null : (ATTR_TO_FIELD[raw.field] ?? null));
+  return {
+    code,
+    ruleRef: rejectRefFor(code),
+    field: mappedField,
+  };
 }
 
-//коды ошибок, раздел 6. 2201 здесь нет: для выписки это не ошибка, его разбирает сам адаптер
-const ERRORS: Record<number, BankErrorCode> = {
-  1001: 'validation_failed',
-  1002: 'period_in_future',
-  1003: 'idempotency_conflict',
-  1004: 'sandbox_required',
-  2001: 'not_found',
-  3101: 'not_draft',
-  3103: 'hash_mismatch',
-  3104: 'revoke_too_late',
-  3105: 'already_executed',
-  3106: 'already_revoked',
-  3107: 'not_sent',
-  3201: 'rule_blocked',
-  4101: 'wrong_code',
-  4102: 'code_expired',
-  4103: 'attempts_exceeded',
-  5001: 'bank_unavailable',
-};
-//номер ошибки «период раньше открытия счета», раздел 2.3
-export const ERR_BEFORE_OPENED = 2201;
-
-export function secondErrorNo(body: unknown): number | null {
-  const parsed = SecondError.safeParse(body);
-  return parsed.success ? parsed.data.err.no : null;
-}
-
-//ошибка у Второго банка приходит и с HTTP 200, поэтому поле err проверяем до схемы ответа (раздел 1)
-export function secondError(res: HttpResponse): Error | null {
-  //сбой самого банка – HTTP 502 или 503, тело может быть пустым
-  if (res.status === 502 || res.status === 503) return bankErrorFromCode('bank_unavailable');
-  const parsed = SecondError.safeParse(res.body);
-  if (parsed.success) {
-    const { no, tries } = parsed.data.err;
-    const code = ERRORS[no] ?? 'internal';
-    const details: ErrorDetails =
-      code === 'wrong_code' && tries !== undefined ? { attemptsLeft: tries } : { no };
-    return bankErrorFromCode(code, { details });
+//разбор ошибок API v1: поддерживает оба формата из архива (error: { code, message } и { status, error, message })
+export function secondError(res: HttpResponse): BankError | null {
+  if (res.status >= 200 && res.status < 300) return null;
+  if (res.status === 502 || res.status === 503 || res.status === 504) {
+    return new BankUnavailableError({ details: { status: res.status } });
   }
-  return res.status === 200
-    ? null
-    : bankErrorFromCode('internal', { details: { status: res.status } });
+  const body =
+    res.body && typeof res.body === 'object' ? (res.body as Record<string, unknown>) : null;
+  const errObj =
+    body?.error && typeof body.error === 'object' ? (body.error as Record<string, unknown>) : null;
+  const rawCode =
+    (typeof errObj?.code === 'string' ? errObj.code : null) ??
+    (typeof body?.code === 'string' ? body.code : null) ??
+    '';
+  const code = rawCode.toLowerCase();
+  const details: ErrorDetails =
+    errObj?.details && typeof errObj.details === 'object' ? (errObj.details as ErrorDetails) : {};
+
+  switch (code) {
+    case 'validation_failed':
+      return new ValidationFailedError({ details });
+    case 'period_in_future':
+      return new PeriodInFutureError({ details });
+    case 'idempotency_conflict':
+      return new IdempotencyConflictError({ details });
+    case 'sandbox_required':
+      return new SandboxRequiredError({ details });
+    case 'not_found':
+    case 'account_not_found':
+    case 'client_not_found':
+      return new NotFoundError({ details });
+    case 'not_draft':
+      return new NotDraftError({ details });
+    case 'hash_mismatch':
+      return new HashMismatchError({ details });
+    case 'revoke_too_late':
+      return new RevokeTooLateError({ details });
+    case 'already_executed':
+      return new AlreadyExecutedError({ details });
+    case 'already_revoked':
+      return new AlreadyRevokedError({ details });
+    case 'not_sent':
+      return new NotSentError({ details });
+    case 'rule_blocked':
+      return new RuleBlockedError({ details });
+    case 'wrong_code':
+      return new WrongCodeError({ details });
+    case 'code_expired':
+      return new CodeExpiredError({ details });
+    case 'attempts_exceeded':
+      return new AttemptsExceededError({ details });
+    case 'bank_unavailable':
+      return new BankUnavailableError({ details });
+    default:
+      if (res.status === 404) return new NotFoundError({ details });
+      if (res.status === 400) return new ValidationFailedError({ details });
+      return new InternalError({ details: { status: res.status, code: rawCode || 'unknown' } });
+  }
 }

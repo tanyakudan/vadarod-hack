@@ -112,18 +112,17 @@ export function AppBar({ title, sub, tools }: { title: string; sub?: string; too
       <div className="appbar-tools">
         {demo.demoMode && demo.bank === 'second' && (
           <span className="source-chip">
-            Данные: <b>Второй банк</b>
+            Данные: <b>Второй банк (API Водорода)</b>
           </span>
         )}
         {demo.demoMode && (
           <button
-            className="btn btn-secondary demo-open"
+            className="btn demo-open"
             type="button"
             aria-haspopup="dialog"
             onClick={demo.openScenarios}
           >
-            Сценарии
-            <span className="demo-tag">Демо</span>
+            Демосценарии
           </button>
         )}
         {tools}

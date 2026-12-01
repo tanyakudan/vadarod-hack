@@ -24,7 +24,7 @@ html.mobile body {
   overflow-x: hidden;
   overscroll-behavior: contain;
   scrollbar-width: none;
-  padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(7.25rem + env(safe-area-inset-bottom, 0px));
 }
 .phone-app > .main::-webkit-scrollbar {
   display: none;
@@ -186,10 +186,15 @@ a.row-in:active {
   overflow-x: auto;
   flex-wrap: nowrap;
   scrollbar-width: none;
+  background: var(--color-fill-hover);
+  padding: 0.25rem;
+  border-radius: var(--radius-lg);
+  gap: 0.25rem;
 }
 .mobile .segmented > * {
-  flex: none;
-  min-height: var(--size-touch-min);
+  flex: 1 0 auto;
+  min-height: 2.5rem;
+  border-radius: calc(var(--radius-lg) - 0.1875rem);
 }
 .mobile .pickbar {
   flex-direction: column;
@@ -198,10 +203,21 @@ a.row-in:active {
 .mobile .tax-row {
   flex-direction: column;
   align-items: flex-start;
+  gap: var(--space-3);
 }
 .mobile .tax-end {
   width: 100%;
   justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+.mobile .tax-end .amount {
+  white-space: nowrap;
+}
+.mobile .tax-end .btn {
+  white-space: nowrap;
+  flex: none;
+  padding-inline: var(--space-4);
 }
 .mobile .doc-page .facts {
   grid-template-columns: minmax(0, 1fr);
@@ -275,17 +291,18 @@ a.row-in:active {
 }
 .vera-screen > .nav {
   flex: none;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  display: flex;
   align-items: center;
-  min-height: var(--size-touch-min);
-  padding: 0 var(--space-2);
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 3.25rem;
+  padding: 0 var(--space-3) 0 var(--space-2);
   box-shadow: inset 0 calc(-1 * var(--border-hairline)) 0 var(--color-line);
 }
 .vera-screen .back {
-  justify-self: start;
+  flex: none;
   gap: 0;
-  padding-inline: 0 var(--space-2);
+  padding-inline: 0 var(--space-1);
   font-weight: 400;
 }
 .vera-screen .back .ico {
@@ -294,10 +311,14 @@ a.row-in:active {
   stroke-width: 2.25;
 }
 .vera-screen .title {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
   font-weight: 600;
+  white-space: nowrap;
 }
 .vera-screen .title .mark {
   width: 1.5rem;
@@ -333,15 +354,47 @@ a.row-in:active {
   justify-self: end;
 }
 
-/* Доводка мобильных экранов: шапка, журнал «Как получен ответ», шторка подписи и длинные реквизиты */
+/* Доводка мобильных экранов: компактная шапка без трех этажей, журнал, шторка и длинные реквизиты */
 .mobile .appbar {
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+}
+.mobile .appbar .heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
 }
 .mobile .appbar-tools {
+  display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: flex-start;
   gap: var(--space-2);
+  width: 100%;
+}
+.mobile .appbar-tools .badge-wrap {
+  margin-left: auto;
+}
+.mobile .appbar-tools .btn {
+  min-height: var(--size-touch-min);
+}
+.mobile .tabdock .tabbar {
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffffff 16%, transparent),
+    0 8px 28px color-mix(in srgb, #000000 22%, transparent);
+}
+.mobile .st-table .t-day {
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--layout-card-padding-mobile);
+  background: var(--color-fill-hover);
+  border-top: var(--border-hairline) solid var(--color-line);
+}
+.mobile .st-table .t-day:first-child {
+  margin-top: 0;
+  border-top: 0;
 }
 .mobile .account-foot {
   gap: var(--space-2);
@@ -392,6 +445,14 @@ a.row-in:active {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   overflow-x: visible;
+  background: var(--color-fill-hover);
+  padding: 0.25rem;
+  border-radius: var(--radius-lg);
+  gap: 0.25rem;
+}
+.mobile .seg-wide > * {
+  min-height: var(--size-touch-min);
+  border-radius: calc(var(--radius-lg) - 0.1875rem);
 }
 /* Контрагенты на телефоне: имя и дата сверху, длинный IBAN во всю ширину строкой ниже */
 .mobile .cp-table .t-row {
@@ -405,8 +466,10 @@ a.row-in:active {
 .mobile .cp-table .t-row > .t-cell:nth-child(3) {
   grid-column: 2;
   grid-row: 1;
-  max-width: 8.5rem;
+  max-width: 9.75rem;
   text-align: right;
+  font-size: var(--type-caption-size);
+  line-height: 1.3;
   white-space: normal;
 }
 .mobile .cp-table .t-row > .t-cell:nth-child(2) {
