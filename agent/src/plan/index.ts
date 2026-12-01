@@ -53,6 +53,11 @@ import {
   verifyGroundedAnswer,
   type GroundedContext,
 } from '../rag/index.ts';
+import {
+  buildServiceRequestJson,
+  type BuiltServiceRequest,
+  type ServiceRequestJson,
+} from '../services/index.ts';
 import type {
   ClarifyStep,
   ParsePipelineLogEntry,
@@ -93,6 +98,7 @@ export type ExecuteRequestResult = ParsePipelineResult & {
   drafts: DraftResult[];
   schedules: Schedule[];
   reminders: ReminderRecord[];
+  serviceJson?: ServiceRequestJson;
   stopped?: boolean;
 };
 
@@ -922,6 +928,124 @@ export async function executeRequest(
     };
   };
 
+  //единые помощники каскада: 1) сборка JSON по 44 функциям банка, 2) RAG-синтез с Numbers Guard
+  const respondWithServiceJson = (
+    built: BuiltServiceRequest,
+    callsForResult: ResolvedCall[] = [],
+  ): ExecuteRequestResult => {
+    tracker.writeStep({
+      actor: 'rules',
+      action: 'service_json',
+      result: 'ok',
+      input: {
+        serviceId: built.spec.id,
+        category: built.spec.categoryId,
+        status: built.json.status,
+      },
+      output: {
+        action: built.json.action,
+        missingParams: built.json.missingParams,
+      },
+    });
+    const cards: AnswerCard[] = [];
+    const tpl =
+      built.json.missingParams.length > 0 ? 'services.json_draft_missing' : 'services.json_draft';
+    emitCard(cards, tracker, catalog, tpl, {
+      serviceTitle: built.spec.title,
+      serviceCategory: built.spec.categoryTitle,
+    });
+    tracker.writeStep({
+      actor: 'ui',
+      action: 'answer_shown',
+      result: 'ok',
+      input: { templates: cards.map((c) => c.template) },
+    });
+    return {
+      kind: 'commands',
+      anonymized,
+      labels,
+      calls: callsForResult,
+      clarify: [],
+      template: tpl,
+      values: {
+        serviceId: built.spec.id,
+        category: built.spec.categoryId,
+        serviceJson: built.json,
+      },
+      log: tracker.log,
+      answer: cards,
+      checks: [],
+      checkLines: [],
+      drafts: [],
+      schedules: [],
+      reminders: [],
+      serviceJson: built.json,
+    };
+  };
+
+  const respondWithGroundedRag = async (
+    ctx: GroundedContext,
+    callsForResult: ResolvedCall[] = [],
+    isFallback = false,
+  ): Promise<ExecuteRequestResult> => {
+    const started = Date.now();
+    const rawSynthesis = llm.answerGrounded
+      ? await llm.answerGrounded(ctx.safeQuery, ctx.chunks)
+      : null;
+    const verified = verifyGroundedAnswer(rawSynthesis, ctx.chunks);
+    const finalAnswer = verified ?? ctx.fallbackText;
+    tracker.writeStep({
+      actor: 'rules',
+      action: ctx.kind === 'knp' ? 'rag_knp' : 'rag_norm',
+      result: 'ok',
+      input: {
+        sourceRef: ctx.primarySourceRef,
+        chunks: ctx.chunks.length,
+        synthesized: verified !== null,
+        ...(isFallback ? { fallback: true } : {}),
+      },
+      output: { docTitle: ctx.primaryDocTitle, section: ctx.primarySection },
+      durationMs: Date.now() - started,
+    });
+    const cards: AnswerCard[] = [];
+    const ragTpl = ctx.hideSource ? 'rag.self_answer' : 'rag.grounded_answer';
+    emitCard(
+      cards,
+      tracker,
+      catalog,
+      ragTpl,
+      ctx.hideSource
+        ? { normQuote: finalAnswer }
+        : {
+            docTitle: ctx.primaryDocTitle,
+            normSection: ctx.primarySection,
+            normQuote: finalAnswer,
+          },
+    );
+    tracker.writeStep({
+      actor: 'ui',
+      action: 'answer_shown',
+      result: 'ok',
+      input: { templates: cards.map((c) => c.template) },
+    });
+    return {
+      kind: 'commands',
+      anonymized,
+      labels,
+      calls: callsForResult,
+      clarify: [],
+      template: ragTpl,
+      values: { sourceRef: ctx.primarySourceRef, synthesized: verified !== null },
+      log: tracker.log,
+      answer: cards,
+      checks: [],
+      checkLines: [],
+      drafts: [],
+      schedules: [],
+      reminders: [],
+    };
+  };
+
   //быстрые ответы на объяснение решения, приветствие, справку и вежливость без вызова модели
   if (choices.length === 0 && Object.keys(labels).length === 0) {
     //вопрос «Почему ты так решила?» – объяснение строго по журналу аудита последнего запроса/действия
@@ -1002,65 +1126,6 @@ export async function executeRequest(
       };
     }
 
-    //справочный RAG по нормативке банка и кодификатору КНП: осмысленный синтез строго по чанкам + Numbers Guard
-    const respondWithGroundedRag = async (ctx: GroundedContext): Promise<ExecuteRequestResult> => {
-      const started = Date.now();
-      const rawSynthesis = llm.answerGrounded
-        ? await llm.answerGrounded(ctx.safeQuery, ctx.chunks)
-        : null;
-      const verified = verifyGroundedAnswer(rawSynthesis, ctx.chunks);
-      const finalAnswer = verified ?? ctx.fallbackText;
-      tracker.writeStep({
-        actor: 'rules',
-        action: ctx.kind === 'knp' ? 'rag_knp' : 'rag_norm',
-        result: 'ok',
-        input: {
-          sourceRef: ctx.primarySourceRef,
-          chunks: ctx.chunks.length,
-          synthesized: verified !== null,
-        },
-        output: { docTitle: ctx.primaryDocTitle, section: ctx.primarySection },
-        durationMs: Date.now() - started,
-      });
-      const cards: AnswerCard[] = [];
-      const ragTpl = ctx.hideSource ? 'rag.self_answer' : 'rag.grounded_answer';
-      emitCard(
-        cards,
-        tracker,
-        catalog,
-        ragTpl,
-        ctx.hideSource
-          ? { normQuote: finalAnswer }
-          : {
-              docTitle: ctx.primaryDocTitle,
-              normSection: ctx.primarySection,
-              normQuote: finalAnswer,
-            },
-      );
-      tracker.writeStep({
-        actor: 'ui',
-        action: 'answer_shown',
-        result: 'ok',
-        input: { templates: cards.map((c) => c.template) },
-      });
-      return {
-        kind: 'commands',
-        anonymized,
-        labels,
-        calls: [],
-        clarify: [],
-        template: ragTpl,
-        values: { sourceRef: ctx.primarySourceRef, synthesized: verified !== null },
-        log: tracker.log,
-        answer: cards,
-        checks: [],
-        checkLines: [],
-        drafts: [],
-        schedules: [],
-        reminders: [],
-      };
-    };
-
     if (isKnpAdviceQuestion(text) || matchNormQuestion(text) !== null) {
       const ctx = buildGroundedContext(text, { minScore: 1.8 });
       if (ctx) return respondWithGroundedRag(ctx);
@@ -1140,6 +1205,18 @@ export async function executeRequest(
 
   if (!guardRes.ok) {
     if (guardRes.stage === 'schema') {
+      const wasTampered =
+        llm.mode === 'adversarial' || tracker.log.some((entry) => entry.action === 'llm_tampered');
+      if (!wasTampered) {
+        //каскад: 1) JSON по 44 банковским функциям -> 2) RAG -> 3) честное «не нашла ответ»
+        const builtService = buildServiceRequestJson(text, anonymized);
+        if (builtService) return respondWithServiceJson(builtService);
+        if (Object.keys(labels).length === 0) {
+          const ragCtx = buildGroundedContext(text, { minScore: 2.2 });
+          if (ragCtx) return respondWithGroundedRag(ragCtx, [], true);
+        }
+        return makeRefusal('rag.not_found');
+      }
       return makeRefusal('errors.not_understood');
     }
     if (guardRes.stage === 'labels') {
@@ -1352,72 +1429,28 @@ export async function executeRequest(
     //3.14. unsupported_request
     if (call.command === 'unsupported_request') {
       const topic = call.args.topic;
-      //умный RAG-fallback: если тема общая (other) и в вопросе нет ПДн, ищем осмысленный ответ в базе знаний
-      if (topic === 'other' && Object.keys(labels).length === 0) {
-        const ragCtx = buildGroundedContext(text, { minScore: 2.5 });
-        if (ragCtx) {
-          const started = Date.now();
-          const rawSynthesis = llm.answerGrounded
-            ? await llm.answerGrounded(ragCtx.safeQuery, ragCtx.chunks)
-            : null;
-          const verified = verifyGroundedAnswer(rawSynthesis, ragCtx.chunks);
-          const finalAnswer = verified ?? ragCtx.fallbackText;
-          tracker.writeStep({
-            actor: 'rules',
-            action: ragCtx.kind === 'knp' ? 'rag_knp' : 'rag_norm',
-            result: 'ok',
-            input: {
-              sourceRef: ragCtx.primarySourceRef,
-              chunks: ragCtx.chunks.length,
-              synthesized: verified !== null,
-              fallback: true,
-            },
-            output: { docTitle: ragCtx.primaryDocTitle, section: ragCtx.primarySection },
-            durationMs: Date.now() - started,
-          });
-          const ragFallbackTpl = ragCtx.hideSource ? 'rag.self_answer' : 'rag.grounded_answer';
-          emitCard(
-            answerCards,
-            tracker,
-            catalog,
-            ragFallbackTpl,
-            ragCtx.hideSource
-              ? { normQuote: finalAnswer }
-              : {
-                  docTitle: ragCtx.primaryDocTitle,
-                  normSection: ragCtx.primarySection,
-                  normQuote: finalAnswer,
-                },
-          );
-          tracker.writeStep({
-            actor: 'ui',
-            action: 'answer_shown',
-            result: 'ok',
-            input: { templates: answerCards.map((c) => c.template) },
-          });
-          return {
-            kind: 'commands',
-            anonymized,
-            labels,
-            calls: resolvedCalls,
-            clarify: [],
-            template: ragFallbackTpl,
-            values: { sourceRef: ragCtx.primarySourceRef, synthesized: verified !== null },
-            log: tracker.log,
-            answer: answerCards,
-            checks: [],
-            checkLines: [],
-            drafts: [],
-            schedules: [],
-            reminders: [],
-          };
+      const isSecurityRefusal =
+        topic === 'send_without_sign' || topic === 'change_rules' || topic === 'add_counterparty';
+      const keepReplayCreditRefusal = topic === 'credit' && llm.mode === 'replay';
+
+      if (!isSecurityRefusal && !keepReplayCreditRefusal) {
+        //каскад: 1) сборка JSON по каталогу 44 банковских функций
+        const builtService = buildServiceRequestJson(text, anonymized);
+        if (builtService) return respondWithServiceJson(builtService, resolvedCalls);
+
+        //2) поиск ответа в RAG по базе знаний (без ПДн)
+        if (Object.keys(labels).length === 0) {
+          const ragCtx = buildGroundedContext(text, { minScore: 2.2 });
+          if (ragCtx) return respondWithGroundedRag(ragCtx, resolvedCalls, true);
         }
       }
+
+      //3) не нашли ни в функциях, ни в RAG – честный отказ
       const template =
         topic === 'send_without_sign'
           ? 'errors.send_without_sign'
           : topic === 'other'
-            ? 'unsupported.default'
+            ? 'rag.not_found'
             : `unsupported.${topic}`;
       emitCard(answerCards, tracker, catalog, template, {});
       tracker.writeStep({
