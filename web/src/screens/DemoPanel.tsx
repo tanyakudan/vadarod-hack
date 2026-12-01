@@ -89,16 +89,17 @@ export function DemoPanel() {
                 disabled={demo.busy}
                 onClick={() => void demo.switchBank('second')}
               >
-                Второй банк
+                API Водорода
               </button>
             </div>
             <p>
-              Вера работает с банком через один интерфейс BankGateway. Переключатель меняет
-              реализацию под ним, алгоритмы Веры не меняются.
+              Вера работает с банком через один интерфейс BankGateway. Второй банк – это API v1
+              Водорода из архива хакатона (/api/v1/clients, balance, counterparties, PAYDOCBY),
+              алгоритмы Веры не меняются.
             </p>
             <span className="ok-line">
               <Icon id="check-circle" small />
-              Контрактные тесты: 9{' '}из 9{' '}у обеих реализаций
+              Контрактные тесты: 62{'\u00a0'}из 62{'\u00a0'}у обеих реализаций
             </span>
           </div>
 
@@ -247,17 +248,17 @@ export function DemoPanel() {
                 </pre>
               </div>
               <div>
-                <h3>Второй банк</h3>
+                <h3>Второй банк (API Водорода)</h3>
                 <span className="r-sub">HttpBankGateway</span>
                 <pre className="code">
-                  {`{\n  "iban": "BY88DEMO…0001",\n  "amount": "3950.00",\n  "ccy": "933"\n}`}
+                  {`{\n  "accountNumber": "BY88…01",\n  "clientId": 2000000001,\n  "currency": {\n    "code": "933",\n    "alphaCode": "BYN"\n  },\n  "balance": "3950.00"\n}`}
                 </pre>
               </div>
               <div>
                 <h3>Что получает Вера</h3>
                 <span className="r-sub">Тип Balance</span>
                 <pre className="code">
-                  {`{\n  accountId: "acc_1",\n  money: {\n    kopecks: 395000,\n    currency: "BYN"\n  }\n}`}
+                  {`{\n  accountId: "acc_1",\n  balance: {\n    kopecks: 395000,\n    currency: "BYN"\n  }\n}`}
                 </pre>
               </div>
             </div>

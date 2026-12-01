@@ -36,14 +36,15 @@ export function ScenariosDialog({ mobile }: { mobile: boolean }) {
         <section className="dialog scenarios-mobile-body">
           <div className="sheet-top">
             <span />
-            <h2 id="sc-t">Сценарии</h2>
+            <h2 id="sc-t">
+              Сценарии<span className="demo-tag">Демо</span>
+            </h2>
             <button className="btn btn-text end" type="button" onClick={demo.closeScenarios}>
               Закрыть
             </button>
           </div>
           <div className="sheet-body">
             <div className="sc-lead" id="sc-lead">
-              <span className="demo-tag">Демо</span>
               <span>
                 «Запустить» подготовит данные и подставит запрос в поле Веры. «Отправить» нажимаете
                 вы, дальше все по-настоящему
