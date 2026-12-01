@@ -49,6 +49,10 @@ export default defineConfig(({ mode }) => {
   return {
     envDir: repoRoot,
     plugins: [react(), health(), tokens()],
+    //в демо-режиме банк требует номер песочницы с каждым запросом: интерфейс узнает о режиме из того же DEMO_MODE
+    define: {
+      'import.meta.env.VITE_DEMO_MODE': JSON.stringify(env.DEMO_MODE ?? '0'),
+    },
     server: {
       host: env.WEB_HOST ?? '0.0.0.0',
       port: Number(env.WEB_PORT ?? 5173),
