@@ -268,4 +268,31 @@ describe('parseAmount, PurposeText, checkInjection и compareParses', () => {
       expect(swapped.template).toBe('errors.parse_mismatch_amount');
     }
   });
+
+  test('compareParses игнорирует глагол-команду («скинь») в purpose при свободном порядке слов', () => {
+    const call: CommandCall = {
+      command: 'draft_payment',
+      args: {
+        to: '{{CP_1}}',
+        amount: '100',
+        currency: null,
+        purpose: 'скинь',
+        invoice: null,
+        date: null,
+      },
+    };
+    const res = compareParses(
+      call,
+      {
+        to: '{{CP_1}}',
+        amount: '100',
+        date: null,
+        purpose: null,
+        numbers: [],
+      },
+      TODAY,
+      { '{{CP_1}}': 'Иванову' },
+    );
+    expect(res.match).toBe(true);
+  });
 });
