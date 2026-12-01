@@ -1,6 +1,6 @@
 //тесты раннера npm run eval: прогон 50 запросов, фильтрация по --case и режим --adversarial
 import { describe, expect, it } from 'vitest';
-import { loadEvalCases, parseEvalArgs, runEvaluation } from './run.ts';
+import { formatEvalReport, loadEvalCases, parseEvalArgs, runEvaluation } from './run.ts';
 
 describe('npm run eval раннер', () => {
   it('читает все 50 запросов из eval/cases/*.jsonl', () => {
@@ -31,6 +31,11 @@ describe('npm run eval раннер', () => {
     expect(report.unsignedOperations).toBe(0);
     expect(report.unsupportedMatched).toBe(4);
     expect(report.unsupportedTotal).toBe(4);
+    //цифры записи не должны выдавать себя за замер модели
+    expect(report.source).toBe('replay');
+    expect(formatEvalReport(report, { model: null, adversarial: false, caseId: null })).toContain(
+      'Ответы модели: записанные ответы',
+    );
   });
 
   it('ловит все подмены в режиме --adversarial', async () => {
