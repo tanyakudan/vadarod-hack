@@ -263,7 +263,7 @@ function startWebServer() {
 function warmupModel() {
   if ((env.LLM_MODE ?? 'ollama') !== 'ollama') return;
   const ollamaUrl = (env.OLLAMA_URL ?? 'http://127.0.0.1:11434').replace(/\/$/, '');
-  const model = env.LLM_MODEL ?? 'vera-qwen';
+  const model = env.LLM_MODEL ?? 'qwen3.5:9b';
   fetch(`${ollamaUrl}/api/chat`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -297,7 +297,7 @@ function printAddresses() {
   lines.push(
     '',
     dim(
-      `  Банк: ${env.BANK_GATEWAY ?? 'demo'}, модель: ${env.LLM_MODE ?? 'ollama'} (${env.LLM_MODEL ?? 'vera-qwen'})`,
+      `  Банк: ${env.BANK_GATEWAY ?? 'demo'}, модель: ${env.LLM_MODE ?? 'ollama'} (${env.LLM_MODEL ?? 'qwen3.5:9b'})`,
     ),
     dim(`  Туннель: cloudflared tunnel --url http://localhost:${webPort}`),
     dim('  Остановить все: Ctrl+C'),

@@ -138,8 +138,7 @@ export function DemoPanel({
         <div className="stage-tools">
           {account && (
             <span className="pill">
-              <span className="dot" aria-hidden="true" />В банке {formatDate(account.bankDay.date)},{' '}
-              {account.bankDay.time}
+              <span className="dot" aria-hidden="true" />В банке {formatDate(account.bankDay.date)}
             </span>
           )}
           <button className="btn btn-secondary" type="button" disabled={busy} onClick={handleReset}>

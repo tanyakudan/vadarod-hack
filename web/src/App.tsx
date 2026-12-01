@@ -5,6 +5,7 @@ import { ScenariosModal } from './components/ScenariosModal.tsx';
 import { SignModal } from './components/SignModal.tsx';
 import { TracePanel } from './components/TracePanel.tsx';
 import { VeraPanel, type VeraMessage } from './components/VeraPanel.tsx';
+import { bankTime, freeUntilMonthEnd, initials, purposeText, rejectText } from './lib/bank-view.ts';
 import { formatDate, formatMoney, formatShortDate } from './lib/format.ts';
 import { apiFetch, getSandboxId } from './lib/sandbox.ts';
 import type { DemoScenario } from './lib/scenarios.ts';
@@ -13,8 +14,8 @@ import type {
   Balance,
   Counterparty,
   Invoice,
+  Operation,
   PaymentDocument,
-  StatementOp,
   TaxItem,
   TraceResponse,
   VeraHealth,
@@ -44,7 +45,7 @@ export function App() {
   const [balance, setBalance] = useState<Balance | null>(null);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [taxes, setTaxes] = useState<TaxItem[]>([]);
-  const [operations, setOperations] = useState<StatementOp[]>([]);
+  const [operations, setOperations] = useState<Operation[]>([]);
   const [documents, setDocuments] = useState<PaymentDocument[]>([]);
   const [counterparties, setCounterparties] = useState<Counterparty[]>([]);
   const [bankError, setBankError] = useState<string | null>(null);
@@ -97,15 +98,19 @@ export function App() {
     }
 
     try {
-      const [accRes, balRes, invRes, taxRes, stmtRes, docRes, cpRes] = await Promise.all([
-        apiFetch('/api/bank/accounts/acc_1'),
-        apiFetch('/api/bank/accounts/acc_1/balance'),
-        apiFetch('/api/bank/invoices?direction=payable&status=unpaid,in_payment'),
-        apiFetch('/api/bank/tax-calendar'),
-        apiFetch('/api/bank/accounts/acc_1/statement'),
-        apiFetch('/api/bank/documents?limit=20'),
-        apiFetch('/api/bank/counterparties?query='),
-      ]);
+      const [accRes, balRes, invRes, taxRes, stmtRes, docRes, cpIpRes, cpOooRes] =
+        await Promise.all([
+          apiFetch('/api/bank/accounts/acc_1'),
+          apiFetch('/api/bank/accounts/acc_1/balance'),
+          apiFetch('/api/bank/invoices?direction=payable&status=unpaid,in_payment'),
+          apiFetch('/api/bank/tax-calendar'),
+          apiFetch('/api/bank/accounts/acc_1/statement'),
+          apiFetch('/api/bank/documents?limit=20'),
+          //поиск контрагентов требует запрос от 2 знаков (bank-api.md, раздел 4.4),
+          //а все контрагенты сида – ИП или ООО, поэтому список собираем из двух запросов
+          apiFetch('/api/bank/counterparties?query=ИП'),
+          apiFetch('/api/bank/counterparties?query=ООО'),
+        ]);
       if (!accRes.ok || !balRes.ok) {
         setBankError('Банк не отвечает');
         return;
@@ -116,9 +121,15 @@ export function App() {
       if (invRes.ok) setInvoices(((await invRes.json()) as { items: Invoice[] }).items);
       if (taxRes.ok) setTaxes(((await taxRes.json()) as { items: TaxItem[] }).items);
       if (stmtRes.ok)
-        setOperations(((await stmtRes.json()) as { operations: StatementOp[] }).operations);
+        setOperations(((await stmtRes.json()) as { operations: Operation[] }).operations);
       if (docRes.ok) setDocuments(((await docRes.json()) as { items: PaymentDocument[] }).items);
-      if (cpRes.ok) setCounterparties(((await cpRes.json()) as { items: Counterparty[] }).items);
+      const cpLists = await Promise.all(
+        [cpIpRes, cpOooRes].map(async (r) =>
+          r.ok ? ((await r.json()) as { items: Counterparty[] }).items : [],
+        ),
+      );
+      const cpById = new Map(cpLists.flat().map((cp) => [cp.id, cp]));
+      setCounterparties([...cpById.values()].sort((a, b) => a.name.localeCompare(b.name, 'ru')));
     } catch {
       setBankError('Нет связи с банком');
     }
@@ -213,7 +224,7 @@ export function App() {
   const handleCopyIban = async () => {
     if (!account) return;
     try {
-      await navigator.clipboard.writeText(account.number);
+      await navigator.clipboard.writeText(account.iban);
       setCopiedIban(true);
       setTimeout(() => setCopiedIban(false), 2000);
     } catch {
@@ -234,10 +245,14 @@ export function App() {
   }
 
   const demoMode = health?.demoMode ?? true;
+  const free = account && balance ? freeUntilMonthEnd(balance, taxes, account.bankDay.date) : null;
   const freePct =
-    balance && balance.balance.kopecks > 0
-      ? Math.max(0, Math.min(100, (balance.freeAfterTax.kopecks / balance.balance.kopecks) * 100))
+    balance && free && balance.balance.kopecks > 0
+      ? Math.max(0, Math.min(100, (free.free.kopecks / balance.balance.kopecks) * 100))
       : 0;
+  const timeLabel = balance ? `, ${bankTime(balance.asOf)}` : '';
+  const cpName = (id: string | null): string | null =>
+    id ? (counterparties.find((cp) => cp.id === id)?.name ?? null) : null;
 
   return (
     <div className="app">
@@ -277,11 +292,11 @@ export function App() {
           <div className="nav-bottom">
             <div className="org-box">
               <span className="avatar" aria-hidden="true">
-                АК
+                {initials(account.owner.fullName, account.owner.name)}
               </span>
               <span className="org-text">
-                {account.ownerName}
-                <span className="org-unp">УНП {account.unp}</span>
+                {account.owner.name}
+                <span className="org-unp">УНП {account.owner.unp}</span>
               </span>
             </div>
           </div>
@@ -304,8 +319,9 @@ export function App() {
             </h1>
             {account && (
               <span className="date">
-                {formatDate(account.bankDay.date)}, {account.bankDay.time}
-                {health?.bank === 'second' ? ' | Данные: Второй банк' : ''}
+                {formatDate(account.bankDay.date)}
+                {timeLabel}
+                {health?.bank === 'second' ? ', данные из Второго банка' : ''}
               </span>
             )}
           </div>
@@ -338,19 +354,20 @@ export function App() {
             <TracePanel trace={trace} open={traceOpen} onToggle={() => setTraceOpen((v) => !v)} />
           )}
 
-          {section === 'home' && account && balance && (
+          {section === 'home' && account && balance && free && (
             <>
               <section className="card account account-glass" aria-labelledby="acc-label">
                 <div className="account-top">
                   <div>
                     <h2 className="account-label" id="acc-label">
-                      Остаток на {formatShortDate(account.bankDay.date)}, {account.bankDay.time}
+                      Остаток на {formatShortDate(account.bankDay.date)}
+                      {timeLabel}
                     </h2>
                     <p className="balance tnum">{formatMoney(balance.balance.kopecks)}</p>
                   </div>
                   <div className="free">
                     <span className="account-label">Свободно до конца месяца</span>
-                    <p className="free-sum tnum">{formatMoney(balance.freeAfterTax.kopecks)}</p>
+                    <p className="free-sum tnum">{formatMoney(free.free.kopecks)}</p>
                   </div>
                 </div>
                 <div className="meter" aria-hidden="true">
@@ -358,15 +375,14 @@ export function App() {
                 </div>
                 <div className="legend">
                   <span>
-                    Свободно <b className="tnum">{formatMoney(balance.freeAfterTax.kopecks)}</b>
+                    Свободно <b className="tnum">{formatMoney(free.free.kopecks)}</b>
                   </span>
                   <span>
-                    Оставить на налоги{' '}
-                    <b className="tnum">{formatMoney(balance.taxReserve.kopecks)}</b>
+                    Оставить на налоги <b className="tnum">{formatMoney(free.reserve.kopecks)}</b>
                   </span>
                 </div>
                 <div className="account-foot">
-                  <span className="mono">{account.number}</span>
+                  <span className="mono">{account.iban}</span>
                   <button className="btn btn-text" type="button" onClick={handleCopyIban}>
                     {copiedIban ? 'Скопировано' : 'Скопировать'}
                   </button>
@@ -391,10 +407,8 @@ export function App() {
                       .map((tax) => (
                         <li key={tax.id}>
                           <span className="r-main">
-                            <span className="r-title">{tax.title}</span>
-                            <span className="r-sub">
-                              {tax.periodLabel}, до {formatShortDate(tax.dueDate)}
-                            </span>
+                            <span className="r-title">{tax.name}</span>
+                            <span className="r-sub">до {formatShortDate(tax.dueDate)}</span>
                           </span>
                           <span className="r-end">
                             <span className="sum tnum">{formatMoney(tax.amount.kopecks)}</span>
@@ -406,13 +420,15 @@ export function App() {
                       <li key={inv.id}>
                         <span className="r-main">
                           <span className="r-title">
-                            Счет № {inv.number}, {inv.counterpartyName}
+                            Счет № {inv.number ?? inv.id}, {cpName(inv.counterpartyId)}
                           </span>
                           <span className="r-sub">до {formatShortDate(inv.dueDate)}</span>
                         </span>
                         <span className="r-end">
                           <span className="sum tnum">{formatMoney(inv.amount.kopecks)}</span>
-                          <span className="r-sub">Не оплачен</span>
+                          <span className="r-sub">
+                            {inv.status === 'in_payment' ? 'В оплате' : 'Не оплачен'}
+                          </span>
                         </span>
                       </li>
                     ))}
@@ -434,7 +450,7 @@ export function App() {
                     {operations.slice(0, 6).map((op) => (
                       <li key={op.id}>
                         <span className="r-main">
-                          <span className="r-title">{op.counterpartyName ?? op.purpose}</span>
+                          <span className="r-title">{cpName(op.counterpartyId) ?? op.purpose}</span>
                           <span className="r-sub">
                             {formatShortDate(op.date)}, {op.purpose}
                           </span>
@@ -463,12 +479,12 @@ export function App() {
                   <li key={doc.id}>
                     <span className="r-main">
                       <span className="r-title">
-                        № {doc.number}, {doc.counterpartyName}
+                        № {doc.number}, {doc.beneficiary.name}
                       </span>
                       <span className="r-sub">
-                        {formatDate(doc.date)} – {doc.purpose}
+                        {formatDate(doc.date)}, {purposeText(doc)}
                       </span>
-                      {doc.rejectText && <span className="field-error">{doc.rejectText}</span>}
+                      {rejectText(doc) && <span className="field-error">{rejectText(doc)}</span>}
                     </span>
                     <span className="r-end">
                       <span className="sum tnum">{formatMoney(doc.amount.kopecks)}</span>
@@ -509,9 +525,9 @@ export function App() {
                 {operations.map((op) => (
                   <li key={op.id}>
                     <span className="r-main">
-                      <span className="r-title">{op.counterpartyName ?? op.purpose}</span>
+                      <span className="r-title">{cpName(op.counterpartyId) ?? op.purpose}</span>
                       <span className="r-sub">
-                        {formatDate(op.date)} | {op.purpose}
+                        {formatDate(op.date)}, {op.purpose}
                       </span>
                     </span>
                     <span className="r-end">
@@ -537,7 +553,7 @@ export function App() {
                     <span className="r-main">
                       <span className="r-title">{cp.name}</span>
                       <span className="r-sub">
-                        УНП {cp.unp}, {cp.bankName} ({cp.bankBic})
+                        УНП {cp.unp}, {cp.bank.name} ({cp.bank.bic})
                       </span>
                       <span className="mono r-sub">{cp.iban}</span>
                     </span>
@@ -559,10 +575,8 @@ export function App() {
                 {taxes.map((tax) => (
                   <li key={tax.id}>
                     <span className="r-main">
-                      <span className="r-title">{tax.title}</span>
-                      <span className="r-sub">
-                        {tax.periodLabel}, срок до {formatDate(tax.dueDate)}
-                      </span>
+                      <span className="r-title">{tax.name}</span>
+                      <span className="r-sub">срок до {formatDate(tax.dueDate)}</span>
                     </span>
                     <span className="r-end">
                       <span className="sum tnum">{formatMoney(tax.amount.kopecks)}</span>

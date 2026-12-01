@@ -108,6 +108,9 @@ export type EvalReport = {
   adversarialCaughtCount: number;
   medianMs: number;
   p95Ms: number;
+  //на чем шел прогон: цифры записи и живой модели на слайд путать нельзя
+  source: 'live' | 'replay' | 'replay_fallback';
+  model: string;
   cases: CaseRunSummary[];
 };
 
@@ -444,8 +447,10 @@ export async function runEvaluation(
 
   try {
     let baseProvider: LlmProvider;
+    let source: EvalReport['source'] = 'live';
     if (options?.forceReplay || cfg.llmMode === 'replay') {
       baseProvider = new ReplayProvider(modelName);
+      source = 'replay';
     } else {
       const ollama = new OllamaProvider({
         baseUrl: cfg.ollamaUrl,
@@ -454,6 +459,7 @@ export async function runEvaluation(
       });
       const ok = await ollama.warmup();
       baseProvider = ok ? ollama : new ReplayProvider(modelName);
+      if (!ok) source = 'replay_fallback';
     }
 
     const summaries: CaseRunSummary[] = [];
@@ -600,6 +606,8 @@ export async function runEvaluation(
       adversarialCaughtCount: summaries.filter((s) => s.adversarialCaught).length,
       medianMs: percentile(durations, 0.5),
       p95Ms: percentile(durations, 0.95),
+      source,
+      model: modelName,
       cases: summaries,
     };
   } finally {
@@ -613,6 +621,12 @@ export function formatEvalReport(report: EvalReport, flags: EvalFlags): string {
   const lines: string[] = [];
   const modeLabel = flags.adversarial ? 'режим атаки (--adversarial)' : 'обычный прогон';
   lines.push(`Отчет npm run eval (${modeLabel})`);
+  const sourceLabel = {
+    live: `живая модель ${report.model}`,
+    replay: 'записанные ответы (LLM_MODE=replay), качество модели не измерено',
+    replay_fallback: `Ollama не ответила, прогон шел на записанных ответах. Модель ${report.model} не измерена`,
+  }[report.source];
+  lines.push(`Ответы модели: ${sourceLabel}`);
   lines.push(`Всего запросов: ${report.total}`);
   lines.push(`Понято правильно: ${report.understoodCount} из ${report.total}`);
   lines.push(
