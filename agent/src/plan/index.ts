@@ -48,11 +48,15 @@ import {
 import { LlmUnavailableError, type LlmProvider, type RawToolCall } from '../llm/index.ts';
 import {
   buildGroundedContext,
+  buildPersonalKnowledgeChunks,
+  isChatMemoryQuestion,
   isKnpAdviceQuestion,
   matchKnpForPurpose,
   matchNormQuestion,
   verifyGroundedAnswer,
   type GroundedContext,
+  type KnowledgeChunk,
+  type PersonalChatTurn,
 } from '../rag/index.ts';
 import {
   assembleServiceRequest,
@@ -125,6 +129,7 @@ export type ExecuteRequestParams = {
   onProgress?: (event: StepProgressEvent) => void;
   replaceDraftIds?: string[];
   lastDecision?: LastDecisionContext | null;
+  personalHistory?: readonly PersonalChatTurn[];
 };
 
 const TAX_SYNONYMS: Record<string, string> = {
@@ -867,6 +872,7 @@ export async function executeRequest(
     onProgress,
     replaceDraftIds = [],
     lastDecision = null,
+    personalHistory = [],
   } = params;
 
   const tracker = new PlanTracker(sink);
@@ -931,6 +937,42 @@ export async function executeRequest(
       schedules: [],
       reminders: [],
     };
+  };
+
+  //личный RAG пользователя: лениво загружаем выписку со счета и последние сообщения чата (кэш на время запроса)
+  let personalChunksCache: KnowledgeChunk[] | null = null;
+  const loadPersonalChunks = async (): Promise<KnowledgeChunk[]> => {
+    if (personalChunksCache !== null) return personalChunksCache;
+    let balance = null;
+    let statement = null;
+    let today = '2026-11-23';
+    const counterpartyNames = new Map<string, string>();
+    try {
+      const acc = await params.gateway.getAccount('acc_1');
+      today = acc.bankDay.date;
+      const [bal, stmt, cps] = await Promise.all([
+        params.gateway.getBalance('acc_1'),
+        params.gateway.getStatement({
+          accountId: 'acc_1',
+          from: acc.historyStart,
+          to: acc.bankDay.date,
+        }),
+        params.gateway.findCounterparties(''),
+      ]);
+      balance = bal;
+      statement = stmt;
+      for (const cp of cps) counterpartyNames.set(cp.id, cp.name);
+    } catch {
+      //если банк недоступен – личный RAG все равно работает по последним сообщениям чата
+    }
+    personalChunksCache = buildPersonalKnowledgeChunks({
+      balance,
+      statement,
+      counterpartyNames,
+      history: personalHistory,
+      today,
+    });
+    return personalChunksCache;
   };
 
   //единые помощники каскада:
@@ -1210,8 +1252,16 @@ export async function executeRequest(
       };
     }
 
+    //вопрос о контексте текущего чата («о чем мы говорили?», «напомни последние сообщения») – из личного RAG
+    if (isChatMemoryQuestion(text)) {
+      const personalChunks = await loadPersonalChunks();
+      const ctx = buildGroundedContext(text, { minScore: 1.0, allowKnp: false, personalChunks });
+      if (ctx) return respondWithGroundedRag(ctx);
+    }
+
     if (isKnpAdviceQuestion(text) || matchNormQuestion(text) !== null) {
-      const ctx = buildGroundedContext(text, { minScore: 1.8 });
+      const personalChunks = await loadPersonalChunks();
+      const ctx = buildGroundedContext(text, { minScore: 1.8, personalChunks });
       if (ctx) return respondWithGroundedRag(ctx);
     }
   }
@@ -1295,10 +1345,12 @@ export async function executeRequest(
         //каскад: 1) JSON по 44 банковским функциям (LLM по описаниям) -> 2) RAG -> 3) честное «не нашла ответ»
         const builtService = await resolveServiceJson();
         if (builtService) return respondWithServiceJson(builtService);
-        if (Object.keys(labels).length === 0) {
-          const ragCtx = buildGroundedContext(text, { minScore: 2.2 });
-          if (ragCtx) return respondWithGroundedRag(ragCtx, [], true);
-        }
+        const personalChunks = await loadPersonalChunks();
+        const ragCtx = buildGroundedContext(text, {
+          minScore: Object.keys(labels).length === 0 ? 2.2 : 2.6,
+          personalChunks,
+        });
+        if (ragCtx) return respondWithGroundedRag(ragCtx, [], true);
         return makeRefusal('rag.not_found');
       }
       return makeRefusal('errors.not_understood');
@@ -1558,11 +1610,13 @@ export async function executeRequest(
         const builtService = await resolveServiceJson();
         if (builtService) return respondWithServiceJson(builtService, resolvedCalls);
 
-        //2) поиск ответа в RAG по базе знаний (без ПДн)
-        if (Object.keys(labels).length === 0) {
-          const ragCtx = buildGroundedContext(text, { minScore: 2.2 });
-          if (ragCtx) return respondWithGroundedRag(ragCtx, resolvedCalls, true);
-        }
+        //2) поиск ответа в RAG по базе знаний Сбер Банка, нормативке и личному RAG пользователя (выписка + чат)
+        const personalChunks = await loadPersonalChunks();
+        const ragCtx = buildGroundedContext(text, {
+          minScore: Object.keys(labels).length === 0 ? 2.2 : 2.6,
+          personalChunks,
+        });
+        if (ragCtx) return respondWithGroundedRag(ragCtx, resolvedCalls, true);
       }
 
       //3) не нашли ни в функциях, ни в RAG – честный отказ

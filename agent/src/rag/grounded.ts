@@ -2,19 +2,21 @@
 import { stripPiiForRag } from './hybrid.ts';
 import { matchKnpForPurpose } from './knp.ts';
 import { isKnpAdviceQuestion, searchNorms } from './norms.ts';
+import { isChatMemoryQuestion, searchPersonalKnowledge } from './personal.ts';
+import type { KnowledgeChunk, RagContour } from './types.ts';
 
 export type GroundedChunk = {
   sourceRef: string;
   docTitle: string;
   section: string;
   text: string;
-  contour?: 'regulatory' | 'product';
+  contour?: RagContour;
   effectiveFrom?: string;
 };
 
 export type GroundedContext = {
-  kind: 'norm' | 'knp';
-  contour: 'regulatory' | 'product';
+  kind: 'norm' | 'knp' | 'personal';
+  contour: RagContour;
   safeQuery: string;
   chunks: GroundedChunk[];
   primarySourceRef: string;
@@ -24,14 +26,20 @@ export type GroundedContext = {
   hideSource: boolean;
 };
 
-//собираем топ-3 релевантных чанка из двух контуров RAG (нормативный / продуктовый) и кодификатора КНП
+//собираем топ-3 релевантных чанка из трех контуров RAG (нормативный / Сбер Банк / личный пользователя) и КНП
 export function buildGroundedContext(
   rawQuery: string,
-  options: { minScore?: number; allowKnp?: boolean; asOfDate?: string } = {},
+  options: {
+    minScore?: number;
+    allowKnp?: boolean;
+    asOfDate?: string;
+    personalChunks?: readonly KnowledgeChunk[];
+  } = {},
 ): GroundedContext | null {
   const minScore = options.minScore ?? 1.8;
   const allowKnp = options.allowKnp ?? true;
   const asOfDate = options.asOfDate ?? '2026-11-23';
+  const personalChunks = options.personalChunks ?? [];
   const safeQuery = stripPiiForRag(rawQuery);
   if (!safeQuery || safeQuery.length > 200) return null;
 
@@ -81,12 +89,33 @@ export function buildGroundedContext(
     };
   }
 
-  const hits = searchNorms(safeQuery, 3, asOfDate);
-  const top = hits[0];
+  const sharedHits = searchNorms(safeQuery, 3, asOfDate);
+  const personalHits =
+    personalChunks.length > 0 ? searchPersonalKnowledge(safeQuery, personalChunks, 3) : [];
+  const chatMemoryAsk = isChatMemoryQuestion(safeQuery);
+
+  const combined = chatMemoryAsk
+    ? [...personalHits, ...sharedHits]
+    : [...sharedHits, ...personalHits].sort((a, b) => b.score - a.score);
+
+  const top = combined[0];
   if (!top || top.score < minScore) return null;
 
-  //берем только чанки, достаточно близкие к лучшему по релевантности
-  const relevant = hits.filter((h, idx) => idx === 0 || h.score >= Math.max(1.4, top.score * 0.45));
+  //берем топ-3 релевантных чанка; если среди личных чанков есть контекст чата – подмешиваем его для связности
+  const relevant = combined
+    .filter((h, idx) => idx === 0 || h.score >= Math.max(1.4, top.score * 0.45))
+    .slice(0, 3);
+  if (
+    personalChunks.length > 0 &&
+    !relevant.some((h) => h.id === 'personal-chat-summary') &&
+    relevant.length < 3
+  ) {
+    const chatSummary = personalChunks.find((c) => c.id === 'personal-chat-summary');
+    if (chatSummary) {
+      relevant.push({ id: chatSummary.id, score: 0.5, meta: chatSummary });
+    }
+  }
+
   const chunks: GroundedChunk[] = relevant.map((h) => ({
     sourceRef: h.meta.sourceRef,
     docTitle: h.meta.docTitle,
@@ -96,10 +125,11 @@ export function buildGroundedContext(
     effectiveFrom: h.meta.meta.effectiveFrom,
   }));
 
+  const isPersonal = top.meta.meta.contour === 'personal';
   const isSelfInfo = top.meta.id === 'vera-identity' || top.meta.id === 'vera-capabilities';
 
   return {
-    kind: 'norm',
+    kind: isPersonal ? 'personal' : 'norm',
     contour: top.meta.meta.contour,
     safeQuery,
     chunks,
@@ -107,7 +137,7 @@ export function buildGroundedContext(
     primaryDocTitle: top.meta.docTitle,
     primarySection: top.meta.section,
     fallbackText: top.meta.quote,
-    hideSource: isSelfInfo,
+    hideSource: isSelfInfo || isPersonal,
   };
 }
 

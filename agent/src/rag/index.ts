@@ -35,8 +35,19 @@ export {
 } from './norms.ts';
 export { PRODUCT_CHUNKS, searchProductKnowledge } from './products.ts';
 export {
+  buildPersonalKnowledgeChunks,
+  DEFAULT_MAX_CHAT_TURNS,
+  isChatMemoryQuestion,
+  PersonalRagStore,
+  searchPersonalKnowledge,
+  type BuildPersonalChunksParams,
+  type PersonalChatTurn,
+} from './personal.ts';
+export {
   isChunkEffectiveOn,
   type KnowledgeChunk,
+  type PersonalDocType,
+  type PersonalMeta,
   type ProductDocType,
   type ProductMeta,
   type RagContour,

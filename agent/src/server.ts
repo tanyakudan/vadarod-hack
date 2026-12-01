@@ -43,7 +43,7 @@ import {
   type LastDecisionContext,
   type StepProgressEvent,
 } from './plan/index.ts';
-import { lookupNormByRuleRef } from './rag/index.ts';
+import { lookupNormByRuleRef, PersonalRagStore } from './rag/index.ts';
 
 const IBAN_ACC_1 = 'BY88DEMO30130000000000000001';
 
@@ -169,6 +169,30 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     bank: BankName;
   };
   const lastDecisions = new Map<string, StoredDecision>();
+  //личный RAG каждого пользователя (песочницы): последние сообщения чата для удержания контекста
+  const personalRag = new PersonalRagStore();
+
+  const rememberPersonalTurn = (
+    sandboxId: string | undefined,
+    userText: string,
+    result: {
+      template: string | null;
+      answer: { text: string }[] | null;
+      clarify: { template: string }[];
+    },
+  ): void => {
+    if (result.template === 'explain.last_decision' || result.template === 'explain.no_history') {
+      return;
+    }
+    const answerText = (result.answer ?? [])
+      .map((c) => c.text)
+      .filter(Boolean)
+      .join(' ');
+    const summary =
+      answerText ||
+      (result.clarify[0] ? `Запросила уточнение (${result.clarify[0].template}).` : '');
+    if (summary) personalRag.recordTurn(sandboxId, userText, summary);
+  };
 
   const loadLastDecision = (sandboxId?: string): LastDecisionContext | null => {
     const stored = lastDecisions.get(modeKey(sandboxId));
@@ -357,6 +381,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
           section: parsed.data.section,
           replaceDraftIds: parsed.data.replaceDraftIds,
           lastDecision: loadLastDecision(sandboxId),
+          personalHistory: personalRag.getHistory(sandboxId),
           sink: requestLog,
           signal: controller.signal,
           onProgress: (ev: StepProgressEvent) => {
@@ -364,6 +389,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
           },
         });
         rememberChatDecision(sandboxId, requestId, mode.bank, result);
+        rememberPersonalTurn(sandboxId, parsed.data.text, result);
         sendEvent('result', {
           requestId,
           bank: mode.bank,
@@ -392,10 +418,12 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
         section: parsed.data.section,
         replaceDraftIds: parsed.data.replaceDraftIds,
         lastDecision: loadLastDecision(sandboxId),
+        personalHistory: personalRag.getHistory(sandboxId),
         sink: requestLog,
         signal: controller.signal,
       });
       rememberChatDecision(sandboxId, requestId, mode.bank, result);
+      rememberPersonalTurn(sandboxId, parsed.data.text, result);
       return {
         requestId,
         bank: mode.bank,
@@ -534,6 +562,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     if (action === 'reset') {
       sandboxModes.delete(modeKey(sandboxId));
       lastDecisions.delete(modeKey(sandboxId));
+      personalRag.clear(sandboxId);
     }
     const headers: Record<string, string> = { 'content-type': 'application/json' };
     if (sandboxId) headers['x-sandbox-id'] = sandboxId;

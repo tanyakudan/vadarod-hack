@@ -1,6 +1,15 @@
-//типы двухконтурного RAG Веры: нормативный контур (законы/постановления) и продуктовый (тарифы/инструкции/FAQ)
+//типы трехконтурного RAG Веры: нормативный (законы/постановления), продуктовый (Сбер Банк / Вера) и личный (выписка и чат пользователя)
 
-export type RagContour = 'regulatory' | 'product';
+export type RagContour = 'regulatory' | 'product' | 'personal';
+
+export type PersonalDocType = 'account_summary' | 'statement_operation' | 'chat_history';
+
+export type PersonalMeta = {
+  contour: 'personal';
+  docType: PersonalDocType;
+  effectiveFrom: string;
+  validUntil: string | null;
+};
 
 export type RegulatoryMeta = {
   contour: 'regulatory';
@@ -36,7 +45,7 @@ export type KnowledgeChunk = {
   quote: string;
   keywords: string;
   ruleRefs: readonly string[];
-  meta: RegulatoryMeta | ProductMeta;
+  meta: RegulatoryMeta | ProductMeta | PersonalMeta;
 };
 
 export type NormCitation = {
