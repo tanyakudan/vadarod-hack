@@ -15,7 +15,6 @@ import {
   DEFAULT_LOG_DIR,
   Journal,
   newRequestId,
-  readRecords,
   readRequest,
   requestTimeline,
   resumeStep,
@@ -128,25 +127,16 @@ function unavailableLlm(model: string): LlmProvider {
 export function buildServer(config: VeraConfig, options?: ServerOptions): FastifyInstance {
   //шаги пишет packages/log, у Fastify свой логгер выключен, чтобы не было второго журнала
   const app = Fastify({ logger: false });
-  const defaultRt = readRuntimeConfig(process.env);
+  const defaultRt = readRuntimeConfig({});
   const rt: VeraRuntimeConfig = {
     ...defaultRt,
     ...config,
     ...(options?.runtime ?? {}),
   };
 
-  type DeviceModeState = { bank: BankName; llmMode: LlmMode; llmAvailable: boolean };
-  const deviceStates = new Map<string, DeviceModeState>();
-
-  const getDeviceState = (sandboxId?: string): DeviceModeState => {
-    const key = sandboxId ?? 'default';
-    let st = deviceStates.get(key);
-    if (!st) {
-      st = { bank: rt.bank, llmMode: rt.llmMode, llmAvailable: true };
-      deviceStates.set(key, st);
-    }
-    return st;
-  };
+  let currentBank: BankName = rt.bank;
+  let currentLlmMode: LlmMode = rt.llmMode;
+  let llmAvailable = true;
 
   const journal = new Journal('agent', options?.logDir ?? DEFAULT_LOG_DIR);
   const activeControllers = new Map<string, AbortController>();
@@ -156,16 +146,15 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     requestId?: string;
     log?: StepSink;
   }): BankGateway => {
-    const state = getDeviceState(params?.sandboxId);
     if (options?.gatewayFactory) {
       return options.gatewayFactory({
-        bank: state.bank,
+        bank: currentBank,
         sandboxId: params?.sandboxId,
         requestId: params?.requestId,
         log: params?.log,
       });
     }
-    if (state.bank === 'second') {
+    if (currentBank === 'second') {
       return createGateway('second', {
         baseUrl: rt.secondBankUrl,
         sandboxId: params?.sandboxId,
@@ -182,16 +171,15 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     });
   };
 
-  const makeLlmProvider = (sandboxId?: string): LlmProvider => {
-    const state = getDeviceState(sandboxId);
-    if (!state.llmAvailable) return unavailableLlm(rt.llmModel);
+  const makeLlmProvider = (): LlmProvider => {
+    if (!llmAvailable) return unavailableLlm(rt.llmModel);
     if (options?.llmProvider) {
-      if (state.llmMode === 'adversarial') {
+      if (currentLlmMode === 'adversarial') {
         return new AdversarialProvider(options.llmProvider);
       }
       return options.llmProvider;
     }
-    if (state.llmMode === 'replay') {
+    if (currentLlmMode === 'replay') {
       return new ReplayProvider(rt.llmModel);
     }
     const base = new OllamaProvider({
@@ -199,7 +187,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
       model: rt.llmModel,
       timeoutMs: rt.llmTimeoutMs,
     });
-    if (state.llmMode === 'adversarial') {
+    if (currentLlmMode === 'adversarial') {
       return new AdversarialProvider(base);
     }
     return base;
@@ -207,29 +195,20 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
 
   app.get('/health', async () => ({ status: 'ok', service: 'vera' }));
 
-  app.get('/api/vera/health', async (req) => {
-    const sandboxId = extractSandboxId(req);
-    const state = getDeviceState(sandboxId);
-    return {
-      status: 'ok',
-      service: 'vera',
-      demoMode: rt.demoMode,
-      llmMode: state.llmMode,
-      llmModel: rt.llmModel,
-      llmAvailable: state.llmAvailable,
-      bank: state.bank,
-    };
-  });
+  app.get('/api/vera/health', async () => ({
+    status: 'ok',
+    service: 'vera',
+    llmMode: currentLlmMode,
+    llmModel: rt.llmModel,
+    llmAvailable,
+    bank: currentBank,
+  }));
 
-  app.get('/api/bank/health', async (req) => {
-    const sandboxId = extractSandboxId(req);
-    const state = getDeviceState(sandboxId);
-    return {
-      status: 'ok',
-      service: 'gateway',
-      bank: state.bank,
-    };
-  });
+  app.get('/api/bank/health', async () => ({
+    status: 'ok',
+    service: 'gateway',
+    bank: currentBank,
+  }));
 
   //запрос к Вере: JSON или поток SSE (при заголовке Accept: text/event-stream или ?stream=1)
   app.post('/api/vera/chat', async (req, reply) => {
@@ -241,7 +220,6 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     }
 
     const sandboxId = extractSandboxId(req);
-    const state = getDeviceState(sandboxId);
     const requestId =
       parsed.data.requestId && /^r_[0-9a-f]{8}$/.test(parsed.data.requestId)
         ? parsed.data.requestId
@@ -266,14 +244,14 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
       const sendEvent = (event: string, data: unknown) => {
         reply.raw.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
       };
-      sendEvent('started', { requestId, bank: state.bank, llmMode: state.llmMode });
+      sendEvent('started', { requestId, bank: currentBank, llmMode: currentLlmMode });
 
       try {
         const result = await executeRequest({
           text: parsed.data.text,
           gateway: makeGateway({ sandboxId, requestId }),
           gatewayFactory: (sink) => makeGateway({ sandboxId, requestId, log: sink }),
-          llm: makeLlmProvider(sandboxId),
+          llm: makeLlmProvider(),
           choices: parsed.data.choices,
           section: parsed.data.section,
           replaceDraftIds: parsed.data.replaceDraftIds,
@@ -285,7 +263,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
         });
         sendEvent('result', {
           requestId,
-          bank: state.bank,
+          bank: currentBank,
           ...result,
         });
       } catch (err) {
@@ -306,7 +284,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
         text: parsed.data.text,
         gateway: makeGateway({ sandboxId, requestId }),
         gatewayFactory: (sink) => makeGateway({ sandboxId, requestId, log: sink }),
-        llm: makeLlmProvider(sandboxId),
+        llm: makeLlmProvider(),
         choices: parsed.data.choices,
         section: parsed.data.section,
         replaceDraftIds: parsed.data.replaceDraftIds,
@@ -315,7 +293,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
       });
       return {
         requestId,
-        bank: state.bank,
+        bank: currentBank,
         ...result,
       };
     } catch (err) {
@@ -367,104 +345,63 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     };
   });
 
-  //переключение банка и режима модели на панели демо (изолировано по песочнице устройства)
+  //переключение банка и режима модели на панели демо
   app.post('/api/vera/demo/mode', async (req, reply) => {
     const parsed = ModeSwitchBodySchema.safeParse(req.body ?? {});
     if (!parsed.success) {
       return reply.code(400).send({ error: { code: 'validation_failed' } });
     }
     const sandboxId = extractSandboxId(req);
-    const state = getDeviceState(sandboxId);
     const requestId = newRequestId();
     const requestLog = journal.request(requestId, { sandboxId });
 
-    if (parsed.data.bank && parsed.data.bank !== state.bank) {
-      const from = state.bank;
-      state.bank = parsed.data.bank;
+    if (parsed.data.bank && parsed.data.bank !== currentBank) {
+      const from = currentBank;
+      currentBank = parsed.data.bank;
       requestLog.write({
         actor: 'ui',
         action: 'bank_switched',
-        input: { from, to: state.bank },
+        input: { from, to: currentBank },
         result: 'ok',
         durationMs: 0,
       });
     }
-    if (parsed.data.llmMode && parsed.data.llmMode !== state.llmMode) {
-      const from = state.llmMode;
-      state.llmMode = parsed.data.llmMode;
+    if (parsed.data.llmMode && parsed.data.llmMode !== currentLlmMode) {
+      const from = currentLlmMode;
+      currentLlmMode = parsed.data.llmMode;
       requestLog.write({
         actor: 'ui',
         action: 'llm_mode_switched',
-        input: { from, to: state.llmMode },
+        input: { from, to: currentLlmMode },
         result: 'ok',
         durationMs: 0,
       });
     }
     if (parsed.data.llmAvailable !== undefined) {
-      state.llmAvailable = parsed.data.llmAvailable;
+      llmAvailable = parsed.data.llmAvailable;
       requestLog.write({
         actor: 'ui',
         action: 'llm_mode_switched',
-        input: { available: state.llmAvailable },
+        input: { available: llmAvailable },
         result: 'ok',
         durationMs: 0,
       });
     }
 
     return {
-      bank: state.bank,
-      llmMode: state.llmMode,
-      llmAvailable: state.llmAvailable,
+      bank: currentBank,
+      llmMode: currentLlmMode,
+      llmAvailable,
     };
   });
 
-  //код подписи для демо-режима (GET /demo/sign-code)
-  app.get('/api/vera/demo/sign-code', async (req, reply) => {
-    const sandboxId = extractSandboxId(req);
-    const headers: Record<string, string> = {};
-    if (sandboxId) headers['x-sandbox-id'] = sandboxId;
-    const res = await fetch(`${rt.bankUrl}/demo/sign-code`, { headers });
-    const data = await res.json();
-    return reply.code(res.status).send(data);
-  });
-
-  //последний журнал запросов в песочнице (для сценария «Как получен ответ»)
-  app.get('/api/vera/demo/latest-log', async (req) => {
-    const sandboxId = extractSandboxId(req);
-    const logPath = journal.path(sandboxId);
-    const all = readRecords(logPath).filter(
-      (r) => sandboxId === undefined || r.sandboxId === sandboxId,
-    );
-    const last = all[all.length - 1];
-    if (!last) return { requestId: null, records: [], chain: verifyFile(logPath) };
-    const records = readRequest(logPath, last.requestId, sandboxId);
-    const timeline = requestTimeline(records);
-    const chain = verifyFile(logPath);
-    const logMeta = templatesJson.log;
-    return {
-      requestId: last.requestId,
-      records: timeline.map(({ record, offsetMs }) => ({
-        ...record,
-        offsetMs,
-        actorLabel: logMeta.actors[record.actor] ?? record.actor,
-        actionLabel: logMeta.actions[record.action] ?? record.action,
-        resultLabel: logMeta.results[record.result] ?? record.result,
-        shortHash: record.hash.slice(0, 8),
-      })),
-      chain,
-    };
-  });
-
-  //прокси управления демо-состоянием банка (POST /demo/state, /demo/clock, /demo/reset, /demo/reject-next, /demo/unavailable)
+  //прокси управления демо-состоянием банка (POST /demo/state, /demo/clock, /demo/reset, /demo/reject-next)
   app.post('/api/vera/demo/:action', async (req, reply) => {
     const { action } = req.params as { action: string };
-    if (!['state', 'clock', 'reset', 'reject-next', 'unavailable'].includes(action)) {
+    if (!['state', 'clock', 'reset', 'reject-next'].includes(action)) {
       return reply.code(404).send({ error: { code: 'not_found' } });
     }
     const sandboxId = extractSandboxId(req);
-    if (action === 'reset') {
-      deviceStates.delete(sandboxId ?? 'default');
-    }
     const headers: Record<string, string> = { 'content-type': 'application/json' };
     if (sandboxId) headers['x-sandbox-id'] = sandboxId;
     const res = await fetch(`${rt.bankUrl}/demo/${action}`, {
