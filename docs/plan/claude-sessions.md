@@ -252,9 +252,9 @@
 | С17. Имитация банка | | |
 | С18. Вера: разбор запроса | | |
 | С19. Вера: план и ответ | | |
-| С20. Хостинг на ноутбуке | Готово | `npm run demo` (`scripts/demo.mjs`), `docs/plan/demo-laptop.md`, изоляция песочниц и режимов по `X-Sandbox-Id`, экран «Сценарии», демо-подпись и панель «Как получен ответ», `/demo` и `/demo/qr` с QR-кодом по `window.location.origin`, PWA манифест и Service Worker |
+| С20. Хостинг на ноутбуке | Готово, после ревью: интерфейс приведен к типам договора, проверить туннель с телефона | `npm run demo` (`scripts/demo.mjs`), `docs/plan/demo-laptop.md`, изоляция песочниц и режимов по `X-Sandbox-Id`, экран «Сценарии», демо-подпись и панель «Как получен ответ», `/demo` и `/demo/qr` с QR-кодом по `window.location.origin`, PWA манифест и Service Worker |
 | С21. Пять ходов | | |
 | С22. Экран «Сценарии»: макет | | |
-| С23. Qwen: промпт, выбор модели, настройка | Готово | Найдена модель qwen3.5:9b (сохранена нетронутой), создана vera-qwen (think: false, num_ctx 8192, temp 0). 29 примеров в agent/src/llm/examples/ без пересечений с eval/cases, промпты tools@2 и extract@2, double-parse нормализация. Замеры в docs/plan/model-choice.md, 100 % атак перехвачено |
+| С23. Qwen: промпт, выбор модели, настройка | Не закрыто: нет прогона eval на живой модели и сравнения кандидатов, `model-choice.md`, раздел 6 | Найдена модель qwen3.5:9b (сохранена нетронутой), создана vera-qwen (think: false, num_ctx 8192, temp 0). 29 примеров в agent/src/llm/examples/ без пересечений с eval/cases, промпты tools@2 и extract@2, double-parse нормализация. Замеры в docs/plan/model-choice.md, 100 % атак перехвачено |
 | С13. Вечерняя проверка | | |
 | С14. Репетиция | | |

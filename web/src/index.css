@@ -299,9 +299,10 @@ ol {
 
 .account-foot {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 4px 12px;
   padding-top: 8px;
   border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
@@ -1021,7 +1022,10 @@ ol {
     z-index: 50;
   }
   .tabbar-item {
-    flex: 1;
+    /* ширина по подписи: при равных долях «Контрагенты» не помещается в 390 px */
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 4px;
     background: transparent;
     border: 0;
     color: var(--color-text-secondary);
@@ -1032,4 +1036,16 @@ ol {
   .tabbar-item.active {
     color: var(--color-ink);
   }
+}
+
+/* подпись варианта уточнения: УНП и платежи, чтобы различить двух Ивановых */
+.chip-details {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.chip:has(.chip-details) {
+  border-radius: var(--radius-md);
+  text-align: left;
 }
