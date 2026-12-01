@@ -11,6 +11,7 @@ import { BankContext } from '../../../bank/src/sandboxes.ts';
 import { buildDemoBank } from '../../../bank/src/server.ts';
 import { buildSecondBank } from '../../../bank/src/second/server.ts';
 import { ReplayProvider, type LlmProvider } from '../llm/index.ts';
+import { resolvePeriod } from '../guards/index.ts';
 import { executeRequest, matchSmalltalkTemplate, selectBatch } from './index.ts';
 
 const TEST_SANDBOX_ID = 'sb_1122334455667788';
@@ -256,5 +257,58 @@ describe('executeRequest и selectBatch', () => {
       'suggestPayInvoices',
       'suggestWhereMoney',
     ]);
+  });
+
+  it('разбирает квартал и не зацикливает уточнение периода по кнопке', async () => {
+    expect(resolvePeriod('за квартал', '2026-11-23', 'get_statement')).toEqual({
+      from: '2026-09-01',
+      to: '2026-11-23',
+    });
+    expect(resolvePeriod('прошлый квартал', '2026-11-23', 'get_statement')).toEqual({
+      from: '2026-07-01',
+      to: '2026-09-30',
+    });
+
+    await setState('seed');
+    const gw = new MockBankGateway({
+      baseUrl: demoUrl,
+      sandboxId: TEST_SANDBOX_ID,
+    });
+    const noPeriodLlm: LlmProvider = {
+      mode: 'replay',
+      model: 'test',
+      warmup: async () => true,
+      parsePlan: async () => [
+        {
+          command: 'get_statement',
+          args: { period: null, counterparty: null, direction: 'incoming' },
+        },
+      ],
+      parseSecond: async () => ({
+        to: null,
+        amount: null,
+        date: null,
+        purpose: null,
+        numbers: [],
+      }),
+      parseField: async () => null,
+    };
+
+    const first = await executeRequest({
+      text: 'От кого мне приходили деньги',
+      gateway: gw,
+      llm: noPeriodLlm,
+    });
+    expect(first.kind).toBe('clarify');
+    expect(first.clarify[0]?.template).toBe('errors.ask_period');
+
+    const second = await executeRequest({
+      text: 'От кого мне приходили деньги',
+      gateway: gw,
+      llm: noPeriodLlm,
+      choices: ['periodQuarter'],
+    });
+    expect(second.kind).toBe('commands');
+    expect(second.answer && second.answer.length > 0).toBe(true);
   });
 });
