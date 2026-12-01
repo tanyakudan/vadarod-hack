@@ -54,6 +54,7 @@ import {
   type GroundedContext,
 } from '../rag/index.ts';
 import {
+  buildServiceRequestFromClassification,
   buildServiceRequestJson,
   type BuiltServiceRequest,
   type ServiceRequestJson,
@@ -928,7 +929,17 @@ export async function executeRequest(
     };
   };
 
-  //единые помощники каскада: 1) сборка JSON по 44 функциям банка, 2) RAG-синтез с Numbers Guard
+  //единые помощники каскада: 1) сборка JSON по 44 функциям банка (LLM по описаниям + Numbers Guard), 2) RAG-синтез
+  const resolveServiceJson = async (): Promise<BuiltServiceRequest | null> => {
+    if (llm.classifyBankService) {
+      const classified = await llm.classifyBankService(anonymized);
+      if (classified !== null) {
+        return buildServiceRequestFromClassification(classified, anonymized);
+      }
+    }
+    return buildServiceRequestJson(text, anonymized);
+  };
+
   const respondWithServiceJson = (
     built: BuiltServiceRequest,
     callsForResult: ResolvedCall[] = [],
@@ -941,6 +952,7 @@ export async function executeRequest(
         serviceId: built.spec.id,
         category: built.spec.categoryId,
         status: built.json.status,
+        source: built.source,
       },
       output: {
         action: built.json.action,
@@ -1208,8 +1220,8 @@ export async function executeRequest(
       const wasTampered =
         llm.mode === 'adversarial' || tracker.log.some((entry) => entry.action === 'llm_tampered');
       if (!wasTampered) {
-        //каскад: 1) JSON по 44 банковским функциям -> 2) RAG -> 3) честное «не нашла ответ»
-        const builtService = buildServiceRequestJson(text, anonymized);
+        //каскад: 1) JSON по 44 банковским функциям (LLM по описаниям) -> 2) RAG -> 3) честное «не нашла ответ»
+        const builtService = await resolveServiceJson();
         if (builtService) return respondWithServiceJson(builtService);
         if (Object.keys(labels).length === 0) {
           const ragCtx = buildGroundedContext(text, { minScore: 2.2 });
@@ -1434,8 +1446,8 @@ export async function executeRequest(
       const keepReplayCreditRefusal = topic === 'credit' && llm.mode === 'replay';
 
       if (!isSecurityRefusal && !keepReplayCreditRefusal) {
-        //каскад: 1) сборка JSON по каталогу 44 банковских функций
-        const builtService = buildServiceRequestJson(text, anonymized);
+        //каскад: 1) сборка JSON по каталогу 44 банковских функций (LLM по описаниям)
+        const builtService = await resolveServiceJson();
         if (builtService) return respondWithServiceJson(builtService, resolvedCalls);
 
         //2) поиск ответа в RAG по базе знаний (без ПДн)

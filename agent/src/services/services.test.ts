@@ -1,6 +1,11 @@
 //тесты каталога из 9 категорий (44 банковских функций) и детерминированного сборщика JSON-заявок
 import { describe, expect, it } from 'vitest';
-import { BANK_SERVICES, buildServiceRequestJson } from './index.ts';
+import {
+  BANK_SERVICES,
+  buildServiceCatalogPrompt,
+  buildServiceRequestFromClassification,
+  buildServiceRequestJson,
+} from './index.ts';
 
 describe('реестр 44 банковских функций и сборщик JSON-заявок', () => {
   it('содержит все 9 категорий и 44 уникальных функции', () => {
@@ -108,6 +113,37 @@ describe('реестр 44 банковских функций и сборщик 
 
     expect(
       buildServiceRequestJson('Расскажи рецепт борща на луне', 'Расскажи рецепт борща на луне'),
+    ).toBeNull();
+  });
+
+  it('строит JSON по LLM-классификации, блокирует выдуманные числа (Numbers Guard) и включает все 44 описания в промпт', () => {
+    const prompt = buildServiceCatalogPrompt();
+    for (const s of BANK_SERVICES) {
+      expect(prompt).toContain(s.id);
+    }
+
+    const a = buildServiceRequestFromClassification(
+      { serviceId: 'rko.transfer_individual', amount: 500, currency: 'BYN' },
+      'Скинь 500 рублей физлицу',
+    );
+    const b = buildServiceRequestFromClassification(
+      { serviceId: 'rko.transfer_individual', amount: 500, currency: 'BYN' },
+      'Переведи 500 рублей физлицу',
+    );
+    expect(a?.json.serviceId).toBe(b?.json.serviceId);
+    expect(a?.json.params.amount).toBe(500);
+    expect(a?.source).toBe('llm');
+
+    //выдуманная моделью сумма 999999 не проходит Numbers Guard и обнуляется в missingParams
+    const hall = buildServiceRequestFromClassification(
+      { serviceId: 'credit.overdraft', amount: 999999 },
+      'Подключи овердрафт',
+    );
+    expect(hall?.json.params.amount).toBeNull();
+    expect(hall?.json.missingParams).toContain('amount');
+
+    expect(
+      buildServiceRequestFromClassification({ serviceId: 'none' }, 'Придумай стих про кота'),
     ).toBeNull();
   });
 });
