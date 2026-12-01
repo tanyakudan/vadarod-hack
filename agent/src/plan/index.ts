@@ -59,6 +59,19 @@ import type {
   ParsePipelineResult,
   ResolvedCall,
 } from '../clarify/index.ts';
+import {
+  buildDecisionExplanation,
+  matchExplainLastQuestion,
+  type LastDecisionActionType,
+  type LastDecisionContext,
+} from './explain.ts';
+
+export {
+  buildDecisionExplanation,
+  matchExplainLastQuestion,
+  type LastDecisionActionType,
+  type LastDecisionContext,
+};
 
 export type PlanCheckRecord = {
   rule: RuleName;
@@ -100,6 +113,7 @@ export type ExecuteRequestParams = {
   signal?: AbortSignal;
   onProgress?: (event: StepProgressEvent) => void;
   replaceDraftIds?: string[];
+  lastDecision?: LastDecisionContext | null;
 };
 
 const TAX_SYNONYMS: Record<string, string> = {
@@ -841,6 +855,7 @@ export async function executeRequest(
     signal,
     onProgress,
     replaceDraftIds = [],
+    lastDecision = null,
   } = params;
 
   const tracker = new PlanTracker(sink);
@@ -907,8 +922,58 @@ export async function executeRequest(
     };
   };
 
-  //быстрые ответы на приветствие, справку и вежливость без вызова модели (строго без меток, цифр и хвостов)
+  //быстрые ответы на объяснение решения, приветствие, справку и вежливость без вызова модели
   if (choices.length === 0 && Object.keys(labels).length === 0) {
+    //вопрос «Почему ты так решила?» – объяснение строго по журналу аудита последнего запроса/действия
+    if (matchExplainLastQuestion(text)) {
+      const cards: AnswerCard[] = [];
+      if (lastDecision) {
+        const explanation = buildDecisionExplanation(lastDecision);
+        tracker.writeStep({
+          actor: 'rules',
+          action: 'explain_decision',
+          result: 'ok',
+          input: {
+            targetRequestId: lastDecision.requestId ?? 'none',
+            actionType: lastDecision.actionType,
+            stepsCount: lastDecision.records.length,
+          },
+        });
+        emitCard(cards, tracker, catalog, 'explain.last_decision', { explanation });
+      } else {
+        tracker.writeStep({
+          actor: 'rules',
+          action: 'explain_decision',
+          result: 'ok',
+          input: { targetRequestId: 'none' },
+        });
+        emitCard(cards, tracker, catalog, 'explain.no_history', {});
+      }
+      const tpl = lastDecision ? 'explain.last_decision' : 'explain.no_history';
+      tracker.writeStep({
+        actor: 'ui',
+        action: 'answer_shown',
+        result: 'ok',
+        input: { templates: cards.map((c) => c.template) },
+      });
+      return {
+        kind: 'commands',
+        anonymized,
+        labels,
+        calls: [],
+        clarify: [],
+        template: tpl,
+        values: lastDecision?.requestId ? { targetRequestId: lastDecision.requestId } : {},
+        log: tracker.log,
+        answer: cards,
+        checks: [],
+        checkLines: [],
+        drafts: [],
+        schedules: [],
+        reminders: [],
+      };
+    }
+
     const smalltalkTemplate = matchSmalltalkTemplate(text);
     if (smalltalkTemplate) {
       const cards: AnswerCard[] = [];
