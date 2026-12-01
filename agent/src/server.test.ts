@@ -7,7 +7,7 @@ import { BankContext } from '../../bank/src/sandboxes.ts';
 import { buildDemoBank } from '../../bank/src/server.ts';
 import { buildSecondBank } from '../../bank/src/second/server.ts';
 import { buildServer } from './server.ts';
-import { readConfig } from './config.ts';
+import { readConfig, readRuntimeConfig } from './config.ts';
 
 const config = readConfig({});
 const TEST_SANDBOX_ID = 'sb_abcdef0123456789';
@@ -52,6 +52,24 @@ describe('настройки Веры', () => {
   });
 });
 
+describe('демо-режим', () => {
+  //без DEMO_MODE=1 человек не может переставить дату банка, сбросить данные или сменить модель
+  test('вне демо-режима /api/vera/demo/* отвечает 404', async () => {
+    const app = buildServer(config);
+    for (const url of ['/api/vera/demo/mode', '/api/vera/demo/state', '/api/vera/demo/reset']) {
+      const res = await app.inject({ method: 'POST', url, payload: {} });
+      expect(res.statusCode).toBe(404);
+    }
+  });
+
+  test('настройки сервера Веры берутся из .env, а не только по умолчанию', () => {
+    const rt = readRuntimeConfig({ LLM_TIMEOUT_MS: '60000', DEMO_MODE: '1' });
+    expect(rt.llmTimeoutMs).toBe(60000);
+    expect(rt.demoMode).toBe(true);
+    expect(readRuntimeConfig({}).demoMode).toBe(false);
+  });
+});
+
 describe('HTTP API Веры и шлюза к банку', () => {
   let demoUrl: string;
   let secondUrl: string;
@@ -89,6 +107,7 @@ describe('HTTP API Веры и шлюза к банку', () => {
       runtime: {
         bankUrl: demoUrl,
         secondBankUrl: secondUrl,
+        demoMode: true,
       },
     });
 
@@ -156,6 +175,7 @@ describe('HTTP API Веры и шлюза к банку', () => {
       runtime: {
         bankUrl: demoUrl,
         secondBankUrl: secondUrl,
+        demoMode: true,
       },
     });
 

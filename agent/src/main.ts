@@ -1,13 +1,15 @@
 //запуск сервера Веры. Адрес печатает scripts/dev.mjs, здесь только подъем и остановка
 import type { FastifyInstance } from 'fastify';
-import { readConfig } from './config.ts';
+import { readConfig, readRuntimeConfig } from './config.ts';
 import { buildServer } from './server.ts';
 
 let app: FastifyInstance | undefined;
 
 try {
   const config = readConfig();
-  app = buildServer(config);
+  //адреса банков, Ollama, таймаут модели и демо-режим тоже из .env, иначе сервер молча берет значения
+  //по умолчанию: таймаут 15 секунд обрывал живую модель на процессоре ноутбука
+  app = buildServer(config, { runtime: readRuntimeConfig() });
   await app.listen({ host: config.host, port: config.port });
 } catch (error) {
   //сюда попадаем, если неверен .env или занят порт

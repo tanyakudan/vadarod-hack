@@ -9,7 +9,15 @@ import {
   type Calc,
   type CalcRow,
 } from '../components/ui.tsx';
-import { answer, buttonLabel, t, uiText, type Segment, type Values } from '../lib/copy.ts';
+import {
+  answer,
+  buttonLabel,
+  displayValues,
+  t,
+  uiText,
+  type Segment,
+  type Values,
+} from '../lib/copy.ts';
 import { formatMoney } from '../lib/format.ts';
 import { href, navigate, type Route } from '../lib/router.ts';
 import type { AnswerCard, CheckLine } from '../lib/vera.ts';
@@ -352,7 +360,7 @@ export function ClarifyCard({ ex }: { ex: Exchange }) {
   const clarify = pendingClarify(ex);
   const [picked, setPicked] = useState<string | null>(null);
   if (!clarify) return null;
-  const question = answer(clarify.template, clarify.values ?? {});
+  const question = answer(clarify.template, displayValues(clarify.values ?? {}, data));
   const options = (clarify.options ?? []).map((value) => optionView(value, data, counterparty));
   const action =
     ['preparePayment', 'preparePayments'].find((a) => buttonLabel(a)) ?? 'preparePayment';
@@ -439,6 +447,10 @@ function optionView(
       details: `${formatMoney(doc.amount)}, ${doc.beneficiary.name}`,
     };
   }
+  //кнопки уточнения (preparePayment, periodThisMonth, useLastDay) – подпись из ui.json, а не ключ
+  const label = buttonLabel(value);
+  if (label) return { value, title: label };
+  //остальное – предложенное назначение платежа, его текст и есть подпись
   return { value, title: value };
 }
 
