@@ -149,9 +149,14 @@ export function compareParses(
 
   const purposeKey = ['purpose', 'tax'].find((k) => k in args);
   if (purposeKey !== undefined) {
+    const stripZa = (s: string | null): string | null => {
+      if (s === null) return null;
+      const n = normalizeVerbatim(s);
+      return n.startsWith('за ') ? n.slice(3) : n;
+    };
     const firstP =
-      typeof args[purposeKey] === 'string' ? normalizeVerbatim(args[purposeKey] as string) : null;
-    const secondP = second.purpose !== null ? normalizeVerbatim(second.purpose) : null;
+      typeof args[purposeKey] === 'string' ? stripZa(args[purposeKey] as string) : null;
+    const secondP = stripZa(second.purpose);
     if (firstP !== secondP) {
       return {
         match: false,
