@@ -118,6 +118,10 @@
     "valueA": { "type": "text", "about": "Значение поля из первого разбора" },
     "valueB": { "type": "text", "about": "Значение поля из второго разбора" },
     "ruleRef": { "type": "text", "about": "Источник правила: документ и пункт" },
+    "docTitle": { "type": "text", "about": "Название нормативного документа из базы знаний" },
+    "normSection": { "type": "text", "about": "Пункт или раздел нормативного документа" },
+    "normQuote": { "type": "text", "about": "Точная цитата нормы без пересказа моделью" },
+    "sourceRef": { "type": "text", "about": "Ссылка на документ в docs/sources/" },
     "rejectReason": { "type": "text", "about": "Причина отказа банка из rejectReasons" },
     "rejectFix": { "type": "text", "about": "Как исправить отказ, из rejectReasons" },
     "periodWords": { "type": "userText", "about": "Слова человека о периоде, как он их написал" },
@@ -944,6 +948,14 @@
     }
   },
 
+  "rag": {
+    "norm_citation": {
+      "kind": "answer",
+      "text": "По документу {docTitle} ({normSection}): «{normQuote}». Источник: {sourceRef}.",
+      "actions": ["suggestBalance", "suggestPayInvoices"]
+    }
+  },
+
   "log": {
     "$about": "Подписи шагов для экрана «Как получен ответ». Экран строится из журнала, ключ – поле action",
     "actors": {
@@ -975,6 +987,8 @@
       "create_schedule": "Сохранено расписание",
       "get_document": "Платеж получен из банка",
       "explain_reject": "Причина отказа найдена в шаблонах",
+      "rag_knp": "Подобран код назначения по кодификатору",
+      "rag_norm": "Найдена норма в базе документов банка",
       "check_iban": "Проверка счета получателя",
       "check_purpose_length": "Проверка длины назначения",
       "check_duplicate": "Проверка на повтор",

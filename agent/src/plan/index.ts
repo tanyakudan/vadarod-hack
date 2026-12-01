@@ -45,6 +45,7 @@ import {
   resolvePeriod,
 } from '../guards/index.ts';
 import { LlmUnavailableError, type LlmProvider, type RawToolCall } from '../llm/index.ts';
+import { matchKnpForPurpose, matchNormQuestion } from '../rag/index.ts';
 import type {
   ClarifyStep,
   ParsePipelineLogEntry,
@@ -116,12 +117,6 @@ const MONTH_GENITIVE_TO_NOMINATIVE: Record<string, string> = {
   '10': 'октябрь',
   '11': 'ноябрь',
   '12': 'декабрь',
-};
-
-const DEFAULT_PURPOSE_CODE: PurposeCode = {
-  paymentKind: 'OTHR',
-  sign: '1',
-  knp: '10101',
 };
 
 //строгий белый список коротких приветствий, справки и вежливости: срабатывает только на целую фразу без цифр и хвостов
@@ -892,6 +887,47 @@ export async function executeRequest(
         clarify: [],
         template: smalltalkTemplate,
         values: {},
+        log: tracker.log,
+        answer: cards,
+        checks: [],
+        checkLines: [],
+        drafts: [],
+        schedules: [],
+        reminders: [],
+      };
+    }
+
+    //справочный RAG по нормативке банка (docs/sources/): дословная цитата без пересказа моделью
+    const normHit = matchNormQuestion(text);
+    if (normHit) {
+      tracker.writeStep({
+        actor: 'rules',
+        action: 'rag_norm',
+        result: 'ok',
+        input: { sourceRef: normHit.sourceRef },
+        output: { docTitle: normHit.docTitle, section: normHit.section },
+      });
+      const cards: AnswerCard[] = [];
+      emitCard(cards, tracker, catalog, 'rag.norm_citation', {
+        docTitle: normHit.docTitle,
+        normSection: normHit.section,
+        normQuote: normHit.quote,
+        sourceRef: normHit.sourceRef,
+      });
+      tracker.writeStep({
+        actor: 'ui',
+        action: 'answer_shown',
+        result: 'ok',
+        input: { templates: cards.map((c) => c.template) },
+      });
+      return {
+        kind: 'commands',
+        anonymized,
+        labels,
+        calls: [],
+        clarify: [],
+        template: 'rag.norm_citation',
+        values: { sourceRef: normHit.sourceRef },
         log: tracker.log,
         answer: cards,
         checks: [],
@@ -2153,13 +2189,28 @@ export async function executeRequest(
       if (!chosenCpId || !amountObj) continue;
       const cp = await ensureCounterpartyInCatalog(gateway, catalog, chosenCpId);
       const purposeStr = typeof values.purpose === 'string' ? values.purpose : 'Оплата по договору';
+      //RAG-подбор КНП по обезличенному назначению платежа из официального кодификатора (docs/sources/01-platezhi/07)
+      const knpMatch = matchKnpForPurpose(purposeStr);
+      const resolvedPurposeCode: PurposeCode = cp?.defaultPurposeCode ?? knpMatch.code;
+      if (!cp?.defaultPurposeCode || knpMatch.confidence === 'high') {
+        tracker.writeStep({
+          actor: 'rules',
+          action: 'rag_knp',
+          result: 'ok',
+          input: { knp: resolvedPurposeCode.knp, confidence: knpMatch.confidence },
+          output: {
+            title: knpMatch.matched.title,
+            top: knpMatch.candidates.map((c) => `${c.knp} ${c.title}`),
+          },
+        });
+      }
       const draftRes = await gateway.createDraft({
         type: 'counterparty',
         accountId: 'acc_1',
         counterpartyId: chosenCpId,
         amount: amountObj,
         purpose: splitPurposeLines(purposeStr),
-        ...(cp?.defaultPurposeCode ? { purposeCode: cp.defaultPurposeCode } : {}),
+        purposeCode: resolvedPurposeCode,
       });
       catalog.documents.set(draftRes.document.id, draftRes.document);
       draftsOut.push(draftRes);
@@ -2719,12 +2770,25 @@ export async function executeRequest(
 
       if (chosenCpId && amountObj) {
         const cp = await ensureCounterpartyInCatalog(gateway, catalog, chosenCpId);
+        const knpRecMatch = matchKnpForPurpose(purposeStr);
+        const recPurposeCode: PurposeCode =
+          cp?.defaultPurposeCode ?? sample?.purposeCode ?? knpRecMatch.code;
+        tracker.writeStep({
+          actor: 'rules',
+          action: 'rag_knp',
+          result: 'ok',
+          input: { knp: recPurposeCode.knp, confidence: knpRecMatch.confidence },
+          output: {
+            title: knpRecMatch.matched.title,
+            top: knpRecMatch.candidates.map((c) => `${c.knp} ${c.title}`),
+          },
+        });
         const schedule = await gateway.createSchedule({
           accountId: 'acc_1',
           counterpartyId: chosenCpId,
           amount: amountObj,
           purpose: splitPurposeLines(purposeStr),
-          purposeCode: cp?.defaultPurposeCode ?? sample?.purposeCode ?? DEFAULT_PURPOSE_CODE,
+          purposeCode: recPurposeCode,
           dayOfMonth: dayNum,
           firstDate,
         });
