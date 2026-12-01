@@ -1,0 +1,331 @@
+/* Телефон: уже 900 (tokens.json, layout.breakpoint-mobile). Раздел на весь экран, вкладки на стекле внизу,
+   Вера отдельным экраном с полем у большого пальца (app-map.md, «Устройство на телефоне», docs/design/screens/mobile) */
+
+html.mobile,
+html.mobile body {
+  height: 100%;
+}
+html.mobile body {
+  overflow: hidden;
+}
+
+.phone-app {
+  position: relative;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.phone-app > .main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+}
+.phone-app > .main::-webkit-scrollbar {
+  display: none;
+}
+
+/* Крупный заголовок вкладки слева, как в iOS (toolbars.md › iOS) */
+.mobile .main .appbar {
+  position: static;
+  flex-wrap: wrap;
+  padding: var(--space-3) var(--layout-gutter-mobile) var(--space-2);
+  border-radius: 0;
+}
+.mobile .appbar h1 {
+  font-size: var(--type-large-title-size);
+  line-height: var(--type-large-title-line);
+  letter-spacing: var(--type-large-title-tracking);
+}
+.mobile .content {
+  padding: var(--space-2) var(--layout-gutter-mobile) var(--space-8);
+  gap: var(--space-5);
+  max-width: none;
+}
+.mobile .cols,
+.mobile .trace-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+.mobile .card {
+  padding: var(--layout-card-padding-mobile);
+  border-radius: var(--radius-xl);
+}
+.mobile .card.flush {
+  padding-inline: 0;
+}
+.mobile .block-head {
+  padding-inline: var(--layout-card-padding-mobile);
+}
+
+/* Карточка счета: остаток крупно, подписи шкалы в две колонки */
+.mobile .account {
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  gap: var(--space-3);
+}
+.mobile .legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+}
+.mobile .legend > span {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
+}
+.mobile .legend > span + span {
+  align-items: flex-end;
+  text-align: right;
+}
+.mobile .account-glass .account-foot {
+  margin: 0 calc(var(--space-2) - var(--space-4)) calc(var(--space-2) - var(--space-4));
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+}
+.mobile .account-foot .mono {
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+}
+.mobile .noticed {
+  flex-direction: column;
+}
+.mobile .noticed .btn {
+  align-self: stretch;
+}
+
+/* Строки списков: цель касания 56, нажатие подсвечивает строку */
+.rows > li > .row-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+.rows > li:has(> .row-in) {
+  padding: 0;
+}
+.rows > li > .row-in {
+  min-height: var(--size-row-mobile);
+  padding: var(--space-2) var(--space-5);
+}
+.mobile .rows > li > .row-in {
+  padding: var(--space-2) var(--layout-card-padding-mobile);
+}
+a.row-in {
+  transition: background-color var(--duration-fast) var(--easing-standard);
+}
+a.row-in:hover {
+  background: var(--color-fill-hover);
+}
+a.row-in:active {
+  background: var(--color-fill-pressed);
+}
+
+/* Таблицы банка на телефоне – строки в две колонки: главное слева, сумма и статус справа, заголовков нет */
+.mobile .t-head {
+  display: none;
+}
+.mobile .t-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) var(--layout-card-padding-mobile);
+  min-height: var(--size-row-mobile);
+}
+.mobile .t-row > .t-cell:first-child:has(.tick) {
+  display: none;
+}
+.mobile .t-day {
+  grid-template-columns: 1fr;
+}
+.mobile .stats,
+.mobile .stats.three {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.mobile .stat {
+  padding: var(--space-4);
+  border-left: 0;
+  border-top: var(--border-hairline) solid var(--color-line);
+}
+.mobile .stat:nth-child(-n + 2) {
+  border-top: 0;
+}
+.mobile .stat:nth-child(even) {
+  border-left: var(--border-hairline) solid var(--color-line);
+}
+.mobile .stat .s-value {
+  font-size: var(--type-body-strong-size);
+  white-space: normal;
+}
+.mobile .bar-row {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+.mobile .bar-diff {
+  text-align: left;
+}
+.mobile .field {
+  min-width: 0;
+  width: 100%;
+  min-height: var(--size-touch-min);
+}
+.mobile .toolbar-row {
+  flex-direction: column;
+  align-items: stretch;
+}
+.mobile .segmented {
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  scrollbar-width: none;
+}
+.mobile .segmented > * {
+  flex: none;
+  min-height: var(--size-touch-min);
+}
+.mobile .pickbar {
+  flex-direction: column;
+  align-items: stretch;
+}
+.mobile .tax-row {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.mobile .tax-end {
+  width: 100%;
+  justify-content: space-between;
+}
+.mobile .doc-page .facts {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.mobile .doc-page .facts dd {
+  margin-bottom: var(--space-2);
+}
+.mobile .card-actions {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* Панель вкладок на стекле над содержимым (tab-bars.md › Phone). Под ней безопасная зона */
+.tabdock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+  z-index: 4;
+}
+.tabdock .tabbar {
+  margin: 0 var(--layout-gutter-mobile);
+}
+.tab {
+  text-decoration: none;
+}
+.tab .mark {
+  width: 1.625rem;
+  height: 1.625rem;
+  font-size: var(--type-caption-size);
+}
+/* Низ содержимого мягко уходит под панель вкладок */
+.phone-app:not(.phone-vera)::after {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(6rem + env(safe-area-inset-bottom, 0px));
+  z-index: 3;
+  background: linear-gradient(to top, var(--color-bg) 35%, transparent);
+  pointer-events: none;
+}
+
+/* Уведомление на телефоне – баннер сверху во всю ширину */
+.mobile .toast-dock {
+  left: var(--space-2);
+  right: var(--space-2);
+  top: calc(var(--space-2) + env(safe-area-inset-top, 0px));
+  bottom: auto;
+  width: auto;
+}
+.mobile .toast {
+  border-radius: var(--radius-2xl);
+}
+.mobile .toast-in {
+  animation-name: banner-in;
+}
+@keyframes banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.75rem) scale(0.98);
+  }
+}
+
+/* Экран Веры: навигация iOS сверху, разговор, внизу поле ввода в зоне большого пальца */
+.phone-vera .vera {
+  height: 100%;
+  box-shadow: none;
+}
+.vera-screen > .nav {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  min-height: var(--size-touch-min);
+  padding: 0 var(--space-2);
+  box-shadow: inset 0 calc(-1 * var(--border-hairline)) 0 var(--color-line);
+}
+.vera-screen .back {
+  justify-self: start;
+  gap: 0;
+  padding-inline: 0 var(--space-2);
+  font-weight: 400;
+}
+.vera-screen .back .ico {
+  width: 1.75rem;
+  height: 1.75rem;
+  stroke-width: 2.25;
+}
+.vera-screen .title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+.vera-screen .title .mark {
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: var(--type-caption-size);
+}
+.vera-screen .vera-thread {
+  padding-inline: var(--layout-gutter-mobile);
+}
+.vera-screen .vera-foot {
+  padding: var(--space-2) var(--layout-gutter-mobile)
+    calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+}
+.mobile .vera-foot .chips {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: calc(-1 * var(--layout-gutter-mobile));
+  padding: 0.125rem var(--layout-gutter-mobile);
+}
+.mobile .vera-foot .chip {
+  flex: none;
+  white-space: nowrap;
+}
+.mobile .vera-thread .card-actions .btn {
+  width: 100%;
+}
+.mobile .calc-wrap {
+  padding-left: 0;
+}
