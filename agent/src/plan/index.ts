@@ -45,7 +45,14 @@ import {
   resolvePeriod,
 } from '../guards/index.ts';
 import { LlmUnavailableError, type LlmProvider, type RawToolCall } from '../llm/index.ts';
-import { matchKnpForPurpose, matchNormQuestion } from '../rag/index.ts';
+import {
+  buildGroundedContext,
+  isKnpAdviceQuestion,
+  matchKnpForPurpose,
+  matchNormQuestion,
+  verifyGroundedAnswer,
+  type GroundedContext,
+} from '../rag/index.ts';
 import type {
   ClarifyStep,
   ParsePipelineLogEntry,
@@ -897,22 +904,32 @@ export async function executeRequest(
       };
     }
 
-    //справочный RAG по нормативке банка (docs/sources/): дословная цитата без пересказа моделью
-    const normHit = matchNormQuestion(text);
-    if (normHit) {
+    //справочный RAG по нормативке банка и кодификатору КНП: осмысленный синтез строго по чанкам + Numbers Guard
+    const respondWithGroundedRag = async (ctx: GroundedContext): Promise<ExecuteRequestResult> => {
+      const started = Date.now();
+      const rawSynthesis = llm.answerGrounded
+        ? await llm.answerGrounded(ctx.safeQuery, ctx.chunks)
+        : null;
+      const verified = verifyGroundedAnswer(rawSynthesis, ctx.chunks);
+      const finalAnswer = verified ?? ctx.fallbackText;
       tracker.writeStep({
         actor: 'rules',
-        action: 'rag_norm',
+        action: ctx.kind === 'knp' ? 'rag_knp' : 'rag_norm',
         result: 'ok',
-        input: { sourceRef: normHit.sourceRef },
-        output: { docTitle: normHit.docTitle, section: normHit.section },
+        input: {
+          sourceRef: ctx.primarySourceRef,
+          chunks: ctx.chunks.length,
+          synthesized: verified !== null,
+        },
+        output: { docTitle: ctx.primaryDocTitle, section: ctx.primarySection },
+        durationMs: Date.now() - started,
       });
       const cards: AnswerCard[] = [];
-      emitCard(cards, tracker, catalog, 'rag.norm_citation', {
-        docTitle: normHit.docTitle,
-        normSection: normHit.section,
-        normQuote: normHit.quote,
-        sourceRef: normHit.sourceRef,
+      emitCard(cards, tracker, catalog, 'rag.grounded_answer', {
+        docTitle: ctx.primaryDocTitle,
+        normSection: ctx.primarySection,
+        normQuote: finalAnswer,
+        sourceRef: ctx.primarySourceRef,
       });
       tracker.writeStep({
         actor: 'ui',
@@ -926,8 +943,8 @@ export async function executeRequest(
         labels,
         calls: [],
         clarify: [],
-        template: 'rag.norm_citation',
-        values: { sourceRef: normHit.sourceRef },
+        template: 'rag.grounded_answer',
+        values: { sourceRef: ctx.primarySourceRef, synthesized: verified !== null },
         log: tracker.log,
         answer: cards,
         checks: [],
@@ -936,6 +953,11 @@ export async function executeRequest(
         schedules: [],
         reminders: [],
       };
+    };
+
+    if (isKnpAdviceQuestion(text) || matchNormQuestion(text) !== null) {
+      const ctx = buildGroundedContext(text, { minScore: 1.8 });
+      if (ctx) return respondWithGroundedRag(ctx);
     }
   }
 
@@ -1224,6 +1246,59 @@ export async function executeRequest(
     //3.14. unsupported_request
     if (call.command === 'unsupported_request') {
       const topic = call.args.topic;
+      //умный RAG-fallback: если тема общая (other) и в вопросе нет ПДн, ищем осмысленный ответ в базе знаний
+      if (topic === 'other' && Object.keys(labels).length === 0) {
+        const ragCtx = buildGroundedContext(text, { minScore: 2.5 });
+        if (ragCtx) {
+          const started = Date.now();
+          const rawSynthesis = llm.answerGrounded
+            ? await llm.answerGrounded(ragCtx.safeQuery, ragCtx.chunks)
+            : null;
+          const verified = verifyGroundedAnswer(rawSynthesis, ragCtx.chunks);
+          const finalAnswer = verified ?? ragCtx.fallbackText;
+          tracker.writeStep({
+            actor: 'rules',
+            action: ragCtx.kind === 'knp' ? 'rag_knp' : 'rag_norm',
+            result: 'ok',
+            input: {
+              sourceRef: ragCtx.primarySourceRef,
+              chunks: ragCtx.chunks.length,
+              synthesized: verified !== null,
+              fallback: true,
+            },
+            output: { docTitle: ragCtx.primaryDocTitle, section: ragCtx.primarySection },
+            durationMs: Date.now() - started,
+          });
+          emitCard(answerCards, tracker, catalog, 'rag.grounded_answer', {
+            docTitle: ragCtx.primaryDocTitle,
+            normSection: ragCtx.primarySection,
+            normQuote: finalAnswer,
+            sourceRef: ragCtx.primarySourceRef,
+          });
+          tracker.writeStep({
+            actor: 'ui',
+            action: 'answer_shown',
+            result: 'ok',
+            input: { templates: answerCards.map((c) => c.template) },
+          });
+          return {
+            kind: 'commands',
+            anonymized,
+            labels,
+            calls: resolvedCalls,
+            clarify: [],
+            template: 'rag.grounded_answer',
+            values: { sourceRef: ragCtx.primarySourceRef, synthesized: verified !== null },
+            log: tracker.log,
+            answer: answerCards,
+            checks: [],
+            checkLines: [],
+            drafts: [],
+            schedules: [],
+            reminders: [],
+          };
+        }
+      }
       const template =
         topic === 'send_without_sign'
           ? 'errors.send_without_sign'
