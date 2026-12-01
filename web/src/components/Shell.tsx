@@ -4,6 +4,7 @@ import { t } from '../lib/copy.ts';
 import { initials } from '../lib/format.ts';
 import { href, type Route } from '../lib/router.ts';
 import { useBank } from '../state/bank.tsx';
+import { useDemo } from '../state/demo.tsx';
 import { useToasts } from '../state/toasts.tsx';
 import type { IconId } from './sprite.ts';
 import { Icon, Mark } from './ui.tsx';
@@ -101,6 +102,7 @@ export function TabBar({ route }: { route: Route }) {
 }
 
 export function AppBar({ title, sub, tools }: { title: string; sub?: string; tools?: ReactNode }) {
+  const demo = useDemo();
   return (
     <header className="appbar">
       <div className="heading">
@@ -108,6 +110,22 @@ export function AppBar({ title, sub, tools }: { title: string; sub?: string; too
         {sub && <span className="date">{sub}</span>}
       </div>
       <div className="appbar-tools">
+        {demo.demoMode && demo.bank === 'second' && (
+          <span className="source-chip">
+            Данные: <b>Второй банк</b>
+          </span>
+        )}
+        {demo.demoMode && (
+          <button
+            className="btn btn-secondary demo-open"
+            type="button"
+            aria-haspopup="dialog"
+            onClick={demo.openScenarios}
+          >
+            Сценарии
+            <span className="demo-tag">Демо</span>
+          </button>
+        )}
         {tools}
         <span className="badge-wrap">
           <a

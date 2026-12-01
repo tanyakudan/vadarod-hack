@@ -120,7 +120,7 @@ function Operations() {
               </p>
             ) : (
               <div
-                className="table"
+                className="table st-table"
                 role="table"
                 style={{ ['--cols' as string]: 'minmax(0, 1fr) 9rem 9.5rem' }}
               >

@@ -217,6 +217,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     return {
       status: 'ok',
       service: 'vera',
+      demoMode: rt.demoMode,
       llmMode: mode.llmMode,
       llmModel: rt.llmModel,
       llmAvailable: mode.llmAvailable,
@@ -434,14 +435,31 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     };
   });
 
-  //прокси управления демо-состоянием банка (POST /demo/state, /demo/clock, /demo/reset, /demo/reject-next)
+  //код подписи в демо-режиме для шторки подписи (contracts/bank-api.md, раздел 10)
+  app.get('/api/vera/demo/sign-code', async (req, reply) => {
+    if (!rt.demoMode) return reply.code(404).send({ error: { code: 'not_found' } });
+    const sandboxId = extractSandboxId(req);
+    const headers: Record<string, string> = {};
+    if (sandboxId) headers['x-sandbox-id'] = sandboxId;
+    const res = await fetch(`${rt.bankUrl}/demo/sign-code`, { headers });
+    const data = await res.json();
+    return reply.code(res.status).send(data);
+  });
+
+  //прокси управления демо-состоянием банка (POST /demo/state, /demo/clock, /demo/reset, /demo/reject-next, /demo/unavailable)
   app.post('/api/vera/demo/:action', async (req, reply) => {
     const { action } = req.params as { action: string };
     //вне демо-режима человек не может переставить дату банка или сбросить данные
-    if (!rt.demoMode || !['state', 'clock', 'reset', 'reject-next'].includes(action)) {
+    if (
+      !rt.demoMode ||
+      !['state', 'clock', 'reset', 'reject-next', 'unavailable'].includes(action)
+    ) {
       return reply.code(404).send({ error: { code: 'not_found' } });
     }
     const sandboxId = extractSandboxId(req);
+    if (action === 'reset') {
+      sandboxModes.delete(modeKey(sandboxId));
+    }
     const headers: Record<string, string> = { 'content-type': 'application/json' };
     if (sandboxId) headers['x-sandbox-id'] = sandboxId;
     const res = await fetch(`${rt.bankUrl}/demo/${action}`, {

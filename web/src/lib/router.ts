@@ -10,6 +10,8 @@ export type Route =
   | { name: 'taxes' }
   | { name: 'trace'; requestId: string }
   | { name: 'vera' }
+  | { name: 'demo' }
+  | { name: 'qr' }
   | { name: 'stub'; section: 'letters' | 'profile' };
 
 export function parseRoute(hash: string): Route {
@@ -32,6 +34,10 @@ export function parseRoute(hash: string): Route {
       return second ? { name: 'trace', requestId: second } : { name: 'home' };
     case 'vera':
       return { name: 'vera' };
+    case 'demo':
+      return { name: 'demo' };
+    case 'qr':
+      return { name: 'qr' };
     case 'letters':
     case 'profile':
       return { name: 'stub', section: first };
