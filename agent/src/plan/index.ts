@@ -43,6 +43,7 @@ import {
   resolveDate,
   resolveFirstScheduleDate,
   resolvePeriod,
+  stripCommandVerbPurpose,
 } from '../guards/index.ts';
 import { LlmUnavailableError, type LlmProvider, type RawToolCall } from '../llm/index.ts';
 import {
@@ -2396,8 +2397,9 @@ export async function executeRequest(
         values.currency = call.args.currency;
       }
 
-      if (call.args.purpose !== null) {
-        values.purpose = formatPurposeText(call.args.purpose, labels);
+      const cleanPurpose = stripCommandVerbPurpose(call.args.purpose);
+      if (cleanPurpose !== null) {
+        values.purpose = formatPurposeText(cleanPurpose, labels);
       }
       if (call.args.date !== null || (amountObj && call.args.amount?.includes(','))) {
         const resolvedDate =
@@ -2487,7 +2489,7 @@ export async function executeRequest(
         return stopClarify(null);
       }
 
-      if (call.args.purpose === null && call.args.invoice === null) {
+      if (cleanPurpose === null && call.args.invoice === null) {
         const prevDocs = chosenCpId
           ? await gateway.listDocuments({
               counterpartyId: chosenCpId,

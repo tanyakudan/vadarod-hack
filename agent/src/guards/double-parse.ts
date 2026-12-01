@@ -69,6 +69,17 @@ function compareNullableMoney(a: Money | null, b: Money | null): boolean {
 const FREQUENCY_PHRASE_RE =
   /^(?:кажд(?:ый|ую|ое|ые)\s+(?:месяц|неделю|год)|ежемесячн[а-я]*|еженедельн[а-я]*|раз\s+в\s+(?:месяц|неделю))$/i;
 
+const COMMAND_VERB_ONLY_RE =
+  /^(?:скинь|скинуть|переведи|перевести|перечисли|перечислить|отправь|отправить|оплати|оплатить|заплати|заплатить|кинь|кинуть|закинь|закинуть|выплати|выплатить|сделай|создай|оформи|срочно)(?:\s+(?:платеж|перевод|деньги|срочно))*$/i;
+
+//глагол-команда («скинь», «переведи», «оплати») в конце фразы не является назначением платежа
+export function stripCommandVerbPurpose(value: string | null): string | null {
+  if (value === null) return null;
+  const normalized = normalizeVerbatim(value);
+  if (!normalized || COMMAND_VERB_ONLY_RE.test(normalized)) return null;
+  return value;
+}
+
 //сравнение значений первого и второго разборов по таблице contracts/commands.md, раздел 6
 export function compareParses(
   call: CommandCall,
@@ -160,9 +171,12 @@ export function compareParses(
 
   const purposeKey = ['purpose', 'tax'].find((k) => k in args);
   if (purposeKey !== undefined) {
-    const firstP =
-      typeof args[purposeKey] === 'string' ? normalizeVerbatim(args[purposeKey] as string) : null;
-    const secondP = second.purpose !== null ? normalizeVerbatim(second.purpose) : null;
+    const rawFirst = typeof args[purposeKey] === 'string' ? (args[purposeKey] as string) : null;
+    const cleanedFirst = purposeKey === 'purpose' ? stripCommandVerbPurpose(rawFirst) : rawFirst;
+    const cleanedSecond =
+      purposeKey === 'purpose' ? stripCommandVerbPurpose(second.purpose) : second.purpose;
+    const firstP = cleanedFirst !== null ? normalizeVerbatim(cleanedFirst) : null;
+    const secondP = cleanedSecond !== null ? normalizeVerbatim(cleanedSecond) : null;
     if (firstP !== secondP) {
       return {
         match: false,
