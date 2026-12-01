@@ -41,7 +41,7 @@ export function Counterparties() {
               <p className="empty-line">{t('empty.counterpartiesSearch', { query })}</p>
             ) : (
               <div
-                className="table"
+                className="table cp-table"
                 role="table"
                 style={{ ['--cols' as string]: 'minmax(0, 1fr) 18rem 10rem' }}
               >

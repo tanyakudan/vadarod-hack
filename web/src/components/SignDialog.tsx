@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react';
 import { ApiError, bank } from '../lib/api.ts';
 import { t } from '../lib/copy.ts';
+import { demoApi } from '../lib/demo.ts';
 import { formatMoney } from '../lib/format.ts';
 import { useBank } from '../state/bank.tsx';
+import { useDemo } from '../state/demo.tsx';
 import { useSign, type SignTask } from '../state/sign.tsx';
 import { useToasts } from '../state/toasts.tsx';
 import { Icon } from './ui.tsx';
@@ -34,6 +36,7 @@ export function SignDialog({ sheet }: { sheet: boolean }) {
 function SignWindow({ task, sheet }: { task: SignTask; sheet: boolean }) {
   const { close } = useSign();
   const { refresh } = useBank();
+  const demo = useDemo();
   const toasts = useToasts();
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -42,6 +45,7 @@ function SignWindow({ task, sheet }: { task: SignTask; sheet: boolean }) {
     null,
   );
   const [code, setCode] = useState('');
+  const [demoCode, setDemoCode] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [wait, setWait] = useState(RESEND_SECONDS);
   const [leaving, setLeaving] = useState(false);
@@ -58,6 +62,7 @@ function SignWindow({ task, sheet }: { task: SignTask; sheet: boolean }) {
     setPhase('requesting');
     setError(null);
     setCode('');
+    setDemoCode(null);
     try {
       const sr = await bank.requestSignCode(
         task.documents.map((d) => ({ id: d.id, hash: d.hash })),
@@ -67,7 +72,13 @@ function SignWindow({ task, sheet }: { task: SignTask; sheet: boolean }) {
       setRequest({ id: sr.id, length: sr.codeLength, requestId: sr.requestId ?? task.requestId });
       setWait(RESEND_SECONDS);
       setPhase('ready');
-      requestAnimationFrame(() => input.current?.focus());
+      if (demo.demoMode) {
+        void demoApi
+          .signCode()
+          .then(setDemoCode)
+          .catch(() => setDemoCode(null));
+      }
+      if (!sheet) requestAnimationFrame(() => input.current?.focus());
     } catch (err) {
       setPhase('failed');
       setError(errorText(err));
@@ -209,8 +220,25 @@ function SignWindow({ task, sheet }: { task: SignTask; sheet: boolean }) {
         </ul>
         <div className="code-block">
           <label className="code-label" htmlFor="sign-code">
-            {t('labels.sign.code')}
+            {demo.demoMode ? 'Код подтверждения' : t('labels.sign.code')}
           </label>
+          {demo.demoMode && demoCode && (
+            <div className="demo-code" role="note" aria-labelledby="demo-code-t">
+              <span className="demo-tag">Демо</span>
+              <span className="demo-code-text" id="demo-code-t">
+                СМС на показе не отправляем. Код для этой подписи
+              </span>
+              <span className="demo-code-value">{demoCode}</span>
+              <button
+                className="btn btn-secondary"
+                type="button"
+                disabled={disabled}
+                onClick={() => onCode(demoCode)}
+              >
+                Вставить код
+              </button>
+            </div>
+          )}
           <div
             className={`code${error && phase === 'ready' ? ' err' : ''}${disabled ? ' off' : ''}`}
           >
@@ -245,7 +273,7 @@ function SignWindow({ task, sheet }: { task: SignTask; sheet: boolean }) {
               </>
             )}
           </p>
-          {phase !== 'done' && (
+          {!demo.demoMode && phase !== 'done' && (
             <button
               className="btn btn-text resend"
               type="button"

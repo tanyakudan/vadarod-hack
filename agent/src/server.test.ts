@@ -242,4 +242,214 @@ describe('HTTP API Веры и шлюза к банку', () => {
     expect(confirmRes.statusCode).toBe(200);
     expect(confirmRes.json()).toMatchObject({ result: 'ok' });
   });
+
+  test('режим банка и модели у каждой песочницы свой: переключение на одном устройстве не меняет другие', async () => {
+    const sbPhoneA = 'sb_1111111111111111';
+    const sbPhoneB = 'sb_2222222222222222';
+    const app = buildServer(readConfig({ LLM_MODE: 'replay', BANK_GATEWAY: 'demo' }), {
+      logDir,
+      runtime: {
+        bankUrl: demoUrl,
+        secondBankUrl: secondUrl,
+        demoMode: true,
+      },
+    });
+
+    //первое устройство переключает банк на second и выключает модель
+    const modeResA = await app.inject({
+      method: 'POST',
+      url: '/api/vera/demo/mode',
+      headers: { 'x-sandbox-id': sbPhoneA },
+      payload: { bank: 'second', llmMode: 'adversarial', llmAvailable: false },
+    });
+    expect(modeResA.statusCode).toBe(200);
+    expect(modeResA.json()).toEqual({
+      bank: 'second',
+      llmMode: 'adversarial',
+      llmAvailable: false,
+    });
+
+    //проверяем health обеих песочниц: у A – новые режимы, у B – исходные
+    const healthA = await app.inject({
+      method: 'GET',
+      url: '/api/vera/health',
+      headers: { 'x-sandbox-id': sbPhoneA },
+    });
+    expect(healthA.json()).toMatchObject({
+      bank: 'second',
+      llmMode: 'adversarial',
+      llmAvailable: false,
+    });
+
+    const healthB = await app.inject({
+      method: 'GET',
+      url: '/api/vera/health',
+      headers: { 'x-sandbox-id': sbPhoneB },
+    });
+    expect(healthB.json()).toMatchObject({
+      bank: 'demo',
+      llmMode: 'replay',
+      llmAvailable: true,
+    });
+
+    const bankHealthA = await app.inject({
+      method: 'GET',
+      url: '/api/bank/health',
+      headers: { 'x-sandbox-id': sbPhoneA },
+    });
+    expect(bankHealthA.json()).toMatchObject({ bank: 'second' });
+
+    const bankHealthB = await app.inject({
+      method: 'GET',
+      url: '/api/bank/health',
+      headers: { 'x-sandbox-id': sbPhoneB },
+    });
+    expect(bankHealthB.json()).toMatchObject({ bank: 'demo' });
+
+    //у A модель выключена, а у B чат работает на Демобанке в режиме replay
+    const chatA = await app.inject({
+      method: 'POST',
+      url: '/api/vera/chat',
+      headers: { 'x-sandbox-id': sbPhoneA },
+      payload: { text: 'Сколько денег свободно до конца месяца' },
+    });
+    expect(chatA.json()).toMatchObject({
+      bank: 'second',
+      kind: 'refusal',
+      template: 'errors.llm_unavailable',
+    });
+
+    const chatB = await app.inject({
+      method: 'POST',
+      url: '/api/vera/chat',
+      headers: { 'x-sandbox-id': sbPhoneB },
+      payload: { text: 'Сколько денег свободно до конца месяца' },
+    });
+    expect(chatB.json()).toMatchObject({
+      bank: 'demo',
+      kind: 'commands',
+    });
+  });
+
+  test('два устройства одновременно: компьютер подписывает главный сценарий, телефон проходит двух Ивановых, данные не смешиваются', async () => {
+    const sbDesktop = 'sb_aaaaaaaaaaaaaaaa';
+    const sbPhone = 'sb_bbbbbbbbbbbbbbbb';
+    const app = buildServer(readConfig({ LLM_MODE: 'replay', BANK_GATEWAY: 'demo' }), {
+      logDir,
+      runtime: {
+        bankUrl: demoUrl,
+        secondBankUrl: secondUrl,
+        demoMode: true,
+      },
+    });
+
+    //компьютер запускает главный сценарий и подписывает два черновика
+    const desktopChat = await app.inject({
+      method: 'POST',
+      url: '/api/vera/chat',
+      headers: { 'x-sandbox-id': sbDesktop },
+      payload: { text: 'Оплати счета на этой неделе, чтобы хватило на налог' },
+    });
+    expect(desktopChat.statusCode).toBe(200);
+    const desktopBody = desktopChat.json() as {
+      requestId: string;
+      drafts: { document: { id: string }; hash: string }[];
+    };
+    expect(desktopBody.drafts).toHaveLength(2);
+
+    //параллельно телефон запускает сценарий «два Иванова»
+    const phoneChat1 = await app.inject({
+      method: 'POST',
+      url: '/api/vera/chat',
+      headers: { 'x-sandbox-id': sbPhone },
+      payload: { text: 'Переведи Иванову 300 рублей' },
+    });
+    expect(phoneChat1.statusCode).toBe(200);
+    const phoneBody1 = phoneChat1.json() as {
+      kind: string;
+      clarify: { template: string; options?: string[] }[];
+    };
+    expect(phoneBody1.kind).toBe('clarify');
+    expect(phoneBody1.clarify[0]?.template).toBe('errors.ambiguous_counterparty');
+    const firstIvanov = phoneBody1.clarify[0]?.options?.[0] ?? 'ИП Иванов А. С.';
+
+    //компьютер подписывает свои два черновика
+    const signReq = await app.inject({
+      method: 'POST',
+      url: '/api/bank/sign-requests',
+      headers: { 'x-sandbox-id': sbDesktop },
+      payload: {
+        action: 'sign',
+        requestId: desktopBody.requestId,
+        documents: desktopBody.drafts.map((d) => ({ id: d.document.id, hash: d.hash })),
+      },
+    });
+    expect(signReq.statusCode).toBe(201);
+    const sr = signReq.json() as { id: string; demoCode?: string };
+
+    const confirm = await app.inject({
+      method: 'POST',
+      url: `/api/bank/sign-requests/${sr.id}/confirm`,
+      headers: { 'x-sandbox-id': sbDesktop },
+      payload: { code: sr.demoCode ?? '482913', requestId: desktopBody.requestId },
+    });
+    expect(confirm.statusCode).toBe(200);
+    expect(confirm.json()).toMatchObject({ result: 'ok' });
+
+    //телефон выбирает первого Иванова и получает следующий шаг уточнения (назначение)
+    const phoneChat2 = await app.inject({
+      method: 'POST',
+      url: '/api/vera/chat',
+      headers: { 'x-sandbox-id': sbPhone },
+      payload: {
+        text: 'Переведи Иванову 300 рублей',
+        choices: [firstIvanov],
+      },
+    });
+    expect(phoneChat2.statusCode).toBe(200);
+    const phoneBody2 = phoneChat2.json() as {
+      kind: string;
+      clarify: { template: string; options?: string[]; choose?: string }[];
+    };
+    expect(phoneBody2.kind).toBe('clarify');
+    expect(phoneBody2.clarify[0]?.choose).toBe(firstIvanov);
+    expect(phoneBody2.clarify[1]?.template).toBe('commands.draft_payment.askPurpose');
+    expect(phoneBody2.clarify[1]?.options).toEqual(['Оплата за доставку']);
+
+    //сверяем изоляцию: у компьютера pending 1 840,00 BYN, у телефона pending 0 и счета не оплачены
+    const desktopBal = await app.inject({
+      method: 'GET',
+      url: '/api/bank/accounts/acc_1/balance',
+      headers: { 'x-sandbox-id': sbDesktop },
+    });
+    expect(desktopBal.json()).toMatchObject({
+      pending: { kopecks: 184000, currency: 'BYN' },
+    });
+
+    const phoneBal = await app.inject({
+      method: 'GET',
+      url: '/api/bank/accounts/acc_1/balance',
+      headers: { 'x-sandbox-id': sbPhone },
+    });
+    expect(phoneBal.json()).toMatchObject({
+      pending: { kopecks: 0, currency: 'BYN' },
+    });
+
+    const phoneInvoices = await app.inject({
+      method: 'GET',
+      url: '/api/bank/invoices?direction=payable&status=unpaid',
+      headers: { 'x-sandbox-id': sbPhone },
+    });
+    expect((phoneInvoices.json() as { items: unknown[] }).items).toHaveLength(3);
+  });
+
+  test('/api/vera/warmup прогревает провайдер модели', async () => {
+    const app = buildServer(readConfig({ LLM_MODE: 'replay' }), {
+      logDir,
+      runtime: { bankUrl: demoUrl, secondBankUrl: secondUrl, demoMode: true },
+    });
+    const res = await app.inject({ method: 'POST', url: '/api/vera/warmup' });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject({ ok: true, llmMode: 'replay' });
+  });
 });

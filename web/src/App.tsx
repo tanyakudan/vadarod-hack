@@ -1,18 +1,22 @@
 //Демобанк с Верой. Компьютер: меню, раздел, панель Веры справа. Телефон: раздел и вкладки внизу, Вера отдельным экраном
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ScenariosDialog } from './components/ScenariosDialog.tsx';
 import { SignDialog } from './components/SignDialog.tsx';
 import { AppBar, Sidebar, TabBar, Toasts } from './components/Shell.tsx';
 import { Sprite } from './components/ui.tsx';
 import { t } from './lib/copy.ts';
-import { sectionOf, useRoute, type Route } from './lib/router.ts';
+import { navigate, sectionOf, useRoute, type Route } from './lib/router.ts';
 import { AnswerTrace } from './screens/AnswerTrace.tsx';
 import { Counterparties } from './screens/Counterparties.tsx';
+import { DemoPanel } from './screens/DemoPanel.tsx';
 import { DocumentPage } from './screens/DocumentPage.tsx';
 import { Home } from './screens/Home.tsx';
 import { Payments } from './screens/Payments.tsx';
+import { QrFull } from './screens/QrFull.tsx';
 import { Statement } from './screens/Statement.tsx';
 import { Taxes } from './screens/Taxes.tsx';
 import { BankProvider } from './state/bank.tsx';
+import { DemoProvider, useDemo } from './state/demo.tsx';
 import { SignProvider } from './state/sign.tsx';
 import { ToastProvider } from './state/toasts.tsx';
 import { useVera, VeraProvider } from './state/vera.tsx';
@@ -93,27 +97,65 @@ function Layout() {
   const narrow = useMedia(NARROW_QUERY);
   const [collapsed, toggle] = useCollapsed();
   const vera = useVera();
+  const demo = useDemo();
+  const lastAutoTrace = useRef<string | null>(null);
 
   //Вера знает, из какого раздела ее спросили: подсказки и поле section в запросе
   const section = sectionOf(route);
   useEffect(() => vera.setSection(section), [section, vera]);
+
+  //в демо-режиме на компьютере «Как получен ответ» открывается по умолчанию после каждого ответа Веры
+  useEffect(() => {
+    if (!demo.demoMode || mobile) return;
+    if (route.name === 'demo' || route.name === 'qr') return;
+    const last = vera.exchanges[vera.exchanges.length - 1];
+    if (
+      last &&
+      last.phase === 'done' &&
+      last.requestId &&
+      last.requestId !== lastAutoTrace.current
+    ) {
+      lastAutoTrace.current = last.requestId;
+      navigate({ name: 'trace', requestId: last.requestId });
+    }
+  }, [demo.demoMode, mobile, route.name, vera.exchanges]);
 
   //класс mobile включает шкалу текста телефона из tokens.json и телефонные варианты компонентов
   useEffect(() => {
     document.documentElement.classList.toggle('mobile', mobile);
   }, [mobile]);
 
+  //служебные экраны демо (#/demo и #/qr) прокручиваются как обычная страница
+  const standalone = route.name === 'demo' || route.name === 'qr';
+  useEffect(() => {
+    document.documentElement.classList.toggle('standalone', standalone);
+  }, [standalone]);
+
   //новый раздел начинается сверху
   useEffect(() => {
     document.querySelector('.main')?.scrollTo({ top: 0 });
   }, [route]);
+
+  if (route.name === 'demo') {
+    return (
+      <>
+        <DemoPanel />
+        <Toasts />
+      </>
+    );
+  }
+  if (route.name === 'qr') {
+    return <QrFull />;
+  }
 
   if (mobile) {
     if (route.name === 'vera') {
       return (
         <div className="phone-app phone-vera">
           <VeraPanel variant="screen" />
+          <Toasts />
           <SignDialog sheet />
+          <ScenariosDialog mobile />
         </div>
       );
     }
@@ -127,6 +169,7 @@ function Layout() {
         <TabBar route={route} />
         <Toasts />
         <SignDialog sheet />
+        <ScenariosDialog mobile />
       </div>
     );
   }
@@ -145,6 +188,7 @@ function Layout() {
       <VeraPanel variant="panel" collapsed={collapsed} onToggle={toggle} />
       <Toasts />
       <SignDialog sheet={false} />
+      <ScenariosDialog mobile={false} />
     </div>
   );
 }
@@ -155,8 +199,10 @@ export function App() {
       <BankProvider>
         <SignProvider>
           <VeraProvider>
-            <Sprite />
-            <Layout />
+            <DemoProvider>
+              <Sprite />
+              <Layout />
+            </DemoProvider>
           </VeraProvider>
         </SignProvider>
       </BankProvider>

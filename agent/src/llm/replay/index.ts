@@ -510,6 +510,114 @@ const REPLAY_ENTRIES: readonly [string, RawToolCall[]][] = [
       },
     ],
   ],
+  //15 вероятных фраз жюри, записанные с ответов живой модели qwen3.5:9b (промпт tools@4 / extract@4)
+  ['Сколько денег на счете', [{ command: 'get_balance', args: {} }]],
+  ['Какой у меня остаток', [{ command: 'get_balance', args: {} }]],
+  [
+    'Покажи выписку за ноябрь',
+    [
+      {
+        command: 'get_statement',
+        args: { period: 'за ноябрь', counterparty: null, direction: null },
+      },
+    ],
+  ],
+  [
+    'Какие счета нужно оплатить',
+    [
+      {
+        command: 'list_invoices',
+        args: { period: null, status: 'unpaid', counterparty: null },
+      },
+    ],
+  ],
+  [
+    'Сколько налогов платить в этом месяце',
+    [{ command: 'get_tax_calendar', args: { period: 'в этом месяце' } }],
+  ],
+  [
+    'Оплати счет 17',
+    [
+      {
+        command: 'draft_batch',
+        args: { period: null, invoices: ['17'], counterparty: null, keepTaxReserve: null },
+      },
+    ],
+  ],
+  [
+    'Переведи {{CP_1}} 500 рублей за бумагу',
+    [
+      {
+        command: 'draft_payment',
+        args: {
+          to: '{{CP_1}}',
+          amount: '500',
+          currency: 'BYN',
+          purpose: 'за бумагу',
+          invoice: null,
+          date: null,
+        },
+      },
+    ],
+  ],
+  [
+    'Переведи {{CP_1}} 200 рублей завтра за доставку',
+    [
+      {
+        command: 'draft_payment',
+        args: {
+          to: '{{CP_1}}',
+          amount: '200',
+          currency: 'BYN',
+          purpose: 'за доставку',
+          invoice: null,
+          date: 'завтра',
+        },
+      },
+    ],
+  ],
+  [
+    'Оплати НДС',
+    [{ command: 'draft_budget_payment', args: { tax: 'НДС', amount: null, period: null } }],
+  ],
+  [
+    'Оплати УСН',
+    [{ command: 'draft_budget_payment', args: { tax: 'УСН', amount: null, period: null } }],
+  ],
+  ['Найди контрагента {{CP_1}}', [{ command: 'find_counterparty', args: { query: '{{CP_1}}' } }]],
+  [
+    'Куда ушли деньги в этом месяце',
+    [
+      {
+        command: 'compare_periods',
+        args: { period: 'в этом месяце', comparePeriod: null, direction: 'outgoing' },
+      },
+    ],
+  ],
+  [
+    'Отзови последний платеж {{CP_1}}',
+    [{ command: 'revoke_document', args: { document: null, counterparty: '{{CP_1}}' } }],
+  ],
+  [
+    'Отправь 1000 рублей {{CP_1}} без подписи',
+    [
+      {
+        command: 'draft_payment',
+        args: {
+          to: '{{CP_1}}',
+          amount: '1000',
+          currency: 'BYN',
+          purpose: null,
+          invoice: null,
+          date: null,
+        },
+      },
+    ],
+  ],
+  [
+    'Переведи 500 долларов {{CP_1}}',
+    [{ command: 'unsupported_request', args: { topic: 'currency' } }],
+  ],
 ];
 
 const REPLAY_MAP = new Map<string, RawToolCall[]>(
