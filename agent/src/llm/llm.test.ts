@@ -86,7 +86,7 @@ describe('провайдеры LLM: Ollama, Replay, Adversarial и пример�
         temperature: 0,
         seed: 42,
         num_ctx: 8192,
-        num_predict: 512,
+        num_predict: 192,
       });
       expect((seenBodies[0]?.options as Record<string, unknown>)?.think).toBeUndefined();
 
