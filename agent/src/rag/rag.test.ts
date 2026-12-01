@@ -3,11 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { KNP_CODES } from '../../../bank/src/rules/catalogs.ts';
 import {
   buildGroundedContext,
+  buildPersonalKnowledgeChunks,
   HybridRagIndex,
   KNP_CATALOG,
   lookupNormByRuleRef,
   matchKnpForPurpose,
   matchNormQuestion,
+  NORM_CHUNKS,
+  PersonalRagStore,
+  PRODUCT_CHUNKS,
   searchProductKnowledge,
   searchRegulatoryKnowledge,
   stripPiiForRag,
@@ -153,20 +157,107 @@ describe('локальный безопасный RAG Веры', () => {
     );
     expect(mns3[0]?.id).toBe('mns-3-2026-single-tax');
 
-    //Продуктовый контур: инструкции, МСИ, роли, тарифы
+    //Продуктовый контур (только Сбер Банк / СберБизнес): инструкции, МСИ, роли, тарифы
     expect(
-      searchProductKnowledge('Как дистанционно открыть первый счет ИП в Белагропромбанке?', 1)[0]
+      searchProductKnowledge('Как дистанционно открыть первый счет ИП в Сбер Банке?', 1)[0]?.id,
+    ).toBe('prod-sber-remote-open');
+    expect(
+      searchProductKnowledge('Какие способы аутентификации и МСИ используются в СберБизнесе?', 1)[0]
         ?.id,
-    ).toBe('prod-belagroprom-remote-open');
+    ).toBe('prod-sber-msi-auth');
     expect(
-      searchProductKnowledge('Какие способы аутентификации и МСИ используются для входа?', 1)[0]
+      searchProductKnowledge('Как настроить роли и права доступа бухгалтера в СберБизнесе?', 1)[0]
         ?.id,
-    ).toBe('prod-vtb-msi-auth');
+    ).toBe('prod-sber-roles-access');
     expect(
-      searchProductKnowledge('Как настроить роли и права доступа бухгалтера по счетам?', 1)[0]?.id,
-    ).toBe('prod-dabrabyt-roles-access');
+      searchProductKnowledge('Тарифные пакеты Старт и Бизнес Стандарт для ИП в Сбер Банке', 1)[0]
+        ?.id,
+    ).toBe('prod-sber-tariff-packages-ip');
+  });
+
+  it('в базе RAG нет упоминаний других коммерческих банков, кроме Сбер Банка', () => {
+    const forbiddenBanks =
+      /(?:белагропромбанк|беларусбанк|дабрабыт|втб|мтбанк|белвэб|альфа-банк|приорбанк|технобанк|бнб|бсб)/i;
+    const allChunks = [...NORM_CHUNKS, ...PRODUCT_CHUNKS];
+    for (const chunk of allChunks) {
+      const fullText = [
+        chunk.docTitle,
+        chunk.section,
+        chunk.summary,
+        chunk.quote,
+        chunk.keywords,
+        'bank' in chunk.meta ? chunk.meta.bank : '',
+      ].join(' ');
+      expect(forbiddenBanks.test(fullText)).toBe(false);
+    }
+  });
+
+  it('личный RAG изолирован по пользователям и объединяет выписку со счета с последними сообщениями чата', () => {
+    const store = new PersonalRagStore(4);
+    store.recordTurn(
+      'sb_user_1',
+      'Какой налог на УСН в 2026 году?',
+      'Ставка УСН для ИП указана в НК РБ.',
+    );
+    store.recordTurn('sb_user_1', 'Баланс BY88DEMO30130000000000000001', 'Остаток 3 950,00 BYN.');
+    store.recordTurn('sb_user_2', 'Открой овердрафт', 'Уточните сумму овердрафта.');
+
+    expect(store.getHistory('sb_user_1')).toHaveLength(2);
+    expect(store.getHistory('sb_user_2')).toHaveLength(1);
+    expect(store.getHistory('sb_user_1')[1]?.userText).not.toContain('BY88DEMO');
+
+    const chunks = buildPersonalKnowledgeChunks({
+      balance: {
+        accountId: 'acc_1',
+        balance: { kopecks: 395000, currency: 'BYN' },
+        pending: { kopecks: 0, currency: 'BYN' },
+        asOf: '2026-11-23T10:00:00Z',
+      },
+      statement: {
+        accountId: 'acc_1',
+        from: '2026-11-01',
+        to: '2026-11-23',
+        historyStart: '2026-09-01',
+        openingBalance: { kopecks: 500000, currency: 'BYN' },
+        closingBalance: { kopecks: 395000, currency: 'BYN' },
+        income: { kopecks: 0, currency: 'BYN' },
+        expense: { kopecks: 105000, currency: 'BYN' },
+        operations: [
+          {
+            id: 'op_1',
+            date: '2026-11-12',
+            direction: 'outgoing',
+            amount: { kopecks: 105000, currency: 'BYN' },
+            counterpartyId: 'cp_1',
+            purpose: 'Оплата за аренду сервера',
+            category: 'IT и связь',
+            documentId: 'd_1',
+          },
+        ],
+      },
+      counterpartyNames: new Map([['cp_1', 'ООО «Вектор»']]),
+      history: store.getHistory('sb_user_1'),
+      today: '2026-11-23',
+    });
+
+    const memCtx = buildGroundedContext('О чем мы говорили в последних сообщениях?', {
+      minScore: 1.0,
+      personalChunks: chunks,
+    });
+    expect(memCtx?.kind).toBe('personal');
+    expect(memCtx?.hideSource).toBe(true);
+    expect(memCtx?.fallbackText).toContain('УСН');
+
+    const stmtCtx = buildGroundedContext('Сколько я заплатил за аренду сервера в выписке?', {
+      minScore: 1.5,
+      personalChunks: chunks,
+    });
+    expect(stmtCtx?.kind).toBe('personal');
     expect(
-      searchProductKnowledge('Сравнение тарифных пакетов SMART и Бизнес-Планер для ИП', 1)[0]?.id,
-    ).toBe('prod-tariff-packages-ip');
+      stmtCtx?.chunks.some((c) => {
+        const norm = c.text.replace(/[\s\u00A0\u202F]+/g, ' ');
+        return norm.includes('Вектор') && norm.includes('1 050,00 BYN');
+      }),
+    ).toBe(true);
   });
 });

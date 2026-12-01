@@ -502,4 +502,53 @@ describe('HTTP API Веры и шлюза к банку', () => {
     expect(whyBody.answer[0]?.text).toContain('проверки');
     expect(whyBody.answer[0]?.text).toContain('цепочка хешей журнала цела');
   });
+
+  test('у каждого пользователя свой личный RAG с последними сообщениями чата и выпиской', async () => {
+    const sbA = 'sb_1111222233334444';
+    const sbB = 'sb_5555666677778888';
+    const app = buildServer(readConfig({ LLM_MODE: 'replay', BANK_GATEWAY: 'demo' }), {
+      logDir,
+      runtime: { bankUrl: demoUrl, secondBankUrl: secondUrl, demoMode: true },
+    });
+
+    //пользователь A задает вопрос про УНП, пользователь B – про электронную подпись
+    await app.inject({
+      method: 'POST',
+      url: '/api/vera/chat',
+      headers: { 'x-sandbox-id': sbA },
+      payload: { text: 'Что такое УНП и зачем он нужен?' },
+    });
+    await app.inject({
+      method: 'POST',
+      url: '/api/vera/chat',
+      headers: { 'x-sandbox-id': sbB },
+      payload: { text: 'Почему нужна электронная подпись?' },
+    });
+
+    //пользователь A спрашивает, о чем мы говорили – видит свой контекст, но не чужой
+    const resA = await app.inject({
+      method: 'POST',
+      url: '/api/vera/chat',
+      headers: { 'x-sandbox-id': sbA },
+      payload: { text: 'О чем мы говорили в последних сообщениях?' },
+    });
+    expect(resA.statusCode).toBe(200);
+    const bodyA = resA.json() as { answer?: { text: string }[] };
+    const textA = bodyA.answer?.[0]?.text ?? '';
+    expect(textA).toContain('УНП');
+    expect(textA).not.toContain('электронная подпись');
+
+    //пользователь B видит только свой контекст
+    const resB = await app.inject({
+      method: 'POST',
+      url: '/api/vera/chat',
+      headers: { 'x-sandbox-id': sbB },
+      payload: { text: 'О чем мы говорили в последних сообщениях?' },
+    });
+    expect(resB.statusCode).toBe(200);
+    const bodyB = resB.json() as { answer?: { text: string }[] };
+    const textB = bodyB.answer?.[0]?.text ?? '';
+    expect(textB).toContain('подпись');
+    expect(textB).not.toContain('УНП');
+  });
 });
