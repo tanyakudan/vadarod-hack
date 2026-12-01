@@ -55,8 +55,11 @@ import {
   type GroundedContext,
 } from '../rag/index.ts';
 import {
+  assembleServiceRequest,
   buildServiceRequestFromClassification,
   buildServiceRequestJson,
+  formatMissingServiceParams,
+  formatServiceParamsSummary,
   type BuiltServiceRequest,
   type ServiceRequestJson,
 } from '../services/index.ts';
@@ -952,29 +955,88 @@ export async function executeRequest(
     built: BuiltServiceRequest,
     callsForResult: ResolvedCall[] = [],
   ): ExecuteRequestResult => {
+    //если человек ответил на уточнение недостающих параметров – пересобираем заявку с его дополнением
+    const extraAnonymized = choices
+      .map((c) => anonymize(c).anonymized)
+      .filter(Boolean)
+      .join(' ');
+    const effective = extraAnonymized
+      ? assembleServiceRequest(
+          built.spec,
+          `${anonymized} ${extraAnonymized}`,
+          built.source,
+          built.score,
+          null,
+          built.matchedExample,
+        )
+      : built;
+
     tracker.writeStep({
       actor: 'rules',
       action: 'service_json',
       result: 'ok',
       input: {
-        serviceId: built.spec.id,
-        category: built.spec.categoryId,
-        status: built.json.status,
-        source: built.source,
-        confidence: built.score,
+        serviceId: effective.spec.id,
+        category: effective.spec.categoryId,
+        status: effective.json.status,
+        source: effective.source,
+        confidence: effective.score,
       },
       output: {
-        action: built.json.action,
-        missingParams: built.json.missingParams,
-        ...(built.matchedExample ? { matchedExample: built.matchedExample } : {}),
+        action: effective.json.action,
+        missingParams: effective.json.missingParams,
+        ...(effective.matchedExample ? { matchedExample: effective.matchedExample } : {}),
       },
     });
+
+    //при недостатке обязательных параметров не отдаем сырой JSON, а спрашиваем у пользователя по-человечески
+    if (effective.json.missingParams.length > 0) {
+      const missingFields = formatMissingServiceParams(effective.json.missingParams);
+      const step: ClarifyStep = {
+        template: 'services.ask_params',
+        options: null,
+        values: {
+          serviceTitle: effective.spec.title,
+          missingFields,
+        },
+      };
+      tracker.writeStep({
+        actor: 'ui',
+        action: 'clarify_shown',
+        result: 'ok',
+        input: { template: 'services.ask_params', options: [] },
+      });
+      return {
+        kind: 'clarify',
+        anonymized,
+        labels,
+        calls: callsForResult,
+        clarify: [step],
+        template: null,
+        values: {
+          serviceId: effective.spec.id,
+          category: effective.spec.categoryId,
+          missingParams: effective.json.missingParams,
+        },
+        log: tracker.log,
+        answer: null,
+        checks: [],
+        checkLines: [],
+        drafts: [],
+        schedules: [],
+        reminders: [],
+        serviceJson: effective.json,
+      };
+    }
+
     const cards: AnswerCard[] = [];
-    const tpl =
-      built.json.missingParams.length > 0 ? 'services.json_draft_missing' : 'services.json_draft';
-    emitCard(cards, tracker, catalog, tpl, {
-      serviceTitle: built.spec.title,
-      serviceCategory: built.spec.categoryTitle,
+    emitCard(cards, tracker, catalog, 'services.json_draft', {
+      serviceTitle: effective.spec.title,
+      serviceCategory: effective.spec.categoryTitle,
+      serviceSummary: formatServiceParamsSummary(
+        effective.json.params,
+        effective.json.requiresSign,
+      ),
     });
     tracker.writeStep({
       actor: 'ui',
@@ -988,11 +1050,11 @@ export async function executeRequest(
       labels,
       calls: callsForResult,
       clarify: [],
-      template: tpl,
+      template: 'services.json_draft',
       values: {
-        serviceId: built.spec.id,
-        category: built.spec.categoryId,
-        serviceJson: built.json,
+        serviceId: effective.spec.id,
+        category: effective.spec.categoryId,
+        serviceJson: effective.json,
       },
       log: tracker.log,
       answer: cards,
@@ -1001,7 +1063,7 @@ export async function executeRequest(
       drafts: [],
       schedules: [],
       reminders: [],
-      serviceJson: built.json,
+      serviceJson: effective.json,
     };
   };
 
@@ -1247,7 +1309,35 @@ export async function executeRequest(
     return makeRefusal('errors.numbers_mismatch');
   }
 
-  const calls = guardRes.calls;
+  //если модель приняла «оформи/сделай перевод на {{CP_1}}» (без суммы) за добавление нового контрагента,
+  //а явной просьбы добавить/создать контрагента нет – переводим в draft_payment с последующим уточнением суммы
+  const ADD_CP_EXPLICIT_RE =
+    /(?:добав[а-я]*|завед[а-я]*|созда[а-я]*\s+(?:нов[а-я]*\s+)?контрагент|внес[а-я]*\s+(?:нов[а-я]*\s+)?контрагент|нов(?:ого|ый|ую)\s+контрагент)/i;
+  const PAYMENT_INTENT_RE =
+    /(?:перевод|перевед|скин|закин|перекин|оплат|заплат|отправ|перечисл|платеж)/i;
+  const firstCpLabel = Object.keys(labels).find((k) => k.startsWith('{{CP_'));
+  const calls: CommandCall[] = guardRes.calls.map((c) => {
+    if (
+      c.command === 'unsupported_request' &&
+      c.args.topic === 'add_counterparty' &&
+      firstCpLabel &&
+      !ADD_CP_EXPLICIT_RE.test(text) &&
+      PAYMENT_INTENT_RE.test(text)
+    ) {
+      return {
+        command: 'draft_payment',
+        args: {
+          to: firstCpLabel,
+          amount: null,
+          currency: null,
+          purpose: null,
+          invoice: null,
+          date: null,
+        },
+      };
+    }
+    return c;
+  });
   const account = await gateway.getAccount('acc_1');
   const today = account.bankDay.date;
   const historyStart = account.historyStart;
@@ -2488,13 +2578,34 @@ export async function executeRequest(
         chosenCpId = party.matches[0] ?? null;
       }
 
-      if (!amountObj && call.args.invoice === null) {
-        clarifySteps.push({
-          template: 'commands.draft_payment.askAmount',
-          options: null,
-          values: chosenCpId ? { counterparty: chosenCpId } : {},
-        });
-        return stopClarify(null);
+      let resolvedAmountObj = amountObj;
+      if (!resolvedAmountObj && call.args.invoice === null) {
+        const chosenAmount = takeChoice();
+        const parsedChosen = chosenAmount ? parseAmount(chosenAmount) : null;
+        if (parsedChosen && parsedChosen.kopecks > 0) {
+          clarifySteps.push({
+            template: 'commands.draft_payment.askAmount',
+            options: null,
+            values: chosenCpId ? { counterparty: chosenCpId } : {},
+            choose: chosenAmount,
+          });
+          tracker.writeStep({
+            actor: 'user',
+            action: 'clarify_answered',
+            result: 'ok',
+            input: {},
+          });
+          resolvedAmountObj = parsedChosen;
+          values.amount = parsedChosen;
+          values.currency = 'BYN';
+        } else {
+          clarifySteps.push({
+            template: 'commands.draft_payment.askAmount',
+            options: null,
+            values: chosenCpId ? { counterparty: chosenCpId } : {},
+          });
+          return stopClarify(null);
+        }
       }
 
       if (cleanPurpose === null && call.args.invoice === null) {
@@ -2522,7 +2633,7 @@ export async function executeRequest(
         values.purpose = chosenPurpose;
       }
 
-      if (!chosenCpId || !amountObj) continue;
+      if (!chosenCpId || !resolvedAmountObj) continue;
       const cp = await ensureCounterpartyInCatalog(gateway, catalog, chosenCpId);
       const purposeStr = typeof values.purpose === 'string' ? values.purpose : 'Оплата по договору';
       //RAG-подбор КНП по обезличенному назначению платежа из официального кодификатора (docs/sources/01-platezhi/07)
@@ -2544,7 +2655,7 @@ export async function executeRequest(
         type: 'counterparty',
         accountId: 'acc_1',
         counterpartyId: chosenCpId,
-        amount: amountObj,
+        amount: resolvedAmountObj,
         purpose: splitPurposeLines(purposeStr),
         purposeCode: resolvedPurposeCode,
       });
@@ -2606,7 +2717,7 @@ export async function executeRequest(
         }
       } else {
         emitCard(answerCards, tracker, catalog, 'commands.draft_payment.understood', {
-          amount: amountObj,
+          amount: resolvedAmountObj,
           counterparty: chosenCpId,
           purpose: purposeStr,
         });

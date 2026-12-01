@@ -11,6 +11,8 @@ export {
   buildServiceClassificationJsonSchema,
   buildServiceRequestFromClassification,
   buildServiceRequestJson,
+  formatMissingServiceParams,
+  formatServiceParamsSummary,
   matchBankService,
   ServiceClassificationSchema,
   type BuiltServiceRequest,
