@@ -1,5 +1,6 @@
-//гибридный классификатор 44 банковских функций и детерминированный сборщик JSON-заявок
-//(0 выдуманных чисел, 0 утечек ПДн – реквизиты очищены до попадания в JSON)
+//классификатор 44 банковских функций на основе LLM-описаний (с жесткой JSON-схемой и Numbers Guard)
+//плюс детерминированный fallback для режима replay/тестов без вызова модели
+import { z } from 'zod';
 import { HybridRagIndex, searchNorms, stripPiiForRag } from '../rag/index.ts';
 import { BANK_SERVICES, type BankServiceSpec, type ServiceParamName } from './catalog.ts';
 
@@ -17,9 +18,46 @@ export type ServiceRequestJson = {
 export type BuiltServiceRequest = {
   spec: BankServiceSpec;
   score: number;
+  source: 'llm' | 'lexical';
   json: ServiceRequestJson;
   formattedJson: string;
 };
+
+const SERVICE_BY_ID = new Map<string, BankServiceSpec>(BANK_SERVICES.map((s) => [s.id, s]));
+const SERVICE_ID_ENUM = ['none', ...BANK_SERVICES.map((s) => s.id)] as [string, ...string[]];
+
+export const ServiceClassificationSchema = z.object({
+  serviceId: z.enum(SERVICE_ID_ENUM),
+  amount: z.number().nullable().optional(),
+  currency: z.enum(['BYN', 'RUB', 'USD', 'EUR', 'CNY']).nullable().optional(),
+  termMonths: z.number().int().positive().nullable().optional(),
+  quantity: z.number().int().positive().nullable().optional(),
+  channel: z.enum(['atm', 'cash_desk', 'paper', 'electronic', 'mobile']).nullable().optional(),
+  direction: z.enum(['buy', 'sell']).nullable().optional(),
+  entityType: z.enum(['IP', 'OOO']).nullable().optional(),
+  accountingSystem: z.string().nullable().optional(),
+});
+
+export type ServiceClassification = z.infer<typeof ServiceClassificationSchema>;
+
+export function buildServiceClassificationJsonSchema(): Record<string, unknown> {
+  const schema = z.toJSONSchema(ServiceClassificationSchema) as Record<string, unknown>;
+  delete schema.$schema;
+  return schema;
+}
+
+//компактный список описаний всех 44 банковских функций для LLM-классификатора
+export function buildServiceCatalogPrompt(): string {
+  const lines = BANK_SERVICES.map((s) => `- ${s.id}: ${s.title} [${s.categoryTitle}]`);
+  return (
+    'Ты маршрутизатор банковских функций для ИП. По обезличенному запросу пользователя выбери ОДИН наиболее подходящий serviceId из списка ниже строго по смыслу. ' +
+    'Разговорные синонимы (например: «скинь», «закинь», «перекинь», «кинь» = перевод; «поменяй», «баксы» = конверсия/USD; «наличкой» = наличные; «тачка» = транспорт) понимай по смыслу одинаково с официальными формулировками. ' +
+    'Если это справочный/теоретический вопрос («что такое...», «почему...», «какой закон...»), просьба рассказать стих/погоду или запрос не относится ни к одной функции из списка – обязательно верни serviceId: "none". ' +
+    'Параметры amount, termMonths, quantity заполняй ТОЛЬКО числами из запроса пользователя (иначе null). Ничего не выдумывай.\n\n' +
+    'Список функций:\n' +
+    lines.join('\n')
+  );
+}
 
 const serviceIndex = new HybridRagIndex<BankServiceSpec>(
   BANK_SERVICES.map((spec) => ({
@@ -33,10 +71,10 @@ const PURE_INFO_QUESTION_RE =
   /^(?:что такое|что значит|почему|зачем|как работает|чем отличается|в чем разница|по какому закону|расскажи про|объясни)/i;
 
 const ACTION_INTENT_RE =
-  /(?:подключ|откр|оформ|закаж|созда|выпуст|выгруж|настро|внес|полож|сним|снять|перевед|оплат|выплат|куп[иь]|прода|обмен|конверт|зарегистр|аренд|размест|пода|отправ|проверь|проверить|застрах|сдела|нужн|нужен|хочу|давай|заявк)/i;
+  /(?:подключ|откр|оформ|закаж|созда|выпуст|выгруж|настро|внес|полож|сним|снять|перевед|скин|закин|перекин|подкин|кин[ьи]|оплат|выплат|куп[иь]|прода|обмен|поменя|конверт|зарегистр|аренд|размест|пода|отправ|проверь|проверить|застрах|сдела|нужн|нужен|хочу|давай|заявк)/i;
 
 function extractCurrency(clean: string): string | null {
-  if (/(?:доллар|usd|\$)/i.test(clean)) return 'USD';
+  if (/(?:доллар|бакс|usd|\$)/i.test(clean)) return 'USD';
   if (/(?:евро|eur|€)/i.test(clean)) return 'EUR';
   if (/(?:юан|cny)/i.test(clean)) return 'CNY';
   if (/(?:рос\.?\s*рубл|российск|rub|₽)/i.test(clean)) return 'RUB';
@@ -56,7 +94,7 @@ function extractTermMonths(clean: string): number | null {
 
 function extractQuantity(clean: string): number | null {
   const m =
-    /(\d{1,4})\s+(?:[а-я]{3,}\s+)?(?:карт[а-я]*|терминал[а-я]*|сотрудник[а-я]*|яче[йе][а-я]*|самозанят[а-я]*|штук|шт\.?)/i.exec(
+    /(\d{1,4})\s+(?:[а-я]{3,}\s+)?(?:карт[а-я]*|терминал[а-я]*|касс[а-я]*|сотрудник[а-я]*|яче[йе][а-я]*|самозанят[а-я]*|штук|шт\.?)/i.exec(
       clean,
     );
   return m?.[1] ? Number(m[1]) : null;
@@ -67,9 +105,8 @@ function extractAmount(
   termMonths: number | null,
   quantity: number | null,
 ): number | null {
-  //ищем число с валютой или после «на / сумма / лимит»
   const withUnit =
-    /(\d[\d\s\u00A0]{0,12}(?:[.,]\d{1,2})?)\s*(?:byn|rub|usd|eur|cny|рубл[а-я]*|р\.|доллар[а-я]*|евро|юан[а-я]*|тыс\.?|тысяч[а-я]*)/i.exec(
+    /(\d[\d\s\u00A0]{0,12}(?:[.,]\d{1,2})?)\s*(?:byn|rub|usd|eur|cny|рубл[а-я]*|р\.|доллар[а-я]*|бакс[а-я]*|евро|юан[а-я]*|тыс\.?|тысяч[а-я]*)/i.exec(
       clean,
     );
   if (withUnit?.[1]) {
@@ -118,48 +155,44 @@ function extractAccountingSystem(clean: string): string | null {
   return null;
 }
 
-export function matchBankService(
-  rawText: string,
-  minScore = 2.3,
-): { spec: BankServiceSpec; score: number } | null {
-  const safe = stripPiiForRag(rawText);
-  if (!safe || safe.length > 220) return null;
-  const hasAction = ACTION_INTENT_RE.test(safe);
-  //чисто теоретические вопросы («что такое аккредитив?») без намерения действия пропускаем в RAG
-  if (PURE_INFO_QUESTION_RE.test(safe) && !hasAction) return null;
-
-  const hits = serviceIndex.search(safe, 3);
-  const top = hits[0];
-  //без глагола действия требуем более высокое совпадение и уступаем RAG, если нормативка релевантнее
-  const threshold = hasAction ? minScore : Math.max(minScore, 3.6);
-  if (!top || top.score < threshold) return null;
-  if (!hasAction) {
-    const ragTop = searchNorms(safe, 1)[0];
-    if (ragTop && ragTop.score >= top.score) return null;
-  }
-  return { spec: top.meta, score: top.score };
+//Numbers Guard: проверяем, что число, возвращенное LLM, действительно есть в тексте пользователя
+function numberGroundedInText(num: number | null | undefined, text: string): number | null {
+  if (num === null || num === undefined || !Number.isFinite(num) || num <= 0) return null;
+  const compact = text.replace(/[\s\u00A0]+/g, '');
+  const asInt = String(Math.round(num));
+  const asStr = String(num);
+  if (compact.includes(asStr) || compact.includes(asInt)) return num;
+  if (num >= 1000 && num % 1000 === 0 && compact.includes(String(num / 1000))) return num;
+  if (num === 12 && /на\s+год\b/i.test(text)) return 12;
+  if (num === 6 && /на\s+полгода\b/i.test(text)) return 6;
+  return null;
 }
 
-export function buildServiceRequestJson(
-  rawText: string,
+function assembleServiceRequest(
+  spec: BankServiceSpec,
   anonymizedText: string,
-  options: { minScore?: number } = {},
-): BuiltServiceRequest | null {
-  const matched = matchBankService(rawText, options.minScore ?? 2.3);
-  if (!matched) return null;
-
-  const { spec, score } = matched;
+  source: 'llm' | 'lexical',
+  score: number,
+  llmHints?: ServiceClassification | null,
+): BuiltServiceRequest {
   const safe = stripPiiForRag(anonymizedText);
   const clean = safe.toLowerCase().replace(/\u0451/g, 'е');
 
-  const termMonths = extractTermMonths(clean);
-  const quantity = extractQuantity(clean);
-  const amount = extractAmount(clean, termMonths, quantity);
-  const currency = extractCurrency(clean) ?? (spec.id === 'rko.open_rub_account' ? 'BYN' : null);
-  const channel = extractChannel(clean);
-  const direction = extractDirection(clean);
-  const entityType = extractEntityType(clean);
-  const accountingSystem = extractAccountingSystem(clean);
+  const detTerm = extractTermMonths(clean);
+  const detQty = extractQuantity(clean);
+  const detAmount = extractAmount(clean, detTerm, detQty);
+
+  const termMonths = numberGroundedInText(llmHints?.termMonths, clean) ?? detTerm;
+  const quantity = numberGroundedInText(llmHints?.quantity, clean) ?? detQty;
+  const amount = numberGroundedInText(llmHints?.amount, clean) ?? detAmount;
+  const currency =
+    llmHints?.currency ??
+    extractCurrency(clean) ??
+    (spec.id === 'rko.open_rub_account' ? 'BYN' : null);
+  const channel = llmHints?.channel ?? extractChannel(clean);
+  const direction = llmHints?.direction ?? extractDirection(clean);
+  const entityType = llmHints?.entityType ?? extractEntityType(clean);
+  const accountingSystem = llmHints?.accountingSystem ?? extractAccountingSystem(clean);
   const cpLabelMatch = /\{\{CP_\d+\}\}/.exec(anonymizedText);
   const counterparty = cpLabelMatch ? cpLabelMatch[0] : null;
 
@@ -203,7 +236,50 @@ export function buildServiceRequestJson(
   return {
     spec,
     score,
+    source,
     json,
     formattedJson: JSON.stringify(json, null, 2),
   };
+}
+
+//сборка JSON на основе ответа LLM-классификатора с жесткой пост-валидацией чисел и ПДн
+export function buildServiceRequestFromClassification(
+  classification: ServiceClassification | null | undefined,
+  anonymizedText: string,
+): BuiltServiceRequest | null {
+  if (!classification || classification.serviceId === 'none') return null;
+  const spec = SERVICE_BY_ID.get(classification.serviceId);
+  if (!spec) return null;
+  return assembleServiceRequest(spec, anonymizedText, 'llm', 1, classification);
+}
+
+//детерминированный лексический fallback (используется в режиме replay / тестах без Ollama)
+export function matchBankService(
+  rawText: string,
+  minScore = 2.3,
+): { spec: BankServiceSpec; score: number } | null {
+  const safe = stripPiiForRag(rawText);
+  if (!safe || safe.length > 220) return null;
+  const hasAction = ACTION_INTENT_RE.test(safe);
+  if (PURE_INFO_QUESTION_RE.test(safe) && !hasAction) return null;
+
+  const hits = serviceIndex.search(safe, 3);
+  const top = hits[0];
+  const threshold = hasAction ? minScore : Math.max(minScore, 3.6);
+  if (!top || top.score < threshold) return null;
+  if (!hasAction) {
+    const ragTop = searchNorms(safe, 1)[0];
+    if (ragTop && ragTop.score >= top.score) return null;
+  }
+  return { spec: top.meta, score: top.score };
+}
+
+export function buildServiceRequestJson(
+  rawText: string,
+  anonymizedText: string,
+  options: { minScore?: number } = {},
+): BuiltServiceRequest | null {
+  const matched = matchBankService(rawText, options.minScore ?? 2.3);
+  if (!matched) return null;
+  return assembleServiceRequest(matched.spec, anonymizedText, 'lexical', matched.score, null);
 }

@@ -19,6 +19,12 @@ import {
 } from './prompt.ts';
 import { findReplayCalls, synthesizeSecondParse, type RawToolCall } from './replay/index.ts';
 import type { GroundedChunk } from '../rag/index.ts';
+import {
+  buildServiceCatalogPrompt,
+  buildServiceClassificationJsonSchema,
+  ServiceClassificationSchema,
+  type ServiceClassification,
+} from '../services/index.ts';
 
 export { PROMPT_VERSION_EXTRACT, PROMPT_VERSION_FIELD, PROMPT_VERSION_TOOLS, type RawToolCall };
 
@@ -48,6 +54,7 @@ export interface LlmProvider {
   ): Promise<SecondParseResult>;
   parseField(anonymizedText: string, field: string): Promise<string | null>;
   answerGrounded?(question: string, chunks: readonly GroundedChunk[]): Promise<string | null>;
+  classifyBankService?(anonymizedText: string): Promise<ServiceClassification | null>;
   warmup(): Promise<boolean>;
 }
 
@@ -205,6 +212,33 @@ export class OllamaProvider implements LlmProvider {
         },
       });
       return data.message?.content?.trim() || null;
+    } catch {
+      return null;
+    }
+  }
+
+  //классификация запроса по LLM-описаниям 44 банковских функций через строгую JSON-схему (без ПДн)
+  async classifyBankService(anonymizedText: string): Promise<ServiceClassification | null> {
+    if (!anonymizedText.trim()) return null;
+    try {
+      const data = await this.chat({
+        messages: [
+          { role: 'system', content: buildServiceCatalogPrompt() },
+          { role: 'user', content: anonymizedText },
+        ],
+        format: buildServiceClassificationJsonSchema(),
+        options: {
+          temperature: 0,
+          top_p: 1,
+          seed: 42,
+          num_predict: 120,
+        },
+      });
+      const content = data.message?.content ?? '';
+      if (!content) return null;
+      const raw = JSON.parse(content) as unknown;
+      const parsed = ServiceClassificationSchema.safeParse(raw);
+      return parsed.success ? parsed.data : null;
     } catch {
       return null;
     }
