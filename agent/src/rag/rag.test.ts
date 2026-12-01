@@ -83,6 +83,11 @@ describe('локальный безопасный RAG Веры', () => {
     expect(knp?.kind).toBe('knp');
     expect(knp?.primarySection).toBe('КНП 21601');
 
+    const who = buildGroundedContext('Кто ты такая и какие функции у тебя есть?');
+    expect(who?.kind).toBe('norm');
+    expect(who?.chunks.some((c) => c.text.includes('AI-агент'))).toBe(true);
+    expect(who?.chunks.some((c) => c.text.includes('Функции AI-агента Веры'))).toBe(true);
+
     expect(buildGroundedContext('Напиши стих про кота на луне', { minScore: 2.5 })).toBeNull();
   });
 
