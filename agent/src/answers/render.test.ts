@@ -192,15 +192,3 @@ test('каждый текст интерфейса собирается и пр�
     assert.deepEqual(verify(r.segments), { ok: true }, path);
   }
 });
-
-test('имя с точкой на конце не дает двух точек подряд', () => {
-  const res = renderText('Получатель: {counterparty}. Назначение: {purpose}.', {
-    counterparty: 'ИП Лис Д. А.',
-    purpose: 'Аренда офиса за месяц',
-  });
-  assert.ok(res.ok);
-  assert.equal(
-    res.segments.map((s) => s.text).join(''),
-    'Получатель: ИП Лис Д. А. Назначение: Аренда офиса за месяц.',
-  );
-});

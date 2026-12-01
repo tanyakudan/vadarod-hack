@@ -1,19 +1,86 @@
-//типы API для интерфейса Демобанка и Веры. Банковские типы берем из packages/domain, а не пишем заново:
-//иначе интерфейс ждет поля, которых банк не отдает, и главная падает (contracts/bank-api.md, раздел 4)
-import type {
-  Account,
-  Balance,
-  Counterparty,
-  Invoice,
-  Operation,
-  PaymentDocument,
-  TaxItem,
-} from '../../../packages/domain/src/schemas.ts';
-import type { Money } from '../../../packages/domain/src/money.ts';
+//общие типы API для интерфейса Демобанка и Веры
+export type Money = { kopecks: number; currency: 'BYN' };
 
-export type { Account, Balance, Counterparty, Invoice, Money, Operation, PaymentDocument, TaxItem };
+export type Account = {
+  id: string;
+  number: string;
+  name: string;
+  ownerName: string;
+  unp: string;
+  bankBic: string;
+  bankName: string;
+  historyStart: string;
+  bankDay: { date: string; time: string; endTime: string };
+};
 
-export type DocumentStatus = PaymentDocument['status'];
+export type Balance = {
+  accountId: string;
+  balance: Money;
+  pending: Money;
+  available: Money;
+  taxReserve: Money;
+  freeAfterTax: Money;
+};
+
+export type StatementOp = {
+  id: string;
+  date: string;
+  amount: Money;
+  direction: 'incoming' | 'outgoing';
+  counterpartyId: string | null;
+  counterpartyName: string | null;
+  purpose: string;
+  category: string;
+  documentId: string | null;
+};
+
+export type Invoice = {
+  id: string;
+  number: string;
+  date: string;
+  dueDate: string;
+  counterpartyId: string;
+  counterpartyName: string;
+  amount: Money;
+  direction: 'payable' | 'receivable';
+  status: string;
+  purpose: string;
+};
+
+export type TaxItem = {
+  id: string;
+  title: string;
+  periodLabel: string;
+  dueDate: string;
+  amount: Money;
+  status: string;
+};
+
+export type PaymentDocument = {
+  id: string;
+  number: string;
+  date: string;
+  amount: Money;
+  counterpartyId: string | null;
+  counterpartyName: string;
+  counterpartyIban: string;
+  counterpartyUnp: string;
+  purpose: string;
+  status: 'draft' | 'signed' | 'sent' | 'accepted' | 'executed' | 'rejected' | 'revoked';
+  hash: string;
+  rejectReason?: string | null;
+  rejectText?: string | null;
+};
+
+export type Counterparty = {
+  id: string;
+  name: string;
+  unp: string;
+  iban: string;
+  bankBic: string;
+  bankName: string;
+  paymentCount: number;
+};
 
 export type VeraHealth = {
   status: string;
@@ -24,26 +91,25 @@ export type VeraHealth = {
   bank: 'demo' | 'second';
 };
 
-//черновик из ответа Веры: документ банка и хеш версии, которую увидел человек
 export type DraftItem = {
-  document: PaymentDocument;
-  hash: string;
-  signable: boolean;
-};
-
-//вариант уточнения: id уходит обратно в Веру как выбор, подписи собирает сервер по шаблонам options.*
-export type ClarifyOption = {
   id: string;
-  title: string;
-  details: string | null;
+  hash: string;
+  document: PaymentDocument;
+  checks?: { rule: string; result: string; reason?: string; ruleRef?: string }[];
 };
 
-export type ClarifyView = {
+export type AnswerCard = {
   template: string;
-  kind: string;
   text: string;
-  actions: string[];
-  options: ClarifyOption[];
+  title?: string;
+  buttons?: string[];
+  values?: Record<string, unknown>;
+};
+
+export type ClarifyStep = {
+  template: string;
+  text: string;
+  options: { id: string; label: string }[] | null;
 };
 
 export type TraceRecord = {

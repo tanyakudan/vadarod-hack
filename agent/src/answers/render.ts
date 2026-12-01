@@ -156,17 +156,7 @@ export function renderText(
     segments.push({ kind: 'value', name, type: def.type, text });
   }
   if (last < template.length) segments.push({ kind: 'text', text: template.slice(last) });
-  return { ok: true, segments: mergeText(dropDoubleDots(segments)) };
-}
-
-//имя «ИП Лис Д. А.» само кончается точкой, а шаблон ставит свою: «Получатель: {counterparty}.»
-//Вторую точку убираем из текста шаблона, значение из банка не трогаем
-function dropDoubleDots(segments: Segment[]): Segment[] {
-  return segments.map((s, i) => {
-    const prev = segments[i - 1];
-    if (s.kind !== 'text' || prev?.kind !== 'value' || !prev.text.endsWith('.')) return s;
-    return s.text.startsWith('.') ? { ...s, text: s.text.slice(1) } : s;
-  });
+  return { ok: true, segments: mergeText(segments) };
 }
 
 //соседние куски текста склеиваем, чтобы интерфейсу было проще их рисовать

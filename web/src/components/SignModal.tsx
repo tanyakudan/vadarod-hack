@@ -1,6 +1,5 @@
 //окно подписи и отзыва документа кодом подтверждения (в демо-режиме показывает код с меткой Демо)
 import { useEffect, useState } from 'react';
-import { purposeText } from '../lib/bank-view.ts';
 import { formatMoney } from '../lib/format.ts';
 import { apiFetch } from '../lib/sandbox.ts';
 import type { PaymentDocument } from '../lib/types.ts';
@@ -136,8 +135,8 @@ export function SignModal({
           {documents.map((doc) => (
             <li key={doc.id}>
               <span>
-                {doc.beneficiary.name}
-                <span className="r-sub">{purposeText(doc) || `Платеж № ${doc.number}`}</span>
+                {doc.counterpartyName}
+                <span className="r-sub">{doc.purpose || `Платеж № ${doc.number}`}</span>
               </span>
               <span className="tnum">{formatMoney(doc.amount.kopecks, doc.amount.currency)}</span>
             </li>

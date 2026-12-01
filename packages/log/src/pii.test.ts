@@ -33,9 +33,3 @@ test('не трогает то, что журналу можно', () => {
 test('хеш с девятью цифрами подряд не похож на УНП', () => {
   expect(findPii({ hash: 'ab123456789cd' })).toEqual([]);
 });
-
-test('счетчик меток из шага anonymize не считается утечкой, а текст под тем же ключом считается', () => {
-  expect(findPii({ labels: { CP: 1, ACC: 0, UNP: 0, PHONE: 0 } })).toEqual([]);
-  expect(findPii({ labels: { UNP: '999000031' } })).toEqual([{ path: 'labels.UNP', kind: 'key' }]);
-  expect(findPii({ name: ['ИП Иванов А. С.'] })).toEqual([{ path: 'name', kind: 'key' }]);
-});

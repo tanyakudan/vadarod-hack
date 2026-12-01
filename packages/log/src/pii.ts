@@ -33,19 +33,8 @@ export function findPii(value: unknown, path = ''): PiiFinding[] {
       const keyPath = path ? `${path}.${key}` : key;
       const lower = key.toLowerCase();
       const badKey = FORBIDDEN_KEY_ENDINGS.some((ending) => lower.endsWith(ending));
-      //под таким ключом опасен только текст: счетчик меток {"UNP": 0} из шага anonymize
-      //персональных данных не несет, и log-format.md, раздел 3, требует писать его именно так
-      return badKey && hasText(item)
-        ? [{ path: keyPath, kind: 'key' as const }]
-        : findPii(item, keyPath);
+      return badKey ? [{ path: keyPath, kind: 'key' as const }] : findPii(item, keyPath);
     });
   }
   return [];
-}
-
-function hasText(value: unknown): boolean {
-  if (typeof value === 'string') return true;
-  if (Array.isArray(value)) return value.some(hasText);
-  if (value !== null && typeof value === 'object') return Object.values(value).some(hasText);
-  return false;
 }

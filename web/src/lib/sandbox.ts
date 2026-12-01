@@ -16,20 +16,15 @@ function generateSandboxId(): string {
   return `sb_${hex}`;
 }
 
-//если localStorage закрыт (приватный режим), держим номер в памяти вкладки: иначе каждый запрос
-//уходил бы в новую песочницу, и подпись не нашла бы черновики
-let memorySandboxId: string | null = null;
-
 export function getSandboxId(): string {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved && SANDBOX_RE.test(saved)) return saved;
-    const created = memorySandboxId ?? generateSandboxId();
+    const created = generateSandboxId();
     localStorage.setItem(STORAGE_KEY, created);
     return created;
   } catch {
-    memorySandboxId ??= generateSandboxId();
-    return memorySandboxId;
+    return generateSandboxId();
   }
 }
 

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { formatMoney } from '../lib/format.ts';
 import { apiFetch } from '../lib/sandbox.ts';
-import type { ClarifyOption, ClarifyView, PaymentDocument, VeraHealth } from '../lib/types.ts';
+import type { PaymentDocument, VeraHealth } from '../lib/types.ts';
 import uiJson from '../copy/ui.json' with { type: 'json' };
 
 export type VeraCard = {
@@ -21,7 +21,7 @@ export type VeraMessage = {
   cards?: VeraCard[];
   drafts?: PaymentDocument[];
   requestId?: string;
-  clarifyOptions?: ClarifyOption[];
+  clarifyOptions?: { id: string; label: string }[];
   baseText?: string;
   choices?: string[];
   demoTag?: string;
@@ -37,19 +37,6 @@ type ProgressState = {
 const ACTION_LABELS: Record<string, string> = Object.fromEntries(
   Object.entries(uiJson.buttons).map(([k, v]) => [k, (v as { label: string }).label]),
 );
-
-//коды ошибок человеку не показываем: текст из ui.json, а подробности в журнале
-const ERROR_TEXTS: Record<string, string> = {
-  bank_unavailable: uiJson.errors.system.bankUnavailable,
-};
-const ERROR_FALLBACK = uiJson.errors.system.veraUnavailable;
-
-//формат номера запроса из contracts/log-format.md: r_ и 8 hex-знаков
-function newRequestId(): string {
-  const bytes = new Uint8Array(4);
-  crypto.getRandomValues(bytes);
-  return `r_${Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')}`;
-}
 
 export function VeraPanel({
   health,
@@ -129,10 +116,7 @@ export function VeraPanel({
     };
     setMessages((prev) => [...prev, userMsg]);
     setSending(true);
-    //номер запроса создаем сами: временный туннель Cloudflare может придержать поток SSE до конца,
-    //и без него кнопка «Остановить» не знала бы, какой запрос остановить
-    const ownRequestId = newRequestId();
-    setProgress({ requestId: ownRequestId, step: 0, steps: 4, action: 'Разбираю запрос' });
+    setProgress(null);
 
     try {
       const res = await apiFetch('/api/vera/chat?stream=1', {
@@ -140,7 +124,6 @@ export function VeraPanel({
         headers: { Accept: 'text/event-stream' },
         body: JSON.stringify({
           text: opts?.baseText ?? trimmed,
-          requestId: ownRequestId,
           ...(opts?.choices ? { choices: opts.choices } : {}),
         }),
       });
@@ -156,7 +139,7 @@ export function VeraPanel({
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
-      let activeRequestId: string | null = ownRequestId;
+      let activeRequestId: string | null = null;
 
       while (true) {
         const { done, value } = await reader.read();
@@ -197,24 +180,19 @@ export function VeraPanel({
               : [];
             const docs = draftsRaw.map((d) => d.document).filter(Boolean);
 
-            //вопрос и подписи вариантов собирает сервер Веры по шаблонам, здесь только показываем
-            const clarifyView = (data.clarifyView ?? null) as ClarifyView | null;
-            if (clarifyView) {
-              cards.push({
-                template: clarifyView.template,
-                kind: clarifyView.kind,
-                text: clarifyView.text,
-                actions: [],
-              });
-            }
-            const clarifyOptions =
-              clarifyView && clarifyView.options.length > 0 ? clarifyView.options : undefined;
+            const clarifyArr = Array.isArray(data.clarify)
+              ? (data.clarify as { options: string[] | null; values?: Record<string, unknown> }[])
+              : [];
+            const lastClarify = clarifyArr[clarifyArr.length - 1];
+            const clarifyOptions = lastClarify?.options
+              ? lastClarify.options.map((opt) => ({ id: opt, label: opt }))
+              : undefined;
 
             const veraMsg: VeraMessage = {
               id: `v_${Date.now()}`,
               role: 'vera',
               cards: cards.length > 0 ? cards : undefined,
-              text: cards.length === 0 ? (data.stopped ? 'Остановлено' : 'Готово') : undefined,
+              text: cards.length === 0 ? (data.stopped ? 'Остановлено.' : 'Готово.') : undefined,
               drafts: docs.length > 0 ? docs : undefined,
               requestId: reqId ?? undefined,
               clarifyOptions,
@@ -229,7 +207,7 @@ export function VeraPanel({
               {
                 id: `err_${Date.now()}`,
                 role: 'vera',
-                text: ERROR_TEXTS[String(data.code)] ?? ERROR_FALLBACK,
+                text: `Ошибка: ${String(data.code ?? 'internal')}`,
               },
             ]);
           }
@@ -369,7 +347,7 @@ export function VeraPanel({
                   <div className="draft-summary">
                     {msg.drafts.map((d) => (
                       <div key={d.id} className="draft-row">
-                        <span>{d.beneficiary.name}</span>
+                        <span>{d.counterpartyName}</span>
                         <span className="tnum">
                           {formatMoney(d.amount.kopecks, d.amount.currency)}
                         </span>
@@ -400,12 +378,11 @@ export function VeraPanel({
                           void sendQuery(msg.baseText ?? '', {
                             baseText: msg.baseText,
                             choices: [...(msg.choices ?? []), opt.id],
-                            displayLabel: opt.title,
+                            displayLabel: opt.label,
                           })
                         }
                       >
-                        <span>{opt.title}</span>
-                        {opt.details && <span className="chip-details">{opt.details}</span>}
+                        {opt.label}
                       </button>
                     ))}
                   </div>
