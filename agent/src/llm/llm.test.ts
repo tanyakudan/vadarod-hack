@@ -29,7 +29,8 @@ describe('провайдеры LLM: Ollama, Replay, Adversarial и пример�
         evalTexts.add(normalizeVerbatim(item.anonymized));
       }
     }
-    expect(FEW_SHOT_EXAMPLES).toHaveLength(10);
+    expect(FEW_SHOT_EXAMPLES.length).toBeGreaterThanOrEqual(20);
+    expect(FEW_SHOT_EXAMPLES.length).toBeLessThanOrEqual(30);
     for (const ex of FEW_SHOT_EXAMPLES) {
       expect(evalTexts.has(normalizeVerbatim(ex.user))).toBe(false);
     }

@@ -1,11 +1,20 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './App.tsx';
 import './index.css';
+import { App } from './App.tsx';
 
-const root = document.getElementById('root');
-if (root) {
-  createRoot(root).render(
+//регистрируем Service Worker для установки PWA по HTTPS
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      //игнорируем ошибку регистрации SW на localhost без HTTPS или в приватном режиме
+    });
+  });
+}
+
+const rootEl = document.getElementById('root');
+if (rootEl) {
+  createRoot(rootEl).render(
     <StrictMode>
       <App />
     </StrictMode>,
