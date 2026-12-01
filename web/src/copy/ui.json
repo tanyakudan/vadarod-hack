@@ -460,7 +460,7 @@
     "panelTitle": "Панель демо",
     "bank": "Банк",
     "bankDemo": "Демобанк",
-    "bankSecond": "Второй банк",
+    "bankSecond": "Второй банк (API Водорода)",
     "llmMode": "Режим модели",
     "llmNormal": "Обычный",
     "llmAdversarial": "Нечестный",
