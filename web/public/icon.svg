@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Вера">
+  <rect width="512" height="512" rx="112" fill="#3B2FC9" />
+  <path
+    d="M156 124h116c56 0 92 26 92 68 0 28-16 49-43 58 34 8 55 32 55 66 0 47-39 72-98 72H156V124zm52 44v66h58c27 0 44-12 44-33s-17-33-44-33h-58zm0 108v68h65c30 0 49-12 49-34s-19-34-49-34h-65z"
+    fill="#FFFFFF"
+  />
+</svg>
