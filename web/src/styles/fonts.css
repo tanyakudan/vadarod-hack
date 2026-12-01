@@ -1,0 +1,14 @@
+/* Шрифты лежат в репозитории (docs/design/drafts/fonts), CDN не используем: на защите интернет нужен только туннелю.
+   Оба вариативные, лицензия SIL Open Font License 1.1 */
+@font-face {
+  font-family: Geologica;
+  src: url('../../../docs/design/drafts/fonts/Geologica.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../../../docs/design/drafts/fonts/JetBrainsMono.ttf') format('truetype');
+  font-weight: 100 800;
+  font-display: swap;
+}
