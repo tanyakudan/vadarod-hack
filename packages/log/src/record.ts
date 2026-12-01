@@ -62,6 +62,8 @@ export const LOG_ACTIONS = [
   'stop_schedule',
   'list_schedules',
   'reminder_set',
+  'rag_knp',
+  'rag_norm',
   //проверки правил банка
   ...RULE_NAMES,
   //ответ человеку

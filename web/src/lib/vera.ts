@@ -230,6 +230,14 @@ const LogRecordSchema = z.object({
   shortHash: z.string(),
   hash: z.string(),
   prevHash: z.string().nullable().optional(),
+  citation: z
+    .object({
+      sourceRef: z.string(),
+      docTitle: z.string(),
+      section: z.string(),
+      quote: z.string(),
+    })
+    .optional(),
 });
 export type LogRecord = z.infer<typeof LogRecordSchema>;
 

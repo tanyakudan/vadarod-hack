@@ -38,6 +38,7 @@ import {
   type LlmProvider,
 } from './llm/index.ts';
 import { executeRequest, type StepProgressEvent } from './plan/index.ts';
+import { lookupNormByRuleRef } from './rag/index.ts';
 
 const IBAN_ACC_1 = 'BY88DEMO30130000000000000001';
 
@@ -368,14 +369,18 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
 
     return {
       requestId,
-      records: timeline.map(({ record, offsetMs }) => ({
-        ...record,
-        offsetMs,
-        actorLabel: logMeta.actors[record.actor] ?? record.actor,
-        actionLabel: logMeta.actions[record.action] ?? record.action,
-        resultLabel: logMeta.results[record.result] ?? record.result,
-        shortHash: record.hash.slice(0, 8),
-      })),
+      records: timeline.map(({ record, offsetMs }) => {
+        const citation = lookupNormByRuleRef(record.ruleRef);
+        return {
+          ...record,
+          offsetMs,
+          actorLabel: logMeta.actors[record.actor] ?? record.actor,
+          actionLabel: logMeta.actions[record.action] ?? record.action,
+          resultLabel: logMeta.results[record.result] ?? record.result,
+          shortHash: record.hash.slice(0, 8),
+          ...(citation ? { citation } : {}),
+        };
+      }),
       chain,
     };
   });
