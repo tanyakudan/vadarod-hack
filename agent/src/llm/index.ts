@@ -198,7 +198,9 @@ export class OllamaProvider implements LlmProvider {
           { role: 'user', content: `Фрагменты документов:\n${context}\n\nВопрос: ${question}` },
         ],
         options: {
-          temperature: 0.1,
+          temperature: 0,
+          top_p: 1,
+          seed: 42,
           num_predict: 160,
         },
       });

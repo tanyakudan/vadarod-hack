@@ -8,6 +8,8 @@ import {
   lookupNormByRuleRef,
   matchKnpForPurpose,
   matchNormQuestion,
+  searchProductKnowledge,
+  searchRegulatoryKnowledge,
   stripPiiForRag,
   verifyGroundedAnswer,
 } from './index.ts';
@@ -116,5 +118,55 @@ describe('локальный безопасный RAG Веры', () => {
       chunks,
     );
     expect(hallucinated).toBeNull();
+
+    //Citation Guard: выдуманная ссылка на несуществующую статью блокируется
+    const badRef = verifyGroundedAnswer(
+      'По ст. 10 Инструкции № 66 платеж действует 10 календарных дней.',
+      chunks,
+    );
+    expect(badRef).toBeNull();
+  });
+
+  it('поддерживает два контура (нормативный 2026 и продуктовый) и фильтр актуальности по дате', () => {
+    //Закон РБ № 127-З от 30.12.2025 действует с 2026-01-01
+    const tax2026 = searchRegulatoryKnowledge(
+      'Что изменилось по Закону 127-З в нормативе расходов для торговли?',
+      2,
+      '2026-11-23',
+    );
+    expect(tax2026[0]?.id).toBe('law-127z-2026-expenses');
+    expect(tax2026[0]?.meta.quote).toContain('30%');
+
+    //до вступления в силу (2025-12-01) закон 127-З не возвращается
+    const beforeEffective = searchRegulatoryKnowledge(
+      'Закон 127-З норматив расходов',
+      3,
+      '2025-12-01',
+    );
+    expect(beforeEffective.some((h) => h.id === 'law-127z-2026-expenses')).toBe(false);
+
+    //Постановление МНС № 3 от 20.01.2026
+    const mns3 = searchRegulatoryKnowledge(
+      'Постановление МНС № 3 единый налог такси ярмарки',
+      1,
+      '2026-11-23',
+    );
+    expect(mns3[0]?.id).toBe('mns-3-2026-single-tax');
+
+    //Продуктовый контур: инструкции, МСИ, роли, тарифы
+    expect(
+      searchProductKnowledge('Как дистанционно открыть первый счет ИП в Белагропромбанке?', 1)[0]
+        ?.id,
+    ).toBe('prod-belagroprom-remote-open');
+    expect(
+      searchProductKnowledge('Какие способы аутентификации и МСИ используются для входа?', 1)[0]
+        ?.id,
+    ).toBe('prod-vtb-msi-auth');
+    expect(
+      searchProductKnowledge('Как настроить роли и права доступа бухгалтера по счетам?', 1)[0]?.id,
+    ).toBe('prod-dabrabyt-roles-access');
+    expect(
+      searchProductKnowledge('Сравнение тарифных пакетов SMART и Бизнес-Планер для ИП', 1)[0]?.id,
+    ).toBe('prod-tariff-packages-ip');
   });
 });

@@ -29,6 +29,16 @@ export {
   matchNormQuestion,
   NORM_CHUNKS,
   searchNorms,
+  searchRegulatoryKnowledge,
   type NormChunk,
   type NormCitation,
 } from './norms.ts';
+export { PRODUCT_CHUNKS, searchProductKnowledge } from './products.ts';
+export {
+  isChunkEffectiveOn,
+  type KnowledgeChunk,
+  type ProductDocType,
+  type ProductMeta,
+  type RagContour,
+  type RegulatoryMeta,
+} from './types.ts';
