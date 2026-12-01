@@ -76,8 +76,13 @@ function sandboxId(): string | null {
   }
 }
 
+let demoModeActive = import.meta.env.VITE_DEMO_MODE === '1';
+export function setDemoModeActive(active: boolean): void {
+  demoModeActive = active;
+}
+
 export function apiHeaders(extra: Record<string, string> = {}): Record<string, string> {
-  const id = import.meta.env.VITE_DEMO_MODE === '1' ? sandboxId() : null;
+  const id = demoModeActive ? sandboxId() : null;
   return { ...(id ? { 'x-sandbox-id': id } : {}), ...extra };
 }
 
