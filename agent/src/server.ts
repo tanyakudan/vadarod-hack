@@ -37,7 +37,12 @@ import {
   ReplayProvider,
   type LlmProvider,
 } from './llm/index.ts';
-import { executeRequest, type StepProgressEvent } from './plan/index.ts';
+import {
+  executeRequest,
+  type LastDecisionActionType,
+  type LastDecisionContext,
+  type StepProgressEvent,
+} from './plan/index.ts';
 import { lookupNormByRuleRef } from './rag/index.ts';
 
 const IBAN_ACC_1 = 'BY88DEMO30130000000000000001';
@@ -154,6 +159,66 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
 
   const journal = new Journal('agent', options?.logDir ?? DEFAULT_LOG_DIR);
   const activeControllers = new Map<string, AbortController>();
+
+  //последний запрос или действие по каждой песочнице – для вопроса «Почему ты так решила?»
+  type StoredDecision = {
+    requestId: string | null;
+    kind: string;
+    template: string | null;
+    actionType: LastDecisionActionType;
+    bank: BankName;
+  };
+  const lastDecisions = new Map<string, StoredDecision>();
+
+  const loadLastDecision = (sandboxId?: string): LastDecisionContext | null => {
+    const stored = lastDecisions.get(modeKey(sandboxId));
+    if (!stored) return null;
+    const logPath = journal.path(sandboxId);
+    const records = stored.requestId ? readRequest(logPath, stored.requestId, sandboxId) : [];
+    const chain = verifyFile(logPath);
+    return {
+      requestId: stored.requestId,
+      kind: stored.kind,
+      template: stored.template,
+      actionType: stored.actionType,
+      bank: stored.bank,
+      records,
+      chainOk: chain.ok,
+    };
+  };
+
+  const rememberChatDecision = (
+    sandboxId: string | undefined,
+    reqId: string,
+    bank: BankName,
+    result: { kind: string; template: string | null },
+  ): void => {
+    if (result.template === 'explain.last_decision' || result.template === 'explain.no_history') {
+      return;
+    }
+    lastDecisions.set(modeKey(sandboxId), {
+      requestId: reqId,
+      kind: result.kind,
+      template: result.template,
+      actionType: 'chat',
+      bank,
+    });
+  };
+
+  const rememberActionDecision = (
+    sandboxId: string | undefined,
+    actionType: LastDecisionActionType,
+    reqId?: string,
+  ): void => {
+    const prev = lastDecisions.get(modeKey(sandboxId));
+    lastDecisions.set(modeKey(sandboxId), {
+      requestId: reqId ?? prev?.requestId ?? null,
+      kind: 'commands',
+      template: null,
+      actionType,
+      bank: getMode(sandboxId).bank,
+    });
+  };
 
   const makeGateway = (params?: {
     sandboxId?: string;
@@ -291,12 +356,14 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
           choices: parsed.data.choices,
           section: parsed.data.section,
           replaceDraftIds: parsed.data.replaceDraftIds,
+          lastDecision: loadLastDecision(sandboxId),
           sink: requestLog,
           signal: controller.signal,
           onProgress: (ev: StepProgressEvent) => {
             sendEvent('step', ev);
           },
         });
+        rememberChatDecision(sandboxId, requestId, mode.bank, result);
         sendEvent('result', {
           requestId,
           bank: mode.bank,
@@ -324,9 +391,11 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
         choices: parsed.data.choices,
         section: parsed.data.section,
         replaceDraftIds: parsed.data.replaceDraftIds,
+        lastDecision: loadLastDecision(sandboxId),
         sink: requestLog,
         signal: controller.signal,
       });
+      rememberChatDecision(sandboxId, requestId, mode.bank, result);
       return {
         requestId,
         bank: mode.bank,
@@ -464,6 +533,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     const sandboxId = extractSandboxId(req);
     if (action === 'reset') {
       sandboxModes.delete(modeKey(sandboxId));
+      lastDecisions.delete(modeKey(sandboxId));
     }
     const headers: Record<string, string> = { 'content-type': 'application/json' };
     if (sandboxId) headers['x-sandbox-id'] = sandboxId;
@@ -591,6 +661,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     const sandboxId = extractSandboxId(req);
     try {
       const res = await makeGateway({ sandboxId }).createDraft(parsed.data);
+      rememberActionDecision(sandboxId, 'draft_created');
       return reply.code(201).send(res);
     } catch (err) {
       if (isBankError(err)) return sendBankError(reply, err);
@@ -647,6 +718,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     const sandboxId = extractSandboxId(req);
     try {
       await makeGateway({ sandboxId }).deleteDraft(id);
+      rememberActionDecision(sandboxId, 'document_deleted');
       return reply.code(204).send();
     } catch (err) {
       if (isBankError(err)) return sendBankError(reply, err);
@@ -718,9 +790,13 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     try {
       const gw = makeGateway({ sandboxId, requestId, log: requestLog });
       if (parsed.data.action === 'revoke' && parsed.data.documentId) {
-        return await gw.revokeDocument(parsed.data.documentId, id, parsed.data.code);
+        const res = await gw.revokeDocument(parsed.data.documentId, id, parsed.data.code);
+        rememberActionDecision(sandboxId, 'sign_confirmed', requestId);
+        return res;
       }
-      return await gw.signDrafts(id, parsed.data.code);
+      const res = await gw.signDrafts(id, parsed.data.code);
+      rememberActionDecision(sandboxId, 'sign_confirmed', requestId);
+      return res;
     } catch (err) {
       if (isBankError(err)) return sendBankError(reply, err);
       throw err;
@@ -758,7 +834,9 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     const { id } = req.params as { id: string };
     const sandboxId = extractSandboxId(req);
     try {
-      return await makeGateway({ sandboxId }).stopSchedule(id);
+      const res = await makeGateway({ sandboxId }).stopSchedule(id);
+      rememberActionDecision(sandboxId, 'schedule_stopped');
+      return res;
     } catch (err) {
       if (isBankError(err)) return sendBankError(reply, err);
       throw err;

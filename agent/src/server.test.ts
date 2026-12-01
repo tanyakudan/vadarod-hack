@@ -452,4 +452,54 @@ describe('HTTP API Веры и шлюза к банку', () => {
     expect(res.statusCode).toBe(200);
     expect(res.json()).toMatchObject({ ok: true, llmMode: 'replay' });
   });
+
+  test('в чате можно спросить «Почему ты так решила?» после запроса и получить честное объяснение по журналу', async () => {
+    const sbExplain = 'sb_9999888877776666';
+    const app = buildServer(readConfig({ LLM_MODE: 'replay', BANK_GATEWAY: 'demo' }), {
+      logDir,
+      runtime: { bankUrl: demoUrl, secondBankUrl: secondUrl, demoMode: true },
+    });
+
+    //до первого запроса в чате честно говорит, что пока нечего объяснять
+    const emptyRes = await app.inject({
+      method: 'POST',
+      url: '/api/vera/chat',
+      headers: { 'x-sandbox-id': sbExplain },
+      payload: { text: 'Почему ты так решила?' },
+    });
+    expect(emptyRes.statusCode).toBe(200);
+    expect(emptyRes.json()).toMatchObject({
+      template: 'explain.no_history',
+    });
+
+    //выполняем главный сценарий со счетами и налоговым резервом
+    const firstRes = await app.inject({
+      method: 'POST',
+      url: '/api/vera/chat',
+      headers: { 'x-sandbox-id': sbExplain },
+      payload: { text: 'Оплати счета на этой неделе, чтобы хватило на налог' },
+    });
+    expect(firstRes.statusCode).toBe(200);
+    const firstBody = firstRes.json() as { requestId: string };
+
+    //сразу в чате спрашиваем «Почему ты так решила?»
+    const whyRes = await app.inject({
+      method: 'POST',
+      url: '/api/vera/chat',
+      headers: { 'x-sandbox-id': sbExplain },
+      payload: { text: 'Почему ты так решила?' },
+    });
+    expect(whyRes.statusCode).toBe(200);
+    const whyBody = whyRes.json() as {
+      template: string;
+      values: { targetRequestId?: string };
+      answer: { text: string; actions?: string[] }[];
+    };
+    expect(whyBody.template).toBe('explain.last_decision');
+    expect(whyBody.values.targetRequestId).toBe(firstBody.requestId);
+    expect(whyBody.answer[0]?.actions).toContain('howAnswerMade');
+    expect(whyBody.answer[0]?.text).toContain('Я действовала по порядку');
+    expect(whyBody.answer[0]?.text).toContain('проверки');
+    expect(whyBody.answer[0]?.text).toContain('цепочка хешей журнала цела');
+  });
 });
