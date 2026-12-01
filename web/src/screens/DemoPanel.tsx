@@ -89,13 +89,13 @@ export function DemoPanel() {
                 disabled={demo.busy}
                 onClick={() => void demo.switchBank('second')}
               >
-                Второй банк
+                API Водорода
               </button>
             </div>
             <p>
-              Вера работает с банком через один интерфейс BankGateway. Второй банк говорит по API v1
-              из архива хакатона (/api/v1/clients, balance, counterparties, PAYDOCBY), алгоритмы
-              Веры не меняются.
+              Вера работает с банком через один интерфейс BankGateway. Второй банк – это API v1
+              Водорода из архива хакатона (/api/v1/clients, balance, counterparties, PAYDOCBY),
+              алгоритмы Веры не меняются.
             </p>
             <span className="ok-line">
               <Icon id="check-circle" small />
@@ -248,17 +248,17 @@ export function DemoPanel() {
                 </pre>
               </div>
               <div>
-                <h3>Второй банк (API v1)</h3>
+                <h3>Второй банк (API Водорода)</h3>
                 <span className="r-sub">HttpBankGateway</span>
                 <pre className="code">
-                  {`{\n  "accountNumber": "BY88DEMO…0001",\n  "clientId": 2000000001,\n  "currency": { "code": "933", "alphaCode": "BYN" },\n  "balance": "3950.00"\n}`}
+                  {`{\n  "accountNumber": "BY88…01",\n  "clientId": 2000000001,\n  "currency": {\n    "code": "933",\n    "alphaCode": "BYN"\n  },\n  "balance": "3950.00"\n}`}
                 </pre>
               </div>
               <div>
                 <h3>Что получает Вера</h3>
                 <span className="r-sub">Тип Balance</span>
                 <pre className="code">
-                  {`{\n  accountId: "acc_1",\n  money: {\n    kopecks: 395000,\n    currency: "BYN"\n  }\n}`}
+                  {`{\n  accountId: "acc_1",\n  balance: {\n    kopecks: 395000,\n    currency: "BYN"\n  }\n}`}
                 </pre>
               </div>
             </div>

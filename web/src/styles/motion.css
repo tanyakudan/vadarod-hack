@@ -106,15 +106,17 @@ label.t-row:has(input:focus-visible) {
 
 /* ---------- Нажатие ---------- */
 
-/* Нажатие – мгновенный отклик без задержки: элемент слегка поджимается (токен instant) */
+/* Нажатие – мгновенный отклик без задержки на pointer-down: элемент слегка поджимается (Apple HIG) */
+.btn:active:not(:disabled),
 .chip:active,
 .tab:active,
 .option:active,
 a.doc-link:active,
 .nav-item:active,
 .t-row:active {
-  transform: scale(0.98);
+  transform: scale(0.975);
 }
+.btn,
 .chip,
 .tab,
 .option,
@@ -125,53 +127,34 @@ label.t-row {
   transition:
     background-color var(--duration-fast) var(--easing-standard),
     color var(--duration-fast) var(--easing-standard),
+    box-shadow var(--duration-fast) var(--easing-standard),
     transform var(--duration-instant) var(--easing-standard);
 }
 
 /* ---------- Появление ---------- */
 
-/* Общее появление: снизу на полшага и из прозрачности. Задержку задает только порядок шагов, не украшение */
+/* Спокойное проявление без подпрыгивания снизу: только мягкая прозрачность */
 .appear {
-  animation: appear var(--duration-base) var(--easing-enter) both;
+  animation: appear-fade var(--duration-fast) var(--easing-enter) both;
 }
-@keyframes appear {
+@keyframes appear-fade {
   from {
     opacity: 0;
-    transform: translateY(0.5rem);
   }
 }
 
-/* Облака растут из своего угла, как в мессенджере: человек – справа снизу, Вера – слева снизу */
+/* Облака сообщений проявляются мягко и без резкого скачка */
 .msg.appear {
-  animation-name: bubble-in;
-  animation-duration: var(--duration-slow);
-  animation-timing-function: var(--easing-sheet);
-}
-.msg.me.appear {
-  transform-origin: 100% 100%;
-}
-.msg:not(.me).appear {
-  transform-origin: 0 100%;
-}
-@keyframes bubble-in {
-  from {
-    opacity: 0;
-    transform: translateY(0.375rem) scale(0.96);
-  }
+  animation-name: appear-fade;
+  animation-duration: var(--duration-base);
+  animation-timing-function: var(--easing-enter);
 }
 
-/* Раздел банка сменился: короткий проявитель, без сдвига всего экрана */
+/* Переключение разделов банка мгновенное, без сдвига вверх (как нативные вкладки iOS и macOS) */
 .screen-in {
-  animation: screen-in var(--duration-base) var(--easing-enter) both;
   min-width: 0;
   display: flex;
   flex-direction: column;
-}
-@keyframes screen-in {
-  from {
-    opacity: 0;
-    transform: translateY(0.25rem);
-  }
 }
 
 /* Шаги хода работы встают по одному с задержкой step-stagger: так видно, что они шли по порядку */
