@@ -81,6 +81,8 @@ export const ChatResultSchema = z.object({
   checkLines: z.array(CheckLineSchema).default([]),
   drafts: z.array(DraftResultSchema).default([]),
   reminders: z.array(z.object({ invoiceIds: z.array(z.string()), date: z.string() })).default([]),
+  //расписания, которые Вера создала по draft_recurring: «Изменить» их останавливает
+  schedules: z.array(z.object({ id: z.string() })).default([]),
   stopped: z.boolean().optional(),
 });
 
