@@ -1362,6 +1362,14 @@ export async function executeRequest(
     if (val !== undefined) choiceIdx += 1;
     return val;
   };
+  const takeChoiceFrom = (allowed: readonly string[]): string | undefined => {
+    const val = choices[choiceIdx];
+    if (val !== undefined && allowed.includes(val)) {
+      choiceIdx += 1;
+      return val;
+    }
+    return undefined;
+  };
 
   let stepIdx = 0;
   const totalSteps = Math.max(1, calls.length);
@@ -1606,7 +1614,7 @@ export async function executeRequest(
           };
         }
         if (party.matches.length > 1) {
-          const chosen = takeChoice();
+          const chosen = takeChoiceFrom(party.matches);
           clarifySteps.push({
             template: 'errors.ambiguous_counterparty_no_amount',
             options: party.matches,
@@ -2456,7 +2464,7 @@ export async function executeRequest(
 
       let chosenCpId: string | null;
       if (party.matches.length > 1) {
-        const chosen = takeChoice();
+        const chosen = takeChoiceFrom(party.matches);
         const step: ClarifyStep = {
           template: amountObj
             ? 'errors.ambiguous_counterparty'
@@ -2661,10 +2669,11 @@ export async function executeRequest(
 
       let selectedTax: TaxItem | undefined;
       if (matched.length > 1) {
-        const chosen = takeChoice();
+        const taxIds = matched.map((t) => t.id);
+        const chosen = takeChoiceFrom(taxIds);
         clarifySteps.push({
           template: 'commands.draft_budget_payment.askWhichTax',
-          options: matched.map((t) => t.id),
+          options: taxIds,
           values: {
             periodEnd: range.to,
             taxCount: matched.length,
@@ -2776,7 +2785,7 @@ export async function executeRequest(
           };
         }
         if (party.matches.length > 1) {
-          const chosen = takeChoice();
+          const chosen = takeChoiceFrom(party.matches);
           clarifySteps.push({
             template: 'errors.ambiguous_counterparty_no_amount',
             options: party.matches,
@@ -3164,7 +3173,7 @@ export async function executeRequest(
         const party = await resolveParty(gateway, catalog, call.args.counterparty, labels);
         values.counterparty = { word: party.word, matches: party.matches };
         if (party.matches.length > 1) {
-          const chosen = takeChoice();
+          const chosen = takeChoiceFrom(party.matches);
           clarifySteps.push({
             template: 'errors.ambiguous_counterparty_no_amount',
             options: party.matches,
@@ -3313,7 +3322,7 @@ export async function executeRequest(
         const party = await resolveParty(gateway, catalog, call.args.counterparty, labels);
         values.counterparty = { word: party.word, matches: party.matches };
         if (party.matches.length > 1) {
-          const chosen = takeChoice();
+          const chosen = takeChoiceFrom(party.matches);
           clarifySteps.push({
             template: 'errors.ambiguous_counterparty_no_amount',
             options: party.matches,
