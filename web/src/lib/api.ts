@@ -53,8 +53,9 @@ const SANDBOX_KEY = 'vera.sandbox';
 function sandboxId(): string | null {
   try {
     let id = localStorage.getItem(SANDBOX_KEY);
-    if (!id) {
-      id = `sb_${crypto.randomUUID().replace(/-/g, '').slice(0, 12)}`;
+    //формат банка: sb_ и 16 hex-знаков (packages/log, SANDBOX_ID). Старый номер из 12 знаков банк не примет
+    if (!id || !/^sb_[0-9a-f]{16}$/.test(id)) {
+      id = `sb_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
       localStorage.setItem(SANDBOX_KEY, id);
     }
     return id;
@@ -161,6 +162,9 @@ export const bank = {
     }),
   schedules: (): Promise<Schedule[]> =>
     read('/api/bank/schedules', items(ScheduleSchema), () => []),
+  //«Изменить» у регулярного платежа: расписание, которое Вера уже создала, останавливаем, новых черновиков по нему не будет
+  stopSchedule: (id: string): Promise<Schedule> =>
+    request(`/api/bank/schedules/${id}/stop`, ScheduleSchema, { method: 'POST' }),
   //черновик руками из «К оплате»: сумму, получателя и назначение банк берет из счета, интерфейс их не подставляет
   createDraft: (draft: PaymentDraft): Promise<DraftResult> =>
     request('/api/bank/drafts', DraftResultSchema, { method: 'POST', body: JSON.stringify(draft) }),

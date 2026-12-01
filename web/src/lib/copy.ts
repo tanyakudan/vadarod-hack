@@ -49,6 +49,11 @@ export function buttonLabel(key: string, values: Values = {}): string | null {
   return uiText(`buttons.${key}.label`, values);
 }
 
+//итог кнопки после нажатия: «Подписать» – «Подписано», «Перенести на 28.11» – «Перенесено на 28.11»
+export function buttonDone(key: string, values: Values = {}): string | null {
+  return uiText(`buttons.${key}.done`, values);
+}
+
 //план кладет в значения идентификаторы (counterparty: cp_51, invoice: inv_17), так их сверяет npm run eval.
 //Перед показом переводим их в имена и номера из банка той же функцией, что и сервер Веры
 export function displayValues(raw: Record<string, unknown>, data: BankData | null): Values {
