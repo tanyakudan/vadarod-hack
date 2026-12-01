@@ -85,6 +85,8 @@ describe('локальный безопасный RAG Веры', () => {
 
     const who = buildGroundedContext('Кто ты такая и какие функции у тебя есть?');
     expect(who?.kind).toBe('norm');
+    expect(who?.hideSource).toBe(true);
+    expect(who?.fallbackText).not.toContain('локальный');
     expect(who?.chunks.some((c) => c.text.includes('AI-агент'))).toBe(true);
     expect(who?.chunks.some((c) => c.text.includes('Функции AI-агента Веры'))).toBe(true);
 

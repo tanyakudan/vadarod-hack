@@ -18,6 +18,7 @@ export type GroundedContext = {
   primaryDocTitle: string;
   primarySection: string;
   fallbackText: string;
+  hideSource: boolean;
 };
 
 //собираем топ-3 релевантных чанка из нормативки и/или кодификатора КНП без ПДн
@@ -67,6 +68,7 @@ export function buildGroundedContext(
         knp.confidence === 'high'
           ? `Для такого платежа по кодификатору подходит код OTHR 1 ${knp.code.knp} – ${knp.matched.title}.${altText}`
           : `Точного узкого кода в справочнике не нашлось – для прочих услуг ИП применяется OTHR 1 ${knp.code.knp} (${knp.matched.title}).`,
+      hideSource: false,
     };
   }
 
@@ -83,6 +85,8 @@ export function buildGroundedContext(
     text: h.meta.quote,
   }));
 
+  const isSelfInfo = top.meta.id === 'vera-identity' || top.meta.id === 'vera-capabilities';
+
   return {
     kind: 'norm',
     safeQuery,
@@ -91,6 +95,7 @@ export function buildGroundedContext(
     primaryDocTitle: top.meta.docTitle,
     primarySection: top.meta.section,
     fallbackText: top.meta.quote,
+    hideSource: isSelfInfo,
   };
 }
 

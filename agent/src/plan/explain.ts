@@ -125,7 +125,7 @@ export function buildDecisionExplanation(ctx: LastDecisionContext): string {
   //1. если последнее действие – операция в банке (подпись, удаление, остановка расписания)
   if (ctx.actionType === 'sign_confirmed') {
     parts.push(
-      'Платеж отправлен в банк только после вашей электронной подписи по коду подтверждения (Закон № 113-З об ЭЦП, docs/sources/04-bezopasnost/03) – без подписи клиента списание невозможно.',
+      'Платеж отправлен в банк только после вашей электронной подписи по коду подтверждения (Закон № 113-З об ЭЦП) – без подписи клиента списание невозможно.',
     );
   } else if (ctx.actionType === 'draft_created') {
     parts.push(
@@ -184,21 +184,20 @@ export function buildDecisionExplanation(ctx: LastDecisionContext): string {
       knpStep.output && typeof knpStep.output.title === 'string' ? knpStep.output.title : null;
     if (knpCode && knpTitle) {
       parts.push(
-        `Код назначения OTHR 1 ${knpCode} (${knpTitle}) подобран по официальному Кодификатору РБ (docs/sources/01-platezhi/07).`,
+        `Код назначения OTHR 1 ${knpCode} (${knpTitle}) подобран по официальному Кодификатору РБ.`,
       );
     }
   }
 
   const normStep = ctx.records.find((r) => r.action === 'rag_norm');
   if (normStep) {
-    const src = typeof normStep.input.sourceRef === 'string' ? normStep.input.sourceRef : null;
     const docTitle =
       normStep.output && typeof normStep.output.docTitle === 'string'
         ? normStep.output.docTitle
         : null;
-    if (src && docTitle) {
+    if (docTitle) {
       parts.push(
-        `Ответ собран строго по документу «${docTitle}» (${src}) с проверкой каждого числа по исходным фрагментам.`,
+        `Ответ собран строго по документу «${docTitle}» с проверкой каждого числа по исходным фрагментам.`,
       );
     }
   }
