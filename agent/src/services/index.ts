@@ -6,6 +6,7 @@ export {
   type ServiceParamName,
 } from './catalog.ts';
 export {
+  assembleServiceRequest,
   buildServiceCatalogPrompt,
   buildServiceClassificationJsonSchema,
   buildServiceRequestFromClassification,
@@ -16,3 +17,10 @@ export {
   type ServiceClassification,
   type ServiceRequestJson,
 } from './builder.ts';
+export {
+  createOllamaBatchEmbedder,
+  DEFAULT_MIN_SEMANTIC_CONFIDENCE,
+  SemanticServiceRouter,
+  type BatchEmbedFn,
+  type SemanticServiceMatch,
+} from './semantic.ts';

@@ -22,7 +22,10 @@ import type { GroundedChunk } from '../rag/index.ts';
 import {
   buildServiceCatalogPrompt,
   buildServiceClassificationJsonSchema,
+  createOllamaBatchEmbedder,
+  SemanticServiceRouter,
   ServiceClassificationSchema,
+  type BuiltServiceRequest,
   type ServiceClassification,
 } from '../services/index.ts';
 
@@ -55,6 +58,8 @@ export interface LlmProvider {
   parseField(anonymizedText: string, field: string): Promise<string | null>;
   answerGrounded?(question: string, chunks: readonly GroundedChunk[]): Promise<string | null>;
   classifyBankService?(anonymizedText: string): Promise<ServiceClassification | null>;
+  //undefined – эмбеддер недоступен; null – вектор проверен, но уверенность ниже порога (уходим в RAG)
+  routeServiceByVector?(anonymizedText: string): Promise<BuiltServiceRequest | null | undefined>;
   warmup(): Promise<boolean>;
 }
 
@@ -84,11 +89,13 @@ export class OllamaProvider implements LlmProvider {
   readonly model: string;
   readonly baseUrl: string;
   readonly timeoutMs: number;
+  private readonly semanticRouter: SemanticServiceRouter;
 
   constructor(options: OllamaProviderOptions) {
     this.model = options.model;
     this.baseUrl = (options.baseUrl ?? DEFAULT_OLLAMA_URL).replace(/\/$/, '');
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    this.semanticRouter = new SemanticServiceRouter(createOllamaBatchEmbedder(this.baseUrl));
   }
 
   private async chat(
@@ -244,6 +251,15 @@ export class OllamaProvider implements LlmProvider {
     }
   }
 
+  //векторный семантический роутер по эталонным примерам 44 функций (высокий порог уверенности)
+  async routeServiceByVector(
+    anonymizedText: string,
+  ): Promise<BuiltServiceRequest | null | undefined> {
+    const ready = await this.semanticRouter.ensureReady();
+    if (!ready) return undefined;
+    return this.semanticRouter.buildRequest(anonymizedText);
+  }
+
   //прогрев модели с тем же префиксом инструментов и num_ctx: 8192, чтобы первый запрос человека сразу попал в KV-кэш
   async warmup(): Promise<boolean> {
     try {
@@ -252,6 +268,7 @@ export class OllamaProvider implements LlmProvider {
         tools: buildOllamaTools(),
         options: { num_predict: 1 },
       });
+      void this.semanticRouter.ensureReady();
       return true;
     } catch {
       return false;

@@ -929,8 +929,15 @@ export async function executeRequest(
     };
   };
 
-  //единые помощники каскада: 1) сборка JSON по 44 функциям банка (LLM по описаниям + Numbers Guard), 2) RAG-синтез
+  //единые помощники каскада:
+  //1) векторный семантический роутер по примерам 44 функций (берем JSON ТОЛЬКО при высокой уверенности, иначе -> RAG)
   const resolveServiceJson = async (): Promise<BuiltServiceRequest | null> => {
+    if (llm.routeServiceByVector) {
+      const vecBuilt = await llm.routeServiceByVector(anonymized);
+      if (vecBuilt !== undefined) {
+        return vecBuilt;
+      }
+    }
     if (llm.classifyBankService) {
       const classified = await llm.classifyBankService(anonymized);
       if (classified !== null) {
@@ -953,10 +960,12 @@ export async function executeRequest(
         category: built.spec.categoryId,
         status: built.json.status,
         source: built.source,
+        confidence: built.score,
       },
       output: {
         action: built.json.action,
         missingParams: built.json.missingParams,
+        ...(built.matchedExample ? { matchedExample: built.matchedExample } : {}),
       },
     });
     const cards: AnswerCard[] = [];
@@ -2410,6 +2419,12 @@ export async function executeRequest(
       const party = await resolveParty(gateway, catalog, call.args.to, labels);
       values.to = { word: party.word, matches: party.matches };
       if (party.matches.length === 0) {
+        //если контрагент не найден и это не имя из labels (например «физлицу», «самозанятому», «на свой счет»),
+        //проверяем векторный семантический роутер 44 функций – чтобы «скинь» и «переведи» работали одинаково
+        if (Object.keys(labels).length === 0) {
+          const builtService = await resolveServiceJson();
+          if (builtService) return respondWithServiceJson(builtService, resolvedCalls);
+        }
         emitCard(answerCards, tracker, catalog, 'errors.counterparty_not_found', {
           query: party.word,
         });
