@@ -1023,12 +1023,20 @@ export async function executeRequest(
         durationMs: Date.now() - started,
       });
       const cards: AnswerCard[] = [];
-      emitCard(cards, tracker, catalog, 'rag.grounded_answer', {
-        docTitle: ctx.primaryDocTitle,
-        normSection: ctx.primarySection,
-        normQuote: finalAnswer,
-        sourceRef: ctx.primarySourceRef,
-      });
+      const ragTpl = ctx.hideSource ? 'rag.self_answer' : 'rag.grounded_answer';
+      emitCard(
+        cards,
+        tracker,
+        catalog,
+        ragTpl,
+        ctx.hideSource
+          ? { normQuote: finalAnswer }
+          : {
+              docTitle: ctx.primaryDocTitle,
+              normSection: ctx.primarySection,
+              normQuote: finalAnswer,
+            },
+      );
       tracker.writeStep({
         actor: 'ui',
         action: 'answer_shown',
@@ -1041,7 +1049,7 @@ export async function executeRequest(
         labels,
         calls: [],
         clarify: [],
-        template: 'rag.grounded_answer',
+        template: ragTpl,
         values: { sourceRef: ctx.primarySourceRef, synthesized: verified !== null },
         log: tracker.log,
         answer: cards,
@@ -1367,12 +1375,20 @@ export async function executeRequest(
             output: { docTitle: ragCtx.primaryDocTitle, section: ragCtx.primarySection },
             durationMs: Date.now() - started,
           });
-          emitCard(answerCards, tracker, catalog, 'rag.grounded_answer', {
-            docTitle: ragCtx.primaryDocTitle,
-            normSection: ragCtx.primarySection,
-            normQuote: finalAnswer,
-            sourceRef: ragCtx.primarySourceRef,
-          });
+          const ragFallbackTpl = ragCtx.hideSource ? 'rag.self_answer' : 'rag.grounded_answer';
+          emitCard(
+            answerCards,
+            tracker,
+            catalog,
+            ragFallbackTpl,
+            ragCtx.hideSource
+              ? { normQuote: finalAnswer }
+              : {
+                  docTitle: ragCtx.primaryDocTitle,
+                  normSection: ragCtx.primarySection,
+                  normQuote: finalAnswer,
+                },
+          );
           tracker.writeStep({
             actor: 'ui',
             action: 'answer_shown',
@@ -1385,7 +1401,7 @@ export async function executeRequest(
             labels,
             calls: resolvedCalls,
             clarify: [],
-            template: 'rag.grounded_answer',
+            template: ragFallbackTpl,
             values: { sourceRef: ragCtx.primarySourceRef, synthesized: verified !== null },
             log: tracker.log,
             answer: answerCards,

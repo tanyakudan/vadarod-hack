@@ -986,13 +986,18 @@
   "rag": {
     "norm_citation": {
       "kind": "answer",
-      "text": "По документу {docTitle} ({normSection}): «{normQuote}». Источник: {sourceRef}.",
+      "text": "По документу {docTitle} ({normSection}): «{normQuote}».",
       "actions": ["suggestBalance", "suggestPayInvoices"]
     },
     "grounded_answer": {
       "kind": "answer",
-      "text": "{normQuote} Источник: {docTitle} ({normSection}, {sourceRef}).",
+      "text": "{normQuote} Источник: {docTitle} ({normSection}).",
       "actions": ["suggestBalance", "suggestPayInvoices"]
+    },
+    "self_answer": {
+      "kind": "answer",
+      "text": "{normQuote}",
+      "actions": ["suggestBalance", "suggestPayInvoices", "suggestWhereMoney"]
     }
   },
 
