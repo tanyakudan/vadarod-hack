@@ -5,6 +5,7 @@ import {
   buildServiceCatalogPrompt,
   buildServiceRequestFromClassification,
   buildServiceRequestJson,
+  DEFAULT_MIN_SEMANTIC_CONFIDENCE,
   SemanticServiceRouter,
 } from './index.ts';
 
@@ -176,5 +177,27 @@ describe('реестр 44 банковских функций и сборщик 
     //теоретические вопросы сразу пропускаются в RAG
     const theory = await router.buildRequest('Что такое эквайринг?');
     expect(theory).toBeNull();
+  });
+
+  it('кэширует эталонные вектора по cacheKey между экземплярами роутера и использует порог 0.56', async () => {
+    expect(DEFAULT_MIN_SEMANTIC_CONFIDENCE).toBe(0.56);
+    let batchCalls = 0;
+    const countingEmbed = async (texts: string[]): Promise<number[][]> => {
+      if (texts.length > 1) batchCalls += 1;
+      return texts.map((t) =>
+        t.toLowerCase().includes('депозит') ? [0.95, 0.31, 0, 0] : [0, 0, 0, 1],
+      );
+    };
+
+    const key = `test-shared-cache-${Date.now()}`;
+    const r1 = new SemanticServiceRouter(countingEmbed, undefined, key);
+    const r2 = new SemanticServiceRouter(countingEmbed, undefined, key);
+    const first = await r1.buildRequest('Открой депозит на 5000 рублей');
+    const second = await r2.buildRequest('Открой депозит на 5000 рублей');
+
+    expect(batchCalls).toBe(1);
+    expect(first?.json.serviceId).toBe('finance.deposit');
+    expect(second?.json.serviceId).toBe('finance.deposit');
+    expect(first?.score).toBe(second?.score);
   });
 });

@@ -14,8 +14,8 @@ export type SemanticServiceMatch = {
   matchedExample: string;
 };
 
-//высокий порог косинусного сходства: ниже порога JSON не берем, отдаем запрос в RAG
-export const DEFAULT_MIN_SEMANTIC_CONFIDENCE = 0.68;
+//порог косинусного сходства: оффтоп и RAG-вопросы дают 0.32-0.47, а реальные запросы функций >= 0.56
+export const DEFAULT_MIN_SEMANTIC_CONFIDENCE = 0.56;
 
 const PURE_THEORY_QUESTION_RE =
   /^(?:что такое|что значит|почему|зачем|как работает|чем отличается|в чем разница|по какому закону|какой закон|расскажи про|объясни)/i;
@@ -29,11 +29,15 @@ const ALL_EXAMPLES: readonly ExampleEntry[] = BANK_SERVICES.flatMap((spec) =>
   spec.examples.map((example) => ({ spec, example })),
 );
 
+//общий кэш предрасчитанных векторов эталонных примеров на весь процесс (чтобы не пересчитывать 132 вектора на каждом запросе)
+const sharedVectorCache = new Map<string, number[][]>();
+const sharedInitPromises = new Map<string, Promise<boolean>>();
+
 //клиент батч-эмбеддингов Ollama (/api/embed) с жесткой очисткой ПДн
 export function createOllamaBatchEmbedder(
   baseUrl = 'http://127.0.0.1:11434',
   model = process.env.OLLAMA_EMBED_MODEL ?? 'qwen3-embedding:0.6b',
-  timeoutMs = 15_000,
+  timeoutMs = 30_000,
 ): BatchEmbedFn {
   const url = `${baseUrl.replace(/\/$/, '')}/api/embed`;
   return async (texts: string[]): Promise<number[][] | null> => {
@@ -61,26 +65,52 @@ export function createOllamaBatchEmbedder(
 export class SemanticServiceRouter {
   private readonly embed: BatchEmbedFn;
   private readonly minConfidence: number;
+  private readonly cacheKey: string | null;
   private vectors: number[][] | null = null;
   private initPromise: Promise<boolean> | null = null;
 
-  constructor(embed: BatchEmbedFn, minConfidence = DEFAULT_MIN_SEMANTIC_CONFIDENCE) {
+  constructor(
+    embed: BatchEmbedFn,
+    minConfidence = DEFAULT_MIN_SEMANTIC_CONFIDENCE,
+    cacheKey: string | null = null,
+  ) {
     this.embed = embed;
     this.minConfidence = minConfidence;
+    this.cacheKey = cacheKey;
   }
 
-  //индексирует все эталонные примеры одним батч-запросом и кэширует вектора в памяти
+  //индексирует все эталонные примеры одним батч-запросом и кэширует вектора в памяти на весь процесс
   async ensureReady(): Promise<boolean> {
     if (this.vectors !== null) return true;
+    if (this.cacheKey) {
+      const cached = sharedVectorCache.get(this.cacheKey);
+      if (cached) {
+        this.vectors = cached;
+        return true;
+      }
+      const inFlight = sharedInitPromises.get(this.cacheKey);
+      if (inFlight) {
+        const ok = await inFlight;
+        if (ok) this.vectors = sharedVectorCache.get(this.cacheKey) ?? null;
+        return ok;
+      }
+    }
     if (!this.initPromise) {
+      const key = this.cacheKey;
       this.initPromise = this.embed(ALL_EXAMPLES.map((e) => e.example)).then((vecs) => {
         if (vecs && vecs.length === ALL_EXAMPLES.length) {
           this.vectors = vecs;
+          if (key) {
+            sharedVectorCache.set(key, vecs);
+            sharedInitPromises.delete(key);
+          }
           return true;
         }
         this.initPromise = null;
+        if (key) sharedInitPromises.delete(key);
         return false;
       });
+      if (key) sharedInitPromises.set(key, this.initPromise);
     }
     return this.initPromise;
   }
