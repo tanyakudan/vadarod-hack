@@ -75,6 +75,7 @@ type VeraState = {
   settle: (ex: Exchange, label: string, opts?: { dropDrafts?: boolean }) => void;
   deleteDraft: (ex: Exchange, doc: PaymentDocument, label: string) => void;
   retry: (ex: Exchange) => void;
+  reset: () => void;
   section: string;
   setSection: (section: string) => void;
 };
@@ -291,6 +292,13 @@ export function VeraProvider({ children }: { children: ReactNode }) {
     [send],
   );
 
+  const reset = useCallback(() => {
+    stop();
+    setExchanges([]);
+    setDraft('');
+    pendingReplace.current = [];
+  }, [stop]);
+
   const value = useMemo<VeraState>(
     () => ({
       exchanges,
@@ -307,6 +315,7 @@ export function VeraProvider({ children }: { children: ReactNode }) {
       settle,
       deleteDraft,
       retry,
+      reset,
       section,
       setSection,
     }),
@@ -323,6 +332,7 @@ export function VeraProvider({ children }: { children: ReactNode }) {
       settle,
       deleteDraft,
       retry,
+      reset,
       section,
     ],
   );

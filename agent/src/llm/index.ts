@@ -8,6 +8,7 @@ import {
   type SecondParseResult,
 } from '../guards/index.ts';
 import {
+  buildExtractMessages,
   buildNarrowFieldJsonSchema,
   buildNarrowFieldPrompt,
   buildToolsMessages,
@@ -15,7 +16,6 @@ import {
   PROMPT_VERSION_EXTRACT,
   PROMPT_VERSION_FIELD,
   PROMPT_VERSION_TOOLS,
-  SYSTEM_PROMPT_EXTRACT,
 } from './prompt.ts';
 import { findReplayCalls, synthesizeSecondParse, type RawToolCall } from './replay/index.ts';
 
@@ -82,19 +82,32 @@ export class OllamaProvider implements LlmProvider {
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   }
 
-  private async chat(payload: Record<string, unknown>): Promise<OllamaChatResponse> {
+  private async chat(
+    payload: Record<string, unknown> & { options?: Record<string, unknown> },
+  ): Promise<OllamaChatResponse> {
+    const { options: payloadOptions, ...restPayload } = payload;
+    //у семейства qwen3 отключаем рассуждения на верхнем уровне запроса, а не в options
+    const isQwen3 = /^qwen3/i.test(this.model);
+    const body: Record<string, unknown> = {
+      model: this.model,
+      stream: false,
+      keep_alive: -1,
+      ...(isQwen3 ? { think: false } : {}),
+      ...restPayload,
+      options: {
+        temperature: 0,
+        seed: 42,
+        num_ctx: 8192,
+        num_predict: 512,
+        ...payloadOptions,
+      },
+    };
     let res: Response;
     try {
       res = await fetch(`${this.baseUrl}/api/chat`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          model: this.model,
-          stream: false,
-          keep_alive: -1,
-          options: { temperature: 0, seed: 42, num_ctx: 8192 },
-          ...payload,
-        }),
+        body: JSON.stringify(body),
         signal: AbortSignal.timeout(this.timeoutMs),
       });
     } catch {
@@ -119,8 +132,16 @@ export class OllamaProvider implements LlmProvider {
     const toolCalls = data.message?.tool_calls ?? [];
     return toolCalls.map((tc) => {
       const rawArgs = tc.function?.arguments ?? {};
-      const args =
-        typeof rawArgs === 'string' ? (JSON.parse(rawArgs) as Record<string, unknown>) : rawArgs;
+      let args: Record<string, unknown>;
+      if (typeof rawArgs === 'string') {
+        try {
+          args = JSON.parse(rawArgs) as Record<string, unknown>;
+        } catch {
+          args = {};
+        }
+      } else {
+        args = rawArgs;
+      }
       return {
         command: tc.function?.name ?? '',
         args,
@@ -130,15 +151,18 @@ export class OllamaProvider implements LlmProvider {
 
   async parseSecond(anonymizedText: string): Promise<SecondParseResult> {
     const data = await this.chat({
-      messages: [
-        { role: 'system', content: SYSTEM_PROMPT_EXTRACT },
-        { role: 'user', content: anonymizedText },
-      ],
+      messages: buildExtractMessages(anonymizedText),
       format: buildSecondParseJsonSchema(),
     });
     const content = data.message?.content ?? '{}';
-    const raw = JSON.parse(content) as unknown;
-    return SecondParseSchema.parse(raw);
+    try {
+      const raw = JSON.parse(content) as unknown;
+      const parsed = SecondParseSchema.safeParse(raw);
+      if (parsed.success) return parsed.data;
+    } catch {
+      //если модель вернула битый JSON во втором разборе, отдаем пустой результат: compare_parses поймает расхождение
+    }
+    return { to: null, amount: null, date: null, purpose: null, numbers: [] };
   }
 
   async parseField(anonymizedText: string, field: string): Promise<string | null> {
@@ -154,12 +178,12 @@ export class OllamaProvider implements LlmProvider {
     return parsed.success ? parsed.data.value : null;
   }
 
-  //прогрев модели при старте, чтобы она загрузилась в память до первого запроса человека
+  //прогрев модели при старте с тем же num_ctx: 8192, чтобы Ollama не перезагружала ее на первом запросе
   async warmup(): Promise<boolean> {
     try {
       await this.chat({
         messages: [{ role: 'user', content: 'привет' }],
-        options: { temperature: 0, num_predict: 1 },
+        options: { num_predict: 1 },
       });
       return true;
     } catch {

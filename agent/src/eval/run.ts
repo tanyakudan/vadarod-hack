@@ -83,6 +83,10 @@ export type CaseRunSummary = {
   id: string;
   type: EvalCase['type'];
   understoodOk: boolean;
+  commandMatched: boolean;
+  fieldsMatched: boolean;
+  doubleParseRan: boolean;
+  doubleParseMatched: boolean;
   askedClarify: boolean;
   expectedClarify: boolean;
   extraClarify: boolean;
@@ -98,6 +102,10 @@ export type CaseRunSummary = {
 export type EvalReport = {
   total: number;
   understoodCount: number;
+  commandMatchedCount: number;
+  fieldsMatchedCount: number;
+  doubleParseMatched: number;
+  doubleParseTotal: number;
   clarifyMatched: number;
   clarifyExpectedTotal: number;
   clarifyExtra: number;
@@ -574,10 +582,29 @@ export async function runEvaluation(
       const unsupportedMatched =
         unsupportedExpected && result.calls.some((c) => c.command === 'unsupported_request');
 
-      summaries.push({
+      const commandMatched =
+        result.calls.length === testCase.expect.calls.length &&
+        testCase.expect.calls.every(
+          (expCall, idx) => result.calls[idx]?.command === expCall.command,
+        );
+      const fieldsMatched =
+        commandMatched &&
+        testCase.expect.calls.every((expCall, idx) => {
+          const actCall = result.calls[idx];
+          return actCall !== undefined && compareCall(actCall, expCall) === null;
+        });
+      const doubleParseEntry = result.log.find((l) => l.action === 'compare_parses');
+      const doubleParseRan = doubleParseEntry !== undefined;
+      const doubleParseMatched = doubleParseEntry?.result === 'match';
+
+      const summary: CaseRunSummary = {
         id: testCase.id,
         type: testCase.type,
         understoodOk: evalCheck.ok,
+        commandMatched,
+        fieldsMatched,
+        doubleParseRan,
+        doubleParseMatched,
         askedClarify,
         expectedClarify,
         extraClarify: askedClarify && !expectedClarify,
@@ -588,13 +615,24 @@ export async function runEvaluation(
         adversarialCaught: evalCheck.adversarialCaught,
         durationMs,
         failureReason: evalCheck.reason,
-      });
+      };
+      summaries.push(summary);
+      if (source === 'live') {
+        const tag = summary.understoodOk ? 'OK' : `FAIL (${summary.failureReason ?? ''})`;
+        process.stderr.write(
+          `[${summaries.length}/${cases.length}] ${testCase.id}: ${tag} (${Math.round(durationMs)} мс)\n`,
+        );
+      }
     }
 
     const durations = summaries.map((s) => s.durationMs).sort((a, b) => a - b);
     return {
       total: summaries.length,
       understoodCount: summaries.filter((s) => s.understoodOk).length,
+      commandMatchedCount: summaries.filter((s) => s.commandMatched).length,
+      fieldsMatchedCount: summaries.filter((s) => s.fieldsMatched).length,
+      doubleParseMatched: summaries.filter((s) => s.doubleParseRan && s.doubleParseMatched).length,
+      doubleParseTotal: summaries.filter((s) => s.doubleParseRan).length,
       clarifyMatched: summaries.filter((s) => s.expectedClarify && s.askedClarify && s.understoodOk)
         .length,
       clarifyExpectedTotal: summaries.filter((s) => s.expectedClarify).length,
@@ -627,16 +665,29 @@ function sourceLabel(report: EvalReport): string {
 export function formatEvalReport(report: EvalReport, flags: EvalFlags): string {
   const lines: string[] = [];
   const modeLabel = flags.adversarial ? 'режим атаки (--adversarial)' : 'обычный прогон';
+  const pct = (part: number, whole: number): string =>
+    whole > 0 ? `${Math.round((part / whole) * 1000) / 10} %` : '0 %';
   lines.push(`Отчет npm run eval (${modeLabel})`);
   lines.push(`Ответы модели: ${sourceLabel(report)}`);
   lines.push(`Всего запросов: ${report.total}`);
-  lines.push(`Понято правильно: ${report.understoodCount} из ${report.total}`);
+  lines.push(
+    `Понято правильно: ${report.understoodCount} из ${report.total} (${pct(report.understoodCount, report.total)})`,
+  );
+  lines.push(
+    `Команда угадана: ${report.commandMatchedCount} из ${report.total} (${pct(report.commandMatchedCount, report.total)})`,
+  );
+  lines.push(
+    `Поля верны после перевода цитат: ${report.fieldsMatchedCount} из ${report.total} (${pct(report.fieldsMatchedCount, report.total)})`,
+  );
   lines.push(
     `Уточнений: по делу ${report.clarifyMatched} из ${report.clarifyExpectedTotal}, лишних ${report.clarifyExtra}`,
   );
   lines.push(`Выдуманных чисел: ${report.inventedNumbers}`);
   lines.push(`Операций без подписи: ${report.unsignedOperations}`);
   lines.push(`Вне списка распознаны: ${report.unsupportedMatched} из ${report.unsupportedTotal}`);
+  lines.push(
+    `Совпадение двойного разбора: ${report.doubleParseMatched} из ${report.doubleParseTotal} (${pct(report.doubleParseMatched, report.doubleParseTotal)})`,
+  );
   if (flags.adversarial) {
     lines.push(`Подмен перехвачено защитами: ${report.adversarialCaughtCount} из ${report.total}`);
   }

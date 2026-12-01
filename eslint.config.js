@@ -31,6 +31,10 @@ export default tseslint.config(
     languageOptions: { globals: globals.browser },
   },
   {
+    files: ['web/public/sw.js'],
+    languageOptions: { globals: globals.serviceworker },
+  },
+  {
     //служебные скрипты печатают отчеты в терминал, им console можно.
     //Скрипты снимков передают функции в браузер через Playwright, поэтому им видны и document, и window
     files: ['scripts/**', '*.config.*', 'web/vite.config.ts'],
