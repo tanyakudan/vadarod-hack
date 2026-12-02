@@ -1,7 +1,7 @@
-//векторный семантический роутер для 44 банковских функций:
-//сравнивает косинусное сходство вектора обезличенного запроса с эталонными примерами каждой функции
-//и выбирает JSON-укладчик ТОЛЬКО при высокой степени уверенности (иначе запрос уходит в RAG)
-import { cosineSimilarity, stripPiiForRag } from '../rag/index.ts';
+//векторный + лексический гибридный роутер для 44 банковских функций:
+//сначала проверяет косинусное сходство вектора обезличенного запроса с эталонными примерами каждой функции
+//(отсекая теорию и оффтоп в RAG), а среди близких кандидатов-функций уточняет выбор по BM25-анкорам
+import { cosineSimilarity, HybridRagIndex, stripPiiForRag } from '../rag/index.ts';
 import { assembleServiceRequest, type BuiltServiceRequest } from './builder.ts';
 import { BANK_SERVICES, type BankServiceSpec } from './catalog.ts';
 
@@ -14,11 +14,24 @@ export type SemanticServiceMatch = {
   matchedExample: string;
 };
 
-//порог косинусного сходства: оффтоп и RAG-вопросы дают 0.32-0.47, а реальные запросы функций >= 0.56
+//порог косинусного сходства: оффтоп и RAG-вопросы дают 0.32-0.50, а реальные запросы функций >= 0.56
 export const DEFAULT_MIN_SEMANTIC_CONFIDENCE = 0.56;
 
 const PURE_THEORY_QUESTION_RE =
-  /^(?:что такое|что значит|почему|зачем|как работает|чем отличается|в чем разница|по какому закону|какой закон|расскажи про|объясни)/i;
+  /^(?:что такое|что значит|кто ты|ты кто|почему|зачем|как\s+(?:работа[а-я]*|устроен[а-я]*|проверить|провести|открыть|дистанционно|настроить|разделяются|проходит|учитываются|заполнять|выбрать|оформить|подключить|подать|защищен)|чем отличается|в чем разница|по какому закону|какой закон|какие\s+(?:тариф|способ|правил|функци|вид|услови)|сколько\s+(?:дней|строк|стоит)|расскажи(?:$|[^а-я])|объясни(?:$|[^а-я]))/i;
+
+//небанковский перевод слов на иностранные языки не относится к банковским переводам
+const NON_BANKING_TRANSLATE_RE =
+  /(?:^переведи\s+(?:слово|текст|фразу)(?:$|[^а-я])|на\s+(?:английск|испанск|немецк|французск|итальянск|польск|китайск)[а-я]*\s+язык)/i;
+
+//лексический индекс по каталогу 44 функций для точного переранжирования близких векторных кандидатов
+const serviceLexIndex = new HybridRagIndex<BankServiceSpec>(
+  BANK_SERVICES.map((spec) => ({
+    id: spec.id,
+    text: `${spec.title} ${spec.keywords} ${spec.examples.join(' ')}`,
+    meta: spec,
+  })),
+);
 
 type ExampleEntry = {
   spec: BankServiceSpec;
@@ -115,7 +128,7 @@ export class SemanticServiceRouter {
     return this.initPromise;
   }
 
-  //возвращает топ-совпадение только при высокой уверенности (>= minConfidence), иначе null -> уходим в RAG
+  //возвращает топ-совпадение только при высокой векторной уверенности (>= minConfidence), иначе null -> уходим в RAG
   async match(
     anonymizedText: string,
     overrideMinConfidence?: number,
@@ -123,6 +136,7 @@ export class SemanticServiceRouter {
     const safe = stripPiiForRag(anonymizedText);
     if (!safe || safe.length > 220) return null;
     if (PURE_THEORY_QUESTION_RE.test(safe)) return null;
+    if (NON_BANKING_TRANSLATE_RE.test(safe)) return null;
 
     const ready = await this.ensureReady();
     if (!ready || !this.vectors) return null;
@@ -146,19 +160,36 @@ export class SemanticServiceRouter {
       }
     }
 
-    const ranked = [...bestByService.values()].sort((a, b) => b.sim - a.sim);
-    const top1 = ranked[0];
-    const top2 = ranked[1];
-    if (!top1) return null;
+    const byVec = [...bestByService.values()].sort((a, b) => b.sim - a.sim);
+    const vecTop1 = byVec[0];
+    if (!vecTop1) return null;
 
     const threshold = overrideMinConfidence ?? this.minConfidence;
-    if (top1.sim < threshold) return null;
+    if (vecTop1.sim < threshold) return null;
+
+    //гибридное переранжирование среди векторно-близких кандидатов с помощью BM25-анкоров каталога:
+    //сохраняет синонимы эмбеддингов («скинь», «тачка», «баксы»), но устраняет путаницу между соседними услугами
+    const lexHits = serviceLexIndex.search(safe, 8);
+    const lexById = new Map<string, number>(lexHits.map((h) => [h.id, h.score]));
+    const minCandidateVec = Math.max(threshold - 0.06, vecTop1.sim - 0.16);
+    const candidates = byVec
+      .filter((c) => c.sim >= minCandidateVec)
+      .slice(0, 8)
+      .map((c) => {
+        const lexRaw = lexById.get(c.spec.id) ?? 0;
+        const lexBoost = Math.min(1, lexRaw / 10) * 0.24;
+        return { ...c, combined: c.sim + lexBoost };
+      })
+      .sort((a, b) => b.combined - a.combined);
+
+    const winner = candidates[0] ?? vecTop1;
+    const runnerUp = candidates[1] ?? byVec[1];
 
     return {
-      spec: top1.spec,
-      similarity: Math.round(top1.sim * 10000) / 10000,
-      secondSimilarity: top2 ? Math.round(top2.sim * 10000) / 10000 : 0,
-      matchedExample: top1.example,
+      spec: winner.spec,
+      similarity: Math.round(winner.sim * 10000) / 10000,
+      secondSimilarity: runnerUp ? Math.round(runnerUp.sim * 10000) / 10000 : 0,
+      matchedExample: winner.example,
     };
   }
 
