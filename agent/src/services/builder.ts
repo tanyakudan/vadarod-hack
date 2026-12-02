@@ -353,17 +353,25 @@ export function buildServiceRequestFromClassification(
   return assembleServiceRequest(spec, anonymizedText, 'llm', 1, classification);
 }
 
+const LEXICAL_NOISE_RE =
+  /(?:^|[^а-яa-z0-9])(?:быстро|быстренько|побыстрее|поскорее|срочно|немедленно|моментально|живо|прямо\s+сейчас|пожалуйста|плиз|по-братски|слушай|короче|блин|капец|устал[аи]?|сил\s+нет|я\s+в\s+панике|в\s+панике|паника|я\s+в\s+шоке|в\s+шоке|горит|некогда|очень\s+надо|очень\s+прошу|если\s+не\s+сложно|заранее\s+спасибо|добрый\s+(?:день|вечер)|доброе\s+утро|ужасно|злой|злая|бесит|достало|умоляю|нервничаю|переживаю|боюсь\s+опоздать|боюсь|выручай|дружище|родной|маленький|давай|ну|типа|как\s+бы|вообще|просто)(?=$|[^а-яa-z0-9])/gi;
+
+const EXPLICIT_BESP_RE = /(?:бэсп|срочн\w+\s+платеж|мгновенн\w+\s+платеж)/i;
+
 //детерминированный лексический fallback (используется в режиме replay / тестах без Ollama)
 export function matchBankService(
   rawText: string,
   minScore = 2.3,
 ): { spec: BankServiceSpec; score: number } | null {
   const safe = stripPiiForRag(rawText);
-  if (!safe || safe.length > 220) return null;
-  const hasAction = ACTION_INTENT_RE.test(safe);
-  if (PURE_INFO_QUESTION_RE.test(safe) && !hasAction) return null;
+  if (!safe || safe.length > 260) return null;
+  const searchQuery = EXPLICIT_BESP_RE.test(safe)
+    ? safe
+    : safe.replace(LEXICAL_NOISE_RE, ' ').replace(/\s+/g, ' ').trim() || safe;
+  const hasAction = ACTION_INTENT_RE.test(searchQuery) || ACTION_INTENT_RE.test(safe);
+  if (PURE_INFO_QUESTION_RE.test(searchQuery) && !hasAction) return null;
 
-  const hits = serviceIndex.search(safe, 3);
+  const hits = serviceIndex.search(searchQuery, 3);
   const top = hits[0];
   const threshold = hasAction ? minScore : Math.max(minScore, 3.6);
   if (!top || top.score < threshold) return null;
