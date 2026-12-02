@@ -1686,21 +1686,21 @@ export async function executeRequest(
         args: { query: firstCpLabel },
       };
     }
-    //если человек написал «переведи 100 рублей» / «скинь ему 100 рублей» без получателя и модель вернула unsupported_request –
-    //переводим в draft_payment с подстановкой контрагента из контекста последних сообщений (или запросом получателя)
+    //если человек написал «переведи 100 рублей» / «переведи 100 иванову быстро» и модель вернула unsupported_request –
+    //переводим в draft_payment с получателем из запроса (firstCpLabel) или из контекста последних сообщений
     if (
       c.command === 'unsupported_request' &&
       c.args.topic !== 'send_without_sign' &&
       c.args.topic !== 'change_rules' &&
       c.args.topic !== 'add_counterparty' &&
-      plainBynAmount !== null &&
-      !firstCpLabel
+      plainBynAmount !== null
     ) {
-      if (contextCpRef) inheritedToCommands.add(idx);
+      const resolvedTo = firstCpLabel ?? contextCpRef;
+      if (!firstCpLabel && contextCpRef) inheritedToCommands.add(idx);
       return {
         command: 'draft_payment',
         args: {
-          to: contextCpRef,
+          to: resolvedTo,
           amount: plainBynAmount,
           currency: 'BYN',
           purpose: null,
