@@ -285,6 +285,9 @@ const SMALLTALK_THANKS = new Set([
   'bye',
 ]);
 
+const CAPABILITIES_QUESTION_RE =
+  /(?:^|[^а-яa-z0-9])(?:что\s+(?:ты\s+)?умеешь|чем\s+(?:ты\s+)?можешь\s+помочь|чем\s+поможешь|какие\s+у\s+тебя\s+функции|какие\s+функции\s+у\s+тебя|что\s+ты\s+можешь\s+делать|расскажи\s+о\s+себе)(?=$|[^а-яa-z0-9])/i;
+
 export function matchSmalltalkTemplate(text: string): string | null {
   const norm = text
     .toLowerCase()
@@ -292,7 +295,9 @@ export function matchSmalltalkTemplate(text: string): string | null {
     .replace(/[!?.,;:()«»"'\-–\u2014]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  if (!norm || norm.length > 40 || /\d/.test(norm)) return null;
+  if (!norm || norm.length > 80 || /\d/.test(norm)) return null;
+  if (CAPABILITIES_QUESTION_RE.test(norm)) return 'greeting.help';
+  if (norm.length > 40) return null;
   if (SMALLTALK_HELLO.has(norm)) return 'greeting.chat_hello';
   if (SMALLTALK_HELP.has(norm)) return 'greeting.help';
   if (SMALLTALK_THANKS.has(norm)) return 'greeting.thanks';
@@ -1146,11 +1151,11 @@ export async function executeRequest(
   const resolveServiceJson = async (): Promise<BuiltServiceRequest | null> => {
     if (llm.routeServiceByVector) {
       const vecBuilt = await llm.routeServiceByVector(anonymized);
-      if (vecBuilt !== undefined) {
+      if (vecBuilt) {
         return vecBuilt;
       }
     }
-    if (llm.classifyBankService) {
+    if (llm.classifyBankService && classifyRagGate(text).type !== 'chitchat') {
       const classified = await llm.classifyBankService(anonymized);
       if (classified !== null) {
         return buildServiceRequestFromClassification(classified, anonymized);

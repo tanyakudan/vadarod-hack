@@ -34,6 +34,14 @@ const FX_ONLY_SERVICE_IDS = new Set([
   'rko.open_fx_account',
 ]);
 
+//эмоциональный, разговорный и срочный «шум» (наречия, состояния, обращения), который размывает эмбеддинг запроса
+const CONVERSATIONAL_NOISE_RE =
+  /(?:^|[^а-яa-z0-9])(?:быстро|быстренько|побыстрее|поскорее|срочно|немедленно|моментально|живо|прямо\s+сейчас|пожалуйста|плиз|по-братски|слушай|короче|блин|капец|устал[аи]?|я\s+в\s+панике|в\s+панике|паника|горит|некогда|очень\s+надо|ужасно|злой|злая|нервничаю|переживаю|боюсь|выручай|дружище|родной|маленький|давай|ну|типа|как\s+бы|вообще|просто)(?=$|[^а-яa-z0-9])/gi;
+
+export function stripConversationalNoise(text: string): string {
+  return text.replace(CONVERSATIONAL_NOISE_RE, ' ').replace(/\s+/g, ' ').trim();
+}
+
 //лексический индекс по каталогу 44 функций для точного переранжирования близких векторных кандидатов
 const serviceLexIndex = new HybridRagIndex<BankServiceSpec>(
   BANK_SERVICES.map((spec) => ({
@@ -152,9 +160,10 @@ export class SemanticServiceRouter {
     const ready = await this.ensureReady();
     if (!ready || !this.vectors) return null;
 
-    const qVecs = await this.embed([safe]);
-    const qVec = qVecs?.[0];
-    if (!qVec) return null;
+    const denoised = stripConversationalNoise(safe);
+    const inputs = denoised.length >= 3 && denoised !== safe ? [safe, denoised] : [safe];
+    const qVecs = await this.embed(inputs);
+    if (!qVecs || qVecs.length === 0 || !qVecs[0]) return null;
 
     const bestByService = new Map<
       string,
@@ -164,7 +173,11 @@ export class SemanticServiceRouter {
       const entry = ALL_EXAMPLES[i];
       const vec = this.vectors[i];
       if (!entry || !vec) continue;
-      const sim = cosineSimilarity(qVec, vec);
+      let sim = -1;
+      for (const qVec of qVecs) {
+        const s = cosineSimilarity(qVec, vec);
+        if (s > sim) sim = s;
+      }
       const prev = bestByService.get(entry.spec.id);
       if (!prev || sim > prev.sim) {
         bestByService.set(entry.spec.id, { spec: entry.spec, sim, example: entry.example });
@@ -183,7 +196,7 @@ export class SemanticServiceRouter {
 
     //гибридное переранжирование среди векторно-близких кандидатов с помощью BM25-анкоров каталога:
     //сохраняет синонимы эмбеддингов («скинь», «тачка», «баксы»), но устраняет путаницу между соседними услугами
-    const lexHits = serviceLexIndex.search(safe, 8);
+    const lexHits = serviceLexIndex.search(denoised.length >= 3 ? denoised : safe, 8);
     const lexById = new Map<string, number>(lexHits.map((h) => [h.id, h.score]));
     const minCandidateVec = Math.max(threshold - 0.06, vecTop1.sim - 0.16);
     const candidates = byVec
