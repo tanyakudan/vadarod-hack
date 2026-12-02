@@ -575,6 +575,7 @@ body,
   border-radius: var(--radius-lg);
   padding: 0.625rem 0.875rem;
   overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 .mobile .bubble {
   border-radius: var(--radius-xl);
