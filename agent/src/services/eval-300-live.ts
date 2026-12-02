@@ -1,6 +1,6 @@
 //живой прогон 300 кейсов через реальный каскад:
 //векторный роутер (Ollama qwen3-embedding:0.6b) -> RAG (нормативка + Сбер Банк) -> rag.not_found
-import { buildGroundedContext } from '../rag/index.ts';
+import { buildGroundedContext, classifyRagGate } from '../rag/index.ts';
 import { createOllamaBatchEmbedder, SemanticServiceRouter } from './semantic.ts';
 import { ROUTING_300_DATASET } from './routing-300.dataset.ts';
 
@@ -40,10 +40,20 @@ let nfFalseRag = 0;
 
 const failures: string[] = [];
 
+let chitchatSkippedRag = 0;
+
 const runStart = performance.now();
 for (const tc of ROUTING_300_DATASET) {
   const vec = await router.buildRequest(tc.text);
-  const rag = vec ? null : buildGroundedContext(tc.text, { minScore: 2.2 });
+  let rag = null;
+  if (!vec) {
+    const gate = classifyRagGate(tc.text);
+    if (gate.type === 'chitchat') {
+      chitchatSkippedRag += 1;
+    } else {
+      rag = buildGroundedContext(tc.text, { minScore: 2.2 });
+    }
+  }
   const actualRoute = vec ? 'json' : rag ? 'rag' : 'not_found';
 
   if (tc.expectedRoute === 'json') {
@@ -120,7 +130,7 @@ process.stdout.write(
   `  RAG (50):        ${ragOk}/${ragTotal} ok | false_json=${ragFalseJson}, to_nf=${ragMissedToNotFound}\n`,
 );
 process.stdout.write(
-  `  NOT_FOUND (30):  ${nfOk}/${nfTotal} ok | false_json=${nfFalseJson}, false_rag=${nfFalseRag}\n`,
+  `  NOT_FOUND (30):  ${nfOk}/${nfTotal} ok | false_json=${nfFalseJson}, false_rag=${nfFalseRag}, chitchat_skipped_rag=${chitchatSkippedRag}\n`,
 );
 
 if (failures.length > 0) {

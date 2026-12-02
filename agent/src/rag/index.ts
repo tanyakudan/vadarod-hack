@@ -24,6 +24,7 @@ export {
   type GroundedChunk,
   type GroundedContext,
 } from './grounded.ts';
+export { classifyRagGate, type RagGateDecision, type RagGateType } from './gate.ts';
 export {
   isKnpAdviceQuestion,
   lookupNormByRuleRef,
