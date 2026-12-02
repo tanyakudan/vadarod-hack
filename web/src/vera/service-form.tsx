@@ -109,6 +109,110 @@ const ENTITY_TEXT: Record<string, string> = {
   OOO: 'ООО',
 };
 
+const CHANNEL_DISPLAY: Record<string, string> = {
+  electronic: 'Электронно',
+  mobile: 'В мобильном приложении',
+  atm: 'В банкомате',
+  cash_desk: 'В кассе отделения',
+  paper: 'На бумаге',
+};
+
+const DIRECTION_DISPLAY: Record<string, string> = {
+  buy: 'Покупка валюты',
+  sell: 'Продажа валюты',
+};
+
+export type ServiceApplicationView = {
+  title: string;
+  category: string;
+  statusLabel: string;
+  requiresSign: boolean;
+  rows: Array<{ label: string; value: string }>;
+};
+
+//превращает заполненный JSON услуги в человекочитаемую заявку без сырого JSON
+export function formatServiceApplicationView(
+  serviceJson: Record<string, unknown>,
+  signed: boolean,
+): ServiceApplicationView {
+  const title = typeof serviceJson.title === 'string' ? serviceJson.title : 'Банковская заявка';
+  const category = typeof serviceJson.category === 'string' ? serviceJson.category : '';
+  const requiresSign = Boolean(serviceJson.requiresSign);
+  const rawParams =
+    serviceJson.params && typeof serviceJson.params === 'object'
+      ? (serviceJson.params as Record<string, unknown>)
+      : {};
+
+  const rows: Array<{ label: string; value: string }> = [];
+  const amount = rawParams.amount;
+  const currency = typeof rawParams.currency === 'string' ? rawParams.currency : null;
+
+  if (typeof amount === 'number' && Number.isFinite(amount)) {
+    rows.push({
+      label: 'Сумма',
+      value: currency ? `${amount} ${currency}` : `${amount} BYN`,
+    });
+  } else if (currency) {
+    rows.push({ label: 'Валюта', value: currency });
+  }
+
+  for (const [key, val] of Object.entries(rawParams)) {
+    if (key === 'amount' || key === 'currency' || val === null || val === undefined || val === '') {
+      continue;
+    }
+    const spec = getServiceFieldSpec(key);
+    let formatted = String(val);
+    if (key === 'termMonths') formatted = `${formatted} мес.`;
+    else if (key === 'quantity') formatted = `${formatted} шт.`;
+    else if (key === 'channel') formatted = CHANNEL_DISPLAY[formatted] ?? formatted;
+    else if (key === 'direction') formatted = DIRECTION_DISPLAY[formatted] ?? formatted;
+    else if (key === 'entityType') formatted = ENTITY_TEXT[formatted] ?? formatted;
+    rows.push({ label: spec.label, value: formatted });
+  }
+
+  const statusLabel = signed
+    ? 'Подписана и отправлена'
+    : requiresSign
+      ? 'Готова к подписи'
+      : 'Готова к отправке';
+
+  return { title, category, statusLabel, requiresSign, rows };
+}
+
+export function ServiceApplicationCard({
+  serviceJson,
+  signed,
+}: {
+  serviceJson: Record<string, unknown>;
+  signed: boolean;
+}) {
+  const view = formatServiceApplicationView(serviceJson, signed);
+  return (
+    <article className="card appear" aria-label={`Заявка: ${view.title}`}>
+      <div className="row">
+        <span className="who">Заявка: {view.title}</span>
+        <span className="cap">{view.statusLabel}</span>
+      </div>
+      {view.category && (
+        <div className="row">
+          <span className="cap">Раздел</span>
+          <span>{view.category}</span>
+        </div>
+      )}
+      {view.rows.map((r) => (
+        <div key={r.label} className="row">
+          <span className="cap">{r.label}</span>
+          <span className="num">{r.value}</span>
+        </div>
+      ))}
+      <div className="row">
+        <span className="cap">Подпись</span>
+        <span>{view.requiresSign ? 'Требуется подпись ИП' : 'Не требуется'}</span>
+      </div>
+    </article>
+  );
+}
+
 //собирает заполненные поля формы в чистую строку для дозаполнения джсоно-укладчика
 export function buildServiceFormSubmission(
   missingParams: readonly string[],

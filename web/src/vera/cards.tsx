@@ -26,7 +26,7 @@ import { useBank, type BankData } from '../state/bank.tsx';
 import { pendingClarify, useVera, type Exchange } from '../state/vera.tsx';
 import templates from '../../../agent/src/answers/templates.json';
 import { documentOf, requestFor } from './requests.ts';
-import { ServiceParamsForm } from './service-form.tsx';
+import { ServiceApplicationCard, ServiceParamsForm } from './service-form.tsx';
 import type { WorkStep } from './steps.ts';
 
 //куда ведут кнопки «Открыть …»: каждый ответ Веры можно проверить в банке (app-map.md, «Навигация»)
@@ -331,6 +331,10 @@ export function AnswerCardView({
       </article>
     );
   }
+  const isServiceDraft =
+    card.template === 'services.json_draft' &&
+    ex.result?.serviceJson &&
+    ex.result.serviceJson.status === 'draft_ready';
   return (
     <>
       <div className="msg appear" style={style}>
@@ -339,7 +343,10 @@ export function AnswerCardView({
           <SegmentsText segments={card.segments} calcs={calcs} />
         </div>
       </div>
-      <Actions ex={ex} card={card} primary={false} />
+      {isServiceDraft && ex.result?.serviceJson && (
+        <ServiceApplicationCard serviceJson={ex.result.serviceJson} signed={Boolean(ex.signed)} />
+      )}
+      {!ex.signed && <Actions ex={ex} card={card} primary={Boolean(isServiceDraft)} />}
     </>
   );
 }
