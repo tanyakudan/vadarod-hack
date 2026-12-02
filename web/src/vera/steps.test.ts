@@ -8,7 +8,7 @@ import {
 } from '../state/vera.tsx';
 import { buildSteps } from './steps.ts';
 
-//ответ сервера на главный сценарий в сокращении: журнал действий, два черновика и две карточки
+//ответ сервера на главный сценарий в сокращении, журнал действий, два черновика и две карточки
 const result = ChatResultSchema.parse({
   requestId: 'r_e109414d',
   bank: 'demo',

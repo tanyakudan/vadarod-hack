@@ -1,4 +1,4 @@
-//баг 2: строгая схема ActionParams и извлечение параметров без галлюцинаций и подстановок по умолчанию
+//баг 2, строгая схема ActionParams и извлечение параметров без галлюцинаций и подстановок по умолчанию
 import { z } from 'zod';
 
 export const ActionCurrencySchema = z.enum(['BYN', 'USD', 'EUR', 'RUB']);

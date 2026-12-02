@@ -1,4 +1,4 @@
-//тесты клиента чата Веры: клиентский requestId для «Остановить» и запасной путь без SSE
+//тесты клиента чата Веры, клиентский requestId для «Остановить» и запасной путь без SSE
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { chat } from './vera.ts';
 

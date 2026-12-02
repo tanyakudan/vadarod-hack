@@ -1,4 +1,4 @@
-//тесты для бага 3: 10 кейсов ClarificationService
+//тесты для бага 3, 10 кейсов ClarificationService
 import { describe, expect, it } from 'vitest';
 import { buildClarification, hasClarificationJargon } from './clarification.js';
 

@@ -1,8 +1,8 @@
-//баги 17, 19, 20: XSS escape, CSRF guard и защита от log injection
+//баги 17, 19, 20, XSS escape, CSRF guard и защита от log injection
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { PIIService } from './pii.js';
 
-//баг 17: экранирование HTML и удаление опасных javascript: ссылок
+//баг 17, экранирование HTML и удаление опасных javascript, ссылок
 export function escapeHtml(raw: string): string {
   return raw
     .replace(/&/g, '&amp;')
@@ -20,7 +20,7 @@ export function sanitizeAssistantOutputHtml(raw: string): string {
   return escapeHtml(withoutJsLinks);
 }
 
-//баг 19: CSRF-токены + проверка Origin + строгие cookie-флаги
+//баг 19, CSRF-токены + проверка Origin + строгие cookie-флаги
 export const CSRF_COOKIE_OPTIONS = {
   sameSite: 'strict' as const,
   secure: true,
@@ -58,7 +58,7 @@ export class CsrfGuard {
   }
 }
 
-//баг 20: экранирование control-символов + маскирование PII + однострочный JSON лог
+//баг 20, экранирование control-символов + маскирование PII + однострочный JSON лог
 const pii = new PIIService();
 
 export function sanitizeLogValue(value: string): string {

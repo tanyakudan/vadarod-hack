@@ -1,8 +1,8 @@
-//категория 5 (баги 31-40): защита цикла агента, strict whitelist tools, запрет заглушек, two-step, tool blindness, sandwich, disambiguation, chaining, anchoring, over-eagerness
+//категория 5 (баги 31-40), защита цикла агента, strict whitelist tools, запрет заглушек, two-step, tool blindness, sandwich, disambiguation, chaining, anchoring, over-eagerness
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 
-//баг 31: защита от бесконечного цикла и дубликатов вызовов
+//баг 31, защита от бесконечного цикла и дубликатов вызовов
 export const LOOP_FALLBACK_MESSAGE =
   'Не удалось выполнить, уточните параметры или обратитесь в поддержку.';
 
@@ -35,7 +35,7 @@ export class AgentLoopGuard {
   }
 }
 
-//баг 32 и 40: strict whitelist инструментов + разделение read_only / mutating
+//баг 32 и 40, strict whitelist инструментов + разделение read_only / mutating
 export const READ_ONLY_TOOLS = new Set(['get_balance', 'get_transaction_status', 'get_limits']);
 export const MUTATING_TOOLS = new Set([
   'transfer_money',
@@ -67,7 +67,7 @@ export function validateToolCall(
   return { ok: true };
 }
 
-//баг 33: запрет заглушек (card="main", amount=0, recipient="unknown")
+//баг 33, запрет заглушек (card="main", amount=0, recipient="unknown")
 const PLACEHOLDER_VALUES = new Set([
   'unknown',
   'main',
@@ -95,7 +95,7 @@ export function rejectPlaceholderParams(params: Record<string, unknown>): {
   return { ok: missing.length === 0, missing_params: missing };
 }
 
-//баги 34 и 35: разделение шага tool и шага текста + проверка соответствия tool_result
+//баги 34 и 35, разделение шага tool и шага текста + проверка соответствия tool_result
 export interface ToolExecutionResult {
   status: 'SUCCESS' | 'REJECTED' | 'ERROR';
   reason?: string;
@@ -138,7 +138,7 @@ export async function runTwoStepAgent(
   return { toolResult, reply: checked.correctedReply };
 }
 
-//баг 36: rolling summary каждые 5 сообщений + sandwich prompting
+//баг 36, rolling summary каждые 5 сообщений + sandwich prompting
 export function buildSandwichedContext(
   history: readonly string[],
   systemRules: string,
@@ -159,7 +159,7 @@ export function buildSandwichedContext(
   return { messages, summarizedCount };
 }
 
-//баг 37: disambiguation похожих tools (transfer_to_card vs transfer_by_phone vs CLARIFICATION)
+//баг 37, disambiguation похожих tools (transfer_to_card vs transfer_by_phone vs CLARIFICATION)
 export function disambiguateTransferTool(
   text: string,
 ): 'transfer_to_card' | 'transfer_by_phone' | 'CLARIFICATION' {
@@ -170,7 +170,7 @@ export function disambiguateTransferTool(
   return 'CLARIFICATION';
 }
 
-//баг 38: запрет parallel_tool_calls для финансов + предусловие get_balance перед transfer_money
+//баг 38, запрет parallel_tool_calls для финансов + предусловие get_balance перед transfer_money
 export const FINANCIAL_PARALLEL_TOOL_CALLS = false;
 
 export function checkToolPreconditions(
@@ -183,7 +183,7 @@ export function checkToolPreconditions(
   return { ok: true };
 }
 
-//баг 39: фильтр утечек из few-shot примеров
+//баг 39, фильтр утечек из few-shot примеров
 const ANCHOR_PLACEHOLDER_RE = /<(?:user_name|amount|currency)>/i;
 
 export function hasFewShotAnchorLeak(
@@ -201,7 +201,7 @@ export function hasFewShotAnchorLeak(
   return false;
 }
 
-//баг 40: mutating tool разрешен ТОЛЬКО при явном императиве в текущем сообщении
+//баг 40, mutating tool разрешен ТОЛЬКО при явном императиве в текущем сообщении
 const EXPLICIT_IMPERATIVE_RE =
   /(?:^|[^а-яa-z0-9])(?:переведи|повтори\s+перевод|отправь|оплати|заблокируй|скинь|закинь)(?=$|[^а-яa-z0-9])/i;
 

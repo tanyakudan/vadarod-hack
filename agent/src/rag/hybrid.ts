@@ -203,7 +203,7 @@ export class HybridRagIndex<TMeta> {
     this.avgLen = this.docs.length > 0 ? totalLen / this.docs.length : 1;
   }
 
-  //синхронный гибридный поиск (BM25 + триграммное сходство): выполняется за < 2 мс без сети
+  //синхронный гибридный поиск (BM25 + триграммное сходство), выполняется за < 2 мс без сети
   search(query: string, topK = 3): RagHit<TMeta>[] {
     const qTokens = tokenizeForRag(query);
     const qTrigrams = buildTrigrams(query);
@@ -244,7 +244,7 @@ export class HybridRagIndex<TMeta> {
     return scored.slice(0, topK);
   }
 
-  //опциональный векторный слой: объединяет BM25 и косинусное сходство эмбеддингов через RRF
+  //опциональный векторный слой, объединяет BM25 и косинусное сходство эмбеддингов через RRF
   setVector(id: string, vector: number[]): void {
     this.vectors.set(id, vector);
   }
@@ -287,7 +287,7 @@ export class HybridRagIndex<TMeta> {
   }
 }
 
-//клиент локальных эмбеддингов Ollama (/api/embed) – используется опционально, без падений при отсутствии модели
+//клиент локальных эмбеддингов Ollama (/api/embed), используется опционально, без падений при отсутствии модели
 export function createOllamaEmbedder(
   baseUrl = 'http://127.0.0.1:11434',
   model = 'nomic-embed-text',

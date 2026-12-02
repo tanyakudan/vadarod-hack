@@ -1,4 +1,4 @@
-//автоматический набор из 300 тестов каскада «JSON-укладчик -> RAG -> rag.not_found»:
+//автоматический набор из 300 тестов каскада «JSON-укладчик -> RAG -> rag.not_found»,
 //220 кейсов по всем 44 функциям (5 формулировок на функцию), 50 кейсов RAG, 30 оффтоп-кейсов
 import { describe, expect, it } from 'vitest';
 import { buildGroundedContext } from '../rag/index.ts';

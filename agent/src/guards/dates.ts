@@ -92,7 +92,7 @@ function resolveDayMonthYear(
   return makeIso(curYear - 1, month, day);
 }
 
-//разбор одной даты: вперед (date, startDate) или назад (basedOn)
+//разбор одной даты, вперед (date, startDate) или назад (basedOn)
 export function resolveDate(
   raw: string,
   today: string,
@@ -107,7 +107,7 @@ export function resolveDate(
   if (text === 'послезавтра') return addDays(today, 2);
   if (text === 'вчера') return addDays(today, -1);
 
-  //день недели: ближайший такой день не раньше сегодня (в пятницу «в пятницу» – сегодня)
+  //день недели, ближайший такой день не раньше сегодня (в пятницу «в пятницу», сегодня)
   for (const [word, targetDow] of Object.entries(WEEKDAYS)) {
     if (text === word || text.endsWith(` ${word}`)) {
       const curDow = dayOfWeek(today);
@@ -144,7 +144,7 @@ function monthRange(month: number, year: number, today: string, backward: boolea
   const from = `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-01`;
   const fullEnd = endOfMonth(from);
   const { year: curY, month: curM } = parseYMD(today);
-  //текущий месяц у команд, которые смотрят назад, – с первого числа по сегодня
+  //текущий месяц у команд, которые смотрят назад, с первого числа по сегодня
   const to = backward && year === curY && month === curM ? today : fullEnd;
   return { from, to };
 }
@@ -159,7 +159,7 @@ export function resolvePeriod(
   const backward = command !== undefined && BACKWARD_PERIOD_COMMANDS.has(command);
   const { year: curYear, month: curMonth } = parseYMD(today);
 
-  //«на этой неделе» – сегодня и семь дней вперед (decisions.md, 20)
+  //«на этой неделе», сегодня и семь дней вперед (decisions.md, 20)
   if (
     text.includes('этой недел') ||
     text === 'на неделе' ||
@@ -190,7 +190,7 @@ export function resolvePeriod(
     return monthRange(prevMonth, prevYear, today, false);
   }
 
-  //«прошлый квартал», «предыдущий квартал» – предыдущий календарный квартал
+  //«прошлый квартал», «предыдущий квартал», предыдущий календарный квартал
   if ((text.includes('прошл') || text.includes('предыдущ')) && text.includes('квартал')) {
     const curQ = Math.floor((curMonth - 1) / 3);
     const prevQ = curQ === 0 ? 3 : curQ - 1;
@@ -202,7 +202,7 @@ export function resolvePeriod(
     return { from, to };
   }
 
-  //явный номер квартала: «1 квартал», «3 квартал 2026», «за 4 квартал»
+  //явный номер квартала, «1 квартал», «3 квартал 2026», «за 4 квартал»
   const numQuarter = /(?:^|\s)([1-4])\s*(?:-?[йм]?\s*)?квартал[ауе]?(?:\s+(\d{4}))?/.exec(text);
   if (numQuarter && numQuarter[1]) {
     const q = Number(numQuarter[1]);
@@ -217,7 +217,7 @@ export function resolvePeriod(
     return { from, to };
   }
 
-  //«квартал», «за квартал», «этот квартал», «текущий квартал» – текущий месяц и два прошлых (как в Statement.tsx)
+  //«квартал», «за квартал», «этот квартал», «текущий квартал», текущий месяц и два прошлых (как в Statement.tsx)
   if (text.includes('квартал')) {
     if (backward) {
       let startM = curMonth - 2;
@@ -239,7 +239,7 @@ export function resolvePeriod(
     return { from: today, to };
   }
 
-  //«до пятницы», «до 28.11», «до 28 ноября» – с сегодня по этот день включительно
+  //«до пятницы», «до 28.11», «до 28 ноября», с сегодня по этот день включительно
   if (text.startsWith('до ')) {
     const target = resolveDate(text.slice(3), today, 'forward');
     if (target && target >= today) {
@@ -273,14 +273,14 @@ export function resolvePeriod(
     if (from && to && from <= to) return { from, to };
   }
 
-  //год числом: «за 2025 год», «в 2025 году», «2019 год»
+  //год числом, «за 2025 год», «в 2025 году», «2019 год»
   const yearMatch = /^(?:за\s+|в\s+)?(\d{4})(?:\s*г(?:од[ауе]?)?\.?)?$/.exec(text);
   if (yearMatch && yearMatch[1]) {
     const y = Number(yearMatch[1]);
     return { from: `${y}-01-01`, to: `${y}-12-31` };
   }
 
-  //месяц словами (с годом или без года): «за сентябрь», «в октябре», «с августом»
+  //месяц словами (с годом или без года), «за сентябрь», «в октябре», «с августом»
   const isReportingFor = /^за\s+/.test(text);
   const words = text.replace(/^(?:за|в|во|с|со|на)\s+/, '').split(/\s+/);
   const monthNum = words[0] ? detectMonth(words[0]) : null;

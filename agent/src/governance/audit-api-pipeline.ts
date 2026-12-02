@@ -1,7 +1,7 @@
-//категории 17-20 (баги 116-126): immutable audit log, dispute export, retention/GDPR, JWT auth, endpoint idempotency, rate limit, cleanup, /ready, AgentPipeline
+//категории 17-20 (баги 116-126), immutable audit log, dispute export, retention/GDPR, JWT auth, endpoint idempotency, rate limit, cleanup, /ready, AgentPipeline
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-//баги 116 и 118: append-only immutable audit log (никаких UPDATE/DELETE)
+//баги 116 и 118, append-only immutable audit log (никаких UPDATE/DELETE)
 export interface AuditEntry {
   timestamp: string;
   user_id: string;
@@ -44,7 +44,7 @@ export class ImmutableAuditLog {
   }
 }
 
-//баг 117: экспорт истории для dispute resolution (JSON + текстовый отчет)
+//баг 117, экспорт истории для dispute resolution (JSON + текстовый отчет)
 export function exportDisputeHistory(
   sessionId: string,
   auditLog: ImmutableAuditLog,
@@ -60,7 +60,7 @@ export function exportDisputeHistory(
   return { json, report };
 }
 
-//баги 119 и 120: retention policy и GDPR right to erasure во всех сторах
+//баги 119 и 120, retention policy и GDPR right to erasure во всех сторах
 export const RETENTION_DAYS = {
   chat_history: 365,
   audit_log: 365 * 5,
@@ -79,7 +79,7 @@ export async function executeGdprErasure(
   return { erasedStores, zdrRequired: true };
 }
 
-//баг 121: JWT auth (HMAC-SHA256) + извлечение user_id
+//баг 121, JWT auth (HMAC-SHA256) + извлечение user_id
 export function signSimpleJwt(payload: { user_id: string; exp: number }, secret: string): string {
   const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
   const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
@@ -109,7 +109,7 @@ export function verifySimpleJwt(
   return { ok: true, user_id: parsed.user_id };
 }
 
-//баг 122: Idempotency-Key на уровне HTTP endpoint (TTL 5 мин)
+//баг 122, Idempotency-Key на уровне HTTP endpoint (TTL 5 мин)
 export class EndpointIdempotencyCache<T> {
   private readonly cache = new Map<string, { response: T; expiresAt: number }>();
   private readonly nowFn: () => number;
@@ -127,7 +127,7 @@ export class EndpointIdempotencyCache<T> {
   }
 }
 
-//баг 123: sliding window rate limit (20 req/min user, 1000 req/min tenant, captcha при >2 новых получателях/час)
+//баг 123, sliding window rate limit (20 req/min user, 1000 req/min tenant, captcha при >2 новых получателях/час)
 export class SlidingWindowLimiter {
   private readonly hits = new Map<string, number[]>();
 
@@ -147,7 +147,7 @@ export class SlidingWindowLimiter {
   }
 }
 
-//баг 124: worker очистки просроченных action_drafts
+//баг 124, worker очистки просроченных action_drafts
 export function cleanupExpiredDrafts<T extends { status: string; expiresAtMs: number }>(
   drafts: Map<string, T>,
   nowMs = Date.now(),
@@ -162,7 +162,7 @@ export function cleanupExpiredDrafts<T extends { status: string; expiresAtMs: nu
   return { deletedCount };
 }
 
-//баг 125: /ready проверка зависимостей с таймаутом 2 сек
+//баг 125, /ready проверка зависимостей с таймаутом 2 сек
 export async function checkReadinessDependencies(
   checks: Record<string, () => Promise<boolean>>,
   timeoutMs = 2000,
@@ -184,7 +184,7 @@ export async function checkReadinessDependencies(
   return { ready: Object.values(results).every(Boolean), results };
 }
 
-//баг 126: единый AgentPipeline с DI, handleMessage, confirmAction и audit log на каждом шаге
+//баг 126, единый AgentPipeline с DI, handleMessage, confirmAction и audit log на каждом шаге
 export class AgentPipeline {
   private readonly audit: ImmutableAuditLog;
   private readonly routeFn: (text: string) => Promise<'ACTION' | 'RAG' | 'CHITCHAT'>;

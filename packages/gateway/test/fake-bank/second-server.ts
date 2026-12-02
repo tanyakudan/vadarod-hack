@@ -1,4 +1,4 @@
-//тестовый Второй банк в памяти: те же данные FakeBank, но строго в формате API v1 (Хакатон.rar)
+//тестовый Второй банк в памяти, те же данные FakeBank, но строго в формате API v1 (Хакатон.rar)
 import {
   NotFoundError,
   ValidationFailedError,

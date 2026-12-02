@@ -1,4 +1,4 @@
-//баг 8: слой идемпотентности с атомарной блокировкой и TTL 24 часа
+//баг 8, слой идемпотентности с атомарной блокировкой и TTL 24 часа
 import { createHash } from 'node:crypto';
 
 export const IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1000;

@@ -1,6 +1,6 @@
 //кладет свежую копию docs/design/tokens.json внутрь docs/design/tokens.html
 //страница должна открываться и без сервера, поэтому fetch не подходит, а копия держится в синхроне этим скриптом
-//запуск: npm run design:page. С флагом --check только проверяет, что копия совпадает
+//запуск, npm run design,page. С флагом --check только проверяет, что копия совпадает
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const JSON_PATH = new URL('../docs/design/tokens.json', import.meta.url);

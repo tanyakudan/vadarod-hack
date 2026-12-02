@@ -1,8 +1,8 @@
-//категории 13-16 (баги 91-115): data quality, performance/cost, product/governance, testing
+//категории 13-16 (баги 91-115), data quality, performance/cost, product/governance, testing
 import { z } from 'zod';
 import { PIIService } from '../security/pii.js';
 
-//баг 91: детектор data drift распределения интентов
+//баг 91, детектор data drift распределения интентов
 export function detectIntentDrift(
   baseline: Record<string, number>,
   current: Record<string, number>,
@@ -17,7 +17,7 @@ export function detectIntentDrift(
   return { drifted: maxDiff > maxDelta, maxDiff };
 }
 
-//баг 92: Cohen's kappa для двойной разметки
+//баг 92, Cohen's kappa для двойной разметки
 export function computeCohensKappa(a: readonly string[], b: readonly string[]): number {
   const n = Math.min(a.length, b.length);
   if (n === 0) return 0;
@@ -39,7 +39,7 @@ export function computeCohensKappa(a: readonly string[], b: readonly string[]): 
   return pe === 1 ? 1 : (po - pe) / (1 - pe);
 }
 
-//баг 93: per-class precision и recall
+//баг 93, per-class precision и recall
 export function computePerClassMetrics(
   pairs: readonly { expected: string; predicted: string }[],
 ): Record<string, { precision: number; recall: number }> {
@@ -57,19 +57,19 @@ export function computePerClassMetrics(
   return out;
 }
 
-//баг 94: дедупликация train/test split против data leakage
+//баг 94, дедупликация train/test split против data leakage
 export function dedupTestAgainstTrain(train: readonly string[], test: readonly string[]): string[] {
   const trainSet = new Set(train.map((s) => s.trim().toLowerCase()));
   return test.filter((s) => !trainSet.has(s.trim().toLowerCase()));
 }
 
-//баг 95: проверка eval-датасета на наличие реальных PII
+//баг 95, проверка eval-датасета на наличие реальных PII
 const evalPii = new PIIService();
 export function scanEvalForPii(samples: readonly string[]): number {
   return samples.filter((s) => evalPii.mask(s).entities.length > 0).length;
 }
 
-//баг 96: backward-compatible schema evolution (schema_version + только optional новые поля)
+//баг 96, backward-compatible schema evolution (schema_version + только optional новые поля)
 export const VersionedActionResponseSchema = z.object({
   schema_version: z.literal('1.1').default('1.1'),
   action_id: z.string(),
@@ -77,7 +77,7 @@ export const VersionedActionResponseSchema = z.object({
   optional_hint: z.string().optional(),
 });
 
-//баги 97-102: performance & cost
+//баги 97-102, performance & cost
 export function enforceTokenBudget(inputTokens: number, maxInputTokens = 4000): boolean {
   return inputTokens <= maxInputTokens;
 }
@@ -99,7 +99,7 @@ export function getUiProgressLabel(branch: 'ACTION' | 'RAG' | 'CHITCHAT'): strin
   return branch === 'ACTION' ? 'Формирую черновик...' : 'Думаю...';
 }
 
-//баг 103: запрет overpromise-формулировок
+//баг 103, запрет overpromise-формулировок
 const OVERPROMISE_RE =
   /(?:^|[^а-яa-z0-9])(?:гарантирую|100%|всегда\s+бесплатно|мгновенно\s+без\s+задержек)(?=$|[^а-яa-z0-9])/i;
 
@@ -110,7 +110,7 @@ export function checkOverpromiseGuard(answer: string): { ok: boolean; reason?: s
   return { ok: true };
 }
 
-//баги 104-105: false positive appeal + 24/7 асинхронная эскалация
+//баги 104-105, false positive appeal + 24/7 асинхронная эскалация
 export function createEscalationTicket(input: {
   userId: string;
   isBusinessHours: boolean;
@@ -131,7 +131,7 @@ export function createEscalationTicket(input: {
   };
 }
 
-//баг 106 & 110: EU AI Act model card & RACI
+//баг 106 & 110, EU AI Act model card & RACI
 export const EU_AI_ACT_MODEL_CARD = {
   systemName: 'Vera Banking AI Assistant',
   riskTier: 'high-risk',
@@ -141,19 +141,19 @@ export const EU_AI_ACT_MODEL_CARD = {
   onCall: 'sre-banking-ai',
 } as const;
 
-//баг 107: сканер секретов в промптах
+//баг 107, сканер секретов в промптах
 const SECRET_IN_PROMPT_RE =
   /(?:sk-[A-Za-z0-9]{16,}|https?:\/\/internal\.|api_key\s*=\s*['"][^'"]+['"])/i;
 export function hasSecretInPrompt(promptText: string): boolean {
   return SECRET_IN_PROMPT_RE.test(promptText);
 }
 
-//баг 108: проверка pinned зависимостей (никаких latest/*)
+//баг 108, проверка pinned зависимостей (никаких latest/*)
 export function hasUnpinnedDependency(deps: Record<string, string>): boolean {
   return Object.values(deps).some((v) => v === 'latest' || v === '*');
 }
 
-//баг 109: детектор model extraction (повторяющиеся однотипные пробы)
+//баг 109, детектор model extraction (повторяющиеся однотипные пробы)
 export class ModelExtractionDetector {
   private readonly counts = new Map<string, number>();
 
@@ -164,7 +164,7 @@ export class ModelExtractionDetector {
   }
 }
 
-//баги 113-115: chaos fault injection + load percentiles (p95/p99) + weekly masked log sampling
+//баги 113-115, chaos fault injection + load percentiles (p95/p99) + weekly masked log sampling
 export async function withChaosGracefulDegradation<T>(
   primaryFn: () => Promise<T>,
   fallbackValue: T,

@@ -1,4 +1,4 @@
-//баг 9: точная денежная арифметика без IEEE 754 float (масштаб NUMERIC(19,4), minor units и banker's rounding)
+//баг 9, точная денежная арифметика без IEEE 754 float (масштаб NUMERIC(19,4), minor units и banker's rounding)
 import { z } from 'zod';
 
 const SCALE = 10_000n;

@@ -1,4 +1,4 @@
-//баг 21: QueryRewriterService для раскрытия coreference и эллипсиса перед vector search
+//баг 21, QueryRewriterService для раскрытия coreference и эллипсиса перед vector search
 import { z } from 'zod';
 
 export const QueryRewriteOutputSchema = z

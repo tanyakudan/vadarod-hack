@@ -113,7 +113,7 @@ export function buildGroundedContext(
   const top = combined[0];
   if (!top || top.score < minScore) return null;
 
-  //берем топ-3 релевантных чанка; если среди личных чанков есть контекст чата – подмешиваем его для связности
+  //берем топ-3 релевантных чанка; если среди личных чанков есть контекст чата, подмешиваем его для связности
   const relevant = combined
     .filter((h, idx) => idx === 0 || h.score >= Math.max(1.4, top.score * 0.45))
     .slice(0, 3);
@@ -179,7 +179,7 @@ function extractLegalRefs(text: string): { kind: string; num: string }[] {
   return refs;
 }
 
-//пост-проверка ответа LLM: Numbers Guard + Citation Guard + PII Guard + чистая типографика
+//пост-проверка ответа LLM, Numbers Guard + Citation Guard + PII Guard + чистая типографика
 export function verifyGroundedAnswer(
   rawAnswer: string | null | undefined,
   chunks: readonly GroundedChunk[],
@@ -208,7 +208,7 @@ export function verifyGroundedAnswer(
     if (!allowedNumbers.has(num)) return null;
   }
 
-  //Citation Guard: каждая упомянутая ссылка на закон/статью/пункт/поле обязана быть в найденных чанках
+  //Citation Guard, каждая упомянутая ссылка на закон/статью/пункт/поле обязана быть в найденных чанках
   const allowedRefs = new Set(extractLegalRefs(allowedText).map((r) => `${r.kind}:${r.num}`));
   for (const ref of extractLegalRefs(cleaned)) {
     if (!allowedRefs.has(`${ref.kind}:${ref.num}`)) return null;
@@ -219,7 +219,7 @@ export function verifyGroundedAnswer(
 
 const ROBOTIC_JARGON_RE = /(?:баз[ауеы]\s+знан|банковских\s+функц|\brag\b|\bjson\b)/i;
 
-//проверка живого разговорного ответа Веры: без выдуманных чисел, без ПДн и без технического жаргона
+//проверка живого разговорного ответа Веры, без выдуманных чисел, без ПДн и без технического жаргона
 export function verifyConversationalAnswer(
   rawAnswer: string | null | undefined,
   userText: string,
@@ -241,7 +241,7 @@ export function verifyConversationalAnswer(
   if (/\+?\d[\d\s()-]{7,}\d/.test(cleaned)) return null;
   if (ROBOTIC_JARGON_RE.test(cleaned)) return null;
 
-  //Numbers Guard для болталки: не позволяем придумывать суммы, ставки, проценты или даты, которых не было в реплике человека
+  //Numbers Guard для болталки, не позволяем придумывать суммы, ставки, проценты или даты, которых не было в реплике человека
   const userNumbers = new Set(extractNumbers(userText));
   for (const num of extractNumbers(cleaned)) {
     if (!userNumbers.has(num)) return null;

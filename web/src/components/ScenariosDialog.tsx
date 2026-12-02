@@ -1,4 +1,4 @@
-//экран «Сценарии» поверх интерфейса: 4 колонки карточек на компьютере (moves/09-scenarios.html),
+//экран «Сценарии» поверх интерфейса, 4 колонки карточек на компьютере (moves/09-scenarios.html),
 //высокая шторка со строками на телефоне (moves/phone/01-scenarios.html). Критерии оценки не пишем
 import { useEffect, useRef } from 'react';
 import { DEMO_SCENARIOS } from '../lib/demo.ts';

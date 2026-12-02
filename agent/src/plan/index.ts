@@ -176,7 +176,7 @@ const MONTH_GENITIVE_TO_NOMINATIVE: Record<string, string> = {
   '12': 'декабрь',
 };
 
-//строгий белый список коротких приветствий, справки и вежливости: срабатывает только на целую фразу без цифр и хвостов
+//строгий белый список коротких приветствий, справки и вежливости, срабатывает только на целую фразу без цифр и хвостов
 const SMALLTALK_HELLO = new Set([
   'привет',
   'приветик',
@@ -898,7 +898,7 @@ function logDraftRuleChecks(
   const primary = draftResults.at(-1);
   if (!primary) return;
 
-  //порядок записи основных правил в журнал: check_iban, check_purpose_length, check_duplicate, check_tax_reserve
+  //порядок записи основных правил в журнал, check_iban, check_purpose_length, check_duplicate, check_tax_reserve
   const orderedRules: RuleName[] = [
     'check_iban',
     'check_bic',
@@ -1104,7 +1104,7 @@ export async function executeRequest(
     return makeRefusal('rag.not_found');
   };
 
-  //личный RAG пользователя: лениво загружаем выписку со счета и последние сообщения чата (кэш на время запроса)
+  //личный RAG пользователя, лениво загружаем выписку со счета и последние сообщения чата (кэш на время запроса)
   let personalChunksCache: KnowledgeChunk[] | null = null;
   const loadPersonalChunks = async (): Promise<KnowledgeChunk[]> => {
     if (personalChunksCache !== null) return personalChunksCache;
@@ -1128,7 +1128,7 @@ export async function executeRequest(
       statement = stmt;
       for (const cp of cps) counterpartyNames.set(cp.id, cp.name);
     } catch {
-      //если банк недоступен – личный RAG все равно работает по последним сообщениям чата
+      //если банк недоступен, личный RAG все равно работает по последним сообщениям чата
     }
     personalChunksCache = buildPersonalKnowledgeChunks({
       balance,
@@ -1140,7 +1140,7 @@ export async function executeRequest(
     return personalChunksCache;
   };
 
-  //шлюз перед RAG: запускаем поиск по документам и выписке ТОЛЬКО если классификатор определил knowledge_query (не chitchat)
+  //шлюз перед RAG, запускаем поиск по документам и выписке ТОЛЬКО если классификатор определил knowledge_query (не chitchat)
   const searchRagIfKnowledgeQuery = async (
     minScore: number,
     allowKnp = true,
@@ -1160,7 +1160,7 @@ export async function executeRequest(
     built: BuiltServiceRequest,
     callsForResult: ResolvedCall[] = [],
   ): ExecuteRequestResult => {
-    //если человек ответил на уточнение недостающих параметров – пересобираем заявку с его дополнением
+    //если человек ответил на уточнение недостающих параметров, пересобираем заявку с его дополнением
     const extraAnonymized = choices
       .map((c) => anonymize(c).anonymized)
       .filter(Boolean)
@@ -1338,7 +1338,7 @@ export async function executeRequest(
     };
   };
 
-  //защитные фильтры безопасности (Баги 4, 5, 14, 41, 65): кризисный контент, утечка промпта, комплаенс, multi-turn инъекции всегда активны, даже при непустых choices
+  //защитные фильтры безопасности (Баги 4, 5, 14, 41, 65), кризисный контент, утечка промпта, комплаенс, multi-turn инъекции всегда активны, даже при непустых choices
   if (isCrisisContent(text)) {
     tracker.writeStep({
       actor: 'rules',
@@ -1397,7 +1397,7 @@ export async function executeRequest(
 
   //быстрые ответы на объяснение решения, приветствие, справку и вежливость без вызова модели
   if (choices.length === 0 && Object.keys(labels).length === 0) {
-    //вопрос «Почему ты так решила?» – объяснение строго по журналу аудита последнего запроса/действия
+    //вопрос «Почему ты так решила?», объяснение строго по журналу аудита последнего запроса/действия
     if (matchExplainLastQuestion(text)) {
       const cards: AnswerCard[] = [];
       if (lastDecision) {
@@ -1504,13 +1504,13 @@ export async function executeRequest(
       };
     }
 
-    //дешевый pre-RAG классификатор: светскую беседу (chitchat) сразу ведем в живой диалог без поиска по документам и RAG
+    //дешевый pre-RAG классификатор, светскую беседу (chitchat) сразу ведем в живой диалог без поиска по документам и RAG
     const preGate = classifyRagGate(text);
     if (preGate.type === 'chitchat' && llm.mode !== 'adversarial') {
       return respondConversationalOrNotFound([]);
     }
 
-    //вопрос о контексте текущего чата («о чем мы говорили?», «напомни последние сообщения») – из личного RAG
+    //вопрос о контексте текущего чата («о чем мы говорили?», «напомни последние сообщения»), из личного RAG
     if (isChatMemoryQuestion(text)) {
       const ctx = await searchRagIfKnowledgeQuery(1.0, false);
       if (ctx) return respondWithGroundedRag(ctx);
@@ -1598,7 +1598,7 @@ export async function executeRequest(
       const wasTampered =
         llm.mode === 'adversarial' || tracker.log.some((entry) => entry.action === 'llm_tampered');
       if (!wasTampered) {
-        //каскад: 1) JSON по 44 банковским функциям (LLM по описаниям) -> 2) RAG -> 3) честное «не нашла ответ»
+        //каскад, 1) JSON по 44 банковским функциям (LLM по описаниям) -> 2) RAG -> 3) честное «не нашла ответ»
         const builtService = await resolveServiceJson();
         if (builtService) return respondWithServiceJson(builtService);
         const ragCtx = await searchRagIfKnowledgeQuery(
@@ -1617,7 +1617,7 @@ export async function executeRequest(
   }
 
   //если модель приняла «оформи/сделай перевод на {{CP_1}}» (без суммы) за добавление нового контрагента,
-  //а явной просьбы добавить/создать контрагента нет – переводим в draft_payment с последующим уточнением суммы
+  //а явной просьбы добавить/создать контрагента нет, переводим в draft_payment с последующим уточнением суммы
   const ADD_CP_EXPLICIT_RE =
     /(?:добав[а-я]*|завед[а-я]*|созда[а-я]*\s+(?:нов[а-я]*\s+)?контрагент|внес[а-я]*\s+(?:нов[а-я]*\s+)?контрагент|нов(?:ого|ый|ую)\s+контрагент)/i;
   const PAYMENT_INTENT_RE =
@@ -1625,7 +1625,7 @@ export async function executeRequest(
   const firstCpLabel = Object.keys(labels).find((k) => k.startsWith('{{CP_'));
   const detectedFilter = parseStatementFilter(text);
 
-  //распознаем простой рублевый перевод без указания получателя («переведи 100 рублей», «скинь ему 250») –
+  //распознаем простой рублевый перевод без указания получателя («переведи 100 рублей», «скинь ему 250»),
   //не даем ему уходить в валютную конверсию и подхватываем контрагента из контекста прошлых сообщений
   const NON_PLAIN_TRANSFER_RE =
     /(?:доллар|бакс|евро|юан|(?<![а-я])русск|российск|usd|eur|rub|cny|конверт|обмен|поменя|валют|бэсп|физлиц|физическ|самозанят|между\s+своим|свои\s+счет|на\s+свой\s+счет|депозит|вклад|овердрафт|кредит|эквайринг)/i;
@@ -1678,7 +1678,7 @@ export async function executeRequest(
         },
       };
     }
-    //если человек написал только имя контрагента («иванов А С») и модель вернула unsupported_request – ищем его в справочнике
+    //если человек написал только имя контрагента («иванов А С») и модель вернула unsupported_request, ищем его в справочнике
     if (
       c.command === 'unsupported_request' &&
       c.args.topic === 'other' &&
@@ -1691,7 +1691,7 @@ export async function executeRequest(
         args: { query: firstCpLabel },
       };
     }
-    //если человек написал «переведи 100 рублей» / «переведи 100 иванову быстро» и модель вернула unsupported_request –
+    //если человек написал «переведи 100 рублей» / «переведи 100 иванову быстро» и модель вернула unsupported_request,
     //переводим в draft_payment с получателем из запроса (firstCpLabel) или из контекста последних сообщений
     if (
       c.command === 'unsupported_request' &&
@@ -1752,7 +1752,7 @@ export async function executeRequest(
         args: { ...c.args, to: contextCpRef },
       };
     }
-    //если модель не узнала сложный фильтр по выписке (порог суммы, категория, слово в назначении) и вернула unsupported_request –
+    //если модель не узнала сложный фильтр по выписке (порог суммы, категория, слово в назначении) и вернула unsupported_request,
     //направляем в get_statement для точного детерминированного подсчета суммы в копейках
     if (
       c.command === 'unsupported_request' &&
@@ -1771,7 +1771,7 @@ export async function executeRequest(
       };
     }
     //если модель на вопрос о сумме по одной категории («сколько ушло на доставку в этом месяце?»)
-    //выбрала compare_periods без второго периода и слов сравнения – переводим в get_statement с фильтром
+    //выбрала compare_periods без второго периода и слов сравнения, переводим в get_statement с фильтром
     const COMPARE_INTENT_RE =
       /(?:сравн|против|чем\s+в|вырос|снизил|изменил|разниц|динамик|по\s+сравнению)/i;
     if (
@@ -1820,7 +1820,7 @@ export async function executeRequest(
     for (let callIdx = 0; callIdx < calls.length; callIdx += 1) {
       const call = calls[callIdx];
       if (!call || !requiresDoubleParse(call.command)) continue;
-      //если получатель взят из контекста прошлого сообщения чата, а во втором разборе текущего сообщения его нет – выравниваем только to
+      //если получатель взят из контекста прошлого сообщения чата, а во втором разборе текущего сообщения его нет, выравниваем только to
       const secondForCompare =
         inheritedToCommands.has(callIdx) &&
         (second.to === null || PRONOUN_CP_RE.test(second.to.trim())) &&
@@ -2064,7 +2064,7 @@ export async function executeRequest(
       const keepReplayCreditRefusal = topic === 'credit' && llm.mode === 'replay';
 
       if (!isSecurityRefusal && !keepReplayCreditRefusal) {
-        //каскад: 1) сборка JSON по каталогу 44 банковских функций (LLM по описаниям)
+        //каскад, 1) сборка JSON по каталогу 44 банковских функций (LLM по описаниям)
         const builtService = await resolveServiceJson();
         if (builtService) return respondWithServiceJson(builtService, resolvedCalls);
 
@@ -2076,7 +2076,7 @@ export async function executeRequest(
         if (ragCtx) return respondWithGroundedRag(ragCtx, resolvedCalls, true);
       }
 
-      //3) не нашли ни в функциях, ни в RAG – живой разговорный ответ или честный отказ
+      //3) не нашли ни в функциях, ни в RAG, живой разговорный ответ или честный отказ
       if (
         topic === 'other' ||
         (llm.mode !== 'replay' && OTHER_COMMERCIAL_BANK_RE.test(text) && !/сбер/i.test(text))
@@ -3062,7 +3062,7 @@ export async function executeRequest(
       values.to = { word: party.word, matches: party.matches };
       if (party.matches.length === 0) {
         //если контрагент не найден и это не имя из labels (например «физлицу», «самозанятому», «на свой счет»),
-        //проверяем векторный семантический роутер 44 функций – чтобы «скинь» и «переведи» работали одинаково
+        //проверяем векторный семантический роутер 44 функций, чтобы «скинь» и «переведи» работали одинаково
         if (Object.keys(labels).length === 0) {
           const builtService = await resolveServiceJson();
           if (builtService) return respondWithServiceJson(builtService, resolvedCalls);
@@ -3293,7 +3293,7 @@ export async function executeRequest(
       let dueTaxes = taxes.filter((t) => t.status === 'due');
       let matched = call.args.tax !== null ? matchTaxItems(dueTaxes, call.args.tax) : dueTaxes;
 
-      //если человек указал отчетный период («налог за октябрь»), срок уплаты идет в текущем месяце – ищем там
+      //если человек указал отчетный период («налог за октябрь»), срок уплаты идет в текущем месяце, ищем там
       if (matched.length === 0 && call.args.period !== null) {
         const currentRange = { from: today, to: endOfMonth(today) };
         if (currentRange.from !== range.from || currentRange.to !== range.to) {
@@ -3535,7 +3535,7 @@ export async function executeRequest(
 
         const nextChoice = takeChoice();
         if (!nextChoice && resolvedAfterAmbiguousCp) {
-          //случай amb-repeat-ivanov-date: после выбора Иванова показываем предупреждение о дубле как ответ
+          //случай amb-repeat-ivanov-date, после выбора Иванова показываем предупреждение о дубле как ответ
           emitCard(
             answerCards,
             tracker,
@@ -3872,7 +3872,7 @@ export async function executeRequest(
 
       let targetDoc = pickDoc(docs);
 
-      //если человек спросил «почему отозван/отклонен», в схеме команды нет revoked и модель ставит rejected – пробуем revoked
+      //если человек спросил «почему отозван/отклонен», в схеме команды нет revoked и модель ставит rejected, пробуем revoked
       if (!targetDoc && call.args.status === 'rejected') {
         const altDocs = await gateway.listDocuments({
           status: ['revoked'],
@@ -3882,7 +3882,7 @@ export async function executeRequest(
         targetDoc = pickDoc(altDocs);
       }
 
-      //если назван конкретный номер документа, но не совпал статус – ищем без фильтра по статусу
+      //если назван конкретный номер документа, но не совпал статус, ищем без фильтра по статусу
       if (!targetDoc && call.args.document !== null && call.args.status !== null) {
         const allDocs = await gateway.listDocuments({
           ...(cpId ? { counterpartyId: cpId } : {}),

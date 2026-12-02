@@ -1,5 +1,5 @@
 //переходы статусов документа в банке, contracts/bank-api.md, раздел 5, и AGENTS.md, раздел 7.
-//Таблица разрешенных переходов берется из @vera/domain, а здесь – применение перехода к документу,
+//Таблица разрешенных переходов берется из @vera/domain, а здесь, применение перехода к документу,
 //отметки времени, референс банка и проверка возможности отзыва
 import {
   AlreadyExecutedError,
@@ -50,7 +50,7 @@ export function buildRejectReason(code: RejectCode, field?: string | null): Reje
   };
 }
 
-//проверка возможности отзыва, contracts/bank-api.md, разделы 4.11, 4.12 и 5:
+//проверка возможности отзыва, contracts/bank-api.md, разделы 4.11, 4.12 и 5,
 //отзывать разрешено только из sent (decisions.md, 84)
 export function assertRevocable(doc: Pick<PaymentDocument, 'id' | 'status' | 'acceptedAt'>): void {
   if (doc.status === 'accepted') {

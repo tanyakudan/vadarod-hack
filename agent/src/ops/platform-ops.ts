@@ -1,8 +1,8 @@
-//категории 10-12 (баги 77-90): multi-tenancy, observability и incident response
+//категории 10-12 (баги 77-90), multi-tenancy, observability и incident response
 import { createHash, randomUUID } from 'node:crypto';
 import { PIIService } from '../security/pii.js';
 
-//баг 78: semantic cache с namespace (tenant_id, user_role, kb_version, query_hash) и TTL
+//баг 78, semantic cache с namespace (tenant_id, user_role, kb_version, query_hash) и TTL
 export class TenantNamespacedCache<T> {
   private readonly entries = new Map<string, { value: T; expiresAt: number }>();
   private readonly nowFn: () => number;
@@ -41,7 +41,7 @@ export class TenantNamespacedCache<T> {
   }
 }
 
-//баг 79: per-tenant квоты + алерт >80% + fair queueing
+//баг 79, per-tenant квоты + алерт >80% + fair queueing
 export class TenantQuotaLimiter {
   private readonly usage = new Map<string, number>();
 
@@ -54,7 +54,7 @@ export class TenantQuotaLimiter {
   }
 }
 
-//баг 80: per-tenant LoRA адаптеры (никакого смешивания данных между tenant)
+//баг 80, per-tenant LoRA адаптеры (никакого смешивания данных между tenant)
 export class TenantAdapterRegistry {
   private readonly adapters = new Map<string, string>();
 
@@ -67,7 +67,7 @@ export class TenantAdapterRegistry {
   }
 }
 
-//баг 81: метрики качества LLM (judge_score, feedback, escalation_rate, алерт >3 sigma)
+//баг 81, метрики качества LLM (judge_score, feedback, escalation_rate, алерт >3 sigma)
 export class QualityMetricsTracker {
   private readonly scores: number[] = [];
 
@@ -82,7 +82,7 @@ export class QualityMetricsTracker {
   }
 }
 
-//баг 82: distributed tracing (trace_id + spans по шагам pipeline)
+//баг 82, distributed tracing (trace_id + spans по шагам pipeline)
 export interface TraceSpan {
   step: 'guardrail' | 'router' | 'action' | 'rag' | 'tool' | 'output';
   durationMs: number;
@@ -106,7 +106,7 @@ export class PipelineTracer {
   }
 }
 
-//баг 83: cost tracking per user/session/intent + алерт аномалии
+//баг 83, cost tracking per user/session/intent + алерт аномалии
 export class CostTracker {
   private readonly byUser = new Map<string, number>();
 
@@ -121,7 +121,7 @@ export class CostTracker {
   }
 }
 
-//баг 84: shadow mode (без side effects)
+//баг 84, shadow mode (без side effects)
 export async function runShadowEvaluation<T>(
   enabled: boolean,
   shadowFn: (ctx: { sideEffectsAllowed: false }) => Promise<T>,
@@ -131,7 +131,7 @@ export async function runShadowEvaluation<T>(
   return { executed: true, result };
 }
 
-//баг 85: canary release (1% -> 10% -> 50% -> 100%) + auto-rollback
+//баг 85, canary release (1% -> 10% -> 50% -> 100%) + auto-rollback
 export class CanaryController {
   private readonly stages = [1, 10, 50, 100] as const;
   private stageIdx = 0;
@@ -156,7 +156,7 @@ export class CanaryController {
   }
 }
 
-//баг 86: severity-based alert routing (P0/P1/P2) + дедупликация + runbook
+//баг 86, severity-based alert routing (P0/P1/P2) + дедупликация + runbook
 export class AlertRouter {
   private readonly seenKeys = new Set<string>();
 
@@ -172,7 +172,7 @@ export class AlertRouter {
   }
 }
 
-//баг 87: kill switch + reversal batch по audit log
+//баг 87, kill switch + reversal batch по audit log
 export class IncidentKillSwitch {
   enabled = false;
 
@@ -184,7 +184,7 @@ export class IncidentKillSwitch {
   }
 }
 
-//баг 88: DLP на выходе LLM (блокировка чужих PII/карт/счетов)
+//баг 88, DLP на выходе LLM (блокировка чужих PII/карт/счетов)
 const dlpPii = new PIIService();
 
 export function checkOutputDlp(
@@ -200,7 +200,7 @@ export function checkOutputDlp(
   return { verdict: 'PASS', securityAlert: false };
 }
 
-//баг 89: multi-provider LLM router с быстрым переключением primary -> secondary
+//баг 89, multi-provider LLM router с быстрым переключением primary -> secondary
 export class MultiProviderLlmRouter<T> {
   useSecondary = false;
   private readonly primary: () => Promise<T>;
@@ -221,7 +221,7 @@ export class MultiProviderLlmRouter<T> {
   }
 }
 
-//баг 90: blameless post-mortem и трекинг closure rate
+//баг 90, blameless post-mortem и трекинг closure rate
 export interface PostMortemActionItem {
   id: string;
   owner: string;

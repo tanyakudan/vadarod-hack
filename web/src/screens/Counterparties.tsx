@@ -1,4 +1,4 @@
-//контрагенты: поиск по имени или УНП и последний платеж (docs/design/screens/desktop/09-counterparties.html)
+//контрагенты, поиск по имени или УНП и последний платеж (docs/design/screens/desktop/09-counterparties.html)
 import { useState } from 'react';
 import { AppBar } from '../components/Shell.tsx';
 import { Icon } from '../components/ui.tsx';

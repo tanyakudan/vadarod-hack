@@ -1,4 +1,4 @@
-//один прогон тестов на весь репозиторий: npm test. Тест лежит рядом с кодом, *.test.ts
+//один прогон тестов на весь репозиторий, npm test. Тест лежит рядом с кодом, *.test.ts
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({

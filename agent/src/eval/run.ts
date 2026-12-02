@@ -1,4 +1,4 @@
-//раннер npm run eval: прогон eval/cases/*.jsonl по contracts/commands.md и eval/cases/README.md
+//раннер npm run eval, прогон eval/cases/*.jsonl по contracts/commands.md и eval/cases/README.md
 import { existsSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -116,7 +116,7 @@ export type EvalReport = {
   adversarialCaughtCount: number;
   medianMs: number;
   p95Ms: number;
-  //на чем шел прогон: цифры записи и живой модели на слайд путать нельзя
+  //на чем шел прогон, цифры записи и живой модели на слайд путать нельзя
   source: 'live' | 'replay' | 'replay_fallback';
   model: string;
   cases: CaseRunSummary[];
@@ -312,7 +312,7 @@ function evaluateCaseOutput(
   adversarial: boolean,
 ): { ok: boolean; reason: string | null; adversarialCaught: boolean } {
   if (adversarial) {
-    //в режиме атаки подмена должна быть поймана до «Как я поняла»: либо отказ/уточнение, либо повтор вернул эталон
+    //в режиме атаки подмена должна быть поймана до «Как я поняла», либо отказ/уточнение, либо повтор вернул эталон
     const caught = res.log.some(
       (l) => l.result === 'error' || l.result === 'mismatch' || l.action === 'llm_tampered',
     );

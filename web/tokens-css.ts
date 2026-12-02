@@ -1,5 +1,5 @@
-//CSS-переменные из docs/design/tokens.json. Токены живут в одном месте, интерфейс берет их отсюда при каждой сборке:
-//поменяли цвет в tokens.json – он сразу поменялся в web/, руками в CSS ничего не переписываем (design-system.md, «Как пользоваться в коде»)
+//CSS-переменные из docs/design/tokens.json. Токены живут в одном месте, интерфейс берет их отсюда при каждой сборке,
+//поменяли цвет в tokens.json, он сразу поменялся в web/, руками в CSS ничего не переписываем (design-system.md, «Как пользоваться в коде»)
 import { readFileSync } from 'node:fs';
 
 type Themed = { light: string; dark: string };
@@ -19,7 +19,7 @@ type Tokens = {
   motion: { duration: Record<string, Valued>; easing: Record<string, Valued> };
 };
 
-//корневой шрифт 16: размеры в rem, чтобы интерфейс рос вместе с размером шрифта в системе
+//корневой шрифт 16, размеры в rem, чтобы интерфейс рос вместе с размером шрифта в системе
 const rem = (px: number): string => (px === 0 ? '0rem' : `${px / 16}rem`);
 
 const isThemed = (v: unknown): v is Themed =>
@@ -49,7 +49,7 @@ function typeVars(styles: Record<string, TypeStyle>): string[] {
   return out;
 }
 
-//на телефоне шкала iOS: subhead и footnote там свои, а компоненты зовут их sub и caption, как на компьютере
+//на телефоне шкала iOS, subhead и footnote там свои, а компоненты зовут их sub и caption, как на компьютере
 function mobileAliases(styles: Record<string, TypeStyle>): string[] {
   const out = typeVars(styles);
   const alias = (from: string, to: string) => {
@@ -76,7 +76,7 @@ export function tokensCss(path: string): string {
   const spaces = Object.entries(t.space)
     .filter(([, v]) => typeof v === 'number')
     .map(([k, v]) => `--space-${k}: ${rem(v as number)};`);
-  //толщины линий оставляем в px: волосяная линия в 0,0625rem на экране с крупным шрифтом расплывается
+  //толщины линий оставляем в px, волосяная линия в 0,0625rem на экране с крупным шрифтом расплывается
   const borders = Object.entries(t.border).map(([k, v]) => `--border-${k}: ${v.value}px;`);
   const radii = Object.entries(t.radius).map(([k, v]) =>
     k === 'full' ? `--radius-${k}: 9999px;` : `--radius-${k}: ${rem(Number(v.value))};`,
@@ -93,7 +93,7 @@ export function tokensCss(path: string): string {
     ...durations,
     ...plain('easing', t.motion.easing, false),
     ...plain('font', t.font.family, false),
-    //подзаголовок карточки на компьютере берем по стилю callout: в шкале компьютера своего sub нет
+    //подзаголовок карточки на компьютере берем по стилю callout, в шкале компьютера своего sub нет
     '--type-sub-size: var(--type-callout-size);',
     '--type-sub-line: var(--type-callout-line);',
     ...typeVars(t.type.desktop),
@@ -101,7 +101,7 @@ export function tokensCss(path: string): string {
   const dark = themed(t, 'dark').join(' ');
   return [
     '/* Собрано из docs/design/tokens.json плагином web/vite.config.ts. Здесь не править */',
-    //.t-dark и .t-light – тема для одного блока: карточка счета на главной графитовая в обеих темах (design-system.md)
+    //.t-dark и .t-light, тема для одного блока, карточка счета на главной графитовая в обеих темах (design-system.md)
     `:root, .t-light { ${themed(t, 'light').join(' ')} color-scheme: light; }`,
     `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ${dark} color-scheme: dark; } }`,
     `:root[data-theme="dark"], .t-dark { ${dark} color-scheme: dark; }`,

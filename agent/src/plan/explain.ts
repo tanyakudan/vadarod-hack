@@ -123,7 +123,7 @@ function bankNameRu(bank: 'demo' | 'second'): string {
 export function buildDecisionExplanation(ctx: LastDecisionContext): string {
   const parts: string[] = [];
 
-  //1. если последнее действие – операция в банке (подпись, удаление, остановка расписания)
+  //1. если последнее действие, операция в банке (подпись, удаление, остановка расписания)
   if (ctx.actionType === 'sign_confirmed') {
     parts.push(
       'Платеж отправлен в банк только после вашей электронной подписи по коду подтверждения (Закон № 113-З об ЭЦП) – без подписи клиента списание невозможно.',

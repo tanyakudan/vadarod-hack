@@ -148,7 +148,7 @@ function applyBatchSigned(db: SqliteDb): void {
   d21 = transitionDocument(d21, 'signed', signed);
   d21 = transitionDocument(d21, 'sent', signed);
 
-  //autoPaused = true: автоматические переходы стоят до POST /demo/clock (раздел 12.6)
+  //autoPaused = true, автоматические переходы стоят до POST /demo/clock (раздел 12.6)
   insertDocumentRow(db, d17, 18, true);
   insertDocumentRow(db, d21, 19, true);
 
@@ -312,7 +312,7 @@ function applyRejected(db: SqliteDb): void {
     34,
   );
 
-  //остаток: 3 950,00 − 1 240,00 − 600,00 − 1 190,00 − 800,00 + 2 400,00 = 2 520,00 BYN
+  //остаток, 3 950,00 − 1 240,00 − 600,00 − 1 190,00 − 800,00 + 2 400,00 = 2 520,00 BYN
   setMeta(db, 'balance_kopecks', '252000');
   setMeta(db, 'today', '2026-11-28');
   setMeta(db, 'time', '11:05:00');

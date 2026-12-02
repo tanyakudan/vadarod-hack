@@ -1,7 +1,7 @@
 //снимает макеты docs/design/screens/mobile/ в светлой и темной теме, 390 на 844, плотность 2, и проверяет их
-//проверки: контраст каждой надписи к ее фону, текст не мельче 13, цели касания от 44, нет прокрутки вбок, нет ошибок в консоли,
-//и каждый экран еще раз на крупном тексте 200 %: ничего не вылезает за край и не обрезается
-//запуск: npm run design:shots:mobile. Нужен Playwright с Chromium, в package.json его нет: ставится отдельно, как инструмент дизайна
+//проверки, контраст каждой надписи к ее фону, текст не мельче 13, цели касания от 44, нет прокрутки вбок, нет ошибок в консоли,
+//и каждый экран еще раз на крупном тексте 200 %, ничего не вылезает за край и не обрезается
+//запуск, npm run design,shots,mobile. Нужен Playwright с Chromium, в package.json его нет, ставится отдельно, как инструмент дизайна
 import { createServer } from 'node:http';
 import { readFileSync, readdirSync, mkdirSync, existsSync } from 'node:fs';
 import { join, extname, dirname } from 'node:path';
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-//папку можно передать первым аргументом: так же снимаются экраны демо-режима на телефоне (moves/phone)
+//папку можно передать первым аргументом, так же снимаются экраны демо-режима на телефоне (moves/phone)
 const DIR = process.argv[2] || 'docs/design/screens/mobile';
 const TYPES = {
   '.html': 'text/html',
@@ -18,9 +18,9 @@ const TYPES = {
   '.ttf': 'font/ttf',
   '.png': 'image/png',
 };
-//длинные экраны снимаем еще и целиком, одной лентой. 01-scenarios – список сценариев в демо-режиме
+//длинные экраны снимаем еще и целиком, одной лентой. 01-scenarios, список сценариев в демо-режиме
 const FULL = ['10-document', '13-rejected-document', '14-trace', '01-scenarios'];
-//пороги из design-system.md: текст 4,5:1, текст от 13, цель касания от 44
+//пороги из design-system.md, текст 4,5,1, текст от 13, цель касания от 44
 const MIN_CONTRAST = 4.5;
 const MIN_TEXT = 13;
 const MIN_TOUCH = 44;
@@ -34,7 +34,7 @@ try {
   process.exit(1);
 }
 
-//шрифты отдаем с диска через локальный сервер: с адреса file:// браузер их не грузит
+//шрифты отдаем с диска через локальный сервер, с адреса file,//браузер их не грузит
 const server = createServer((req, res) => {
   const path = join(ROOT, decodeURIComponent(new URL(req.url, 'http://x').pathname));
   if (!path.startsWith(ROOT) || !existsSync(path)) {
@@ -47,7 +47,7 @@ const server = createServer((req, res) => {
 await new Promise((ok) => server.listen(0, ok));
 const base = `http://127.0.0.1:${server.address().port}/${DIR}/`;
 
-//проверка внутри страницы. Системные элементы iOS (строка состояния, клавиатура) и экран под шторкой не проверяем:
+//проверка внутри страницы. Системные элементы iOS (строка состояния, клавиатура) и экран под шторкой не проверяем,
 //первые рисует система, второй закрыт затемнением и недоступен
 function audit({ minContrast, minText, minTouch }) {
   const parse = (c) => {
@@ -104,14 +104,14 @@ function audit({ minContrast, minText, minTouch }) {
     if (ratio < minContrast) out.low.push(`${ratio.toFixed(2)} «${text}»`);
     if (parseFloat(cs.fontSize) < minText) out.small.push(`${cs.fontSize} «${text}»`);
   }
-  //цели касания: кнопки, ссылки, вкладки, варианты. Сумма в тексте и ссылка в строке расширены невидимо, это исключение WCAG 2.5.8
+  //цели касания, кнопки, ссылки, вкладки, варианты. Сумма в тексте и ссылка в строке расширены невидимо, это исключение WCAG 2.5.8
   for (const el of document.querySelectorAll('button, a, .option, input')) {
     //радиокнопку, флажок и поле нажимают вместе с подписью вокруг них, поэтому меряем подпись
     const insideOption = el.tagName === 'INPUT' && el.closest('.option, label');
     const inline = el.classList.contains('amt') || (el.tagName === 'A' && el.closest('p'));
     if (skip(el) || !visible(el) || insideOption || inline) continue;
     const r = el.getBoundingClientRect();
-    //невидимое расширение области нажатия через ::before, как у кнопки отправки в С3
+    //невидимое расширение области нажатия через ,before, как у кнопки отправки в С3
     const b = getComputedStyle(el, '::before');
     const grow = (side) =>
       b.content !== 'none' && b.position === 'absolute'
@@ -128,7 +128,7 @@ function audit({ minContrast, minText, minTouch }) {
   return out;
 }
 
-//крупный текст на каждом экране: включаем шкалу ×2 и ищем текст, который вылез за край экрана или обрезан многоточием
+//крупный текст на каждом экране, включаем шкалу ×2 и ищем текст, который вылез за край экрана или обрезан многоточием
 function largeTextAudit() {
   const out = [];
   const dev = document.querySelector('.device').getBoundingClientRect();
@@ -161,7 +161,7 @@ for (const theme of ['light', 'dark']) {
     hasTouch: true,
     isMobile: true,
   });
-  //Google Fonts не ждем: те же шрифты лежат в репозитории, так снимки не зависят от сети
+  //Google Fonts не ждем, те же шрифты лежат в репозитории, так снимки не зависят от сети
   await context.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
   for (const file of pages) {
     const name = file.replace('.html', '');
@@ -200,7 +200,7 @@ for (const theme of ['light', 'dark']) {
     if (theme === 'light') {
       await page.evaluate(() => {
         if (document.body.classList.contains('ax')) return;
-        //крупный текст лежит рядом с CSS компонентов: у экранов демо это папка экранов телефона
+        //крупный текст лежит рядом с CSS компонентов, у экранов демо это папка экранов телефона
         const base = document.querySelector('link[href$="components.css"]').getAttribute('href');
         const link = document.createElement('link');
         link.rel = 'stylesheet';

@@ -1,5 +1,5 @@
-//панель демо (#/demo): строго по макету docs/design/screens/moves/03-demo-panel.html.
-//В меню банка ее нет: отдельная страница для защиты с переключением банка, модели, событий и QR-кодом
+//панель демо (#/demo), строго по макету docs/design/screens/moves/03-demo-panel.html.
+//В меню банка ее нет, отдельная страница для защиты с переключением банка, модели, событий и QR-кодом
 import { useMemo, useState } from 'react';
 import { Icon } from '../components/ui.tsx';
 import { dateRu } from '../lib/format.ts';

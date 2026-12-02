@@ -1,11 +1,11 @@
-//баг 11: санитайзер строковых полей для банковского API (удаляет эмодзи и недопустимые спецсимволы)
+//баг 11, санитайзер строковых полей для банковского API (удаляет эмодзи и недопустимые спецсимволы)
 
 export interface SanitizeResult {
   sanitized: string;
   modified: boolean;
 }
 
-//оставляем только кириллицу, латиницу, цифры, пробел и . , - _ ( ) №
+//оставляем только кириллицу, латиницу, цифры, пробел и . , _ ( ) №
 const ALLOWED_BANK_CHARS_RE = /[^а-яА-Яa-zA-Z0-9\s.,\-_()№]/gu;
 
 export function sanitizeBankComment(text: string, maxLength = 140): SanitizeResult {

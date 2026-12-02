@@ -1,8 +1,8 @@
-//имена правил банка, их итоги и источники. Сами правила – функции в bank/src/rules/, а здесь то,
-//что нужно и банку, и Вере, и адаптеру Второго банка: источник – свойство правила, а не банка
+//имена правил банка, их итоги и источники. Сами правила, функции в bank/src/rules/, а здесь то,
+//что нужно и банку, и Вере, и адаптеру Второго банка, источник, свойство правила, а не банка
 //(contracts/second-bank-api.md, раздел 2.7)
 
-//contracts/bank-api.md, раздел 7, тот же список – действия журнала в contracts/log-format.md, раздел 3
+//contracts/bank-api.md, раздел 7, тот же список, действия журнала в contracts/log-format.md, раздел 3
 export const RULE_NAMES = [
   'check_iban',
   'check_bic',
@@ -19,14 +19,14 @@ export const RULE_NAMES = [
 ] as const;
 export type RuleName = (typeof RULE_NAMES)[number];
 
-//ok – можно, warn – можно с предупреждением, block – нельзя (AGENTS.md, раздел 6, шаг 10)
+//ok, можно, warn, можно с предупреждением, block, нельзя (AGENTS.md, раздел 6, шаг 10)
 export const RULE_RESULTS = ['ok', 'warn', 'block'] as const;
 export type RuleResult = (typeof RULE_RESULTS)[number];
 
-//так пишется правило без источника: AGENTS.md, правило 5
+//так пишется правило без источника, AGENTS.md, правило 5
 export const SOURCE_NOT_FOUND = 'источник не найден, сверить на лекции';
 
-//одна строка ruleRef на правило, одинаковая у обоих банков: contracts/bank-api.md, раздел 7, таблица ruleRef
+//одна строка ruleRef на правило, одинаковая у обоих банков, contracts/bank-api.md, раздел 7, таблица ruleRef
 const RULE_REFS: Readonly<Record<RuleName, string>> = {
   check_iban: 'docs/sources/01-platezhi/06, поле 59',
   check_bic: 'docs/sources/01-platezhi/08',
@@ -43,7 +43,7 @@ const RULE_REFS: Readonly<Record<RuleName, string>> = {
   check_draft_age: 'docs/sources/01-platezhi/01, п. 9 и 12',
 };
 
-//у одного правила разные части стоят на разных источниках: код типа операции – поле 26T СПР (В-15)
+//у одного правила разные части стоят на разных источниках, код типа операции, поле 26T СПР (В-15)
 const REASON_REFS: Readonly<Partial<Record<string, string>>> = {
   operation_type_missing: 'docs/sources/01-platezhi/06, поле 26T',
 };
@@ -52,7 +52,7 @@ export function ruleRefFor(rule: RuleName, reason: string | null = null): string
   return (reason !== null && REASON_REFS[reason]) || RULE_REFS[rule];
 }
 
-//коды причин отказа банка, contracts/bank-api.md, раздел 8. Тексты для человека – agent/src/answers/
+//коды причин отказа банка, contracts/bank-api.md, раздел 8. Тексты для человека, agent/src/answers/
 export const REJECT_CODES = [
   'account_closed',
   'insufficient_funds',
@@ -68,7 +68,7 @@ export const REJECT_CODES = [
 ] as const;
 export type RejectCode = (typeof REJECT_CODES)[number];
 
-//источник каждой причины, contracts/bank-api.md, раздел 8. У unknown источника нет: банк причину не назвал
+//источник каждой причины, contracts/bank-api.md, раздел 8. У unknown источника нет, банк причину не назвал
 const REJECT_REFS: Readonly<Record<RejectCode, string | null>> = {
   account_closed: 'docs/sources/01-platezhi/07, раздел 3',
   insufficient_funds: 'docs/sources/01-platezhi/01, п. 12 и 22',

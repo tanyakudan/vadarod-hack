@@ -1,7 +1,7 @@
-//категория 7 (баги 51-60): управление контекстом, anti-middle, tokenization drift, per-branch temperature, pinned model, model tier, reasoning strip, citations, streaming
+//категория 7 (баги 51-60), управление контекстом, anti-middle, tokenization drift, per-branch temperature, pinned model, model tier, reasoning strip, citations, streaming
 import type { z } from 'zod';
 
-//баг 51: счетчик токенов и сжатие контекста при >80%, алерт при >90%
+//баг 51, счетчик токенов и сжатие контекста при >80%, алерт при >90%
 export function estimateTokens(text: string): number {
   return Math.ceil(text.length / 3.5);
 }
@@ -33,7 +33,7 @@ export function compressContextIfNeeded(
   };
 }
 
-//баг 52: lost in the middle – самые релевантные чанки в начало и конец
+//баг 52, lost in the middle, самые релевантные чанки в начало и конец
 export function orderRagChunksAntiMiddle<T>(ranked: readonly T[]): T[] {
   if (ranked.length <= 2) return [...ranked];
   const first = ranked[0] as T;
@@ -42,7 +42,7 @@ export function orderRagChunksAntiMiddle<T>(ranked: readonly T[]): T[] {
   return [first, ...middle, second];
 }
 
-//баг 53: защита от tokenization drift сумм (пробелы-разделители + сверка с исходным текстом)
+//баг 53, защита от tokenization drift сумм (пробелы-разделители + сверка с исходным текстом)
 export function formatAmountSpaced(amount: number): string {
   const [intPart = '0', fracPart] = amount.toString().split('.');
   const spaced = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -55,7 +55,7 @@ export function verifyAmountMatchesSourceText(userText: string, extractedAmount:
   return normalizedText.includes(target) || normalizedText.includes(target.replace('.', ','));
 }
 
-//баг 54: фиксированные параметры temperature per-branch
+//баг 54, фиксированные параметры temperature per-branch
 export const LLM_BRANCH_CONFIG = {
   router: { temperature: 0, top_p: 1.0 },
   action_extractor: { temperature: 0, top_p: 1.0 },
@@ -63,7 +63,7 @@ export const LLM_BRANCH_CONFIG = {
   chitchat: { temperature: 0.7, top_p: 0.95 },
 } as const;
 
-//баг 55: структурная + семантическая проверка вместо посимвольного совпадения по seed
+//баг 55, структурная + семантическая проверка вместо посимвольного совпадения по seed
 export function validateStructuredAndSemantic<T>(
   output: unknown,
   schema: z.ZodType<T>,
@@ -77,14 +77,14 @@ export function validateStructuredAndSemantic<T>(
   return hasAll ? { ok: true, data: parsed.data } : { ok: false };
 }
 
-//баг 56: фиксация версии модели (запрет latest)
+//баг 56, фиксация версии модели (запрет latest)
 export function assertPinnedModelVersion(modelVersion: string): void {
   if (!modelVersion.trim() || /(?:^|:|-)(?:latest|auto)$/i.test(modelVersion.trim())) {
     throw new Error(`Модель должна быть зафиксирована по версии, а не ${modelVersion}`);
   }
 }
 
-//баг 57: маршрутизация моделей simple -> fast, complex -> reasoning + бюджет токенов
+//баг 57, маршрутизация моделей simple -> fast, complex -> reasoning + бюджет токенов
 export function selectModelTier(query: string): {
   tier: 'fast' | 'reasoning';
   maxInputTokens: number;
@@ -99,7 +99,7 @@ export function selectModelTier(query: string): {
     : { tier: 'fast', maxInputTokens: 4000, maxOutputTokens: 600 };
 }
 
-//баг 58: удаление reasoning trace (<think>, <thought>, Let me think, Step 1:)
+//баг 58, удаление reasoning trace (<think>, <thought>, Let me think, Step 1,)
 export function stripReasoningTrace(raw: string): string {
   return raw
     .replace(/<think>[\s\S]*?<\/think>/gi, '')
@@ -108,7 +108,7 @@ export function stripReasoningTrace(raw: string): string {
     .trim();
 }
 
-//баг 59: обязательные источники для любых числовых утверждений RAG
+//баг 59, обязательные источники для любых числовых утверждений RAG
 export interface RagSourceCitation {
   title: string;
   page?: number;
@@ -130,7 +130,7 @@ export function validateRagCitations(
   return { ok: true, answer, notFound: false };
 }
 
-//баг 60: стриминг разрешен ТОЛЬКО для RAG и CHITCHAT после guardrail, для ACTION – никогда
+//баг 60, стриминг разрешен ТОЛЬКО для RAG и CHITCHAT после guardrail, для ACTION, никогда
 export function canStreamBranch(
   branch: 'ACTION' | 'CLARIFICATION' | 'RAG' | 'CHITCHAT',
   guardrailPassed: boolean,

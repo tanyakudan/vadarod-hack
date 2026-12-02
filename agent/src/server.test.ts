@@ -269,7 +269,7 @@ describe('HTTP API Веры и шлюза к банку', () => {
       llmAvailable: false,
     });
 
-    //проверяем health обеих песочниц: у A – новые режимы, у B – исходные
+    //проверяем health обеих песочниц, у A, новые режимы, у B, исходные
     const healthA = await app.inject({
       method: 'GET',
       url: '/api/vera/health',
@@ -416,7 +416,7 @@ describe('HTTP API Веры и шлюза к банку', () => {
     expect(phoneBody2.clarify[1]?.template).toBe('commands.draft_payment.askPurpose');
     expect(phoneBody2.clarify[1]?.options).toEqual(['Оплата за доставку']);
 
-    //сверяем изоляцию: у компьютера pending 1 840,00 BYN, у телефона pending 0 и счета не оплачены
+    //сверяем изоляцию, у компьютера pending 1 840,00 BYN, у телефона pending 0 и счета не оплачены
     const desktopBal = await app.inject({
       method: 'GET',
       url: '/api/bank/accounts/acc_1/balance',
@@ -511,7 +511,7 @@ describe('HTTP API Веры и шлюза к банку', () => {
       runtime: { bankUrl: demoUrl, secondBankUrl: secondUrl, demoMode: true },
     });
 
-    //пользователь A задает вопрос про УНП, пользователь B – про электронную подпись
+    //пользователь A задает вопрос про УНП, пользователь B, про электронную подпись
     await app.inject({
       method: 'POST',
       url: '/api/vera/chat',
@@ -525,7 +525,7 @@ describe('HTTP API Веры и шлюза к банку', () => {
       payload: { text: 'Почему нужна электронная подпись?' },
     });
 
-    //пользователь A спрашивает, о чем мы говорили – видит свой контекст, но не чужой
+    //пользователь A спрашивает, о чем мы говорили, видит свой контекст, но не чужой
     const resA = await app.inject({
       method: 'POST',
       url: '/api/vera/chat',

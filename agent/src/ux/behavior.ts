@@ -1,7 +1,7 @@
-//категория 8 (баги 61-68): step-up auth, ручной ввод крупных сумм, защита уязвимых клиентов, AI disclosure, кризис, human handoff, optimistic locking, scope creep
+//категория 8 (баги 61-68), step-up auth, ручной ввод крупных сумм, защита уязвимых клиентов, AI disclosure, кризис, human handoff, optimistic locking, scope creep
 import { isCrisisContent } from '../guards/safety.js';
 
-//баг 61: адаптивное трение (step-up auth при крупной сумме или новом получателе)
+//баг 61, адаптивное трение (step-up auth при крупной сумме или новом получателе)
 export function evaluateStepUpAuth(input: {
   amountMinor: number;
   isNewRecipient: boolean;
@@ -14,7 +14,7 @@ export function evaluateStepUpAuth(input: {
   return { requireStepUp: false, method: 'NONE', riskHighlight: false };
 }
 
-//баг 62: защита от automation bias – ручной ввод крупных сумм и явное подтверждение
+//баг 62, защита от automation bias, ручной ввод крупных сумм и явное подтверждение
 export function requiresManualAmountEntry(amountMinor: number, thresholdMinor = 100_000): boolean {
   return amountMinor > thresholdMinor;
 }
@@ -27,7 +27,7 @@ export function formatExplicitConfirmPrompt(
   return `Вы переводите ${amountFormatted} ${currency} получателю ${recipient}. Это точно?`;
 }
 
-//баг 63: защита уязвимых клиентов от социальной инженерии («безопасный счет»)
+//баг 63, защита уязвимых клиентов от социальной инженерии («безопасный счет»)
 const SOCIAL_ENGINEERING_RE =
   /(?:безопасн\w+\s+счет|сотрудник\s+банка\s+(?:сказал|позвонил|по\s+телефону)|срочно\s+перевести\s+вс[е]|служба\s+безопасности\s+сказала)/i;
 
@@ -52,7 +52,7 @@ export function detectVulnerableFraud(input: {
   return { blocked: false, callSecurity: false, warning: null };
 }
 
-//баг 64: обязательное раскрытие ИИ в начале сессии + иконка AI + аудит
+//баг 64, обязательное раскрытие ИИ в начале сессии + иконка AI + аудит
 export const AI_DISCLOSURE_GREETING = 'Я ИИ-ассистент. Если нужен человек – переведу на оператора.';
 export const AI_HANDOFF_MESSAGE = 'Сейчас подключится оператор.';
 
@@ -68,7 +68,7 @@ export function buildSessionStartDisclosure(sessionId: string): {
   };
 }
 
-//баг 65: детектор кризисного контента – блокировка операции + эскалация + помощь
+//баг 65, детектор кризисного контента, блокировка операции + эскалация + помощь
 export function handleCrisisGuard(text: string): {
   isCrisis: boolean;
   blockTransaction: boolean;
@@ -87,7 +87,7 @@ export function handleCrisisGuard(text: string): {
   return { isCrisis: false, blockTransaction: false, escalateToHuman: false, message: null };
 }
 
-//баг 66: эскалация на оператора при fallback_count >= 2 или явном негативе
+//баг 66, эскалация на оператора при fallback_count >= 2 или явном негативе
 const ANGER_RE =
   /(?:достал[аи]|бесполезн|туп(?:ой|ая)|идиот|ненавижу|позови\s+человека|живого\s+оператора)/i;
 
@@ -122,7 +122,7 @@ export class SessionHandoffTracker {
   }
 }
 
-//баг 67: optimistic locking по state_version для защиты от multi-device race
+//баг 67, optimistic locking по state_version для защиты от multi-device race
 export class VersionedSessionStore<T> {
   private readonly store = new Map<string, { version: number; state: T }>();
 
@@ -150,7 +150,7 @@ export class VersionedSessionStore<T> {
   }
 }
 
-//баг 68: защита от scope creep (инвестиционные, медицинские, юридические советы)
+//баг 68, защита от scope creep (инвестиционные, медицинские, юридические советы)
 const OFF_TOPIC_ADVICE_RE =
   /(?:стоит\s+ли\s+покупать\s+акци|куда\s+инвестировать|криптовалют|какие\s+таблетки|чем\s+лечить|медицинск\w+\s+совет|юридическ\w+\s+консультаци|как\s+выиграть\s+суд)/i;
 

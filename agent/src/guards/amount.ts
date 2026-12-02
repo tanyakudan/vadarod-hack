@@ -1,4 +1,4 @@
-//разбор сумм словами и цифрами из текста человека и перевод назначения платежа:
+//разбор сумм словами и цифрами из текста человека и перевод назначения платежа,
 //contracts/commands.md, раздел 2 (AmountText и PurposeText)
 import { KOPECKS_PER_RUBLE, money, type Money } from '@vera/domain';
 import { deanonymize, type LabelMap } from '../privacy/index.ts';
@@ -92,7 +92,7 @@ export function parseAmount(raw: string): Money | null {
     return total > 0 && Number.isSafeInteger(total) ? money(total) : null;
   }
 
-  //число цифрами с разрядами и копейками через запятую или точку: «5», «1 240,50», «85,50», «2 000»
+  //число цифрами с разрядами и копейками через запятую или точку, «5», «1 240,50», «85,50», «2 000»
   const numMatch = /^(\d{1,3}(?: \d{3})+|\d+)(?:[.,](\d{1,2}))?$/.exec(norm);
   if (!numMatch || numMatch[1] === undefined) return null;
   const rubles = Number(numMatch[1].replace(/\s+/g, ''));
@@ -103,7 +103,7 @@ export function parseAmount(raw: string): Money | null {
   return money(total);
 }
 
-//PurposeText: метки возвращаются в слова, «за …» превращается в «Оплата за …», первая буква заглавная
+//PurposeText, метки возвращаются в слова, «за …» превращается в «Оплата за …», первая буква заглавная
 export function formatPurposeText(raw: string, labels: LabelMap = {}): string {
   const restored = deanonymize(raw, labels).trim();
   if (!restored) return '';

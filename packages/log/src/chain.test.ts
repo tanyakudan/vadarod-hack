@@ -4,8 +4,8 @@ import { recordHash, recordLine } from './chain.ts';
 import { verifyLines } from './reader.ts';
 import { GENESIS_HASH, LogRecordSchema } from './record.ts';
 
-//строки берем прямо из contracts/log-format.md, раздел 4, «Пример: начало главного сценария»,
-//вместе с хешами. Копии нет: правка контракта или правила хеша сразу видна в этом тесте
+//строки берем прямо из contracts/log-format.md, раздел 4, «Пример, начало главного сценария»,
+//вместе с хешами. Копии нет, правка контракта или правила хеша сразу видна в этом тесте
 const contract = readFileSync(new URL('../../../contracts/log-format.md', import.meta.url), 'utf8');
 const example = contract.split('### Пример: начало главного сценария')[1] ?? '';
 const block = (example.split('```json')[1] ?? '').split('```')[0] ?? '';

@@ -1,5 +1,5 @@
-//тесты на Vitest, как весь репозиторий: npm test. assert из node:assert/strict оставлен,
-//поэтому при переезде с node:test поменялась только строка импорта test
+//тесты на Vitest, как весь репозиторий, npm test. assert из node,assert/strict оставлен,
+//поэтому при переезде с node,test поменялась только строка импорта test
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import templatesJson from './templates.json' with { type: 'json' };

@@ -1,5 +1,5 @@
-//канонический JSON: одна и та же запись всегда дает одну и ту же строку, а значит, один и тот же хеш.
-//Правила – contracts/log-format.md, раздел 4, и contracts/bank-api.md, раздел 3, «Хеш черновика»:
+//канонический JSON, одна и та же запись всегда дает одну и ту же строку, а значит, один и тот же хеш.
+//Правила, contracts/log-format.md, раздел 4, и contracts/bank-api.md, раздел 3, «Хеш черновика»,
 //ключи по алфавиту на всех уровнях, без пробелов, кириллица как есть, без \u-экранирования
 
 export type JsonValue =
@@ -16,7 +16,7 @@ export function canonicalJson(value: unknown): string {
   }
   if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
   if (typeof value === 'object') return canonicalObject(value as Record<string, unknown>);
-  //undefined и функции не бывают в JSON: пропустить их молча значит получить чужой хеш
+  //undefined и функции не бывают в JSON, пропустить их молча значит получить чужой хеш
   throw new TypeError(`canonical_json_type: ${typeof value}`);
 }
 

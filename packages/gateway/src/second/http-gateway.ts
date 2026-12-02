@@ -73,13 +73,13 @@ import {
 } from './map.ts';
 
 export type SecondGatewayOptions = GatewayOptions & {
-  //соответствие внутреннего accountId и IBAN счета: acc_1 -> BY88...
+  //соответствие внутреннего accountId и IBAN счета, acc_1 -> BY88...
   accounts: Record<string, string>;
   //идентификатор клиента в API v1 (по умолчанию 2000000001 для демо-сценария, для архива 2000000020+)
   clientId?: number;
   //идентификатор пользователя-инициатора (customerCreatorId / signerId)
   creatorId?: number;
-  //JWT-токен для заголовка Authorization: Bearer <token>
+  //JWT-токен для заголовка Authorization, Bearer <token>
   authToken?: string;
 };
 
@@ -294,7 +294,7 @@ export class HttpBankGateway implements BankGateway {
     );
   }
 
-  //двухшаговое создание черновика строго по архиву: POST /documents -> PATCH /documents/{id}
+  //двухшаговое создание черновика строго по архиву, POST /documents -> PATCH /documents/{id}
   createDraft(draft: PaymentDraft) {
     return bankStep(
       this.log,
@@ -303,7 +303,7 @@ export class HttpBankGateway implements BankGateway {
       draftInput(draft),
       async () => {
         const iban = this.iban(draft.accountId);
-        //шаг 1: инициализация пустого черновика (API Создание документа.docx)
+        //шаг 1, инициализация пустого черновика (API Создание документа.docx)
         const created = await this.post(
           `/api/v1/clients/${this.clientId}/documents`,
           {
@@ -314,7 +314,7 @@ export class HttpBankGateway implements BankGateway {
           VadarodCreatedDoc,
           true,
         );
-        //шаг 2: заполнение EAV-атрибутов и валидация (API Заполнение документа.docx)
+        //шаг 2, заполнение EAV-атрибутов и валидация (API Заполнение документа.docx)
         const attributes: { enumName: string; value: string | null }[] = [
           { enumName: 'PAYMENT_TYPE', value: '1' },
           { enumName: 'PAYMENT_URGENCY', value: '21' },

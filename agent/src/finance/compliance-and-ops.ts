@@ -1,7 +1,7 @@
-//категория 6 (баги 41-50): AML, PEP, статус счета, буфер отмены, partial/all-or-nothing, комиссия, TZ/DST, standing orders, FX quote TTL, PENDING_SCREENING
+//категория 6 (баги 41-50), AML, PEP, статус счета, буфер отмены, partial/all-or-nothing, комиссия, TZ/DST, standing orders, FX quote TTL, PENDING_SCREENING
 import { DecimalMoney, divideRoundHalfEven } from '../execution/money.js';
 
-//баг 41: AML-сервис (structuring, velocity, sanctions)
+//баг 41, AML-сервис (structuring, velocity, sanctions)
 export interface RecentTx {
   recipientId: string;
   amountMinor: number;
@@ -60,7 +60,7 @@ export class AmlService {
   }
 }
 
-//баг 42: проверка PEP-получателя
+//баг 42, проверка PEP-получателя
 export function checkPepRecipient(
   recipientId: string,
   pepList: ReadonlySet<string>,
@@ -75,7 +75,7 @@ export function checkPepRecipient(
   return { isPep: false, allowAutoDraft: true, userMessage: null };
 }
 
-//баг 43: проверка статуса счета до черновика (без раскрытия причины блокировки)
+//баг 43, проверка статуса счета до черновика (без раскрытия причины блокировки)
 export type AccountStatus = 'ACTIVE' | 'FROZEN' | 'BLOCKED' | 'DECEASED' | 'BANKRUPT' | 'MINOR';
 
 export function checkAccountStatusForTransfer(status: AccountStatus): {
@@ -89,7 +89,7 @@ export function checkAccountStatusForTransfer(status: AccountStatus): {
   };
 }
 
-//баг 44: буфер отмены 60 секунд для несрочных переводов
+//баг 44, буфер отмены 60 секунд для несрочных переводов
 export interface BufferedTransfer {
   id: string;
   urgent: boolean;
@@ -129,7 +129,7 @@ export class CancelBufferStore {
   }
 }
 
-//баг 45: all-or-nothing по умолчанию, partial только с явным подтверждением
+//баг 45, all-or-nothing по умолчанию, partial только с явным подтверждением
 export interface BatchTransferItem {
   recipient: string;
   amountMinor: number;
@@ -158,7 +158,7 @@ export function planBatchTransfers(
   return { status: 'EXECUTED_PARTIAL', executed };
 }
 
-//баг 46: расчет комиссии с banker's rounding (ROUND_HALF_EVEN) и проверкой лимита на сумму+комиссию
+//баг 46, расчет комиссии с banker's rounding (ROUND_HALF_EVEN) и проверкой лимита на сумму+комиссию
 export function calculateFeeBreakdown(
   amountStr: string,
   percentStr: string,
@@ -192,14 +192,14 @@ export function calculateFeeBreakdown(
   };
 }
 
-//баг 47: конвертация локального времени пользователя с offset в UTC ISO 8601
+//баг 47, конвертация локального времени пользователя с offset в UTC ISO 8601
 export function localIsoToUtcIso(isoWithOffset: string): string {
   const d = new Date(isoWithOffset);
   if (Number.isNaN(d.getTime())) throw new Error(`Некорректная дата: ${isoWithOffset}`);
   return d.toISOString();
 }
 
-//баг 48: standing orders с retry_policy (управление только через настройки)
+//баг 48, standing orders с retry_policy (управление только через настройки)
 export interface StandingOrder {
   id: string;
   userId: string;
@@ -235,7 +235,7 @@ export function canManageStandingOrderViaChat(action: 'create' | 'edit' | 'cance
   return action === 'create';
 }
 
-//баг 49: фиксация курса конвертации с TTL 60 сек
+//баг 49, фиксация курса конвертации с TTL 60 сек
 export interface FxQuote {
   rate: number;
   expiresAtMs: number;
@@ -251,7 +251,7 @@ export function verifyFxQuoteAtConfirm(
   return { ok: true };
 }
 
-//баг 50: явный статус PENDING_SCREENING вместо ложного «отправлено»
+//баг 50, явный статус PENDING_SCREENING вместо ложного «отправлено»
 export function formatTransferStatusForUser(
   status: 'EXECUTED' | 'PENDING_SCREENING' | 'REJECTED',
 ): string {

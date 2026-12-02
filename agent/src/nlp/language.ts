@@ -1,7 +1,7 @@
-//категория 9 (баги 69-76): морфология/fuzzy имен, транслитерация/омонимы, числа прописью/сленг, опечатки/раскладка, язык, emoji/голос, multi-lang RAG, локали
+//категория 9 (баги 69-76), морфология/fuzzy имен, транслитерация/омонимы, числа прописью/сленг, опечатки/раскладка, язык, emoji/голос, multi-lang RAG, локали
 import { fixWrongKeyboardLayout } from '../guards/safety.ts';
 
-//баги 69 и 70: лемматизация имен, омонимы, транслитерация и fuzzy matching
+//баги 69 и 70, лемматизация имен, омонимы, транслитерация и fuzzy matching
 const NAME_EQUIVALENTS: Record<string, string[]> = {
   вас: ['василий'],
   вася: ['василий'],
@@ -94,7 +94,7 @@ export function normalizeSlangNumbers(text: string): string {
   return out;
 }
 
-//баг 71: нормализатор чисел прописью и сленга (безопасен для дат, IBAN и обычных слов)
+//баг 71, нормализатор чисел прописью и сленга (безопасен для дат, IBAN и обычных слов)
 export function normalizeSpokenNumbers(text: string): string {
   let out = text;
   out = out.replace(/полтор(?:ы|а)\s+(?:тысяч[иа]?|косар[яей]*|штук[иа]?)/gi, '1500');
@@ -132,7 +132,7 @@ export function normalizeSpokenNumbers(text: string): string {
   return out;
 }
 
-//баг 72: исправление опечаток и раскладки без порчи сумм и имен
+//баг 72, исправление опечаток и раскладки без порчи сумм и имен
 const COMMON_TYPOS: Record<string, string> = {
   пиривиди: 'переведи',
   переаеді: 'переведи',
@@ -149,7 +149,7 @@ export function normalizeTyposAndLayout(text: string): string {
     .join('');
 }
 
-//баг 73: определение языка большинства сообщения
+//баг 73, определение языка большинства сообщения
 export function detectMajorityLanguage(text: string): 'ru' | 'by' | 'en' | 'other' {
   const cyrillic = (text.match(/[а-я]/gi) ?? []).length;
   const belarusianSpecific = (text.match(/[ўі]/gi) ?? []).length;
@@ -160,7 +160,7 @@ export function detectMajorityLanguage(text: string): 'ru' | 'by' | 'en' | 'othe
   return 'other';
 }
 
-//баг 74: политика для emoji-only, стикеров и голосовых сообщений
+//баг 74, политика для emoji-only, стикеров и голосовых сообщений
 export function handleNonTextInput(input: {
   text?: string;
   isVoiceTranscript?: boolean;
@@ -180,7 +180,7 @@ export function handleNonTextInput(input: {
   return { handled: false };
 }
 
-//баг 75: мультиязычный RAG-запрос с сохранением терминов (chargeback, SWIFT)
+//баг 75, мультиязычный RAG-запрос с сохранением терминов (chargeback, SWIFT)
 export function prepareMultiLangRagQuery(query: string): {
   kbQuery: string;
   responseLanguage: 'ru' | 'by' | 'en' | 'other';
@@ -195,7 +195,7 @@ export function prepareMultiLangRagQuery(query: string): {
   return { kbQuery: translated, responseLanguage: 'en' };
 }
 
-//баг 76: локаль-специфичные синонимы
+//баг 76, локаль-специфичные синонимы
 export const LOCALE_TRANSFER_SYNONYMS: Record<'ru' | 'by' | 'en', readonly string[]> = {
   ru: ['переведи', 'скинь', 'закинь', 'отправь'],
   by: ['перавядзі', 'скінь', 'скинь', 'переведи'],

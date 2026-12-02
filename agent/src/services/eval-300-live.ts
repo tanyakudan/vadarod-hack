@@ -1,5 +1,5 @@
-//живой прогон 300 кейсов через реальный каскад:
-//векторный роутер (Ollama qwen3-embedding:0.6b) -> RAG (нормативка + Сбер Банк) -> rag.not_found
+//живой прогон 300 кейсов через реальный каскад,
+//векторный роутер (Ollama qwen3-embedding,0.6b) -> RAG (нормативка + Сбер Банк) -> rag.not_found
 import { buildGroundedContext, classifyRagGate } from '../rag/index.ts';
 import { createOllamaBatchEmbedder, SemanticServiceRouter } from './semantic.ts';
 import { ROUTING_300_DATASET } from './routing-300.dataset.ts';

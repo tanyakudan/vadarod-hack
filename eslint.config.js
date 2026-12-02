@@ -12,9 +12,9 @@ export default tseslint.config(
   {
     linterOptions: { reportUnusedDisableDirectives: 'error' },
     rules: {
-      //AGENTS.md, раздел 12: комментарий только //комментарий, без пробела после слэшей
+      //AGENTS.md, раздел 12, комментарий только //комментарий, без пробела после слэшей
       'spaced-comment': ['error', 'never'],
-      //AGENTS.md, раздел 12: any запрещен, внешние данные идут через схему Zod
+      //AGENTS.md, раздел 12, any запрещен, внешние данные идут через схему Zod
       '@typescript-eslint/no-explicit-any': 'error',
     },
   },
@@ -22,7 +22,7 @@ export default tseslint.config(
     files: ['bank/**', 'agent/**', 'packages/**'],
     languageOptions: { globals: globals.node },
     rules: {
-      //AGENTS.md, раздел 9: шаги пишутся только через packages/log
+      //AGENTS.md, раздел 9, шаги пишутся только через packages/log
       'no-console': 'error',
     },
   },

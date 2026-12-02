@@ -510,7 +510,7 @@ const REPLAY_ENTRIES: readonly [string, RawToolCall[]][] = [
       },
     ],
   ],
-  //15 вероятных фраз жюри, записанные с ответов живой модели qwen3.5:9b (промпт tools@4 / extract@4)
+  //15 вероятных фраз жюри, записанные с ответов живой модели qwen3.5,9b (промпт tools@4 / extract@4)
   ['Сколько денег на счете', [{ command: 'get_balance', args: {} }]],
   ['Какой у меня остаток', [{ command: 'get_balance', args: {} }]],
   [

@@ -1,4 +1,4 @@
-//ход работы из журнала ответа: каждое действие плана, у которого есть подпись в templates.json (steps), становится шагом.
+//ход работы из журнала ответа, каждое действие плана, у которого есть подпись в templates.json (steps), становится шагом.
 //Шаги берем из того, что сервер действительно сделал, а не рисуем заранее заданный список
 import templates from '../../../agent/src/answers/templates.json';
 import { answer, type Segment } from '../lib/copy.ts';
@@ -6,7 +6,7 @@ import type { ChatResult } from '../lib/vera.ts';
 
 export type WorkStep = { key: string; label: string };
 
-//действие журнала – ключ подписи шага. Проверки правил банка сливаются в один шаг «Проверила правила банка»
+//действие журнала, ключ подписи шага. Проверки правил банка сливаются в один шаг «Проверила правила банка»
 function stepKey(action: string): string | null {
   if (
     action.startsWith('check_') &&
@@ -43,7 +43,7 @@ function stepKey(action: string): string | null {
 
 const text = (s: Segment[] | null) => (s ? s.map((x) => x.text).join('') : null);
 
-//значения для подписей «Нашла 3 неоплаченных счета», «Подготовила 2 платежа»: только то, что вернул сервер
+//значения для подписей «Нашла 3 неоплаченных счета», «Подготовила 2 платежа», только то, что вернул сервер
 function valuesFor(key: string, result: ChatResult): Record<string, string | number> {
   const call = result.calls?.[0]?.values ?? {};
   const period = call.period as { from?: string; to?: string } | undefined;
@@ -53,7 +53,7 @@ function valuesFor(key: string, result: ChatResult): Record<string, string | num
       return Array.isArray(list) ? { count: list.length } : {};
     }
     case 'create_draft':
-      //сколько черновиков подготовлено, видно по журналу: одна запись create_draft на черновик
+      //сколько черновиков подготовлено, видно по журналу, одна запись create_draft на черновик
       return { count: result.log.filter((r) => r.action === 'create_draft').length };
     case 'resolve_period':
       return period?.from && period.to ? { periodStart: period.from, periodEnd: period.to } : {};
@@ -74,7 +74,7 @@ export function buildSteps(result: ChatResult): WorkStep[] {
   }
   return keys.map((key) => {
     const values = valuesFor(key, result);
-    //у шага без своего числа подпись «сделано» собрать нечем: берем подпись действия из журнала, она в прошедшем времени
+    //у шага без своего числа подпись «сделано» собрать нечем, берем подпись действия из журнала, она в прошедшем времени
     const label = text(answer(`steps.${key}.done`, values)) ?? LOG_LABELS[key] ?? key;
     return { key, label };
   });

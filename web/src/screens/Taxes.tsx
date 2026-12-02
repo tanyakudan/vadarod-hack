@@ -1,5 +1,5 @@
-//налоги и взносы: сколько оставить до конца месяца и платежи календаря (docs/design/screens/desktop/14-taxes.html).
-//«Подготовить платеж» отдает задачу Вере: реквизиты бюджета и проверку check_budget_fields делает она с банком
+//налоги и взносы, сколько оставить до конца месяца и платежи календаря (docs/design/screens/desktop/14-taxes.html).
+//«Подготовить платеж» отдает задачу Вере, реквизиты бюджета и проверку check_budget_fields делает она с банком
 import { AppBar } from '../components/Shell.tsx';
 import { t } from '../lib/copy.ts';
 import { dateRu, formatMoney, moneyNumber, monthEnd } from '../lib/format.ts';

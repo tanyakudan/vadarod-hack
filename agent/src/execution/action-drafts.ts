@@ -1,4 +1,4 @@
-//баги 6 и 7: серверное хранилище черновиков (защита от UI tampering) и TOCTOU-перепроверка при confirm
+//баги 6 и 7, серверное хранилище черновиков (защита от UI tampering) и TOCTOU-перепроверка при confirm
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 
@@ -100,7 +100,7 @@ export class ActionDraftStore {
     return { action_id, summary, expires_at };
   }
 
-  //подтверждение строго по action_id: проверка владельца, устройства, TTL, TOCTOU, атомарная пометка USED до вызова executor
+  //подтверждение строго по action_id, проверка владельца, устройства, TTL, TOCTOU, атомарная пометка USED до вызова executor
   async confirmAction<T>(
     userId: string,
     rawRequest: unknown,

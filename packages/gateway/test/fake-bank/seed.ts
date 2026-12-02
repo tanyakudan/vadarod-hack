@@ -3,7 +3,7 @@
 import type { Account, Counterparty, Invoice, Operation, TaxItem } from '@vera/domain';
 
 export const TODAY = '2026-11-23';
-//главный сценарий идет в 14:05 по Минску, до окончания банковского дня (bank-api.md, раздел 5.1)
+//главный сценарий идет в 14,05 по Минску, до окончания банковского дня (bank-api.md, раздел 5.1)
 export const NOW = '2026-11-23T14:05:03+03:00';
 //остаток 3 950,00 BYN на 23.11.2026
 export const BALANCE_KOPECKS = 395000;
@@ -52,7 +52,7 @@ function legal(
   };
 }
 
-//paymentCount и lastPayment – из истории документов, bank-api.md, раздел 12.2: только исполненные
+//paymentCount и lastPayment, из истории документов, bank-api.md, раздел 12.2, только исполненные
 export const COUNTERPARTIES: Counterparty[] = [
   legal(17, 'ООО «Ромашка»', 'BY44DEMO30130000000000000017', '11401', {
     count: 3,
@@ -112,7 +112,7 @@ export const COUNTERPARTIES: Counterparty[] = [
   },
 ];
 
-//код назначения счета – код поставщика, bank-api.md, раздел 12
+//код назначения счета, код поставщика, bank-api.md, раздел 12
 const SUPPLIER_KNP: Record<number, string> = { 17: '11401', 21: '12301', 23: '12601' };
 
 function payable(
@@ -136,7 +136,7 @@ function payable(
   };
 }
 
-//наши счета ООО «Бета» уже оплачены: срок – день поступления, деньги пришли не нашим документом
+//наши счета ООО «Бета» уже оплачены, срок, день поступления, деньги пришли не нашим документом
 function received(n: number, kopecks: number, dueDate: string): Invoice {
   return {
     id: `inv_${n}`,
@@ -152,7 +152,7 @@ function received(n: number, kopecks: number, dueDate: string): Invoice {
   };
 }
 
-//счета, bank-api.md, раздел 12.1. Ожидаемая оплата без нашего счета – inv_101 (раздел 4.5)
+//счета, bank-api.md, раздел 12.1. Ожидаемая оплата без нашего счета, inv_101 (раздел 4.5)
 export const INVOICES: Invoice[] = [
   payable(3, 17, 112000, '2026-09-15', 'd_198'),
   payable(11, 23, 49700, '2026-09-30', 'd_201'),
@@ -215,7 +215,7 @@ function tax(
   };
 }
 
-//налоги за сентябрь уплачены 22.10.2026, за октябрь – до 23.11 (bank-api.md, раздел 2, TaxItem)
+//налоги за сентябрь уплачены 22.10.2026, за октябрь, до 23.11 (bank-api.md, раздел 2, TaxItem)
 const USN = 'Налог при упрощенной системе';
 const VAT = 'Налог на добавленную стоимость';
 export const TAXES: TaxItem[] = [
@@ -225,7 +225,7 @@ export const TAXES: TaxItem[] = [
   tax(12, VAT, 80000),
 ];
 
-//операции, bank-api.md, раздел 12.3: дата, + приход или − расход в копейках, контрагент,
+//операции, bank-api.md, раздел 12.3, дата, + приход или − расход в копейках, контрагент,
 //назначение, категория, документ
 type Row = [string, number, number | null, string, string, number | null];
 const ROWS: Row[] = [

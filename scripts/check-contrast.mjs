@@ -1,10 +1,10 @@
 //проверка контраста пар цветов из docs/design/tokens.json по формуле WCAG 2.1
-//запуск: npm run check:contrast. С флагом --md печатает таблицу для design-system.md
+//запуск, npm run check,contrast. С флагом --md печатает таблицу для design-system.md
 //падает с кодом 1, если хоть одна пара ниже порога в любой теме
 import { readFileSync } from 'node:fs';
 
 const TOKENS_PATH = new URL('../docs/design/tokens.json', import.meta.url);
-//пороги из WCAG 2.1: 1.4.3 для текста, 1.4.11 для границ элементов и значков
+//пороги из WCAG 2.1, 1.4.3 для текста, 1.4.11 для границ элементов и значков
 const MIN = { text: 4.5, ui: 3, decor: 0 };
 const KIND_LABEL = { text: 'текст, 4,5', ui: 'граница, 3', decor: 'декор' };
 const THEMES = ['light', 'dark'];
@@ -36,7 +36,7 @@ function color(name, theme) {
   return token[theme];
 }
 
-//округляем вниз до сотых: 4,499 не должно превратиться в 4,50 и пройти
+//округляем вниз до сотых, 4,499 не должно превратиться в 4,50 и пройти
 const floor2 = (x) => Math.floor(x * 100) / 100;
 const fmt = (x) => floor2(x).toFixed(2).replace('.', ',');
 

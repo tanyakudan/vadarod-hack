@@ -1,5 +1,5 @@
-//генератор QR-кода для панели демо: байтовый режим, коррекция M, версии 1-6 (ISO/IEC 18004).
-//Порт scripts/qr.mjs на TypeScript без внешних зависимостей: на выходе матрица модулей true/false
+//генератор QR-кода для панели демо, байтовый режим, коррекция M, версии 1-6 (ISO/IEC 18004).
+//Порт scripts/qr.mjs на TypeScript без внешних зависимостей, на выходе матрица модулей true/false
 type VersionSpec = { data: number; ecc: number; blocks: [number, number][] };
 
 const VERSIONS: Record<number, VersionSpec> = {

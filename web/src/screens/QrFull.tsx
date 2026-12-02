@@ -1,4 +1,4 @@
-//QR-код во весь экран для проектора (#/qr): строго по макету docs/design/screens/moves/12-qr.html.
+//QR-код во весь экран для проектора (#/qr), строго по макету docs/design/screens/moves/12-qr.html.
 //Код всегда темный на белом в обеих темах, адрес крупно моноширинным под ним
 import { useMemo } from 'react';
 import { Icon } from '../components/ui.tsx';

@@ -1,4 +1,4 @@
-//проверки меток, дословности цитат и сверка чисел с обезличенным текстом:
+//проверки меток, дословности цитат и сверка чисел с обезличенным текстом,
 //contracts/commands.md, разделы 4 и 5
 import type { CommandCall } from '../commands/index.ts';
 import { extractLabels, type LabelMap } from '../privacy/index.ts';
@@ -6,7 +6,7 @@ import { extractLabels, type LabelMap } from '../privacy/index.ts';
 const LABEL_ONLY_RE = /^\{\{(?:CP|ACC|UNP|PHONE)_\d+\}\}$/;
 const STRIP_LABELS_RE = /\{\{(?:CP|ACC|UNP|PHONE)_\d+\}\}/g;
 
-//нормализация для check_verbatim: регистр, «е» с точками и любые пробелы считаются одним (раздел 4)
+//нормализация для check_verbatim, регистр, «е» с точками и любые пробелы считаются одним (раздел 4)
 export function normalizeVerbatim(text: string): string {
   return text
     .toLowerCase()
@@ -31,7 +31,7 @@ const VERBATIM_FIELDS: ReadonlySet<string> = new Set([
   'tax',
 ]);
 
-//поля получателя: либо метка из таблицы запроса, либо дословное слово из текста
+//поля получателя, либо метка из таблицы запроса, либо дословное слово из текста
 const PARTY_FIELDS: ReadonlySet<string> = new Set(['to', 'counterparty', 'query']);
 
 export type LabelsCheckResult = {
