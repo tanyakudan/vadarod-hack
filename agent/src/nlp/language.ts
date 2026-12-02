@@ -71,25 +71,63 @@ export function matchContactsByName(
   };
 }
 
-//баг 71: нормализатор чисел прописью и сленга
-export function normalizeSpokenNumbers(text: string): string {
+//живой нормализатор сленговых сумм (косари, штука, пятихатка, 1.5к) без порчи стандартных числительных и «сотку»
+export function normalizeSlangNumbers(text: string): string {
   let out = text;
-  out = out.replace(/полторы\s+тысячи/gi, '1500');
+  out = out.replace(/полтор(?:ы|а)\s+(?:косар[яей]*|штук[иа]?)/gi, '1500');
   out = out.replace(
-    /(\d+(?:[.,]\d+)?)\s*(?:косар(?:я|ей|ь)|к|k)(?=$|[^а-яa-z0-9])/gi,
+    /(\d+(?:[.,]\d+)?)(?:\s*косар(?:я|ей|ь)|[кk])(?=$|[^а-яa-z0-9])/gi,
     (_m, n: string) => {
       const num = Number(n.replace(',', '.')) * 1000;
       return Number.isFinite(num) ? String(Math.round(num)) : _m;
     },
   );
-  out = out.replace(/(?:^|[^а-яa-z0-9])штук[ауи](?=$|[^а-яa-z0-9])/gi, (m) =>
-    m.replace(/штук[ауи]/i, '1000'),
+  out = out.replace(/(?:^|[^а-яa-z0-9])косар[ья](?=$|[^а-яa-z0-9])/gi, (m) =>
+    m.replace(/косар[ья]/i, '1000'),
+  );
+  out = out.replace(/(?:^|[^а-яa-z0-9])штук[ау](?=$|[^а-яa-z0-9])/gi, (m) =>
+    m.replace(/штук[ау]/i, '1000'),
+  );
+  out = out.replace(/(?:^|[^а-яa-z0-9])пятихатк[ауи](?=$|[^а-яa-z0-9])/gi, (m) =>
+    m.replace(/пятихатк[ауи]/i, '500'),
+  );
+  return out;
+}
+
+//баг 71: нормализатор чисел прописью и сленга (безопасен для дат, IBAN и обычных слов)
+export function normalizeSpokenNumbers(text: string): string {
+  let out = text;
+  out = out.replace(/полтор(?:ы|а)\s+(?:тысяч[иа]?|косар[яей]*|штук[иа]?)/gi, '1500');
+  out = out.replace(
+    /(\d+(?:[.,]\d+)?)(?:\s*косар(?:я|ей|ь)|[кk])(?=$|[^а-яa-z0-9])/gi,
+    (_m, n: string) => {
+      const num = Number(n.replace(',', '.')) * 1000;
+      return Number.isFinite(num) ? String(Math.round(num)) : _m;
+    },
+  );
+  out = out.replace(/(?:^|[^а-яa-z0-9])косар[ья](?=$|[^а-яa-z0-9])/gi, (m) =>
+    m.replace(/косар[ья]/i, '1000'),
+  );
+  out = out.replace(/(?:^|[^а-яa-z0-9])штук[ау](?=$|[^а-яa-z0-9])/gi, (m) =>
+    m.replace(/штук[ау]/i, '1000'),
+  );
+  out = out.replace(/(?:^|[^а-яa-z0-9])пятихатк[ауи](?=$|[^а-яa-z0-9])/gi, (m) =>
+    m.replace(/пятихатк[ауи]/i, '500'),
+  );
+  out = out.replace(/(?:^|[^а-яa-z0-9])сотк[ауи](?=$|[^а-яa-z0-9])/gi, (m) =>
+    m.replace(/сотк[ауи]/i, '100'),
   );
   out = out.replace(/(?:^|[^а-яa-z0-9])пятьсот(?=$|[^а-яa-z0-9])/gi, (m) =>
     m.replace(/пятьсот/i, '500'),
   );
   out = out.replace(/(?:^|[^а-яa-z0-9])тысяч[ау]?(?=$|[^а-яa-z0-9])/gi, (m) =>
     m.replace(/тысяч[ау]?/i, '1000'),
+  );
+  out = out.replace(/(?:^|[^а-яa-z0-9])двести(?=$|[^а-яa-z0-9])/gi, (m) =>
+    m.replace(/двести/i, '200'),
+  );
+  out = out.replace(/(?:^|[^а-яa-z0-9])триста(?=$|[^а-яa-z0-9])/gi, (m) =>
+    m.replace(/триста/i, '300'),
   );
   return out;
 }
