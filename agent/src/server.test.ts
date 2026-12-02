@@ -551,4 +551,40 @@ describe('HTTP API Веры и шлюза к банку', () => {
     expect(textB).toContain('подпись');
     expect(textB).not.toContain('УНП');
   });
+
+  test('/ready возвращает статус готовности, а rate limit ограничивает спам по песочнице (Баги 79, 123, 125)', async () => {
+    const app = buildServer(readConfig({ LLM_MODE: 'replay', BANK_GATEWAY: 'demo' }), {
+      logDir,
+      runtime: { bankUrl: demoUrl, secondBankUrl: secondUrl, demoMode: true },
+      rateLimitPerMin: 2,
+    });
+
+    const readyRes = await app.inject({ method: 'GET', url: '/ready' });
+    expect(readyRes.statusCode).toBe(200);
+    expect(readyRes.json()).toMatchObject({ ready: true, service: 'vera' });
+
+    const sb = 'sb_aaaa1111bbbb2222';
+    const r1 = await app.inject({
+      method: 'POST',
+      url: '/api/vera/chat',
+      headers: { 'x-sandbox-id': sb },
+      payload: { text: 'Привет' },
+    });
+    const r2 = await app.inject({
+      method: 'POST',
+      url: '/api/vera/chat',
+      headers: { 'x-sandbox-id': sb },
+      payload: { text: 'Спасибо' },
+    });
+    const r3 = await app.inject({
+      method: 'POST',
+      url: '/api/vera/chat',
+      headers: { 'x-sandbox-id': sb },
+      payload: { text: 'Привет' },
+    });
+    expect(r1.statusCode).toBe(200);
+    expect(r2.statusCode).toBe(200);
+    expect(r3.statusCode).toBe(429);
+    expect(r3.json()).toMatchObject({ error: { code: 'rate_limited' } });
+  });
 });

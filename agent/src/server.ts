@@ -51,6 +51,7 @@ export type ServerOptions = {
   runtime?: Partial<VeraRuntimeConfig>;
   logDir?: string;
   llmProvider?: LlmProvider;
+  rateLimitPerMin?: number;
   gatewayFactory?: (params: {
     bank: BankName;
     sandboxId?: string;
@@ -309,7 +310,47 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     return base;
   };
 
+  const startedAtMs = Date.now();
+  const rateLimitPerMin = options?.rateLimitPerMin ?? 60;
+  const chatHitsBySandbox = new Map<string, number[]>();
+  const checkRateLimit = (sandboxId?: string): boolean => {
+    if (rateLimitPerMin <= 0) return true;
+    const now = Date.now();
+    const windowStart = now - 60_000;
+    const key = modeKey(sandboxId);
+    const hits = (chatHitsBySandbox.get(key) ?? []).filter((ts) => ts > windowStart);
+    if (hits.length >= rateLimitPerMin) {
+      chatHitsBySandbox.set(key, hits);
+      return false;
+    }
+    hits.push(now);
+    chatHitsBySandbox.set(key, hits);
+    return true;
+  };
+
   app.get('/health', async () => ({ status: 'ok', service: 'vera' }));
+
+  app.get('/ready', async (req) => {
+    const mode = getMode(extractSandboxId(req));
+    return {
+      ready: true,
+      service: 'vera',
+      bank: mode.bank,
+      llmMode: mode.llmMode,
+      uptimeSec: Math.round((Date.now() - startedAtMs) / 1000),
+    };
+  });
+
+  app.get('/api/vera/ready', async (req) => {
+    const mode = getMode(extractSandboxId(req));
+    return {
+      ready: true,
+      service: 'vera',
+      bank: mode.bank,
+      llmMode: mode.llmMode,
+      uptimeSec: Math.round((Date.now() - startedAtMs) / 1000),
+    };
+  });
 
   app.get('/api/vera/health', async (req) => {
     const mode = getMode(extractSandboxId(req));
@@ -348,6 +389,12 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     }
 
     const sandboxId = extractSandboxId(req);
+    if (!checkRateLimit(sandboxId)) {
+      reply.header('Retry-After', '60');
+      return reply.code(429).send({
+        error: { code: 'rate_limited', details: { limitPerMin: rateLimitPerMin } },
+      });
+    }
     const mode = getMode(sandboxId);
     const requestId =
       parsed.data.requestId && /^r_[0-9a-f]{8}$/.test(parsed.data.requestId)

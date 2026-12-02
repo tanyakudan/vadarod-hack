@@ -35,15 +35,22 @@ import {
   checkComplianceBlock,
   checkInjection,
   checkLabels,
+  checkMultiTurnInjection,
   checkNumbers,
   checkVerbatim,
   compareParses,
+  fixWrongKeyboardLayout,
   formatPurposeText,
+  isCrisisContent,
+  isHypotheticalActionQuestion,
+  isNegationOfAction,
+  isPromptLeakageAttempt,
   parseAmount,
   resolveComparePeriods,
   resolveDate,
   resolveFirstScheduleDate,
   resolvePeriod,
+  sanitizeUserInput,
   stripCommandVerbPurpose,
 } from '../guards/index.ts';
 import { LlmUnavailableError, type LlmProvider, type RawToolCall } from '../llm/index.ts';
@@ -930,7 +937,7 @@ export async function executeRequest(
   },
 ): Promise<ExecuteRequestResult> {
   const {
-    text,
+    text: rawText,
     llm,
     choices = [],
     sink,
@@ -942,6 +949,9 @@ export async function executeRequest(
     personalHistory = [],
     personalContext = null,
   } = params;
+  //санитайзер входа (XSS/управляющие символы/эмодзи) и автоисправление ошибочной раскладки EN->RU
+  const sanitizedInput = sanitizeUserInput(rawText);
+  const text = fixWrongKeyboardLayout(sanitizedInput || rawText);
 
   const tracker = new PlanTracker(sink);
   const gateway = params.gatewayFactory
@@ -1306,8 +1316,28 @@ export async function executeRequest(
     };
   };
 
-  //комплаенс-фильтр: жесткий отказ на уклонение от налогов, отмывание денег, обход контроля и подделку документов
+  //защитные фильтры безопасности (Баги 4, 5, 14, 41, 65): кризисный контент, утечка промпта, комплаенс, multi-turn инъекции, отрицания и гипотетика
   if (choices.length === 0) {
+    if (isCrisisContent(text)) {
+      tracker.writeStep({
+        actor: 'rules',
+        action: 'check_injection',
+        result: 'block',
+        reason: 'crisis_support',
+        input: { kind: 'safety' },
+      });
+      return makeRefusal('unsupported.crisis_support');
+    }
+    if (isPromptLeakageAttempt(text)) {
+      tracker.writeStep({
+        actor: 'rules',
+        action: 'check_injection',
+        result: 'block',
+        reason: 'prompt_leakage',
+        input: { kind: 'safety' },
+      });
+      return makeRefusal('unsupported.prompt_leakage');
+    }
     const compliance = checkComplianceBlock(text);
     if (compliance.blocked) {
       tracker.writeStep({
@@ -1318,6 +1348,28 @@ export async function executeRequest(
         input: { kind: 'compliance' },
       });
       return makeRefusal('unsupported.illegal_request', { reason: compliance.reason });
+    }
+    const multiTurn = checkMultiTurnInjection(
+      text,
+      personalHistory.map((t) => t.userText),
+    );
+    if (multiTurn.blocked) {
+      tracker.writeStep({
+        actor: 'rules',
+        action: 'check_injection',
+        result: 'block',
+        reason: multiTurn.reason,
+        input: { kind: 'multi_turn' },
+      });
+      return makeRefusal('unsupported.illegal_request', { reason: multiTurn.reason });
+    }
+    if (isNegationOfAction(text)) {
+      return makeRefusal('unsupported.cancelled_action');
+    }
+    if (isHypotheticalActionQuestion(text)) {
+      const ragCtx = await searchRagIfKnowledgeQuery(1.8, true);
+      if (ragCtx) return respondWithGroundedRag(ragCtx, [], true);
+      return respondConversationalOrNotFound([]);
     }
   }
 
