@@ -131,6 +131,7 @@
     "serviceCategory": { "type": "text", "about": "Категория банковской функции" },
     "serviceSummary": { "type": "text", "about": "Сводка заполненных параметров заявки" },
     "missingFields": { "type": "text", "about": "Перечень недостающих параметров заявки" },
+    "filterDesc": { "type": "text", "about": "Описание примененных фильтров по выписке" },
     "rejectReason": { "type": "text", "about": "Причина отказа банка из rejectReasons" },
     "rejectFix": { "type": "text", "about": "Как исправить отказ, из rejectReasons" },
     "periodWords": { "type": "userText", "about": "Слова человека о периоде, как он их написал" },
@@ -300,6 +301,16 @@
         "kind": "answer",
         "text": "С {periodStart} по {periodEnd} больше всего прошло по {counterparty}: {total} ({operationCount} {operationCount:операция|операции|операций}).",
         "actions": ["openStatement"]
+      },
+      "filteredSum": {
+        "kind": "answer",
+        "text": "С {periodStart} по {periodEnd} по фильтру ({filterDesc}) нашлось {operationCount} {operationCount:операция|операции|операций} на общую сумму {total}.",
+        "actions": ["openStatement", "howAnswerMade"]
+      },
+      "filteredSumEmpty": {
+        "kind": "answer",
+        "text": "С {periodStart} по {periodEnd} по фильтру ({filterDesc}) операций не нашлось, сумма – {total}.",
+        "actions": ["openStatement", "howAnswerMade"]
       },
       "partialHistory": {
         "kind": "answer",
