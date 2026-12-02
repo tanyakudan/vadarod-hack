@@ -73,8 +73,6 @@ import {
 } from '../rag/index.ts';
 import {
   assembleServiceRequest,
-  buildServiceRequestFromClassification,
-  buildServiceRequestJson,
   formatMissingServiceParams,
   formatServiceParamsSummary,
   type BuiltServiceRequest,
@@ -260,19 +258,6 @@ function formatAllBankFunctionsList(): string {
     '• Пакетная оплата нескольких счетов сразу',
     '• Налоговый и бюджетный платеж с подбором КНП',
     '• Регулярный платеж по расписанию и отзыв платежа',
-    '',
-    'Заявки по услугам банка (с формой и подписью)',
-    '• Открытие счета (BYN/валюта), справки и выписки',
-    '• Эквайринг: POS, интернет, QR и мобильный',
-    '• ВЭД: конверсия валюты, валютный перевод, учет контракта',
-    '• Овердрафт, кредит для бизнеса, кредитная линия, депозит',
-    '• Корпоративные карты, интеграция с 1С и ЭЦП',
-    '',
-    'Справка и контроль',
-    '• Ответы по тарифам и правилам Сбер Банка',
-    '• Объяснение любого решения по вопросу «Почему ты так решила?»',
-    '',
-    'Чего я не делаю: не списываю деньги без подписи, не оформляю инкассацию, сейфовые ячейки, страхование, лизинг, регистрацию бизнеса, кадровый ЭДО и не даю юридических или инвестиционных советов.',
   ].join('\n');
 }
 
@@ -1168,23 +1153,8 @@ export async function executeRequest(
     return buildGroundedContext(text, { minScore, allowKnp, personalChunks });
   };
 
-  //единые помощники каскада:
-  //1) векторный семантический роутер по примерам 44 функций (берем JSON ТОЛЬКО при высокой уверенности, иначе -> RAG)
-  const resolveServiceJson = async (): Promise<BuiltServiceRequest | null> => {
-    if (llm.routeServiceByVector) {
-      const vecBuilt = await llm.routeServiceByVector(anonymized);
-      if (vecBuilt) {
-        return vecBuilt;
-      }
-    }
-    if (llm.classifyBankService && classifyRagGate(text).type !== 'chitchat') {
-      const classified = await llm.classifyBankService(anonymized);
-      if (classified !== null) {
-        return buildServiceRequestFromClassification(classified, anonymized);
-      }
-    }
-    return buildServiceRequestJson(text, anonymized);
-  };
+  //заявки по 44 банковским услугам отключены в живом пайплайне по решению продукта
+  const resolveServiceJson = async (): Promise<BuiltServiceRequest | null> => null;
 
   const respondWithServiceJson = (
     built: BuiltServiceRequest,
