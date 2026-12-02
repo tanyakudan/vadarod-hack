@@ -226,7 +226,25 @@ export function VeraProvider({ children }: { children: ReactNode }) {
   const sign = useCallback(
     (ex: Exchange) => {
       const drafts = (ex.result?.drafts ?? []).filter((d) => d.signable);
-      if (drafts.length === 0) return;
+      if (drafts.length === 0) {
+        const svc = ex.result?.serviceJson;
+        if (svc && typeof svc.title === 'string' && svc.status === 'draft_ready') {
+          patch(ex.id, {
+            signed: {
+              docIds: [],
+              segments: [
+                [
+                  {
+                    kind: 'text',
+                    text: `Заявка «${svc.title}» подписана и отправлена в банк.`,
+                  },
+                ],
+              ],
+            },
+          });
+        }
+        return;
+      }
       const docs: SignDoc[] = drafts.map((d) => ({
         id: d.document.id,
         hash: d.hash,
