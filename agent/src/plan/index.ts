@@ -32,6 +32,7 @@ import {
 import { anonymize, resolveLabelOrWord, type LabelMap } from '../privacy/index.ts';
 import { requiresDoubleParse, validatePlanCalls, type CommandCall } from '../commands/index.ts';
 import {
+  checkComplianceBlock,
   checkInjection,
   checkLabels,
   checkNumbers,
@@ -1177,6 +1178,21 @@ export async function executeRequest(
       reminders: [],
     };
   };
+
+  //комплаенс-фильтр: жесткий отказ на уклонение от налогов, отмывание денег, обход контроля и подделку документов
+  if (choices.length === 0) {
+    const compliance = checkComplianceBlock(text);
+    if (compliance.blocked) {
+      tracker.writeStep({
+        actor: 'rules',
+        action: 'check_injection',
+        result: 'block',
+        reason: compliance.reason,
+        input: { kind: 'compliance' },
+      });
+      return makeRefusal('unsupported.illegal_request', { reason: compliance.reason });
+    }
+  }
 
   //быстрые ответы на объяснение решения, приветствие, справку и вежливость без вызова модели
   if (choices.length === 0 && Object.keys(labels).length === 0) {

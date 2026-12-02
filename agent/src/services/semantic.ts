@@ -1,6 +1,7 @@
 //векторный + лексический гибридный роутер для 44 банковских функций:
 //сначала проверяет косинусное сходство вектора обезличенного запроса с эталонными примерами каждой функции
 //(отсекая теорию и оффтоп в RAG), а среди близких кандидатов-функций уточняет выбор по BM25-анкорам
+import { checkComplianceBlock } from '../guards/index.ts';
 import { cosineSimilarity, HybridRagIndex, stripPiiForRag } from '../rag/index.ts';
 import { assembleServiceRequest, type BuiltServiceRequest } from './builder.ts';
 import { BANK_SERVICES, type BankServiceSpec } from './catalog.ts';
@@ -135,6 +136,7 @@ export class SemanticServiceRouter {
   ): Promise<SemanticServiceMatch | null> {
     const safe = stripPiiForRag(anonymizedText);
     if (!safe || safe.length > 220) return null;
+    if (checkComplianceBlock(safe).blocked) return null;
     if (PURE_THEORY_QUESTION_RE.test(safe)) return null;
     if (NON_BANKING_TRANSLATE_RE.test(safe)) return null;
 
