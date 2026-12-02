@@ -10,6 +10,14 @@ export type PersonalChatTurn = {
   assistantText: string;
 };
 
+//контекст последних сущностей диалога пользователя для продолжения фраз вроде «переведи 100 рублей» / «скинь ему»
+export type PersonalDialogContext = {
+  lastCounterpartyId: string | null;
+  lastCounterpartyName: string | null;
+  lastCounterpartyQuery: string | null;
+  lastCommand: string | null;
+};
+
 export const DEFAULT_MAX_CHAT_TURNS = 8;
 
 const CHAT_MEMORY_RE =
@@ -28,10 +36,11 @@ function truncateClean(text: string, maxLen: number): string {
   return `${safe.slice(0, maxLen - 1).trimEnd()}…`;
 }
 
-//хранилище последних сообщений чата отдельно по каждому пользователю (sandboxId)
+//хранилище последних сообщений чата и активного контекста отдельно по каждому пользователю (sandboxId)
 export class PersonalRagStore {
   private readonly maxTurns: number;
   private readonly historyBySandbox = new Map<string, PersonalChatTurn[]>();
+  private readonly contextBySandbox = new Map<string, PersonalDialogContext>();
 
   constructor(maxTurns = DEFAULT_MAX_CHAT_TURNS) {
     this.maxTurns = maxTurns;
@@ -43,6 +52,34 @@ export class PersonalRagStore {
 
   getHistory(sandboxId?: string): PersonalChatTurn[] {
     return [...(this.historyBySandbox.get(this.key(sandboxId)) ?? [])];
+  }
+
+  getContext(sandboxId?: string): PersonalDialogContext | null {
+    const ctx = this.contextBySandbox.get(this.key(sandboxId));
+    return ctx ? { ...ctx } : null;
+  }
+
+  updateContext(sandboxId: string | undefined, patch: Partial<PersonalDialogContext>): void {
+    const k = this.key(sandboxId);
+    const prev: PersonalDialogContext = this.contextBySandbox.get(k) ?? {
+      lastCounterpartyId: null,
+      lastCounterpartyName: null,
+      lastCounterpartyQuery: null,
+      lastCommand: null,
+    };
+    this.contextBySandbox.set(k, {
+      lastCounterpartyId:
+        patch.lastCounterpartyId !== undefined ? patch.lastCounterpartyId : prev.lastCounterpartyId,
+      lastCounterpartyName:
+        patch.lastCounterpartyName !== undefined
+          ? patch.lastCounterpartyName
+          : prev.lastCounterpartyName,
+      lastCounterpartyQuery:
+        patch.lastCounterpartyQuery !== undefined
+          ? patch.lastCounterpartyQuery
+          : prev.lastCounterpartyQuery,
+      lastCommand: patch.lastCommand !== undefined ? patch.lastCommand : prev.lastCommand,
+    });
   }
 
   recordTurn(sandboxId: string | undefined, userText: string, assistantText: string): void {
@@ -64,7 +101,9 @@ export class PersonalRagStore {
   }
 
   clear(sandboxId?: string): void {
-    this.historyBySandbox.delete(this.key(sandboxId));
+    const k = this.key(sandboxId);
+    this.historyBySandbox.delete(k);
+    this.contextBySandbox.delete(k);
   }
 }
 

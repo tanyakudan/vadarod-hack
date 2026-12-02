@@ -179,10 +179,19 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
       template: string | null;
       answer: { text: string }[] | null;
       clarify: { template: string }[];
+      resolvedContext?: {
+        lastCounterpartyId?: string | null;
+        lastCounterpartyName?: string | null;
+        lastCounterpartyQuery?: string | null;
+        lastCommand?: string | null;
+      };
     },
   ): void => {
     if (result.template === 'explain.last_decision' || result.template === 'explain.no_history') {
       return;
+    }
+    if (result.resolvedContext) {
+      personalRag.updateContext(sandboxId, result.resolvedContext);
     }
     const answerText = (result.answer ?? [])
       .map((c) => c.text)
@@ -382,6 +391,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
           replaceDraftIds: parsed.data.replaceDraftIds,
           lastDecision: loadLastDecision(sandboxId),
           personalHistory: personalRag.getHistory(sandboxId),
+          personalContext: personalRag.getContext(sandboxId),
           sink: requestLog,
           signal: controller.signal,
           onProgress: (ev: StepProgressEvent) => {
@@ -419,6 +429,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
         replaceDraftIds: parsed.data.replaceDraftIds,
         lastDecision: loadLastDecision(sandboxId),
         personalHistory: personalRag.getHistory(sandboxId),
+        personalContext: personalRag.getContext(sandboxId),
         sink: requestLog,
         signal: controller.signal,
       });

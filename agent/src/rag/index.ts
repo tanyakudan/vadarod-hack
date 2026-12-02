@@ -43,6 +43,7 @@ export {
   searchPersonalKnowledge,
   type BuildPersonalChunksParams,
   type PersonalChatTurn,
+  type PersonalDialogContext,
 } from './personal.ts';
 export {
   isChunkEffectiveOn,
