@@ -35,8 +35,12 @@ const MIME = {
 checkNode();
 loadEnv();
 
-//в режиме показа всегда включены песочницы устройств и панель демо
-const env = { ...process.env, DEMO_MODE: '1' };
+//в режиме показа всегда включены песочницы устройств и панель демо; по умолчанию берем установленную qwen3:4b-instruct
+const env = {
+  ...process.env,
+  DEMO_MODE: '1',
+  LLM_MODEL: process.env.LLM_MODEL ?? 'qwen3:4b-instruct-2507-q4_K_M',
+};
 const webHost = env.WEB_HOST ?? '0.0.0.0';
 const webPort = Number(env.WEB_PORT ?? '5173');
 const veraUrl = new URL(env.VERA_URL ?? `http://127.0.0.1:${env.VERA_PORT ?? '4020'}`);
