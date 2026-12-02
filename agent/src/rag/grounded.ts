@@ -187,6 +187,7 @@ export function verifyGroundedAnswer(
   if (!rawAnswer) return null;
   const cleaned = rawAnswer
     .replace(/[*_`#]+/g, '')
+    .replace(/\p{Extended_Pictographic}/gu, '')
     .replace(/\u0451/g, 'е')
     .replace(/\u0401/g, 'Е')
     .replace(/!/g, '.')
@@ -211,6 +212,39 @@ export function verifyGroundedAnswer(
   const allowedRefs = new Set(extractLegalRefs(allowedText).map((r) => `${r.kind}:${r.num}`));
   for (const ref of extractLegalRefs(cleaned)) {
     if (!allowedRefs.has(`${ref.kind}:${ref.num}`)) return null;
+  }
+
+  return cleaned;
+}
+
+const ROBOTIC_JARGON_RE = /(?:баз[ауеы]\s+знан|банковских\s+функц|\brag\b|\bjson\b)/i;
+
+//проверка живого разговорного ответа Веры: без выдуманных чисел, без ПДн и без технического жаргона
+export function verifyConversationalAnswer(
+  rawAnswer: string | null | undefined,
+  userText: string,
+): string | null {
+  if (!rawAnswer) return null;
+  const cleaned = rawAnswer
+    .replace(/[*_`#]+/g, '')
+    .replace(/\p{Extended_Pictographic}/gu, '')
+    .replace(/\u0451/g, 'е')
+    .replace(/\u0401/g, 'Е')
+    .replace(/!/g, '.')
+    .replace(/\u2014/g, '–')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (cleaned.length < 10 || cleaned.length > 360) return null;
+  if (/\{\{(?:CP|ACC|UNP|PHONE)_\d+\}\}/.test(cleaned)) return null;
+  if (/\bBY\d{2}[A-Z0-9]{4}\d{20}\b/i.test(cleaned)) return null;
+  if (/\+?\d[\d\s()-]{7,}\d/.test(cleaned)) return null;
+  if (ROBOTIC_JARGON_RE.test(cleaned)) return null;
+
+  //Numbers Guard для болталки: не позволяем придумывать суммы, ставки, проценты или даты, которых не было в реплике человека
+  const userNumbers = new Set(extractNumbers(userText));
+  for (const num of extractNumbers(cleaned)) {
+    if (!userNumbers.has(num)) return null;
   }
 
   return cleaned;
