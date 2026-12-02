@@ -1,10 +1,10 @@
-//маленький помощник макетов телефона: тема из адреса, разговор прокручен к концу, длинный экран целиком
+//маленький помощник макетов телефона, тема из адреса, разговор прокручен к концу, длинный экран целиком
 (function () {
   const params = new URLSearchParams(location.search);
   //?theme=dark или ?theme=light, иначе тема по системе. Так снимки снимаются в обеих темах с одной страницы
   const theme = params.get('theme');
   if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
-  //?full=1 раскрывает прокрутку в одну ленту: так галерея показывает длинный экран целиком
+  //?full=1 раскрывает прокрутку в одну ленту, так галерея показывает длинный экран целиком
   if (params.get('full') === '1') document.documentElement.classList.add('full');
 
   function place() {

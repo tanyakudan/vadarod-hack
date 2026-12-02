@@ -1,5 +1,5 @@
 //схема SQLite и заполнение базы данными сида, contracts/bank-api.md, раздел 12.
-//Контрагенты хранятся без paymentCount и lastPayment: они вычисляются из исполненных документов
+//Контрагенты хранятся без paymentCount и lastPayment, они вычисляются из исполненных документов
 import Database from 'better-sqlite3';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -235,7 +235,7 @@ export function getMeta(db: SqliteDb, key: string, fallback = ''): string {
   return row ? row.value : fallback;
 }
 
-//полный сброс и заполнение базы начальным сидом (состояние seed на 23.11.2026, 14:05:03)
+//полный сброс и заполнение базы начальным сидом (состояние seed на 23.11.2026, 14,05,03)
 export function seedDatabase(db: SqliteDb, bankDayEnd = '16:00'): void {
   const tx = db.transaction(() => {
     db.exec(`

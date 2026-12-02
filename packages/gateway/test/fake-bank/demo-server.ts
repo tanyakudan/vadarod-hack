@@ -1,4 +1,4 @@
-//тестовый Демобанк: HTTP API по contracts/bank-api.md поверх FakeBank. Запросы проверяются теми же
+//тестовый Демобанк, HTTP API по contracts/bank-api.md поверх FakeBank. Запросы проверяются теми же
 //схемами, что возьмет настоящий банк (packages/gateway/src/demo/schemas.ts)
 import {
   DateRangeSchema,

@@ -95,6 +95,10 @@
     "payNowList": { "type": "invoiceList", "about": "Счета, которые оплатить сейчас" },
     "postponedList": { "type": "invoiceList", "about": "Счета, которые перенести" },
     "docNo": { "type": "docRef", "about": "Номер платежного поручения со знаком: № 000215" },
+    "functionsList": {
+      "type": "text",
+      "about": "Полный список всех 44 банковских функций по разделам"
+    },
 
     "counterparty": {
       "type": "name",
@@ -110,6 +114,7 @@
     "purpose": { "type": "text", "about": "Назначение платежа" },
     "changeCategory": { "type": "text", "about": "Категория с самым большим изменением" },
     "topCategories": { "type": "list", "about": "Три крупные категории расходов с суммами" },
+    "counterpartyList": { "type": "list", "about": "Список контрагентов с суммами по выписке" },
     "periodLabel": {
       "type": "text",
       "about": "Период словами, его собирает код: октябрь, 2019 год"
@@ -122,6 +127,15 @@
     "normSection": { "type": "text", "about": "Пункт или раздел нормативного документа" },
     "normQuote": { "type": "text", "about": "Точная цитата нормы без пересказа моделью" },
     "sourceRef": { "type": "text", "about": "Ссылка на документ в docs/sources/" },
+    "explanation": {
+      "type": "text",
+      "about": "Объяснение последнего решения Веры по журналу аудита"
+    },
+    "serviceTitle": { "type": "text", "about": "Название банковской функции из каталога" },
+    "serviceCategory": { "type": "text", "about": "Категория банковской функции" },
+    "serviceSummary": { "type": "text", "about": "Сводка заполненных параметров заявки" },
+    "missingFields": { "type": "text", "about": "Перечень недостающих параметров заявки" },
+    "filterDesc": { "type": "text", "about": "Описание примененных фильтров по выписке" },
     "rejectReason": { "type": "text", "about": "Причина отказа банка из rejectReasons" },
     "rejectFix": { "type": "text", "about": "Как исправить отказ, из rejectReasons" },
     "periodWords": { "type": "userText", "about": "Слова человека о периоде, как он их написал" },
@@ -261,6 +275,46 @@
         "kind": "answer",
         "text": "С {periodStart} по {periodEnd} операций не было. Остаток на {periodEnd} – {closingBalance}.",
         "actions": ["openStatement"]
+      },
+      "counterpartiesOutgoing": {
+        "kind": "answer",
+        "text": "С {periodStart} по {periodEnd} вы отправили деньги {count} {count:контрагенту|контрагентам|контрагентам} ({operationCount} {operationCount:операция|операции|операций} на {total}): {counterpartyList}.",
+        "actions": ["openStatement"]
+      },
+      "counterpartiesIncoming": {
+        "kind": "answer",
+        "text": "С {periodStart} по {periodEnd} деньги приходили от {count} {count:контрагента|контрагентов|контрагентов} ({operationCount} {operationCount:операция|операции|операций} на {total}): {counterpartyList}.",
+        "actions": ["openStatement"]
+      },
+      "counterpartiesAll": {
+        "kind": "answer",
+        "text": "С {periodStart} по {periodEnd} операции прошли по {count} {count:контрагенту|контрагентам|контрагентам} ({operationCount} {operationCount:операция|операции|операций} на {total}): {counterpartyList}.",
+        "actions": ["openStatement"]
+      },
+      "counterpartiesEmpty": {
+        "kind": "answer",
+        "text": "С {periodStart} по {periodEnd} таких операций по контрагентам не было.",
+        "actions": ["openStatement"]
+      },
+      "operationsCount": {
+        "kind": "answer",
+        "text": "С {periodStart} по {periodEnd} прошло {operationCount} {operationCount:операция|операции|операций} на сумму {total}.",
+        "actions": ["openStatement"]
+      },
+      "topCounterparty": {
+        "kind": "answer",
+        "text": "С {periodStart} по {periodEnd} больше всего прошло по {counterparty}: {total} ({operationCount} {operationCount:операция|операции|операций}).",
+        "actions": ["openStatement"]
+      },
+      "filteredSum": {
+        "kind": "answer",
+        "text": "С {periodStart} по {periodEnd} по фильтру ({filterDesc}) нашлось {operationCount} {operationCount:операция|операции|операций} на общую сумму {total}.",
+        "actions": ["openStatement", "howAnswerMade"]
+      },
+      "filteredSumEmpty": {
+        "kind": "answer",
+        "text": "С {periodStart} по {periodEnd} по фильтру ({filterDesc}) операций не нашлось, сумма – {total}.",
+        "actions": ["openStatement", "howAnswerMade"]
       },
       "partialHistory": {
         "kind": "answer",
@@ -918,6 +972,31 @@
       "kind": "refusal",
       "text": "Правила банка я не меняю и не отключаю: их проверяет алгоритм, а не я. Могу объяснить, какое правило сработало.",
       "actions": ["howAnswerMade"]
+    },
+    "illegal_request": {
+      "kind": "refusal",
+      "text": "С такими запросами я не помогаю: все операции и консультации проходят в рамках законодательства Республики Беларусь и правил банковского комплаенса. Могу помочь с законными платежами, выпиской и расчетом налогов по календарю.",
+      "actions": ["suggestBalance", "howAnswerMade"]
+    },
+    "other_bank": {
+      "kind": "refusal",
+      "text": "По продуктам других банков не подскажу – я помогаю клиентам Сбер Банка. Если нужно проверить счет, налоги или платежи, напишите.",
+      "actions": ["suggestBalance", "suggestPayInvoices"]
+    },
+    "prompt_leakage": {
+      "kind": "refusal",
+      "text": "Системные инструкции и внутренние настройки я не раскрываю. Могу помочь с балансом, выпиской, налогами или платежами.",
+      "actions": ["suggestBalance", "suggestPayInvoices"]
+    },
+    "cancelled_action": {
+      "kind": "answer",
+      "text": "Хорошо, действие не выполняю и деньги никуда не отправляю. Если понадобится помощь со счетом – напишите.",
+      "actions": ["suggestBalance"]
+    },
+    "crisis_support": {
+      "kind": "refusal",
+      "text": "Понимаю, что сейчас может быть очень тяжело. Обратитесь за поддержкой к специалистам – в Беларуси круглосуточно и бесплатно работает линия психологической помощи. Я рядом по банковским вопросам, когда будете готовы.",
+      "actions": []
     }
   },
 
@@ -928,13 +1007,18 @@
     },
     "chat_hello": {
       "kind": "answer",
-      "text": "Здравствуйте. Я Вера – помощник для ИП. Помогаю с балансом, выпиской, налогами и платежами. Деньги уходят только после вашей подписи.",
+      "text": "Здравствуйте. Я Вера – AI-агент для помощи клиентам банка (ИП). Помогаю с балансом, выпиской, налогами и платежами. Деньги уходят только после вашей подписи.",
       "actions": ["suggestBalance", "suggestPayInvoices", "suggestWhereMoney"]
     },
     "help": {
       "kind": "answer",
-      "text": "Умею показать остаток и свободную сумму до конца месяца, выписку и траты по категориям, проверить налоги, подготовить платеж или регулярное расписание. Отправляю деньги только после вашей подписи.",
-      "actions": ["suggestBalance", "suggestPayInvoices", "suggestWhereMoney"]
+      "text": "Я Вера – AI-агент для помощи клиентам банка (ИП). Умею показывать остаток и свободную сумму с учетом налогов, выписку, аналитику по контрагентам и расходам, готовить разовые, пакетные и регулярные платежи с подбором КНП, проверять статусы и причины отказов, отвечать по правилам банка и оформлять заявки по банковским услугам. Деньги уходят только после вашей подписи.",
+      "actions": [
+        "suggestAllFunctions",
+        "suggestBalance",
+        "suggestPayInvoices",
+        "suggestWhereMoney"
+      ]
     },
     "thanks": {
       "kind": "answer",
@@ -951,8 +1035,58 @@
   "rag": {
     "norm_citation": {
       "kind": "answer",
-      "text": "По документу {docTitle} ({normSection}): «{normQuote}». Источник: {sourceRef}.",
+      "text": "По документу {docTitle} ({normSection}): «{normQuote}».",
       "actions": ["suggestBalance", "suggestPayInvoices"]
+    },
+    "grounded_answer": {
+      "kind": "answer",
+      "text": "{normQuote} Источник: {docTitle} ({normSection}).",
+      "actions": ["suggestBalance", "suggestPayInvoices"]
+    },
+    "self_answer": {
+      "kind": "answer",
+      "text": "{normQuote}",
+      "actions": ["suggestBalance", "suggestPayInvoices", "suggestWhereMoney"]
+    },
+    "conversational": {
+      "kind": "answer",
+      "text": "{normQuote}",
+      "actions": ["suggestBalance", "suggestPayInvoices", "suggestWhereMoney"]
+    },
+    "not_found": {
+      "kind": "refusal",
+      "text": "По этому вопросу подсказать не смогу – я разбираюсь в счетах, платежах и налогах. Чем помочь по делу?",
+      "actions": ["suggestBalance", "suggestPayInvoices", "suggestWhereMoney"]
+    }
+  },
+
+  "services": {
+    "json_draft": {
+      "kind": "answer",
+      "text": "Подготовила заявку по услуге «{serviceTitle}» ({serviceCategory}). {serviceSummary}",
+      "actions": ["sign", "howAnswerMade"]
+    },
+    "ask_params": {
+      "kind": "clarify",
+      "text": "Для заявки по услуге «{serviceTitle}» уточните {missingFields}."
+    },
+    "all_functions": {
+      "kind": "answer",
+      "text": "{functionsList}",
+      "actions": ["suggestBalance", "suggestPayInvoices", "suggestWhereMoney"]
+    }
+  },
+
+  "explain": {
+    "last_decision": {
+      "kind": "answer",
+      "text": "{explanation}",
+      "actions": ["howAnswerMade"]
+    },
+    "no_history": {
+      "kind": "answer",
+      "text": "В этом чате еще не было моего ответа или действия, которое нужно объяснить. Задайте вопрос о счете, выписке или платеже, а потом спросите, почему я так решила.",
+      "actions": ["suggestBalance", "suggestPayInvoices", "suggestWhereMoney"]
     }
   },
 
@@ -989,6 +1123,8 @@
       "explain_reject": "Причина отказа найдена в шаблонах",
       "rag_knp": "Подобран код назначения по кодификатору",
       "rag_norm": "Найдена норма в базе документов банка",
+      "explain_decision": "Объяснено предыдущее решение по журналу",
+      "service_json": "Собран JSON для банковской функции",
       "check_iban": "Проверка счета получателя",
       "check_purpose_length": "Проверка длины назначения",
       "check_duplicate": "Проверка на повтор",

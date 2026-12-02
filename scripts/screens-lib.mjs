@@ -1,4 +1,4 @@
-//общее для макетов компьютера и телефона: CSS компонентов С3, значки, суммы, статусы, журнал главного сценария
+//общее для макетов компьютера и телефона, CSS компонентов С3, значки, суммы, статусы, журнал главного сценария
 //сборщики экранов берут все отсюда, поэтому деньги, статусы и хеши на двух устройствах не расходятся
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LIB = readFileSync(join(ROOT, 'docs/design/components.html'), 'utf8');
 
-//CSS компонентов: весь блок стилей С3, кроме таблицы проверки доступности, она задает стиль всем table на странице
+//CSS компонентов, весь блок стилей С3, кроме таблицы проверки доступности, она задает стиль всем table на странице
 export function componentsCss() {
   const style = LIB.slice(LIB.indexOf('<style>') + 7, LIB.indexOf('</style>'));
   const start = style.indexOf('/* tokens:begin */');
@@ -19,7 +19,7 @@ export function componentsCss() {
   return head + style.slice(start, a11y) + style.slice(after);
 }
 
-//значки С3 плюс три, которых не хватало экранам банка: поиск, «еще» у строки, копирование
+//значки С3 плюс три, которых не хватало экранам банка, поиск, «еще» у строки, копирование
 const EXTRA_ICONS = [
   '<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>',
   '<symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.25" style="fill:currentColor"/><circle cx="12" cy="12" r="1.25" style="fill:currentColor"/><circle cx="18" cy="12" r="1.25" style="fill:currentColor"/></symbol>',
@@ -42,7 +42,7 @@ export const mark = '<span class="mark" aria-hidden="true">В</span>';
 export const amt = (s, id = '', open = false) =>
   `<button class="amt" type="button"${id ? ` id="${id}"` : ''} aria-expanded="${open}">${byn(s)}</button>`;
 
-//статусы платежа: слова из ui.json, значки из С3
+//статусы платежа, слова из ui.json, значки из С3
 const STATUS = {
   draft: ['draft', 'draft', 'Черновик'],
   signed: ['', 'check', 'Подписан'],
@@ -60,7 +60,7 @@ export const status = (key) => {
 //счет ИП Котовой, контрольные цифры посчитаны по модулю 97 (desktop/README.md, «Данные»)
 export const ACCOUNT = 'BY88 DEMO 3013 0000 0000 0000 0001';
 
-//карточка счета на главной: класс и свет под стеклом. Свет только декор, поэтому скрыт от чтения с экрана
+//карточка счета на главной, класс и свет под стеклом. Свет только декор, поэтому скрыт от чтения с экрана
 export const ACCOUNT_GLASS = 'card account account-glass t-dark';
 export const accountGlow =
   '<span class="account-glow" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="g3"></i><i class="g4"></i></span><span class="account-sheen" aria-hidden="true"></span>';
@@ -96,7 +96,7 @@ export const JOURNAL = [
   ['S5', '14:06:25.051', 'bank', 'status_changed', 'черновик, подписан, отправлен в банк'],
 ];
 
-//цепочка хешей: каждая запись хранит хеш предыдущей, поэтому подмену одной строки видно по всем следующим
+//цепочка хешей, каждая запись хранит хеш предыдущей, поэтому подмену одной строки видно по всем следующим
 export function chainJournal() {
   let prev = '00000000';
   return JOURNAL.map(([step, time, actor, action, result]) => {
@@ -110,8 +110,8 @@ export function chainJournal() {
   });
 }
 
-//уведомление С3: значок в круге, заголовок и время, пояснение, одно действие и закрытие.
-//href без action – баннер телефона: нажимается вся плашка, закрытия нет, как в iOS
+//уведомление С3, значок в круге, заголовок и время, пояснение, одно действие и закрытие.
+//href без action, баннер телефона, нажимается вся плашка, закрытия нет, как в iOS
 const TOAST_ICON = {
   ok: `<span class="toast-icon ok" aria-hidden="true">${ico('check')}</span>`,
   fail: `<span class="toast-icon fail" aria-hidden="true">${ico('bang')}</span>`,
@@ -123,9 +123,9 @@ export function toast({ kind = 'ok', title, text, time = 'сейчас', action 
   return `<div class="toast">${body}<button class="toast-close" type="button" aria-label="Закрыть уведомление">${ico('close')}</button></div>`;
 }
 
-//демо-режим на защите: метка «Демо» у всего, чего нет в настоящем банке, чтобы жюри не путало показ и продукт
+//демо-режим на защите, метка «Демо» у всего, чего нет в настоящем банке, чтобы жюри не путало показ и продукт
 export const DEMO_TAG = '<span class="demo-tag">Демо</span>';
-//код подписи в демо виден прямо в окне подписи: СМС на защите не отправляем, а спрашивать код у команды неудобно.
+//код подписи в демо виден прямо в окне подписи, СМС на защите не отправляем, а спрашивать код у команды неудобно.
 //Код настоящий, его выдал банк методом GET /demo/sign-code (contracts/bank-api.md, раздел 10), проверка подписи та же
 export const demoCode = (code) =>
   `<div class="demo-code" role="note" aria-labelledby="demo-code-t">${DEMO_TAG}<span class="demo-code-text" id="demo-code-t">СМС на показе не отправляем. Код для этой подписи</span><span class="demo-code-value">${code}</span><button class="btn btn-secondary" type="button">Вставить код</button></div>`;

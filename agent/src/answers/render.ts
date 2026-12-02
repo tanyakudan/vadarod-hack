@@ -1,5 +1,5 @@
-//сборка ответа Веры из шаблона: модель текст не пишет, она здесь вообще не участвует
-//на выходе не строка, а куски: текст шаблона отдельно, значения из банка отдельно.
+//сборка ответа Веры из шаблона, модель текст не пишет, она здесь вообще не участвует
+//на выходе не строка, а куски, текст шаблона отдельно, значения из банка отдельно.
 //так verify.ts точно знает, откуда каждая цифра, а интерфейс рисует суммы чернилами
 import templatesJson from './templates.json' with { type: 'json' };
 
@@ -45,7 +45,7 @@ const PLACEHOLDER = /\{([A-Za-z]+)(?::([^{}]*))?\}/g;
 
 export const placeholders = templatesJson.placeholders as Record<string, PlaceholderDef>;
 
-//правило русского языка для форм после числа: 1 счет, 3 счета, 5 счетов, 11 счетов, 21 счет
+//правило русского языка для форм после числа, 1 счет, 3 счета, 5 счетов, 11 счетов, 21 счет
 export function pluralIndex(n: number): 0 | 1 | 2 {
   const mod10 = Math.abs(n) % 10;
   const mod100 = Math.abs(n) % 100;
@@ -54,7 +54,7 @@ export function pluralIndex(n: number): 0 | 1 | 2 {
   return 2;
 }
 
-//1 840,00 BYN: разряды и валюта через неразрывный пробел, чтобы сумма не рвалась на строки
+//1 840,00 BYN, разряды и валюта через неразрывный пробел, чтобы сумма не рвалась на строки
 export function formatMoney(m: Money): string {
   const sign = m.kopecks < 0 ? '−' : '';
   const abs = Math.abs(m.kopecks);
@@ -63,7 +63,7 @@ export function formatMoney(m: Money): string {
   return `${sign}${rubles},${kopecks}${NBSP}${m.currency}`;
 }
 
-//даты приходят строкой ГГГГ-ММ-ДД из банка: через Date легко съехать на день из-за часового пояса
+//даты приходят строкой ГГГГ-ММ-ДД из банка, через Date легко съехать на день из-за часового пояса
 function dateParts(iso: string): { y: string; m: string; d: string; time: string } | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}:\d{2}))?/.exec(iso);
   if (!match) return null;
@@ -114,7 +114,7 @@ export function formatValue(type: PlaceholderType, v: Value): string | null {
   }
 }
 
-//ищем шаблон по пути вида commands.draft_payment.understood, у шага берем нужную форму: steps.get_balance.done
+//ищем шаблон по пути вида commands.draft_payment.understood, у шага берем нужную форму, steps.get_balance.done
 export function getTemplate(path: string): string | null {
   let node: unknown = templatesJson;
   for (const key of path.split('.')) {
@@ -128,7 +128,7 @@ export function getTemplate(path: string): string | null {
   return null;
 }
 
-//defs можно передать свои: интерфейс собирает тексты ui.json тем же способом, но со своими метками
+//defs можно передать свои, интерфейс собирает тексты ui.json тем же способом, но со своими метками
 export function renderText(
   template: string,
   values: Values,
@@ -145,7 +145,7 @@ export function renderText(
     if (m.index > last) segments.push({ kind: 'text', text: template.slice(last, m.index) });
     last = m.index + whole.length;
     if (forms !== undefined) {
-      //форма слова – часть текста шаблона, а не значение: цифр в ней нет
+      //форма слова, часть текста шаблона, а не значение, цифр в ней нет
       if (typeof value !== 'number') return { ok: false, code: 'bad_value', name };
       const word = forms.split('|')[pluralIndex(value)] ?? '';
       segments.push({ kind: 'text', text: word });
@@ -159,7 +159,7 @@ export function renderText(
   return { ok: true, segments: mergeText(dropDoubleDots(segments)) };
 }
 
-//имя «ИП Лис Д. А.» само кончается точкой, а шаблон ставит свою: «Получатель: {counterparty}.»
+//имя «ИП Лис Д. А.» само кончается точкой, а шаблон ставит свою, «Получатель, {counterparty}.»
 //Вторую точку убираем из текста шаблона, значение из банка не трогаем
 function dropDoubleDots(segments: Segment[]): Segment[] {
   return segments.map((s, i) => {

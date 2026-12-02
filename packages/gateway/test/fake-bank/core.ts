@@ -1,5 +1,5 @@
-//маленький банк в памяти для контрактных тестов шлюза: те же ответы и ошибки, что в
-//contracts/bank-api.md, но без SQLite и без всех правил. Настоящий банк – С17, bank/
+//маленький банк в памяти для контрактных тестов шлюза, те же ответы и ошибки, что в
+//contracts/bank-api.md, но без SQLite и без всех правил. Настоящий банк, С17, bank/
 import {
   AlreadyExecutedError,
   AlreadyRevokedError,
@@ -61,7 +61,7 @@ type StoredSignRequest = {
   attemptsLeft: number;
 };
 
-//в одной строке назначения до 35 знаков: СПР, поле 70
+//в одной строке назначения до 35 знаков, СПР, поле 70
 const LINE = 35;
 const splitPurpose = (text: string) =>
   text.match(new RegExp(`.{1,${LINE}}(\\s|$)`, 'g'))?.map((s) => s.trim()) ?? [text];
@@ -81,7 +81,7 @@ export class FakeBank {
   private nextNumber = 214;
   private nextSignRequest = 1;
   private nextSchedule = 3;
-  //переключатели для тестов шлюза: сколько ответов подряд банк недоступен или молчит
+  //переключатели для тестов шлюза, сколько ответов подряд банк недоступен или молчит
   unavailableNext = 0;
   silentNext = 0;
 
@@ -142,7 +142,7 @@ export class FakeBank {
     };
   }
 
-  //остаток на дату – текущий остаток минус движение после нее
+  //остаток на дату, текущий остаток минус движение после нее
   private balanceBefore(date: string, inclusive = false): Money {
     const later = OPERATIONS.filter((o) => (inclusive ? o.date > date : o.date >= date));
     const net = later.reduce(
@@ -152,7 +152,7 @@ export class FakeBank {
     return money(this.balance.kopecks - net);
   }
 
-  //поиск по правилам bank-api.md, раздел 4.4: основа слова в начале любого слова имени или фамилии и имени
+  //поиск по правилам bank-api.md, раздел 4.4, основа слова в начале любого слова имени или фамилии и имени
   findCounterparties(query: string): Counterparty[] {
     const clean = (s: string) => s.toLowerCase().replace(/[«»"'.]/g, ' ');
     const q = clean(query).trim();
@@ -178,7 +178,7 @@ export class FakeBank {
   }
 
   getTaxCalendar(range: { from: string; to: string }): TaxItem[] {
-    //по сроку, при равном сроке по числу в id: tax_11 раньше tax_12 (bank-api.md, раздел 4.6)
+    //по сроку, при равном сроке по числу в id, tax_11 раньше tax_12 (bank-api.md, раздел 4.6)
     const n = (t: TaxItem) => Number(t.id.slice(4));
     return this.taxes
       .filter((t) => t.dueDate >= range.from && t.dueDate <= range.to)
@@ -209,7 +209,7 @@ export class FakeBank {
     };
   }
 
-  //что банк берет сам по типу черновика: получателя, сумму, назначение и код
+  //что банк берет сам по типу черновика, получателя, сумму, назначение и код
   private source(draft: PaymentDraft): {
     beneficiary: Party;
     amount: Money;
@@ -309,7 +309,7 @@ export class FakeBank {
     };
   }
 
-  //правила по-настоящему считают только остаток и резерв на налоги: их проверяют контрактные тесты
+  //правила по-настоящему считают только остаток и резерв на налоги, их проверяют контрактные тесты
   private checks(doc: Stored): RuleCheck[] {
     const ok = (rule: RuleCheck['rule']): RuleCheck => ({
       rule,
@@ -452,7 +452,7 @@ export class FakeBank {
     return request;
   }
 
-  //подпись проверяется для всех документов вместе: не прошел один – не подписан ни один (раздел 4.12)
+  //подпись проверяется для всех документов вместе, не прошел один, не подписан ни один (раздел 4.12)
   confirm(signRequestId: string, code: string) {
     const stored = this.signRequests.get(signRequestId);
     if (!stored) throw notFound('sign_request');

@@ -1,6 +1,6 @@
 //собирает макеты Демобанка для компьютера в docs/design/screens/desktop/
 //компоненты и значки берутся из docs/design/components.html (С3), поэтому экраны не расходятся с библиотекой
-//запуск: npm run design:screens. Цифры и имена из сида (AGENTS.md, раздел 7), тексты из docs/product/copy.md
+//запуск, npm run design,screens. Цифры и имена из сида (AGENTS.md, раздел 7), тексты из docs/product/copy.md
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import {
@@ -47,7 +47,7 @@ screens.push(
   }),
 );
 
-//2. Ход работы: шаг 3 из 4
+//2. Ход работы, шаг 3 из 4
 const greeting = `<span class="day">Сегодня, 14:05</span>
       ${her('Здравствуйте, Анна. Помогаю с платежами, выпиской и налогами. Деньги уходят только после вашей подписи.')}`;
 screens.push(
@@ -76,7 +76,7 @@ screens.push(
   }),
 );
 
-//3. Предупреждение: вариант Веры первым и основной кнопкой
+//3. Предупреждение, вариант Веры первым и основной кнопкой
 const warning = `<article class="card notice" aria-labelledby="warn">
         <span class="notice-icon" aria-hidden="true">${ico('bang', true)}</span>
         <div class="notice-body">
@@ -102,7 +102,7 @@ screens.push(
   }),
 );
 
-//4. Как я поняла: план, проверки, сумма раскрыта до расчета
+//4. Как я поняла, план, проверки, сумма раскрыта до расчета
 function understood({ signDone = false, calcOpen = false } = {}) {
   const keep = calcOpen
     ? `<button class="amt" type="button" id="amt-left" aria-expanded="true" aria-controls="calc-left">${byn('2 110,00')}</button>`
@@ -165,7 +165,7 @@ screens.push(
   }),
 );
 
-//5. Подпись: окно поверх всего, код введен, наведение на «Подписать» прописывает росчерк
+//5. Подпись, окно поверх всего, код введен, наведение на «Подписать» прописывает росчерк
 const panelBeforeSign = vera({
   thread: `${greeting}
       ${me(REQUEST, '14:05')}
@@ -204,7 +204,7 @@ screens.push(
   }),
 );
 
-//6. Результат: платежи в банке, счета в работе, напоминание про № 23
+//6. Результат, платежи в банке, счета в работе, напоминание про № 23
 const docMini = (who, sub, sum, st) =>
   `<a class="card doc-link doc-mini" href="07-documents.html"><span class="row"><span class="who">${who}</span><span class="num">${byn(sum)}</span></span><span class="row"><span class="cap">${sub}</span>${status(st)}</span></a>`;
 const SOON_AFTER = [
@@ -243,7 +243,7 @@ screens.push(
   }),
 );
 
-//7. Платежи, вкладка «Документы»: путь платежа словами и значком
+//7. Платежи, вкладка «Документы», путь платежа словами и значком
 const payTabs = (current) =>
   `<div class="segmented" role="tablist" aria-label="Платежи">${[
     ['invoices', 'К оплате'],
@@ -296,7 +296,7 @@ screens.push(
   }),
 );
 
-//8. Выписка: период, обороты, операции по дням, меню «…» у операции
+//8. Выписка, период, обороты, операции по дням, меню «…» у операции
 const OP_COLS = '--cols: minmax(0, 1fr) 9rem 9.5rem 2rem';
 const op = (who, purpose, cat, sum, inc = false, menu = '') =>
   `<div class="t-row"><span class="t-cell"><span class="t-name">${who}</span><span class="r-sub" style="display:block">${purpose}</span></span><span class="t-cell r-sub">${cat}</span><span class="t-cell end sum${inc ? ' in' : ''}">${inc ? '+' : '−'}${byn(sum)}</span><span class="t-cell anchor"><button class="btn btn-text btn-icon more${menu ? ' is-hover' : ''}" type="button" aria-label="Действия с операцией" aria-haspopup="menu"${menu ? ' aria-expanded="true"' : ''}>${ico('more')}</button>${menu}</span></div>`;
@@ -352,7 +352,7 @@ screens.push(
   }),
 );
 
-//9. Контрагенты: два Иванова рядом, Вера спрашивает, а не выбирает
+//9. Контрагенты, два Иванова рядом, Вера спрашивает, а не выбирает
 const CP_COLS = '--cols: minmax(0, 1fr) 18rem 10rem';
 const cp = (name, unp, acc, last, sum, inc = false) =>
   `<a class="t-row" href="#"><span class="t-cell"><span class="t-name">${name}</span><span class="r-sub" style="display:block">УНП <span class="mono">${unp}</span></span></span><span class="t-cell mono">${acc}</span><span class="t-cell end"><span class="tnum">${last}</span><span class="r-sub sum${inc ? ' in' : ''}" style="display:block;font-weight:500">${inc ? '+' : '−'}${byn(sum)}</span></span></a>`;
@@ -395,7 +395,7 @@ screens.push(
   }),
 );
 
-//10. Отказ банка: 28.11, платеж № 000218 по счету № 23. Сначала про деньги, затем почему и как исправить
+//10. Отказ банка, 28.11, платеж № 000218 по счету № 23. Сначала про деньги, затем почему и как исправить
 const PATH = `<ol class="path" aria-label="Путь платежа">
           <li class="done"><span class="pd"></span>Черновик</li>
           <li class="done"><span class="pd"></span>Подписан</li>
@@ -470,7 +470,7 @@ screens.push(
   }),
 );
 
-//11. Модель недоступна: банк на месте, заметок и подсказок нет, поле ввода недоступно
+//11. Модель недоступна, банк на месте, заметок и подсказок нет, поле ввода недоступно
 const OPS_AFTER = [
   row('ООО «Вектор»', '23.11, оплата по счету № 21', '−' + byn('600,00')),
   row('ООО «Ромашка»', '23.11, оплата по счету № 17', '−' + byn('1 240,00')),
@@ -512,7 +512,7 @@ screens.push(
   }),
 );
 
-//12. Платежи, «К оплате»: тот же план, что предлагает Вера, можно собрать руками
+//12. Платежи, «К оплате», тот же план, что предлагает Вера, можно собрать руками
 const INV_COLS = '--cols: 2.25rem minmax(0, 1fr) 7rem 8rem 9.5rem';
 const check = (on, label) =>
   `<span class="t-cell"><input class="tick" type="checkbox" aria-label="${label}"${on ? ' checked' : ''}></span>`;
@@ -564,7 +564,7 @@ screens.push(
   }),
 );
 
-//13. Новый платеж: копия отклоненного № 000218, счет получателя проверяется до подписи
+//13. Новый платеж, копия отклоненного № 000218, счет получателя проверяется до подписи
 const fieldRow = (label, control, hint = '', id = '') =>
   `<div class="form-row"><label class="form-label"${id ? ` for="${id}"` : ''}>${label}</label><div class="form-control">${control}${hint}</div></div>`;
 screens.push(
@@ -618,7 +618,7 @@ screens.push(
   }),
 );
 
-//14. Налоги и взносы: один обязательный платеж из календаря, сумма к резерву до конца месяца
+//14. Налоги и взносы, один обязательный платеж из календаря, сумма к резерву до конца месяца
 screens.push(
   page({
     file: '14-taxes.html',
@@ -661,7 +661,7 @@ screens.push(
   }),
 );
 
-//15. Аналитика: равные части месяца, расходы по категориям. Цвета графика временные, графит и серый: палитру графиков подбираем в С7
+//15. Аналитика, равные части месяца, расходы по категориям. Цвета графика временные, графит и серый, палитру графиков подбираем в С7
 const CATS = [
   ['Товары', '3 730,00', 3730, '2 150,00', 2150, '+1 580,00'],
   ['Аренда', '650,00', 650, '650,00', 650, '0,00'],
@@ -719,7 +719,7 @@ screens.push(
   }),
 );
 
-//16. Как получен ответ: экран строится из журнала главного сценария (flows.md, операция 1)
+//16. Как получен ответ, экран строится из журнала главного сценария (flows.md, операция 1)
 const ACTOR = LOG.actors;
 const journalRows = chainJournal()
   .map(
@@ -800,7 +800,7 @@ screens.push(
   }),
 );
 
-//17. Панель Веры свернута: полоса со знаком, выписке достается вся ширина
+//17. Панель Веры свернута, полоса со знаком, выписке достается вся ширина
 const rail = `<aside class="vera vera-collapsed" aria-label="Вера">
     <button class="btn btn-text btn-icon rail-btn" type="button" aria-label="Открыть панель Веры" aria-expanded="false">${mark}</button>
     <button class="btn btn-text btn-icon rail-btn" type="button" aria-label="Открыть панель Веры" aria-expanded="false">${ico('panel')}</button>
@@ -823,7 +823,7 @@ screens.push(
   }),
 );
 
-//18. Окно 1180: уже 1200 панель Веры не сжимает раздел, а ложится поверх него (app-map.md)
+//18. Окно 1180, уже 1200 панель Веры не сжимает раздел, а ложится поверх него (app-map.md)
 screens.push(
   page({
     file: '18-narrow-window.html',
@@ -844,8 +844,8 @@ screens.push(
   }),
 );
 
-//19. Регулярный платеж: «Платежи», вкладка «Регулярные» пуста, Вера составляет расписание. Это расписание,
-//а не подписанные вперед деньги: каждый месяц черновик и подпись (decisions.md, 22)
+//19. Регулярный платеж, «Платежи», вкладка «Регулярные» пуста, Вера составляет расписание. Это расписание,
+//а не подписанные вперед деньги, каждый месяц черновик и подпись (decisions.md, 22)
 screens.push(
   page({
     file: '19-recurring.html',

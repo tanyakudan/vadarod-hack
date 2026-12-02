@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { ChatResultSchema } from '../lib/vera.ts';
-import { pendingClarify, visibleCards, type Exchange } from '../state/vera.tsx';
+import {
+  pendingClarify,
+  shouldContinueClarify,
+  visibleCards,
+  type Exchange,
+} from '../state/vera.tsx';
 import { buildSteps } from './steps.ts';
 
-//ответ сервера на главный сценарий в сокращении: журнал действий, два черновика и две карточки
+//ответ сервера на главный сценарий в сокращении, журнал действий, два черновика и две карточки
 const result = ChatResultSchema.parse({
   requestId: 'r_e109414d',
   bank: 'demo',
@@ -98,6 +103,33 @@ describe('уточнение', () => {
     });
     expect(pendingClarify(exchange({ result: clarify }))?.template).toBe(
       'commands.draft_payment.askPurpose',
+    );
+  });
+
+  it('повторный запрос или новое сообщение при открытом выборе контрагента не ломает уточнение', () => {
+    const openCp = {
+      template: 'errors.ambiguous_counterparty',
+      options: ['cp_31', 'cp_32'],
+      values: {},
+    };
+    expect(
+      shouldContinueClarify(openCp, '100 рублей иванову скинь', '100 рублей иванову скинь'),
+    ).toBe(false);
+    expect(
+      shouldContinueClarify(openCp, 'переведи 100 рублей Иванову', 'скинь 100 рублей Иванову'),
+    ).toBe(false);
+    expect(shouldContinueClarify(openCp, 'Почему ты так решила?', 'скинь 100 рублей Иванову')).toBe(
+      false,
+    );
+    expect(shouldContinueClarify(openCp, 'cp_31', 'скинь 100 рублей Иванову')).toBe(true);
+
+    const openPurpose = {
+      template: 'commands.draft_payment.askPurpose',
+      options: ['Оплата за доставку'],
+      values: {},
+    };
+    expect(shouldContinueClarify(openPurpose, 'За аренду офиса', 'скинь 100 рублей Иванову')).toBe(
+      true,
     );
   });
 });

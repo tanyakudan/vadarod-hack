@@ -1,4 +1,4 @@
-//подпись одна на весь банк: черновики Веры, платежи из «К оплате» и отзыв идут через одно окно (app-map.md, «Навигация»).
+//подпись одна на весь банк, черновики Веры, платежи из «К оплате» и отзыв идут через одно окно (app-map.md, «Навигация»).
 //Окно получает документы с хешами, которые человек видел. Если черновик поменяется, банк не примет код (hash_mismatch)
 import type { Money } from '@vera/domain';
 import {
@@ -38,7 +38,7 @@ const SignContext = createContext<SignState | null>(null);
 
 export function SignProvider({ children }: { children: ReactNode }) {
   const [task, setTask] = useState<SignTask | null>(null);
-  //итог отдаем тому, кто открыл окно, ровно один раз: ссылка не зависит от повторного рендера
+  //итог отдаем тому, кто открыл окно, ровно один раз, ссылка не зависит от повторного рендера
   const current = useRef<SignTask | null>(null);
 
   const open = useCallback((next: SignTask) => {

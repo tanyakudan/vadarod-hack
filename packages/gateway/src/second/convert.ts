@@ -1,4 +1,4 @@
-//перевод значений между API v1 (Хакатон.rar) и типами @vera/domain:
+//перевод значений между API v1 (Хакатон.rar) и типами @vera/domain,
 //строки сумм без float, даты ДД.ММ.ГГГГ и ISO, статусы 17001-17060, проверки и ошибки
 import {
   AlreadyExecutedError,
@@ -230,7 +230,7 @@ export function fromDecline(raw: {
   };
 }
 
-//разбор ошибок API v1: поддерживает оба формата из архива (error: { code, message } и { status, error, message })
+//разбор ошибок API v1, поддерживает оба формата из архива (error, { code, message } и { status, error, message })
 export function secondError(res: HttpResponse): BankError | null {
   if (res.status >= 200 && res.status < 300) return null;
   if (res.status === 502 || res.status === 503 || res.status === 504) {

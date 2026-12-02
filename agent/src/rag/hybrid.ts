@@ -46,8 +46,17 @@ const RU_STOPWORDS = new Set([
   'а',
   'или',
   'что',
+  'кто',
   'как',
   'где',
+  'когда',
+  'почему',
+  'зачем',
+  'какой',
+  'какая',
+  'какие',
+  'какое',
+  'сколько',
   'это',
   'этот',
   'эта',
@@ -56,6 +65,9 @@ const RU_STOPWORDS = new Set([
   'без',
   'до',
   'после',
+  'через',
+  'под',
+  'над',
   'ли',
   'же',
   'бы',
@@ -69,6 +81,37 @@ const RU_STOPWORDS = new Set([
   'он',
   'она',
   'они',
+  'можно',
+  'нужно',
+  'надо',
+  'лучше',
+  'один',
+  'одна',
+  'одно',
+  'два',
+  'три',
+  'день',
+  'дня',
+  'днем',
+  'дней',
+  'год',
+  'года',
+  'году',
+  'лет',
+  'месяц',
+  'завтра',
+  'сегодня',
+  'вчера',
+  'напиши',
+  'расскажи',
+  'посоветуй',
+  'помоги',
+  'назови',
+  'выбрать',
+  'выбери',
+  'слово',
+  'условия',
+  'курс',
 ]);
 
 export function stemRuWord(word: string): string {
@@ -160,7 +203,7 @@ export class HybridRagIndex<TMeta> {
     this.avgLen = this.docs.length > 0 ? totalLen / this.docs.length : 1;
   }
 
-  //синхронный гибридный поиск (BM25 + триграммное сходство): выполняется за < 2 мс без сети
+  //синхронный гибридный поиск (BM25 + триграммное сходство), выполняется за < 2 мс без сети
   search(query: string, topK = 3): RagHit<TMeta>[] {
     const qTokens = tokenizeForRag(query);
     const qTrigrams = buildTrigrams(query);
@@ -189,7 +232,9 @@ export class HybridRagIndex<TMeta> {
         triOverlap /= qTrigrams.size;
       }
 
-      const score = bm25 + triOverlap * 1.6;
+      //если ни один смысловой токен не совпал, ослабляем триграммы, чтобы случайные слоги оффтопа не пробивали порог RAG
+      const triWeight = bm25 > 0 ? 1.2 : 0.45;
+      const score = bm25 + triOverlap * triWeight;
       if (score > 0.25) {
         scored.push({ id: doc.id, score: Math.round(score * 1000) / 1000, meta: doc.meta });
       }
@@ -199,7 +244,7 @@ export class HybridRagIndex<TMeta> {
     return scored.slice(0, topK);
   }
 
-  //опциональный векторный слой: объединяет BM25 и косинусное сходство эмбеддингов через RRF
+  //опциональный векторный слой, объединяет BM25 и косинусное сходство эмбеддингов через RRF
   setVector(id: string, vector: number[]): void {
     this.vectors.set(id, vector);
   }
@@ -242,7 +287,7 @@ export class HybridRagIndex<TMeta> {
   }
 }
 
-//клиент локальных эмбеддингов Ollama (/api/embed) – используется опционально, без падений при отсутствии модели
+//клиент локальных эмбеддингов Ollama (/api/embed), используется опционально, без падений при отсутствии модели
 export function createOllamaEmbedder(
   baseUrl = 'http://127.0.0.1:11434',
   model = 'nomic-embed-text',

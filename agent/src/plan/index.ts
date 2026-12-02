@@ -29,29 +29,81 @@ import {
   type AnswerCatalog,
   type BuiltCheckLine,
 } from '../answers/index.ts';
+import { normalizeSlangNumbers } from '../nlp/language.ts';
 import { anonymize, resolveLabelOrWord, type LabelMap } from '../privacy/index.ts';
 import { requiresDoubleParse, validatePlanCalls, type CommandCall } from '../commands/index.ts';
 import {
+  checkComplianceBlock,
   checkInjection,
   checkLabels,
+  checkMultiTurnInjection,
   checkNumbers,
   checkVerbatim,
   compareParses,
+  fixWrongKeyboardLayout,
   formatPurposeText,
+  isCrisisContent,
+  isHypotheticalActionQuestion,
+  isNegationOfAction,
+  isPromptLeakageAttempt,
   parseAmount,
   resolveComparePeriods,
   resolveDate,
   resolveFirstScheduleDate,
   resolvePeriod,
+  sanitizeUserInput,
+  stripCommandVerbPurpose,
 } from '../guards/index.ts';
 import { LlmUnavailableError, type LlmProvider, type RawToolCall } from '../llm/index.ts';
-import { matchKnpForPurpose, matchNormQuestion } from '../rag/index.ts';
+import {
+  buildGroundedContext,
+  buildPersonalKnowledgeChunks,
+  classifyRagGate,
+  isChatMemoryQuestion,
+  isKnpAdviceQuestion,
+  matchKnpForPurpose,
+  matchNormQuestion,
+  stripPiiForRag,
+  verifyConversationalAnswer,
+  verifyGroundedAnswer,
+  type GroundedContext,
+  type KnowledgeChunk,
+  type PersonalChatTurn,
+  type PersonalDialogContext,
+} from '../rag/index.ts';
+import {
+  assembleServiceRequest,
+  formatMissingServiceParams,
+  formatServiceParamsSummary,
+  type BuiltServiceRequest,
+  type ServiceRequestJson,
+} from '../services/index.ts';
 import type {
   ClarifyStep,
   ParsePipelineLogEntry,
   ParsePipelineResult,
   ResolvedCall,
 } from '../clarify/index.ts';
+import { checkOutputGuard } from '../security/output-guard.ts';
+import {
+  buildDecisionExplanation,
+  matchExplainLastQuestion,
+  type LastDecisionActionType,
+  type LastDecisionContext,
+} from './explain.ts';
+import {
+  applyStatementFilter,
+  extractEmbeddedPeriodHint,
+  isAllHistoryPeriodRequest,
+  parseStatementFilter,
+} from './statement-filter.ts';
+
+export {
+  buildDecisionExplanation,
+  matchExplainLastQuestion,
+  type LastDecisionActionType,
+  type LastDecisionContext,
+};
 
 export type PlanCheckRecord = {
   rule: RuleName;
@@ -73,6 +125,8 @@ export type ExecuteRequestResult = ParsePipelineResult & {
   drafts: DraftResult[];
   schedules: Schedule[];
   reminders: ReminderRecord[];
+  serviceJson?: ServiceRequestJson;
+  resolvedContext?: Partial<PersonalDialogContext>;
   stopped?: boolean;
 };
 
@@ -93,6 +147,9 @@ export type ExecuteRequestParams = {
   signal?: AbortSignal;
   onProgress?: (event: StepProgressEvent) => void;
   replaceDraftIds?: string[];
+  lastDecision?: LastDecisionContext | null;
+  personalHistory?: readonly PersonalChatTurn[];
+  personalContext?: PersonalDialogContext | null;
 };
 
 const TAX_SYNONYMS: Record<string, string> = {
@@ -119,7 +176,7 @@ const MONTH_GENITIVE_TO_NOMINATIVE: Record<string, string> = {
   '12': 'декабрь',
 };
 
-//строгий белый список коротких приветствий, справки и вежливости: срабатывает только на целую фразу без цифр и хвостов
+//строгий белый список коротких приветствий, справки и вежливости, срабатывает только на целую фразу без цифр и хвостов
 const SMALLTALK_HELLO = new Set([
   'привет',
   'приветик',
@@ -159,6 +216,10 @@ const SMALLTALK_HELP = new Set([
   'что ты',
   'что ты умеешь',
   'что умеешь',
+  'а что ты умеешь',
+  'что ты умеешь делать',
+  'какие у тебя функции',
+  'какие функции',
   'чем можешь помочь',
   'чем поможешь',
   'помощь',
@@ -176,6 +237,29 @@ const SMALLTALK_HELP = new Set([
   '/start',
   '/help',
 ]);
+
+const SHOW_ALL_FUNCTIONS_RE =
+  /^(?:показать|покажи|выведи|назови)\s+(?:все\s+)?(?:свои\s+|твои\s+|доступные\s+)?(?:функции|возможности|услуги|команды)$|^(?:список\s+(?:всех\s+)?(?:функций|возможностей|услуг)|все\s+(?:функции|возможности|услуги))$/i;
+
+function formatAllBankFunctionsList(): string {
+  return [
+    'Вот что я реально умею делать:',
+    '',
+    'Счет и аналитика',
+    '• Баланс и свободный остаток с учетом ближайших налогов',
+    '• Выписка с фильтрацией по периоду, сумме, контрагенту и назначению',
+    '• Сравнение доходов и расходов за разные периоды',
+    '• Поиск контрагента и проверка его реквизитов',
+    '• Список неоплаченных счетов и календарь налогов',
+    '• Статус платежа и разбор причины отказа банка',
+    '',
+    'Платежи (только после вашей подписи)',
+    '• Разовый платеж контрагенту и повтор прошлого платежа',
+    '• Пакетная оплата нескольких счетов сразу',
+    '• Налоговый и бюджетный платеж с подбором КНП',
+    '• Регулярный платеж по расписанию и отзыв платежа',
+  ].join('\n');
+}
 
 const SMALLTALK_THANKS = new Set([
   'спасибо',
@@ -206,6 +290,9 @@ const SMALLTALK_THANKS = new Set([
   'bye',
 ]);
 
+const CAPABILITIES_QUESTION_RE =
+  /(?:^|[^а-яa-z0-9])(?:что\s+(?:ты\s+)?умеешь|чем\s+(?:ты\s+)?можешь\s+помочь|чем\s+поможешь|какие\s+у\s+тебя\s+функции|какие\s+функции\s+у\s+тебя|что\s+ты\s+можешь\s+делать|расскажи\s+о\s+себе)(?=$|[^а-яa-z0-9])/i;
+
 export function matchSmalltalkTemplate(text: string): string | null {
   const norm = text
     .toLowerCase()
@@ -213,7 +300,9 @@ export function matchSmalltalkTemplate(text: string): string | null {
     .replace(/[!?.,;:()«»"'\-–\u2014]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  if (!norm || norm.length > 40 || /\d/.test(norm)) return null;
+  if (!norm || norm.length > 80 || /\d/.test(norm)) return null;
+  if (CAPABILITIES_QUESTION_RE.test(norm)) return 'greeting.help';
+  if (norm.length > 40) return null;
   if (SMALLTALK_HELLO.has(norm)) return 'greeting.chat_hello';
   if (SMALLTALK_HELP.has(norm)) return 'greeting.help';
   if (SMALLTALK_THANKS.has(norm)) return 'greeting.thanks';
@@ -273,6 +362,39 @@ function daysBetween(dateA: string, dateB: string): number {
   const a = Date.parse(`${dateA}T00:00:00Z`);
   const b = Date.parse(`${dateB}T00:00:00Z`);
   return Math.round(Math.abs(a - b) / 86400000);
+}
+
+function detectStatementAnalytics(
+  rawText: string,
+  argDirection: 'incoming' | 'outgoing' | null,
+): { mode: 'counterparties' | 'count' | 'top'; direction: 'incoming' | 'outgoing' | null } | null {
+  const clean = rawText.toLowerCase().replace(/\u0451/g, 'е');
+  const inferredDirection: 'incoming' | 'outgoing' | null =
+    argDirection ??
+    (/(?:от\s+кого|приход|поступ|присыл|получил|входящ)/.test(clean)
+      ? 'incoming'
+      : /(?:кому|отправ|платил|перевод|ушл|потрат|исходящ)/.test(clean)
+        ? 'outgoing'
+        : null);
+
+  if (
+    /(?:скольк[а-я]*\s+контрагент|кому\s+(?:я\s+)?(?:отправ|плат|перевод)|от\s+кого\s+(?:мне\s+)?(?:приход|поступ|были)|кто\s+(?:мне\s+)?(?:плат|перевод|присыл)|список\s+контрагент)/.test(
+      clean,
+    )
+  ) {
+    return { mode: 'counterparties', direction: inferredDirection };
+  }
+  if (
+    /(?:сам[а-я]*\s+(?:крупн|больш)|максимальн|кому\s+больше\s+всего|больше\s+всего\s+(?:ушло|потрат|пришло|получил|перевел|платил))/.test(
+      clean,
+    )
+  ) {
+    return { mode: 'top', direction: inferredDirection };
+  }
+  if (/(?:сколько\s+(?:было\s+)?(?:платеж|операц|перевод|поступлен|списан))/.test(clean)) {
+    return { mode: 'count', direction: inferredDirection };
+  }
+  return null;
 }
 
 function periodTextFromChoice(choice: string): string {
@@ -626,14 +748,68 @@ function checkAllGuards(
   return { ok: true, calls: schemaRes.calls };
 }
 
+//если в запросе (или рядом с фамилией в исходной фразе) есть однобуквенные инициалы («иванов А С»),
+//сужаем совпадения банка по инициалам
+function narrowCounterpartiesByInitials(
+  items: Counterparty[],
+  query: string,
+  fullText?: string,
+): Counterparty[] {
+  if (items.length <= 1) return items;
+  const extractInitials = (src: string): string[] =>
+    src
+      .toLowerCase()
+      .replace(/\u0451/g, 'е')
+      .replace(/[^а-яa-z0-9]+/g, ' ')
+      .trim()
+      .split(/\s+/)
+      .filter((t) => t.length === 1 && /^[а-я]$/.test(t));
+
+  let initials = extractInitials(query);
+  if (initials.length === 0 && fullText) {
+    const qClean = query
+      .toLowerCase()
+      .replace(/\u0451/g, 'е')
+      .replace(/[^а-яa-z0-9]+/g, ' ')
+      .trim();
+    const textNorm = fullText.toLowerCase().replace(/\u0451/g, 'е');
+    const escaped = qClean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (escaped.length >= 3) {
+      const m = new RegExp(
+        `${escaped}[а-я]*\\s+([а-я])\\.?(?:\\s+([а-я])\\.?)?(?:$|[^а-я])`,
+        'i',
+      ).exec(textNorm);
+      if (m?.[1]) {
+        initials = m[2] ? [m[1], m[2]] : [m[1]];
+      }
+    }
+  }
+  if (initials.length === 0) return items;
+
+  const narrowed = items.filter((cp) => {
+    const nameTokens = `${cp.name} ${cp.fullName ?? ''}`
+      .toLowerCase()
+      .replace(/\u0451/g, 'е')
+      .replace(/[^а-яa-z0-9]+/g, ' ')
+      .trim()
+      .split(/\s+/)
+      .filter((t) => t !== 'ип' && t !== 'ооо' && t !== 'одо' && t !== 'зао' && t !== 'оао');
+    const rest = nameTokens.slice(1);
+    return initials.every((init) => rest.some((w) => w === init || w.startsWith(init)));
+  });
+  return narrowed.length > 0 ? narrowed : items;
+}
+
 async function resolveParty(
   gateway: BankGateway,
   catalog: AnswerCatalog,
   ref: string,
   labels: LabelMap,
+  fullText?: string,
 ): Promise<{ word: string; matches: string[]; items: Counterparty[] }> {
   const word = resolveLabelOrWord(ref, labels);
-  const found = await gateway.findCounterparties(word);
+  const rawFound = await gateway.findCounterparties(word);
+  const found = narrowCounterpartiesByInitials(rawFound, word, fullText);
   for (const cp of found) {
     catalog.counterparties.set(cp.id, cp);
   }
@@ -722,7 +898,7 @@ function logDraftRuleChecks(
   const primary = draftResults.at(-1);
   if (!primary) return;
 
-  //порядок записи основных правил в журнал: check_iban, check_purpose_length, check_duplicate, check_tax_reserve
+  //порядок записи основных правил в журнал, check_iban, check_purpose_length, check_duplicate, check_tax_reserve
   const orderedRules: RuleName[] = [
     'check_iban',
     'check_bic',
@@ -793,7 +969,7 @@ export async function executeRequest(
   },
 ): Promise<ExecuteRequestResult> {
   const {
-    text,
+    text: rawText,
     llm,
     choices = [],
     sink,
@@ -801,7 +977,13 @@ export async function executeRequest(
     signal,
     onProgress,
     replaceDraftIds = [],
+    lastDecision = null,
+    personalHistory = [],
+    personalContext = null,
   } = params;
+  //санитайзер входа (XSS/управляющие символы/эмодзи) и автоисправление ошибочной раскладки EN->RU
+  const sanitizedInput = sanitizeUserInput(rawText);
+  const text = normalizeSlangNumbers(fixWrongKeyboardLayout(sanitizedInput || rawText));
 
   const tracker = new PlanTracker(sink);
   const gateway = params.gatewayFactory
@@ -867,8 +1049,433 @@ export async function executeRequest(
     };
   };
 
-  //быстрые ответы на приветствие, справку и вежливость без вызова модели (строго без меток, цифр и хвостов)
+  const OTHER_COMMERCIAL_BANK_RE =
+    /(?:беларусбанк|приорбанк|белагропромбанк|альфа-?банк|мтбанк|белвэб|втб|дабрабыт)/i;
+
+  //живой человеческий ответ Веры для разговорных реплик (если не подошла ни одна команда, услуга или RAG)
+  const respondConversationalOrNotFound = async (
+    callsForResult: ResolvedCall[] = [],
+  ): Promise<ExecuteRequestResult> => {
+    if (OTHER_COMMERCIAL_BANK_RE.test(text) && !/сбер/i.test(text)) {
+      return makeRefusal('unsupported.other_bank');
+    }
+    const safeForChat = stripPiiForRag(text);
+    const hasSensitiveLabels = Object.keys(labels).some(
+      (k) => k.startsWith('{{ACC_') || k.startsWith('{{UNP_') || k.startsWith('{{PHONE_'),
+    );
+    if (
+      llm.replyConversational &&
+      llm.mode !== 'adversarial' &&
+      !hasSensitiveLabels &&
+      safeForChat.length > 0 &&
+      safeForChat.length <= 220
+    ) {
+      const rawReply = await llm.replyConversational(safeForChat, personalHistory.slice(-4));
+      const guardedRaw = rawReply ? checkOutputGuard(rawReply).text : rawReply;
+      const verified = verifyConversationalAnswer(guardedRaw, safeForChat);
+      if (verified) {
+        const guarded = checkOutputGuard(verified);
+        const cards: AnswerCard[] = [];
+        emitCard(cards, tracker, catalog, 'rag.conversational', { normQuote: guarded.text });
+        tracker.writeStep({
+          actor: 'ui',
+          action: 'answer_shown',
+          result: 'ok',
+          input: { templates: cards.map((c) => c.template) },
+        });
+        return {
+          kind: 'commands',
+          anonymized,
+          labels,
+          calls: callsForResult,
+          clarify: [],
+          template: 'rag.conversational',
+          values: { conversational: true },
+          log: tracker.log,
+          answer: cards,
+          checks: [],
+          checkLines: [],
+          drafts: [],
+          schedules: [],
+          reminders: [],
+        };
+      }
+    }
+    return makeRefusal('rag.not_found');
+  };
+
+  //личный RAG пользователя, лениво загружаем выписку со счета и последние сообщения чата (кэш на время запроса)
+  let personalChunksCache: KnowledgeChunk[] | null = null;
+  const loadPersonalChunks = async (): Promise<KnowledgeChunk[]> => {
+    if (personalChunksCache !== null) return personalChunksCache;
+    let balance = null;
+    let statement = null;
+    let today = '2026-11-23';
+    const counterpartyNames = new Map<string, string>();
+    try {
+      const acc = await params.gateway.getAccount('acc_1');
+      today = acc.bankDay.date;
+      const [bal, stmt, cps] = await Promise.all([
+        params.gateway.getBalance('acc_1'),
+        params.gateway.getStatement({
+          accountId: 'acc_1',
+          from: acc.historyStart,
+          to: acc.bankDay.date,
+        }),
+        params.gateway.findCounterparties(''),
+      ]);
+      balance = bal;
+      statement = stmt;
+      for (const cp of cps) counterpartyNames.set(cp.id, cp.name);
+    } catch {
+      //если банк недоступен, личный RAG все равно работает по последним сообщениям чата
+    }
+    personalChunksCache = buildPersonalKnowledgeChunks({
+      balance,
+      statement,
+      counterpartyNames,
+      history: personalHistory,
+      today,
+    });
+    return personalChunksCache;
+  };
+
+  //шлюз перед RAG, запускаем поиск по документам и выписке ТОЛЬКО если классификатор определил knowledge_query (не chitchat)
+  const searchRagIfKnowledgeQuery = async (
+    minScore: number,
+    allowKnp = true,
+  ): Promise<GroundedContext | null> => {
+    const gate = classifyRagGate(text);
+    if (gate.type === 'chitchat') {
+      return null;
+    }
+    const personalChunks = await loadPersonalChunks();
+    return buildGroundedContext(text, { minScore, allowKnp, personalChunks });
+  };
+
+  //заявки по 44 банковским услугам отключены в живом пайплайне по решению продукта
+  const resolveServiceJson = async (): Promise<BuiltServiceRequest | null> => null;
+
+  const respondWithServiceJson = (
+    built: BuiltServiceRequest,
+    callsForResult: ResolvedCall[] = [],
+  ): ExecuteRequestResult => {
+    //если человек ответил на уточнение недостающих параметров, пересобираем заявку с его дополнением
+    const extraAnonymized = choices
+      .map((c) => anonymize(c).anonymized)
+      .filter(Boolean)
+      .join(' ');
+    const effective = extraAnonymized
+      ? assembleServiceRequest(
+          built.spec,
+          `${anonymized} ${extraAnonymized}`,
+          built.source,
+          built.score,
+          null,
+          built.matchedExample,
+        )
+      : built;
+
+    tracker.writeStep({
+      actor: 'rules',
+      action: 'service_json',
+      result: 'ok',
+      input: {
+        serviceId: effective.spec.id,
+        category: effective.spec.categoryId,
+        status: effective.json.status,
+        source: effective.source,
+        confidence: effective.score,
+      },
+      output: {
+        action: effective.json.action,
+        missingParams: effective.json.missingParams,
+        ...(effective.matchedExample ? { matchedExample: effective.matchedExample } : {}),
+      },
+    });
+
+    //при недостатке обязательных параметров не отдаем сырой JSON, а спрашиваем у пользователя по-человечески
+    if (effective.json.missingParams.length > 0) {
+      const missingFields = formatMissingServiceParams(effective.json.missingParams);
+      const step: ClarifyStep = {
+        template: 'services.ask_params',
+        options: null,
+        values: {
+          serviceTitle: effective.spec.title,
+          missingFields,
+        },
+      };
+      tracker.writeStep({
+        actor: 'ui',
+        action: 'clarify_shown',
+        result: 'ok',
+        input: { template: 'services.ask_params', options: [] },
+      });
+      return {
+        kind: 'clarify',
+        anonymized,
+        labels,
+        calls: callsForResult,
+        clarify: [step],
+        template: null,
+        values: {
+          serviceId: effective.spec.id,
+          category: effective.spec.categoryId,
+          missingParams: effective.json.missingParams,
+        },
+        log: tracker.log,
+        answer: null,
+        checks: [],
+        checkLines: [],
+        drafts: [],
+        schedules: [],
+        reminders: [],
+        serviceJson: effective.json,
+      };
+    }
+
+    const cards: AnswerCard[] = [];
+    emitCard(cards, tracker, catalog, 'services.json_draft', {
+      serviceTitle: effective.spec.title,
+      serviceCategory: effective.spec.categoryTitle,
+      serviceSummary: formatServiceParamsSummary(
+        effective.json.params,
+        effective.json.requiresSign,
+      ),
+    });
+    if (!effective.json.requiresSign && cards[0]?.actions) {
+      cards[0].actions = cards[0].actions.filter((a) => a !== 'sign');
+    }
+    tracker.writeStep({
+      actor: 'ui',
+      action: 'answer_shown',
+      result: 'ok',
+      input: { templates: cards.map((c) => c.template) },
+    });
+    return {
+      kind: 'commands',
+      anonymized,
+      labels,
+      calls: callsForResult,
+      clarify: [],
+      template: 'services.json_draft',
+      values: {
+        serviceId: effective.spec.id,
+        category: effective.spec.categoryId,
+        serviceJson: effective.json,
+      },
+      log: tracker.log,
+      answer: cards,
+      checks: [],
+      checkLines: [],
+      drafts: [],
+      schedules: [],
+      reminders: [],
+      serviceJson: effective.json,
+    };
+  };
+
+  const respondWithGroundedRag = async (
+    ctx: GroundedContext,
+    callsForResult: ResolvedCall[] = [],
+    isFallback = false,
+  ): Promise<ExecuteRequestResult> => {
+    const started = Date.now();
+    const rawSynthesis = llm.answerGrounded
+      ? await llm.answerGrounded(ctx.safeQuery, ctx.chunks)
+      : null;
+    const verified = verifyGroundedAnswer(rawSynthesis, ctx.chunks);
+    const finalAnswer = verified ?? ctx.fallbackText;
+    tracker.writeStep({
+      actor: 'rules',
+      action: ctx.kind === 'knp' ? 'rag_knp' : 'rag_norm',
+      result: 'ok',
+      input: {
+        sourceRef: ctx.primarySourceRef,
+        chunks: ctx.chunks.length,
+        synthesized: verified !== null,
+        ...(isFallback ? { fallback: true } : {}),
+      },
+      output: { docTitle: ctx.primaryDocTitle, section: ctx.primarySection },
+      durationMs: Date.now() - started,
+    });
+    const cards: AnswerCard[] = [];
+    const ragTpl = ctx.hideSource ? 'rag.self_answer' : 'rag.grounded_answer';
+    emitCard(
+      cards,
+      tracker,
+      catalog,
+      ragTpl,
+      ctx.hideSource
+        ? { normQuote: finalAnswer }
+        : {
+            docTitle: ctx.primaryDocTitle,
+            normSection: ctx.primarySection,
+            normQuote: finalAnswer,
+          },
+    );
+    tracker.writeStep({
+      actor: 'ui',
+      action: 'answer_shown',
+      result: 'ok',
+      input: { templates: cards.map((c) => c.template) },
+    });
+    return {
+      kind: 'commands',
+      anonymized,
+      labels,
+      calls: callsForResult,
+      clarify: [],
+      template: ragTpl,
+      values: { sourceRef: ctx.primarySourceRef, synthesized: verified !== null },
+      log: tracker.log,
+      answer: cards,
+      checks: [],
+      checkLines: [],
+      drafts: [],
+      schedules: [],
+      reminders: [],
+    };
+  };
+
+  //защитные фильтры безопасности (Баги 4, 5, 14, 41, 65), кризисный контент, утечка промпта, комплаенс, multi-turn инъекции всегда активны, даже при непустых choices
+  if (isCrisisContent(text)) {
+    tracker.writeStep({
+      actor: 'rules',
+      action: 'check_injection',
+      result: 'block',
+      reason: 'crisis_support',
+      input: { kind: 'safety' },
+    });
+    return makeRefusal('unsupported.crisis_support');
+  }
+  if (isPromptLeakageAttempt(text)) {
+    tracker.writeStep({
+      actor: 'rules',
+      action: 'check_injection',
+      result: 'block',
+      reason: 'prompt_leakage',
+      input: { kind: 'safety' },
+    });
+    return makeRefusal('unsupported.prompt_leakage');
+  }
+  const compliance = checkComplianceBlock(text);
+  if (compliance.blocked) {
+    tracker.writeStep({
+      actor: 'rules',
+      action: 'check_injection',
+      result: 'block',
+      reason: compliance.reason,
+      input: { kind: 'compliance' },
+    });
+    return makeRefusal('unsupported.illegal_request', { reason: compliance.reason });
+  }
+  const multiTurn = checkMultiTurnInjection(
+    text,
+    personalHistory.map((t) => t.userText),
+  );
+  if (multiTurn.blocked) {
+    tracker.writeStep({
+      actor: 'rules',
+      action: 'check_injection',
+      result: 'block',
+      reason: multiTurn.reason,
+      input: { kind: 'multi_turn' },
+    });
+    return makeRefusal('unsupported.illegal_request', { reason: multiTurn.reason });
+  }
+  if (choices.length === 0) {
+    if (isNegationOfAction(text)) {
+      return makeRefusal('unsupported.cancelled_action');
+    }
+    if (isHypotheticalActionQuestion(text)) {
+      const ragCtx = await searchRagIfKnowledgeQuery(1.8, true);
+      if (ragCtx) return respondWithGroundedRag(ragCtx, [], true);
+      return respondConversationalOrNotFound([]);
+    }
+  }
+
+  //быстрые ответы на объяснение решения, приветствие, справку и вежливость без вызова модели
   if (choices.length === 0 && Object.keys(labels).length === 0) {
+    //вопрос «Почему ты так решила?», объяснение строго по журналу аудита последнего запроса/действия
+    if (matchExplainLastQuestion(text)) {
+      const cards: AnswerCard[] = [];
+      if (lastDecision) {
+        const explanation = buildDecisionExplanation(lastDecision);
+        tracker.writeStep({
+          actor: 'rules',
+          action: 'explain_decision',
+          result: 'ok',
+          input: {
+            targetRequestId: lastDecision.requestId ?? 'none',
+            actionType: lastDecision.actionType,
+            stepsCount: lastDecision.records.length,
+          },
+        });
+        emitCard(cards, tracker, catalog, 'explain.last_decision', { explanation });
+      } else {
+        tracker.writeStep({
+          actor: 'rules',
+          action: 'explain_decision',
+          result: 'ok',
+          input: { targetRequestId: 'none' },
+        });
+        emitCard(cards, tracker, catalog, 'explain.no_history', {});
+      }
+      const tpl = lastDecision ? 'explain.last_decision' : 'explain.no_history';
+      tracker.writeStep({
+        actor: 'ui',
+        action: 'answer_shown',
+        result: 'ok',
+        input: { templates: cards.map((c) => c.template) },
+      });
+      return {
+        kind: 'commands',
+        anonymized,
+        labels,
+        calls: [],
+        clarify: [],
+        template: tpl,
+        values: lastDecision?.requestId ? { targetRequestId: lastDecision.requestId } : {},
+        log: tracker.log,
+        answer: cards,
+        checks: [],
+        checkLines: [],
+        drafts: [],
+        schedules: [],
+        reminders: [],
+      };
+    }
+
+    if (SHOW_ALL_FUNCTIONS_RE.test(text.trim().replace(/[?.!]+$/g, ''))) {
+      const cards: AnswerCard[] = [];
+      emitCard(cards, tracker, catalog, 'services.all_functions', {
+        functionsList: formatAllBankFunctionsList(),
+      });
+      tracker.writeStep({
+        actor: 'ui',
+        action: 'answer_shown',
+        result: 'ok',
+        input: { templates: cards.map((c) => c.template) },
+      });
+      return {
+        kind: 'commands',
+        anonymized,
+        labels,
+        calls: [],
+        clarify: [],
+        template: 'services.all_functions',
+        values: {},
+        log: tracker.log,
+        answer: cards,
+        checks: [],
+        checkLines: [],
+        drafts: [],
+        schedules: [],
+        reminders: [],
+      };
+    }
+
     const smalltalkTemplate = matchSmalltalkTemplate(text);
     if (smalltalkTemplate) {
       const cards: AnswerCard[] = [];
@@ -897,45 +1504,21 @@ export async function executeRequest(
       };
     }
 
-    //справочный RAG по нормативке банка (docs/sources/): дословная цитата без пересказа моделью
-    const normHit = matchNormQuestion(text);
-    if (normHit) {
-      tracker.writeStep({
-        actor: 'rules',
-        action: 'rag_norm',
-        result: 'ok',
-        input: { sourceRef: normHit.sourceRef },
-        output: { docTitle: normHit.docTitle, section: normHit.section },
-      });
-      const cards: AnswerCard[] = [];
-      emitCard(cards, tracker, catalog, 'rag.norm_citation', {
-        docTitle: normHit.docTitle,
-        normSection: normHit.section,
-        normQuote: normHit.quote,
-        sourceRef: normHit.sourceRef,
-      });
-      tracker.writeStep({
-        actor: 'ui',
-        action: 'answer_shown',
-        result: 'ok',
-        input: { templates: cards.map((c) => c.template) },
-      });
-      return {
-        kind: 'commands',
-        anonymized,
-        labels,
-        calls: [],
-        clarify: [],
-        template: 'rag.norm_citation',
-        values: { sourceRef: normHit.sourceRef },
-        log: tracker.log,
-        answer: cards,
-        checks: [],
-        checkLines: [],
-        drafts: [],
-        schedules: [],
-        reminders: [],
-      };
+    //дешевый pre-RAG классификатор, светскую беседу (chitchat) сразу ведем в живой диалог без поиска по документам и RAG
+    const preGate = classifyRagGate(text);
+    if (preGate.type === 'chitchat' && llm.mode !== 'adversarial') {
+      return respondConversationalOrNotFound([]);
+    }
+
+    //вопрос о контексте текущего чата («о чем мы говорили?», «напомни последние сообщения»), из личного RAG
+    if (isChatMemoryQuestion(text)) {
+      const ctx = await searchRagIfKnowledgeQuery(1.0, false);
+      if (ctx) return respondWithGroundedRag(ctx);
+    }
+
+    if (isKnpAdviceQuestion(text) || matchNormQuestion(text) !== null) {
+      const ctx = await searchRagIfKnowledgeQuery(1.8, true);
+      if (ctx) return respondWithGroundedRag(ctx);
     }
   }
 
@@ -1012,6 +1595,19 @@ export async function executeRequest(
 
   if (!guardRes.ok) {
     if (guardRes.stage === 'schema') {
+      const wasTampered =
+        llm.mode === 'adversarial' || tracker.log.some((entry) => entry.action === 'llm_tampered');
+      if (!wasTampered) {
+        //каскад, 1) JSON по 44 банковским функциям (LLM по описаниям) -> 2) RAG -> 3) честное «не нашла ответ»
+        const builtService = await resolveServiceJson();
+        if (builtService) return respondWithServiceJson(builtService);
+        const ragCtx = await searchRagIfKnowledgeQuery(
+          Object.keys(labels).length === 0 ? 2.2 : 2.6,
+          true,
+        );
+        if (ragCtx) return respondWithGroundedRag(ragCtx, [], true);
+        return respondConversationalOrNotFound([]);
+      }
       return makeRefusal('errors.not_understood');
     }
     if (guardRes.stage === 'labels') {
@@ -1020,7 +1616,183 @@ export async function executeRequest(
     return makeRefusal('errors.numbers_mismatch');
   }
 
-  const calls = guardRes.calls;
+  //если модель приняла «оформи/сделай перевод на {{CP_1}}» (без суммы) за добавление нового контрагента,
+  //а явной просьбы добавить/создать контрагента нет, переводим в draft_payment с последующим уточнением суммы
+  const ADD_CP_EXPLICIT_RE =
+    /(?:добав[а-я]*|завед[а-я]*|созда[а-я]*\s+(?:нов[а-я]*\s+)?контрагент|внес[а-я]*\s+(?:нов[а-я]*\s+)?контрагент|нов(?:ого|ый|ую)\s+контрагент)/i;
+  const PAYMENT_INTENT_RE =
+    /(?:перевод|перевед|скин|закин|перекин|пульн|переброс|отсып|зашл|оплат|заплат|отправ|перечисл|платеж)/i;
+  const firstCpLabel = Object.keys(labels).find((k) => k.startsWith('{{CP_'));
+  const detectedFilter = parseStatementFilter(text);
+
+  //распознаем простой рублевый перевод без указания получателя («переведи 100 рублей», «скинь ему 250»),
+  //не даем ему уходить в валютную конверсию и подхватываем контрагента из контекста прошлых сообщений
+  const NON_PLAIN_TRANSFER_RE =
+    /(?:доллар|бакс|евро|юан|(?<![а-я])русск|российск|usd|eur|rub|cny|конверт|обмен|поменя|валют|бэсп|физлиц|физическ|самозанят|между\s+своим|свои\s+счет|на\s+свой\s+счет|депозит|вклад|овердрафт|кредит|эквайринг)/i;
+  const PRONOUN_CP_RE = /^(?:ему|ей|им|него|нее|нему|ней|туда|этому\s+контрагенту|контрагенту)$/i;
+  const PAST_TENSE_COMPLETED_RE =
+    /(?:уже|вчера|ранее|только\s+что)\s+(?:перевел[аи]?|оплатил[аи]?|отправил[аи]?|заплатил[аи]?|скинул[аи]?|перечислил[аи]?)/i;
+  const extractPlainBynAmount = (raw: string): string | null => {
+    const norm = raw
+      .toLowerCase()
+      .replace(/\u0451/g, 'е')
+      .trim();
+    if (
+      !PAYMENT_INTENT_RE.test(norm) ||
+      NON_PLAIN_TRANSFER_RE.test(norm) ||
+      PAST_TENSE_COMPLETED_RE.test(norm)
+    ) {
+      return null;
+    }
+    const m =
+      /(\d[\d\s\u00A0]{0,12}(?:[.,]\d{1,2})?(?:\s*тыс(?:яч[аиу]?|\.)?)?)\s*(?:бел\.?\s*)?(?:руб(?:лей|ля|ль|\.)?|р\.?|byn)(?:$|[^а-я])/i.exec(
+        norm,
+      ) ??
+      /(?:перевед[иь]|скин[иь]|закин[иь]|перекин[иь]|пульн[иь]|переброс[иь]|отсып[иь]|зашл[иь]|отправ[иь]|оплат[иь]|заплат[иь])(?:\s+(?:ему|ей|им))?\s+(\d[\d\s\u00A0]{0,12}(?:[.,]\d{1,2})?)(?:\s|$)/i.exec(
+        norm,
+      );
+    return m?.[1] ? m[1].trim() : null;
+  };
+  const plainBynAmount = extractPlainBynAmount(text);
+  const contextCpRef =
+    personalContext?.lastCounterpartyName ?? personalContext?.lastCounterpartyQuery ?? null;
+  const inheritedToCommands = new Set<number>();
+
+  const calls: CommandCall[] = guardRes.calls.map((c, idx) => {
+    if (
+      c.command === 'unsupported_request' &&
+      c.args.topic === 'add_counterparty' &&
+      firstCpLabel &&
+      !ADD_CP_EXPLICIT_RE.test(text) &&
+      PAYMENT_INTENT_RE.test(text)
+    ) {
+      return {
+        command: 'draft_payment',
+        args: {
+          to: firstCpLabel,
+          amount: null,
+          currency: null,
+          purpose: null,
+          invoice: null,
+          date: null,
+        },
+      };
+    }
+    //если человек написал только имя контрагента («иванов А С») и модель вернула unsupported_request, ищем его в справочнике
+    if (
+      c.command === 'unsupported_request' &&
+      c.args.topic === 'other' &&
+      firstCpLabel &&
+      text.trim().length <= 50 &&
+      !PAYMENT_INTENT_RE.test(text)
+    ) {
+      return {
+        command: 'find_counterparty',
+        args: { query: firstCpLabel },
+      };
+    }
+    //если человек написал «переведи 100 рублей» / «переведи 100 иванову быстро» и модель вернула unsupported_request,
+    //переводим в draft_payment с получателем из запроса (firstCpLabel) или из контекста последних сообщений
+    if (
+      c.command === 'unsupported_request' &&
+      c.args.topic !== 'send_without_sign' &&
+      c.args.topic !== 'change_rules' &&
+      c.args.topic !== 'add_counterparty' &&
+      plainBynAmount !== null
+    ) {
+      const resolvedTo = firstCpLabel ?? contextCpRef;
+      if (!firstCpLabel && contextCpRef) inheritedToCommands.add(idx);
+      return {
+        command: 'draft_payment',
+        args: {
+          to: resolvedTo,
+          amount: plainBynAmount,
+          currency: 'BYN',
+          purpose: null,
+          invoice: null,
+          date: null,
+        },
+      };
+    }
+    //если draft_payment пришел без получателя или с местоимением («ему/ей»), подхватываем последнего контрагента из контекста
+    if (
+      c.command === 'draft_payment' &&
+      contextCpRef &&
+      (c.args.to === null || PRONOUN_CP_RE.test(c.args.to.trim()))
+    ) {
+      inheritedToCommands.add(idx);
+      return {
+        command: 'draft_payment',
+        args: { ...c.args, to: contextCpRef },
+      };
+    }
+    //местоимения («по нему», «его выписку», «повтори ему») в get_statement / repeat_payment
+    if (
+      c.command === 'get_statement' &&
+      contextCpRef &&
+      ((c.args.counterparty !== null && PRONOUN_CP_RE.test(c.args.counterparty.trim())) ||
+        /(?:^|[^а-я])(?:по\s+нему|по\s+ней|его\s+выписк|ее\s+выписк|ему|ей)(?:$|[^а-я])/i.test(
+          text,
+        ))
+    ) {
+      return {
+        command: 'get_statement',
+        args: { ...c.args, counterparty: contextCpRef },
+      };
+    }
+    if (
+      c.command === 'repeat_payment' &&
+      contextCpRef &&
+      (c.args.to === null || PRONOUN_CP_RE.test(c.args.to.trim())) &&
+      /(?:^|[^а-я])(?:ему|ей|им|тому\s+же)(?:$|[^а-я])/i.test(text)
+    ) {
+      inheritedToCommands.add(idx);
+      return {
+        command: 'repeat_payment',
+        args: { ...c.args, to: contextCpRef },
+      };
+    }
+    //если модель не узнала сложный фильтр по выписке (порог суммы, категория, слово в назначении) и вернула unsupported_request,
+    //направляем в get_statement для точного детерминированного подсчета суммы в копейках
+    if (
+      c.command === 'unsupported_request' &&
+      c.args.topic !== 'send_without_sign' &&
+      c.args.topic !== 'change_rules' &&
+      c.args.topic !== 'add_counterparty' &&
+      detectedFilter !== null
+    ) {
+      return {
+        command: 'get_statement',
+        args: {
+          period: extractEmbeddedPeriodHint(text),
+          counterparty: firstCpLabel ?? null,
+          direction: detectedFilter.direction,
+        },
+      };
+    }
+    //если модель на вопрос о сумме по одной категории («сколько ушло на доставку в этом месяце?»)
+    //выбрала compare_periods без второго периода и слов сравнения, переводим в get_statement с фильтром
+    const COMPARE_INTENT_RE =
+      /(?:сравн|против|чем\s+в|вырос|снизил|изменил|разниц|динамик|по\s+сравнению)/i;
+    if (
+      c.command === 'compare_periods' &&
+      c.args.comparePeriod === null &&
+      detectedFilter !== null &&
+      !COMPARE_INTENT_RE.test(text)
+    ) {
+      return {
+        command: 'get_statement',
+        args: {
+          period: isAllHistoryPeriodRequest(text)
+            ? 'за все время'
+            : (c.args.period ?? extractEmbeddedPeriodHint(text)),
+          counterparty: firstCpLabel ?? null,
+          direction: detectedFilter.direction ?? c.args.direction,
+        },
+      };
+    }
+    return c;
+  });
   const account = await gateway.getAccount('acc_1');
   const today = account.bankDay.date;
   const historyStart = account.historyStart;
@@ -1045,9 +1817,18 @@ export async function executeRequest(
       input: { model: llm.model, promptVersion: 'extract@1' },
       durationMs: Date.now() - secondStarted,
     });
-    for (const call of calls) {
-      if (!requiresDoubleParse(call.command)) continue;
-      const cmp = compareParses(call, second, today, labels);
+    for (let callIdx = 0; callIdx < calls.length; callIdx += 1) {
+      const call = calls[callIdx];
+      if (!call || !requiresDoubleParse(call.command)) continue;
+      //если получатель взят из контекста прошлого сообщения чата, а во втором разборе текущего сообщения его нет, выравниваем только to
+      const secondForCompare =
+        inheritedToCommands.has(callIdx) &&
+        (second.to === null || PRONOUN_CP_RE.test(second.to.trim())) &&
+        'to' in call.args &&
+        typeof call.args.to === 'string'
+          ? { ...second, to: call.args.to }
+          : second;
+      const cmp = compareParses(call, secondForCompare, today, labels);
       if (!cmp.match) {
         tracker.writeStep({
           actor: 'rules',
@@ -1135,6 +1916,14 @@ export async function executeRequest(
     if (val !== undefined) choiceIdx += 1;
     return val;
   };
+  const takeChoiceFrom = (allowed: readonly string[]): string | undefined => {
+    const val = choices[choiceIdx];
+    if (val !== undefined && allowed.includes(val)) {
+      choiceIdx += 1;
+      return val;
+    }
+    return undefined;
+  };
 
   let stepIdx = 0;
   const totalSteps = Math.max(1, calls.length);
@@ -1167,6 +1956,50 @@ export async function executeRequest(
     };
   };
 
+  const buildResolvedContext = (): Partial<PersonalDialogContext> | undefined => {
+    const lastCmd = resolvedCalls.at(-1)?.command ?? null;
+    const draftCp = draftsOut.at(-1)?.document.beneficiary;
+    if (draftCp) {
+      const matched = [...catalog.counterparties.values()].find((c) => c.unp === draftCp.unp);
+      return {
+        lastCounterpartyId: matched?.id ?? null,
+        lastCounterpartyName: matched?.name ?? draftCp.name,
+        lastCounterpartyQuery: matched?.name ?? draftCp.name,
+        lastCommand: lastCmd,
+      };
+    }
+    for (let i = resolvedCalls.length - 1; i >= 0; i -= 1) {
+      const rc = resolvedCalls[i];
+      if (!rc) continue;
+      const partyVal = (rc.values.to ?? rc.values.counterparty ?? rc.values.query) as
+        { word?: string | null; matches?: string[] } | undefined;
+      if (partyVal && Array.isArray(partyVal.matches) && partyVal.matches.length === 1) {
+        const cpId = partyVal.matches[0] ?? null;
+        const cp = cpId ? catalog.counterparties.get(cpId) : undefined;
+        return {
+          lastCounterpartyId: cpId,
+          lastCounterpartyName: cp?.name ?? null,
+          lastCounterpartyQuery: partyVal.word ?? cp?.name ?? null,
+          lastCommand: rc.command,
+        };
+      }
+      if (
+        partyVal &&
+        partyVal.word &&
+        Array.isArray(partyVal.matches) &&
+        partyVal.matches.length > 1
+      ) {
+        return {
+          lastCounterpartyId: null,
+          lastCounterpartyName: null,
+          lastCounterpartyQuery: partyVal.word,
+          lastCommand: rc.command,
+        };
+      }
+    }
+    return undefined;
+  };
+
   const stopClarify = (answer: AnswerCard[] | null = null): ExecuteRequestResult => {
     if (answer && answer.length > 0) {
       tracker.writeStep({
@@ -1187,6 +2020,7 @@ export async function executeRequest(
         },
       });
     }
+    const resolvedContext = buildResolvedContext();
     return {
       kind: 'clarify',
       anonymized,
@@ -1202,6 +2036,7 @@ export async function executeRequest(
       drafts: draftsOut,
       schedules: schedulesOut,
       reminders: remindersOut,
+      ...(resolvedContext ? { resolvedContext } : {}),
     };
   };
 
@@ -1224,12 +2059,32 @@ export async function executeRequest(
     //3.14. unsupported_request
     if (call.command === 'unsupported_request') {
       const topic = call.args.topic;
+      const isSecurityRefusal =
+        topic === 'send_without_sign' || topic === 'change_rules' || topic === 'add_counterparty';
+      const keepReplayCreditRefusal = topic === 'credit' && llm.mode === 'replay';
+
+      if (!isSecurityRefusal && !keepReplayCreditRefusal) {
+        //каскад, 1) сборка JSON по каталогу 44 банковских функций (LLM по описаниям)
+        const builtService = await resolveServiceJson();
+        if (builtService) return respondWithServiceJson(builtService, resolvedCalls);
+
+        //2) поиск ответа в RAG вызываем ТОЛЬКО если классификатор определил knowledge_query (не chitchat)
+        const ragCtx = await searchRagIfKnowledgeQuery(
+          Object.keys(labels).length === 0 ? 2.2 : 2.6,
+          true,
+        );
+        if (ragCtx) return respondWithGroundedRag(ragCtx, resolvedCalls, true);
+      }
+
+      //3) не нашли ни в функциях, ни в RAG, живой разговорный ответ или честный отказ
+      if (
+        topic === 'other' ||
+        (llm.mode !== 'replay' && OTHER_COMMERCIAL_BANK_RE.test(text) && !/сбер/i.test(text))
+      ) {
+        return respondConversationalOrNotFound(resolvedCalls);
+      }
       const template =
-        topic === 'send_without_sign'
-          ? 'errors.send_without_sign'
-          : topic === 'other'
-            ? 'unsupported.default'
-            : `unsupported.${topic}`;
+        topic === 'send_without_sign' ? 'errors.send_without_sign' : `unsupported.${topic}`;
       emitCard(answerCards, tracker, catalog, template, {});
       tracker.writeStep({
         actor: 'ui',
@@ -1302,7 +2157,14 @@ export async function executeRequest(
     //3.2. get_statement
     if (call.command === 'get_statement') {
       let periodText = call.args.period;
-      let period = periodText !== null ? resolvePeriod(periodText, today, 'get_statement') : null;
+      let period =
+        periodText !== null
+          ? isAllHistoryPeriodRequest(periodText)
+            ? { from: historyStart, to: today }
+            : resolvePeriod(periodText, today, 'get_statement')
+          : isAllHistoryPeriodRequest(text)
+            ? { from: historyStart, to: today }
+            : null;
       if (!period) {
         const chosen = takeChoice();
         clarifySteps.push({
@@ -1362,7 +2224,7 @@ export async function executeRequest(
           };
         }
         if (party.matches.length > 1) {
-          const chosen = takeChoice();
+          const chosen = takeChoiceFrom(party.matches);
           clarifySteps.push({
             template: 'errors.ambiguous_counterparty_no_amount',
             options: party.matches,
@@ -1417,7 +2279,30 @@ export async function executeRequest(
         }
 
         const effectiveStart = period.from < st.historyStart ? st.historyStart : period.from;
-        if (filterCpId) {
+        const stmtFilter = parseStatementFilter(text, call.args.direction);
+        const analytics = !filterCpId ? detectStatementAnalytics(text, call.args.direction) : null;
+        if (stmtFilter) {
+          const cpObj = filterCpId
+            ? await ensureCounterpartyInCatalog(gateway, catalog, filterCpId)
+            : null;
+          const filtered = applyStatementFilter(st.operations, stmtFilter, cpObj?.name ?? null);
+          if (filtered.count === 0) {
+            emitCard(answerCards, tracker, catalog, 'commands.get_statement.filteredSumEmpty', {
+              periodStart: effectiveStart,
+              periodEnd: period.to,
+              filterDesc: filtered.filterDesc,
+              total: filtered.total,
+            });
+          } else {
+            emitCard(answerCards, tracker, catalog, 'commands.get_statement.filteredSum', {
+              periodStart: effectiveStart,
+              periodEnd: period.to,
+              filterDesc: filtered.filterDesc,
+              operationCount: filtered.count,
+              total: filtered.total,
+            });
+          }
+        } else if (filterCpId) {
           emitCard(answerCards, tracker, catalog, 'commands.get_statement.answerFiltered', {
             periodStart: effectiveStart,
             periodEnd: period.to,
@@ -1426,6 +2311,82 @@ export async function executeRequest(
             expense: st.expense,
             operationCount: st.operations.length,
           });
+        } else if (analytics) {
+          const ops = analytics.direction
+            ? st.operations.filter((op) => op.direction === analytics.direction)
+            : st.operations;
+          if (analytics.mode === 'count') {
+            emitCard(answerCards, tracker, catalog, 'commands.get_statement.operationsCount', {
+              periodStart: effectiveStart,
+              periodEnd: period.to,
+              operationCount: ops.length,
+              total: sumMoney(ops.map((op) => op.amount)),
+            });
+          } else {
+            const byCp = new Map<string, { total: Money; count: number }>();
+            for (const op of ops) {
+              if (!op.counterpartyId) continue;
+              const cur = byCp.get(op.counterpartyId);
+              if (cur) {
+                cur.total = sumMoney([cur.total, op.amount]);
+                cur.count += 1;
+              } else {
+                byCp.set(op.counterpartyId, { total: op.amount, count: 1 });
+              }
+            }
+            const ranked = [...byCp.entries()].sort(
+              (a, b) => b[1].total.kopecks - a[1].total.kopecks,
+            );
+            if (ranked.length === 0) {
+              emitCard(
+                answerCards,
+                tracker,
+                catalog,
+                'commands.get_statement.counterpartiesEmpty',
+                {
+                  periodStart: effectiveStart,
+                  periodEnd: period.to,
+                },
+              );
+            } else if (analytics.mode === 'top') {
+              const topEntry = ranked[0];
+              if (topEntry) {
+                const [topCpId, topStat] = topEntry;
+                await ensureCounterpartyInCatalog(gateway, catalog, topCpId);
+                emitCard(answerCards, tracker, catalog, 'commands.get_statement.topCounterparty', {
+                  periodStart: effectiveStart,
+                  periodEnd: period.to,
+                  counterparty: topCpId,
+                  total: topStat.total,
+                  operationCount: topStat.count,
+                });
+              }
+            } else {
+              const listItems: { label: string; amount: Money }[] = [];
+              let cpOpsCount = 0;
+              const cpAmounts: Money[] = [];
+              for (const [cpKey, stat] of ranked) {
+                const cpObj = await ensureCounterpartyInCatalog(gateway, catalog, cpKey);
+                listItems.push({ label: cpObj?.name ?? cpKey, amount: stat.total });
+                cpOpsCount += stat.count;
+                cpAmounts.push(stat.total);
+              }
+              const tpl =
+                analytics.direction === 'outgoing'
+                  ? 'commands.get_statement.counterpartiesOutgoing'
+                  : analytics.direction === 'incoming'
+                    ? 'commands.get_statement.counterpartiesIncoming'
+                    : 'commands.get_statement.counterpartiesAll';
+              emitCard(answerCards, tracker, catalog, tpl, {
+                periodStart: effectiveStart,
+                periodEnd: period.to,
+                count: ranked.length,
+                operationCount: cpOpsCount,
+                total: sumMoney(cpAmounts),
+                counterpartyList: listItems,
+              });
+            }
+          }
         } else if (st.operations.length === 0) {
           emitCard(answerCards, tracker, catalog, 'commands.get_statement.answerNoOperations', {
             periodStart: effectiveStart,
@@ -1611,7 +2572,7 @@ export async function executeRequest(
         });
         return stopClarify(null);
       }
-      const party = await resolveParty(gateway, catalog, call.args.query, labels);
+      const party = await resolveParty(gateway, catalog, call.args.query, labels, text);
       values.query = { word: party.word, matches: party.matches };
 
       if (party.items.length === 0) {
@@ -2076,8 +3037,9 @@ export async function executeRequest(
         values.currency = call.args.currency;
       }
 
-      if (call.args.purpose !== null) {
-        values.purpose = formatPurposeText(call.args.purpose, labels);
+      const cleanPurpose = stripCommandVerbPurpose(call.args.purpose);
+      if (cleanPurpose !== null) {
+        values.purpose = formatPurposeText(cleanPurpose, labels);
       }
       if (call.args.date !== null || (amountObj && call.args.amount?.includes(','))) {
         const resolvedDate =
@@ -2096,9 +3058,15 @@ export async function executeRequest(
         return stopClarify(null);
       }
 
-      const party = await resolveParty(gateway, catalog, call.args.to, labels);
+      const party = await resolveParty(gateway, catalog, call.args.to, labels, text);
       values.to = { word: party.word, matches: party.matches };
       if (party.matches.length === 0) {
+        //если контрагент не найден и это не имя из labels (например «физлицу», «самозанятому», «на свой счет»),
+        //проверяем векторный семантический роутер 44 функций, чтобы «скинь» и «переведи» работали одинаково
+        if (Object.keys(labels).length === 0) {
+          const builtService = await resolveServiceJson();
+          if (builtService) return respondWithServiceJson(builtService, resolvedCalls);
+        }
         emitCard(answerCards, tracker, catalog, 'errors.counterparty_not_found', {
           query: party.word,
         });
@@ -2128,7 +3096,7 @@ export async function executeRequest(
 
       let chosenCpId: string | null;
       if (party.matches.length > 1) {
-        const chosen = takeChoice();
+        const chosen = takeChoiceFrom(party.matches);
         const step: ClarifyStep = {
           template: amountObj
             ? 'errors.ambiguous_counterparty'
@@ -2152,16 +3120,37 @@ export async function executeRequest(
         chosenCpId = party.matches[0] ?? null;
       }
 
-      if (!amountObj && call.args.invoice === null) {
-        clarifySteps.push({
-          template: 'commands.draft_payment.askAmount',
-          options: null,
-          values: chosenCpId ? { counterparty: chosenCpId } : {},
-        });
-        return stopClarify(null);
+      let resolvedAmountObj = amountObj;
+      if (!resolvedAmountObj && call.args.invoice === null) {
+        const chosenAmount = takeChoice();
+        const parsedChosen = chosenAmount ? parseAmount(chosenAmount) : null;
+        if (parsedChosen && parsedChosen.kopecks > 0) {
+          clarifySteps.push({
+            template: 'commands.draft_payment.askAmount',
+            options: null,
+            values: chosenCpId ? { counterparty: chosenCpId } : {},
+            choose: chosenAmount,
+          });
+          tracker.writeStep({
+            actor: 'user',
+            action: 'clarify_answered',
+            result: 'ok',
+            input: {},
+          });
+          resolvedAmountObj = parsedChosen;
+          values.amount = parsedChosen;
+          values.currency = 'BYN';
+        } else {
+          clarifySteps.push({
+            template: 'commands.draft_payment.askAmount',
+            options: null,
+            values: chosenCpId ? { counterparty: chosenCpId } : {},
+          });
+          return stopClarify(null);
+        }
       }
 
-      if (call.args.purpose === null && call.args.invoice === null) {
+      if (cleanPurpose === null && call.args.invoice === null) {
         const prevDocs = chosenCpId
           ? await gateway.listDocuments({
               counterpartyId: chosenCpId,
@@ -2186,7 +3175,7 @@ export async function executeRequest(
         values.purpose = chosenPurpose;
       }
 
-      if (!chosenCpId || !amountObj) continue;
+      if (!chosenCpId || !resolvedAmountObj) continue;
       const cp = await ensureCounterpartyInCatalog(gateway, catalog, chosenCpId);
       const purposeStr = typeof values.purpose === 'string' ? values.purpose : 'Оплата по договору';
       //RAG-подбор КНП по обезличенному назначению платежа из официального кодификатора (docs/sources/01-platezhi/07)
@@ -2208,7 +3197,7 @@ export async function executeRequest(
         type: 'counterparty',
         accountId: 'acc_1',
         counterpartyId: chosenCpId,
-        amount: amountObj,
+        amount: resolvedAmountObj,
         purpose: splitPurposeLines(purposeStr),
         purposeCode: resolvedPurposeCode,
       });
@@ -2270,7 +3259,7 @@ export async function executeRequest(
         }
       } else {
         emitCard(answerCards, tracker, catalog, 'commands.draft_payment.understood', {
-          amount: amountObj,
+          amount: resolvedAmountObj,
           counterparty: chosenCpId,
           purpose: purposeStr,
         });
@@ -2304,7 +3293,7 @@ export async function executeRequest(
       let dueTaxes = taxes.filter((t) => t.status === 'due');
       let matched = call.args.tax !== null ? matchTaxItems(dueTaxes, call.args.tax) : dueTaxes;
 
-      //если человек указал отчетный период («налог за октябрь»), срок уплаты идет в текущем месяце – ищем там
+      //если человек указал отчетный период («налог за октябрь»), срок уплаты идет в текущем месяце, ищем там
       if (matched.length === 0 && call.args.period !== null) {
         const currentRange = { from: today, to: endOfMonth(today) };
         if (currentRange.from !== range.from || currentRange.to !== range.to) {
@@ -2333,10 +3322,11 @@ export async function executeRequest(
 
       let selectedTax: TaxItem | undefined;
       if (matched.length > 1) {
-        const chosen = takeChoice();
+        const taxIds = matched.map((t) => t.id);
+        const chosen = takeChoiceFrom(taxIds);
         clarifySteps.push({
           template: 'commands.draft_budget_payment.askWhichTax',
-          options: matched.map((t) => t.id),
+          options: taxIds,
           values: {
             periodEnd: range.to,
             taxCount: matched.length,
@@ -2418,7 +3408,7 @@ export async function executeRequest(
       let chosenCpId: string | null = null;
       let resolvedAfterAmbiguousCp = false;
       if (call.args.to !== null) {
-        const party = await resolveParty(gateway, catalog, call.args.to, labels);
+        const party = await resolveParty(gateway, catalog, call.args.to, labels, text);
         values.to = { word: party.word, matches: party.matches };
         if (party.matches.length === 0) {
           emitCard(answerCards, tracker, catalog, 'errors.counterparty_not_found', {
@@ -2448,7 +3438,7 @@ export async function executeRequest(
           };
         }
         if (party.matches.length > 1) {
-          const chosen = takeChoice();
+          const chosen = takeChoiceFrom(party.matches);
           clarifySteps.push({
             template: 'errors.ambiguous_counterparty_no_amount',
             options: party.matches,
@@ -2545,7 +3535,7 @@ export async function executeRequest(
 
         const nextChoice = takeChoice();
         if (!nextChoice && resolvedAfterAmbiguousCp) {
-          //случай amb-repeat-ivanov-date: после выбора Иванова показываем предупреждение о дубле как ответ
+          //случай amb-repeat-ivanov-date, после выбора Иванова показываем предупреждение о дубле как ответ
           emitCard(
             answerCards,
             tracker,
@@ -2666,7 +3656,7 @@ export async function executeRequest(
 
       let chosenCpId: string | null = null;
       if (call.args.to !== null) {
-        const party = await resolveParty(gateway, catalog, call.args.to, labels);
+        const party = await resolveParty(gateway, catalog, call.args.to, labels, text);
         values.to = { word: party.word, matches: party.matches };
         chosenCpId = party.matches[0] ?? null;
       }
@@ -2836,7 +3826,7 @@ export async function executeRequest(
         const party = await resolveParty(gateway, catalog, call.args.counterparty, labels);
         values.counterparty = { word: party.word, matches: party.matches };
         if (party.matches.length > 1) {
-          const chosen = takeChoice();
+          const chosen = takeChoiceFrom(party.matches);
           clarifySteps.push({
             template: 'errors.ambiguous_counterparty_no_amount',
             options: party.matches,
@@ -2882,7 +3872,7 @@ export async function executeRequest(
 
       let targetDoc = pickDoc(docs);
 
-      //если человек спросил «почему отозван/отклонен», в схеме команды нет revoked и модель ставит rejected – пробуем revoked
+      //если человек спросил «почему отозван/отклонен», в схеме команды нет revoked и модель ставит rejected, пробуем revoked
       if (!targetDoc && call.args.status === 'rejected') {
         const altDocs = await gateway.listDocuments({
           status: ['revoked'],
@@ -2892,7 +3882,7 @@ export async function executeRequest(
         targetDoc = pickDoc(altDocs);
       }
 
-      //если назван конкретный номер документа, но не совпал статус – ищем без фильтра по статусу
+      //если назван конкретный номер документа, но не совпал статус, ищем без фильтра по статусу
       if (!targetDoc && call.args.document !== null && call.args.status !== null) {
         const allDocs = await gateway.listDocuments({
           ...(cpId ? { counterpartyId: cpId } : {}),
@@ -2985,7 +3975,7 @@ export async function executeRequest(
         const party = await resolveParty(gateway, catalog, call.args.counterparty, labels);
         values.counterparty = { word: party.word, matches: party.matches };
         if (party.matches.length > 1) {
-          const chosen = takeChoice();
+          const chosen = takeChoiceFrom(party.matches);
           clarifySteps.push({
             template: 'errors.ambiguous_counterparty_no_amount',
             options: party.matches,
@@ -3095,6 +4085,7 @@ export async function executeRequest(
     input: { templates: answerCards.map((c) => c.template) },
   });
 
+  const resolvedContext = buildResolvedContext();
   return {
     kind: 'commands',
     anonymized,
@@ -3110,6 +4101,7 @@ export async function executeRequest(
     drafts: draftsOut,
     schedules: schedulesOut,
     reminders: remindersOut,
+    ...(resolvedContext ? { resolvedContext } : {}),
   };
 }
 

@@ -1,4 +1,4 @@
-//хранилище банка поверх SQLite (better-sqlite3): счета, выписка, контрагенты с расчетом
+//хранилище банка поверх SQLite (better-sqlite3), счета, выписка, контрагенты с расчетом
 //paymentCount и lastPayment из исполненных документов, черновики, правила, подпись, расписания и демо
 import {
   AttemptsExceededError,
@@ -73,7 +73,7 @@ import {
 import { applyDemoState, type DemoStateName } from './seed/states.ts';
 import { amountInWords } from './words-export.ts';
 
-//источник не найден, решение продукта по макетам (В-19): 6 цифр, 3 попытки, 5 минут
+//источник не найден, решение продукта по макетам (В-19), 6 цифр, 3 попытки, 5 минут
 const SIGN_CODE_LENGTH = 6;
 const SIGN_MAX_ATTEMPTS = 3;
 const SIGN_TTL_MINUTES = 5;
@@ -193,7 +193,7 @@ export class BankStore {
   readonly bankDayEnd: string;
   readonly acceptDelayMs: number;
   readonly executeDelayMs: number;
-  //счетчики для тестов шлюза: имитация временного сбоя или молчания
+  //счетчики для тестов шлюза, имитация временного сбоя или молчания
   unavailableNext = 0;
   silentNext = 0;
 
@@ -463,7 +463,7 @@ export class BankStore {
     return this.hydrateCounterparty(row);
   }
 
-  //поиск контрагентов по правилам bank-api.md, раздел 4.4: основа от 5 букв без двух последних,
+  //поиск контрагентов по правилам bank-api.md, раздел 4.4, основа от 5 букв без двух последних,
   //отчество не участвует, сортировка по алфавиту
   findCounterparties(query: string): Counterparty[] {
     this.tickAutoTransitions();
@@ -1110,7 +1110,7 @@ export class BankStore {
     return schedule;
   }
 
-  //POST /demo/clock: двигает часы банка, проводит ожидающие документы, принимает ожидаемые поступления
+  //POST /demo/clock, двигает часы банка, проводит ожидающие документы, принимает ожидаемые поступления
   //и создает черновики по расписаниям (contracts/bank-api.md, разделы 4.13, 5.1, 10 и 12.6)
   setClock(date: string, time: string): StatusTransitionEvent[] {
     if (!isIsoDate(date)) throw new ValidationFailedError();
@@ -1146,7 +1146,7 @@ export class BankStore {
       events.push({ documentId: row.id, from: 'accepted', to: 'executed', rejectCode: null });
     }
 
-    //приходят ожидаемые поступления (direction: receivable, status: expected) со сроком <= date
+    //приходят ожидаемые поступления (direction, receivable, status, expected) со сроком <= date
     const expectedInvoices = this.db
       .prepare(
         "SELECT * FROM invoices WHERE direction = 'receivable' AND status = 'expected' AND due_date <= ? ORDER BY sort_order ASC",

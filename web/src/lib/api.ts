@@ -1,5 +1,5 @@
-//все запросы интерфейса: /api/bank – экраны банка через BankGateway в сервере Веры, /api/vera – разговор с Верой.
-//Банк напрямую интерфейс не зовет: при смене банка главная и Вера должны показывать один и тот же банк (contracts/README.md)
+//все запросы интерфейса, /api/bank, экраны банка через BankGateway в сервере Веры, /api/vera, разговор с Верой.
+//Банк напрямую интерфейс не зовет, при смене банка главная и Вера должны показывать один и тот же банк (contracts/README.md)
 import {
   AccountSchema,
   BalanceSchema,
@@ -47,7 +47,7 @@ const ErrorBodySchema = z.object({
 
 type Parser<T> = { parse: (data: unknown) => T };
 
-//песочница устройства для демо-режима (contracts/bank-api.md, раздел 10): у каждого телефона своя копия данных.
+//песочница устройства для демо-режима (contracts/bank-api.md, раздел 10), у каждого телефона своя копия данных.
 //Без DEMO_MODE сервер заголовок не требует, а лишний заголовок ему не мешает
 const SANDBOX_KEY = 'vera.sandbox';
 function generateSandboxHex(): string {
@@ -65,7 +65,7 @@ function generateSandboxHex(): string {
 function sandboxId(): string | null {
   try {
     let id = localStorage.getItem(SANDBOX_KEY);
-    //формат банка: sb_ и 16 hex-знаков (packages/log, SANDBOX_ID). Старый номер из 12 знаков банк не примет
+    //формат банка, sb_ и 16 hex-знаков (packages/log, SANDBOX_ID). Старый номер из 12 знаков банк не примет
     if (!id || !/^sb_[0-9a-f]{16}$/.test(id)) {
       id = `sb_${generateSandboxHex()}`;
       localStorage.setItem(SANDBOX_KEY, id);
@@ -110,7 +110,7 @@ const items = <T>(schema: Parser<T>): Parser<T[]> => ({
       .items.map((x) => schema.parse(x)),
 });
 
-//банк не поднят или прокси Веры молчит: экраны берут снимок сида из stubs/bank.json, снятый с API по contracts/bank-api.md.
+//банк не поднят или прокси Веры молчит, экраны берут снимок сида из stubs/bank.json, снятый с API по contracts/bank-api.md.
 //Так интерфейс можно делать и показывать без банка, а ошибки банка по существу (код в ответе) заглушка не прячет
 let usingStub = false;
 export const isUsingStub = () => usingStub;
@@ -150,7 +150,7 @@ export const bank = {
     read('/api/bank/tax-calendar', items(TaxItemSchema), () =>
       stub.taxes.map((x) => TaxItemSchema.parse(x)),
     ),
-  //поиск у банка требует строку запроса (contracts/bank-api.md, 4.4). Весь список – это ООО и ИП вместе
+  //поиск у банка требует строку запроса (contracts/bank-api.md, 4.4). Весь список, это ООО и ИП вместе
   counterparties: async (): Promise<Counterparty[]> => {
     const parts = await Promise.all(
       ['ООО', 'ИП'].map((q) =>
@@ -179,15 +179,15 @@ export const bank = {
     }),
   schedules: (): Promise<Schedule[]> =>
     read('/api/bank/schedules', items(ScheduleSchema), () => []),
-  //«Изменить» у регулярного платежа: расписание, которое Вера уже создала, останавливаем, новых черновиков по нему не будет
+  //«Изменить» у регулярного платежа, расписание, которое Вера уже создала, останавливаем, новых черновиков по нему не будет
   stopSchedule: (id: string): Promise<Schedule> =>
     request(`/api/bank/schedules/${id}/stop`, ScheduleSchema, { method: 'POST' }),
-  //черновик руками из «К оплате»: сумму, получателя и назначение банк берет из счета, интерфейс их не подставляет
+  //черновик руками из «К оплате», сумму, получателя и назначение банк берет из счета, интерфейс их не подставляет
   createDraft: (draft: PaymentDraft): Promise<DraftResult> =>
     request('/api/bank/drafts', DraftResultSchema, { method: 'POST', body: JSON.stringify(draft) }),
   deleteDraft: (id: string): Promise<null> =>
     request(`/api/bank/documents/${id}`, { parse: () => null }, { method: 'DELETE' }),
-  //код подписи просит только интерфейс по явному нажатию человека: у модели и плана Веры такого пути нет
+  //код подписи просит только интерфейс по явному нажатию человека, у модели и плана Веры такого пути нет
   requestSignCode: (
     documents: { id: string; hash: string }[],
     action: 'sign' | 'revoke',
@@ -212,7 +212,7 @@ export const bank = {
     ),
 };
 
-//выписка из снимка: тот же отбор по датам, что делает банк, остатки на краях периода считаем по операциям
+//выписка из снимка, тот же отбор по датам, что делает банк, остатки на краях периода считаем по операциям
 function stubStatement(from: string, to: string): Statement {
   const all = StatementSchema.parse(stub.statement);
   const signed = (o: Statement['operations'][number]) =>

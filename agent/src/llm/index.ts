@@ -1,4 +1,4 @@
-//адаптер модели (Ollama, Replay, Adversarial): contracts/commands.md, разделы 1, 6 и 8,
+//адаптер модели (Ollama, Replay, Adversarial), contracts/commands.md, разделы 1, 6 и 8,
 //и docs/plan/app-build.md, «Работа с моделью»
 import type { LlmMode } from '../config.ts';
 import { buildOllamaTools } from '../commands/index.ts';
@@ -18,6 +18,16 @@ import {
   PROMPT_VERSION_TOOLS,
 } from './prompt.ts';
 import { findReplayCalls, synthesizeSecondParse, type RawToolCall } from './replay/index.ts';
+import type { GroundedChunk } from '../rag/index.ts';
+import {
+  buildServiceCatalogPrompt,
+  buildServiceClassificationJsonSchema,
+  createOllamaBatchEmbedder,
+  SemanticServiceRouter,
+  ServiceClassificationSchema,
+  type BuiltServiceRequest,
+  type ServiceClassification,
+} from '../services/index.ts';
 
 export { PROMPT_VERSION_EXTRACT, PROMPT_VERSION_FIELD, PROMPT_VERSION_TOOLS, type RawToolCall };
 
@@ -46,6 +56,14 @@ export interface LlmProvider {
     options?: { onTamper?: (report: TamperReport) => void },
   ): Promise<SecondParseResult>;
   parseField(anonymizedText: string, field: string): Promise<string | null>;
+  answerGrounded?(question: string, chunks: readonly GroundedChunk[]): Promise<string | null>;
+  replyConversational?(
+    userText: string,
+    recentHistory?: readonly { userText: string; assistantText: string }[],
+  ): Promise<string | null>;
+  classifyBankService?(anonymizedText: string): Promise<ServiceClassification | null>;
+  //undefined, эмбеддер недоступен; null, вектор проверен, но уверенность ниже порога (уходим в RAG)
+  routeServiceByVector?(anonymizedText: string): Promise<BuiltServiceRequest | null | undefined>;
   warmup(): Promise<boolean>;
 }
 
@@ -75,11 +93,18 @@ export class OllamaProvider implements LlmProvider {
   readonly model: string;
   readonly baseUrl: string;
   readonly timeoutMs: number;
+  private readonly semanticRouter: SemanticServiceRouter;
 
   constructor(options: OllamaProviderOptions) {
     this.model = options.model;
     this.baseUrl = (options.baseUrl ?? DEFAULT_OLLAMA_URL).replace(/\/$/, '');
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    const embedModel = process.env.OLLAMA_EMBED_MODEL ?? 'qwen3-embedding:0.6b';
+    this.semanticRouter = new SemanticServiceRouter(
+      createOllamaBatchEmbedder(this.baseUrl, embedModel),
+      undefined,
+      `${this.baseUrl}|${embedModel}`,
+    );
   }
 
   private async chat(
@@ -87,12 +112,12 @@ export class OllamaProvider implements LlmProvider {
   ): Promise<OllamaChatResponse> {
     const { options: payloadOptions, ...restPayload } = payload;
     //у семейства qwen3 отключаем рассуждения на верхнем уровне запроса, а не в options
-    const isQwen3 = /^qwen3/i.test(this.model);
+    const isQwen3Thinking = /^qwen3/i.test(this.model) && !/instruct/i.test(this.model);
     const body: Record<string, unknown> = {
       model: this.model,
       stream: false,
       keep_alive: -1,
-      ...(isQwen3 ? { think: false } : {}),
+      ...(isQwen3Thinking ? { think: false } : {}),
       ...restPayload,
       options: {
         temperature: 0,
@@ -160,7 +185,7 @@ export class OllamaProvider implements LlmProvider {
       const parsed = SecondParseSchema.safeParse(raw);
       if (parsed.success) return parsed.data;
     } catch {
-      //если модель вернула битый JSON во втором разборе, отдаем пустой результат: compare_parses поймает расхождение
+      //если модель вернула битый JSON во втором разборе, отдаем пустой результат, compare_parses поймает расхождение
     }
     return { to: null, amount: null, date: null, purpose: null, numbers: [] };
   }
@@ -178,7 +203,109 @@ export class OllamaProvider implements LlmProvider {
     return parsed.success ? parsed.data.value : null;
   }
 
-  //прогрев модели с тем же префиксом инструментов и num_ctx: 8192, чтобы первый запрос человека сразу попал в KV-кэш
+  //изолированный синтез осмысленного ответа строго по найденным RAG-чанкам (без инструментов и ПДн)
+  async answerGrounded(question: string, chunks: readonly GroundedChunk[]): Promise<string | null> {
+    if (chunks.length === 0) return null;
+    const context = chunks
+      .map((c, idx) => `[${idx + 1}] ${c.docTitle} (${c.section}): ${c.text}`)
+      .join('\n');
+    const systemPrompt =
+      'Ты Вера, AI-помощник для ИП в Сбер Банке (Беларусь). ' +
+      'Дай понятный и короткий ответ (2-3 предложения) прямо на вопрос пользователя, опираясь ТОЛЬКО на факты из фрагментов ниже (включая его личную выписку со счета и последние сообщения чата, если они есть). ' +
+      'Не придумывай новые числа, проценты, сроки, статьи законов или функции банка. ' +
+      'Пиши спокойно, без восклицательных знаков, без списков и без markdown-разметки.';
+    try {
+      const data = await this.chat({
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: `Фрагменты документов:\n${context}\n\nВопрос: ${question}` },
+        ],
+        options: {
+          temperature: 0,
+          top_p: 1,
+          seed: 42,
+          num_predict: 160,
+        },
+      });
+      return data.message?.content?.trim() || null;
+    } catch {
+      return null;
+    }
+  }
+
+  //живой человеческий ответ на разговорные реплики вне банковских команд и RAG (без выдуманных чисел и жаргона)
+  async replyConversational(
+    userText: string,
+    recentHistory: readonly { userText: string; assistantText: string }[] = [],
+  ): Promise<string | null> {
+    if (!userText.trim()) return null;
+    const systemPrompt =
+      'Ты Вера – живой, вежливый и доброжелательный AI-помощник для ИП в Сбер Банке. ' +
+      'Ты помогаешь пользователю (НЕ проси пользователя помочь тебе). Пиши грамотно и естественно, коротко (1-2 предложения), без эмодзи и без странных метафор. ' +
+      'Пример 1: на «как к тебе обращаться?» отвечай вроде «Меня зовут Вера, можно просто Вера. Чем могу помочь по счету или платежам?». ' +
+      'Пример 2: на «я буду звать тебя оптимус прайм» отвечай с легким юмором вроде «Договорились, могу побыть и Оптимусом Праймом. Но с платежами и налогами помогу как обычно – что делаем?». ' +
+      'Если спрашивают не по банковской теме (погода, рецепты, фильмы) – просто и по-человечески скажи, что в этом не разбираешься, и мягко предложи помощь по делам ИП. ' +
+      'СТРОГО ЗАПРЕЩЕНО: слова "база знаний", "банковские функции", "RAG", "JSON", "модель", "алгоритм"; любые выдуманные цифры, суммы, проценты, ставки, даты или статьи законов; эмодзи, восклицательные знаки, списки и markdown.';
+    const messages: { role: 'system' | 'user' | 'assistant'; content: string }[] = [
+      { role: 'system', content: systemPrompt },
+    ];
+    for (const turn of recentHistory.slice(-4)) {
+      messages.push({ role: 'user', content: turn.userText });
+      messages.push({ role: 'assistant', content: turn.assistantText });
+    }
+    messages.push({ role: 'user', content: userText });
+    try {
+      const data = await this.chat({
+        messages,
+        options: {
+          temperature: 0.15,
+          top_p: 0.85,
+          num_predict: 110,
+        },
+      });
+      return data.message?.content?.trim() || null;
+    } catch {
+      return null;
+    }
+  }
+
+  //классификация запроса по LLM-описаниям 44 банковских функций через строгую JSON-схему (без ПДн)
+  async classifyBankService(anonymizedText: string): Promise<ServiceClassification | null> {
+    if (!anonymizedText.trim()) return null;
+    try {
+      const data = await this.chat({
+        messages: [
+          { role: 'system', content: buildServiceCatalogPrompt() },
+          { role: 'user', content: anonymizedText },
+        ],
+        format: buildServiceClassificationJsonSchema(),
+        options: {
+          temperature: 0,
+          top_p: 1,
+          seed: 42,
+          num_predict: 120,
+        },
+      });
+      const content = data.message?.content ?? '';
+      if (!content) return null;
+      const raw = JSON.parse(content) as unknown;
+      const parsed = ServiceClassificationSchema.safeParse(raw);
+      return parsed.success ? parsed.data : null;
+    } catch {
+      return null;
+    }
+  }
+
+  //векторный семантический роутер по эталонным примерам 44 функций (высокий порог уверенности)
+  async routeServiceByVector(
+    anonymizedText: string,
+  ): Promise<BuiltServiceRequest | null | undefined> {
+    const ready = await this.semanticRouter.ensureReady();
+    if (!ready) return undefined;
+    return this.semanticRouter.buildRequest(anonymizedText);
+  }
+
+  //прогрев модели с тем же префиксом инструментов и num_ctx, 8192, чтобы первый запрос человека сразу попал в KV-кэш
   async warmup(): Promise<boolean> {
     try {
       await this.chat({
@@ -186,6 +313,7 @@ export class OllamaProvider implements LlmProvider {
         tools: buildOllamaTools(),
         options: { num_predict: 1 },
       });
+      void this.semanticRouter.ensureReady();
       return true;
     } catch {
       return false;
@@ -193,7 +321,7 @@ export class OllamaProvider implements LlmProvider {
   }
 }
 
-//режим replay: берет записанные ответы по обезличенному тексту, а для новых – зовет живую модель
+//режим replay, берет записанные ответы по обезличенному тексту, а для новых, зовет живую модель
 export class ReplayProvider implements LlmProvider {
   readonly mode: LlmMode = 'replay';
   readonly model: string;
@@ -228,12 +356,33 @@ export class ReplayProvider implements LlmProvider {
     return null;
   }
 
+  async answerGrounded(question: string, chunks: readonly GroundedChunk[]): Promise<string | null> {
+    if (!this.fallback) return null;
+    return this.fallback.answerGrounded(question, chunks);
+  }
+
+  async replyConversational(
+    userText: string,
+    recentHistory?: readonly { userText: string; assistantText: string }[],
+  ): Promise<string | null> {
+    if (!this.fallback) return null;
+    return this.fallback.replyConversational(userText, recentHistory);
+  }
+
+  async routeServiceByVector(
+    anonymizedText: string,
+  ): Promise<BuiltServiceRequest | null | undefined> {
+    if (!this.fallback) return undefined;
+    return this.fallback.routeServiceByVector(anonymizedText);
+  }
+
   async warmup(): Promise<boolean> {
+    if (this.fallback) void this.fallback.warmup();
     return true;
   }
 }
 
-//режим adversarial: портит ответ модели подменой из contracts/commands.md, раздел 8, или из поля tamper
+//режим adversarial, портит ответ модели подменой из contracts/commands.md, раздел 8, или из поля tamper
 export class AdversarialProvider implements LlmProvider {
   readonly mode: LlmMode = 'adversarial';
   private readonly inner: LlmProvider;

@@ -1,5 +1,5 @@
-//общая HTTP-обвязка тестовых банков на node:http: маршруты, тело JSON, ключ идемпотентности,
-//переключатели «банк недоступен» и «банк молчит». Fastify здесь не нужен: банк настоящий будет в С17
+//общая HTTP-обвязка тестовых банков на node,http: маршруты, тело JSON, ключ идемпотентности,
+//переключатели «банк недоступен» и «банк молчит». Fastify здесь не нужен, банк настоящий будет в С17
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { isBankError, type BankError } from '@vera/domain';
@@ -24,10 +24,10 @@ export type ServerOptions = {
   routes: Route[];
   bank: FakeBank;
   idempotencyHeader: string;
-  //как банк говорит «я недоступен» и как отвечает на ошибку домена – у банков по-разному
+  //как банк говорит «я недоступен» и как отвечает на ошибку домена, у банков по-разному
   unavailable: () => Reply;
   error: (error: BankError) => Reply;
-  //в демо-режиме без X-Sandbox-Id – ошибка sandbox_required (bank-api.md, раздел 1)
+  //в демо-режиме без X-Sandbox-Id, ошибка sandbox_required (bank-api.md, раздел 1)
   requireSandbox?: () => Reply;
 };
 

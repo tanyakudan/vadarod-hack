@@ -1,5 +1,5 @@
-//подпись кодом из СМС. На компьютере – окно по центру, на телефоне – шторка снизу (app-map.md, «Подпись»).
-//Окно – нативный <dialog>: браузер сам держит фокус внутри, закрывает по Esc и делает фон недоступным
+//подпись кодом из СМС. На компьютере, окно по центру, на телефоне, шторка снизу (app-map.md, «Подпись»).
+//Окно, нативный <dialog>, браузер сам держит фокус внутри, закрывает по Esc и делает фон недоступным
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react';
 import { ApiError, bank } from '../lib/api.ts';
 import { t } from '../lib/copy.ts';
@@ -11,9 +11,9 @@ import { useSign, type SignTask } from '../state/sign.tsx';
 import { useToasts } from '../state/toasts.tsx';
 import { Icon } from './ui.tsx';
 
-//через сколько можно запросить код снова. Источника нет, решение для демо: как у СМС-подписи в интернет-банках
+//через сколько можно запросить код снова. Источника нет, решение для демо, как у СМС-подписи в интернет-банках
 const RESEND_SECONDS = 60;
-//сколько держим «Подписано» на кнопке, прежде чем закрыть окно: человек видит, что действие прошло (токен duration-slow)
+//сколько держим «Подписано» на кнопке, прежде чем закрыть окно, человек видит, что действие прошло (токен duration-slow)
 const DONE_HOLD_MS = 700;
 //шторку на телефоне закрывает свайп вниз дальше этой доли ее высоты (decisions.md, 49)
 const SWIPE_CLOSE_SHARE = 0.25;
@@ -96,7 +96,7 @@ function SignWindow({ task, sheet }: { task: SignTask; sheet: boolean }) {
     return () => window.clearTimeout(timer);
   }, [phase, wait]);
 
-  //уход окна: сначала анимация выхода (токен duration-base), потом настоящее закрытие
+  //уход окна, сначала анимация выхода (токен duration-base), потом настоящее закрытие
   const finish = (ok: boolean, docIds: string[] = []) => {
     setLeaving(true);
     window.setTimeout(() => {
@@ -143,11 +143,11 @@ function SignWindow({ task, sheet }: { task: SignTask; sheet: boolean }) {
     const digits = raw.replace(/\D/g, '').slice(0, request?.length ?? 6);
     setCode(digits);
     setError(null);
-    //код целиком – подписываем сразу, как при автоподстановке кода из СМС на телефоне
+    //код целиком, подписываем сразу, как при автоподстановке кода из СМС на телефоне
     if (request && digits.length === request.length) void submit(digits);
   };
 
-  //свайп вниз за верх шторки: шторка идет за пальцем и закрывается, если ее утянули дальше четверти
+  //свайп вниз за верх шторки, шторка идет за пальцем и закрывается, если ее утянули дальше четверти
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
     if (!sheet) return;
     dragStart.current = e.clientY;

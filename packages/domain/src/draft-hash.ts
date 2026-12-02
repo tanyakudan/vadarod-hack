@@ -1,10 +1,10 @@
-//хеш черновика: человек подписывает именно ту версию, которую видел (AGENTS.md, правило 2).
-//Состав полей и правило – contracts/bank-api.md, раздел 3, «Хеш черновика». Функция одна на весь
-//репозиторий: банк считает хеш при создании и при подписи, а Вера и интерфейс только сравнивают его
+//хеш черновика, человек подписывает именно ту версию, которую видел (AGENTS.md, правило 2).
+//Состав полей и правило, contracts/bank-api.md, раздел 3, «Хеш черновика». Функция одна на весь
+//репозиторий, банк считает хеш при создании и при подписи, а Вера и интерфейс только сравнивают его
 import { canonicalJson } from './canonical.ts';
 import type { PaymentDocument } from './schemas.ts';
 
-//поля, которые меняют деньги или получателя. Номер и дату тоже берем: это другой документ
+//поля, которые меняют деньги или получателя. Номер и дату тоже берем, это другой документ
 export type DraftHashInput = Pick<
   PaymentDocument,
   | 'number'
@@ -24,7 +24,7 @@ export type DraftHashInput = Pick<
   };
 };
 
-//вложенность сохраняем как в документе: payer.iban остается полем iban внутри payer.
+//вложенность сохраняем как в документе, payer.iban остается полем iban внутри payer.
 //Лишние поля документа отбрасываем, иначе смена статуса меняла бы хеш
 export function draftHashPayload(doc: DraftHashInput): DraftHashInput {
   return {
@@ -49,7 +49,7 @@ export function draftHashPayload(doc: DraftHashInput): DraftHashInput {
   };
 }
 
-//SHA-256 через Web Crypto: он есть и в Node, и в браузере, поэтому пакет домена годится и интерфейсу
+//SHA-256 через Web Crypto, он есть и в Node, и в браузере, поэтому пакет домена годится и интерфейсу
 export async function draftHash(doc: DraftHashInput): Promise<string> {
   const bytes = new TextEncoder().encode(canonicalJson(draftHashPayload(doc)));
   const digest = await crypto.subtle.digest('SHA-256', bytes);

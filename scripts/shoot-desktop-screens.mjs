@@ -1,5 +1,5 @@
 //снимает макеты docs/design/screens/desktop/ или другой папки в светлой и темной теме, 1440 на 900, плотность 2
-//запуск: npm run design:shots. Нужен Playwright с Chromium, в package.json его нет: ставится отдельно, как инструмент дизайна
+//запуск, npm run design,shots. Нужен Playwright с Chromium, в package.json его нет, ставится отдельно, как инструмент дизайна
 import { createServer } from 'node:http';
 import { readFileSync, readdirSync, mkdirSync, existsSync } from 'node:fs';
 import { join, extname, dirname } from 'node:path';
@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-//папку можно передать первым аргументом: так же снимаются макеты пяти ходов
+//папку можно передать первым аргументом, так же снимаются макеты пяти ходов
 const DIR = process.argv[2] || 'docs/design/screens/desktop';
 const TYPES = {
   '.html': 'text/html',
@@ -26,7 +26,7 @@ try {
   process.exit(1);
 }
 
-//шрифты отдаем с диска через локальный сервер: с адреса file:// браузер их не грузит
+//шрифты отдаем с диска через локальный сервер, с адреса file,//браузер их не грузит
 const server = createServer((req, res) => {
   const path = join(ROOT, decodeURIComponent(new URL(req.url, 'http://x').pathname));
   if (!path.startsWith(ROOT) || !existsSync(path)) {
@@ -49,11 +49,11 @@ for (const theme of ['light', 'dark']) {
     deviceScaleFactor: 2,
     colorScheme: theme,
   });
-  //Google Fonts не ждем: те же шрифты лежат в репозитории, так снимки не зависят от сети
+  //Google Fonts не ждем, те же шрифты лежат в репозитории, так снимки не зависят от сети
   await context.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
   for (const file of pages) {
     const page = await context.newPage();
-    //ширину окна экран задает сам: так снимается и узкое окно 1180
+    //ширину окна экран задает сам, так снимается и узкое окно 1180
     const width = Number(
       (readFileSync(join(ROOT, DIR, file), 'utf8').match(/name="shot-width" content="(\d+)"/) ||
         [])[1] || 1440,

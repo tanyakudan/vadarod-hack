@@ -1,5 +1,5 @@
 //схемы запросов и ответов HTTP API Демобанка, contracts/bank-api.md, разделы 1 и 4. Банк и шлюз
-//берут их отсюда, поэтому формат на обоих концах один. Типы данных – из @vera/domain
+//берут их отсюда, поэтому формат на обоих концах один. Типы данных, из @vera/domain
 import { z } from 'zod';
 import {
   AccountSchema,
@@ -20,7 +20,7 @@ import {
   TaxItemSchema,
 } from '@vera/domain';
 
-//у всех ошибок одна форма, раздел 1, «Ответ с ошибкой». Код проверяет шлюз: неизвестный код – сбой банка
+//у всех ошибок одна форма, раздел 1, «Ответ с ошибкой». Код проверяет шлюз, неизвестный код, сбой банка
 export const ErrorEnvelopeSchema = z.object({
   error: z.object({
     code: z.string(),
@@ -51,12 +51,12 @@ export const DemoResponses = {
 
 export const DemoRequests = {
   draft: PaymentDraftSchema,
-  //раздел 4.11: хеши фиксируются в момент, когда человек нажал «Подписать»
+  //раздел 4.11, хеши фиксируются в момент, когда человек нажал «Подписать»
   signRequest: z.object({
     action: SignActionSchema,
     documents: z.array(z.object({ id: DocumentId, hash: z.string().min(1) })).min(1),
   }),
-  //раздел 4.12, длина кода – решение продукта (В-19), поэтому здесь только «цифры»
+  //раздел 4.12, длина кода, решение продукта (В-19), поэтому здесь только «цифры»
   confirm: z.object({ code: z.string().regex(/^\d+$/) }),
   schedule: ScheduleDraftSchema,
 };

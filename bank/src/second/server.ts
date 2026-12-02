@@ -1,4 +1,4 @@
-//Второй банк по спецификации API v1 из архива организаторов (Хакатон.rar):
+//Второй банк по спецификации API v1 из архива организаторов (Хакатон.rar),
 //реализует все 7 эндпоинтов /api/v1/... (клиенты, балансы, контрагенты, документы EAV PAYDOCBY,
 //создание POST -> заполнение PATCH -> подписание /sign) и хранит тестовых клиентов 2000000020-2000000034.
 //Для клиента 2000000001 (ИП Котова) работает поверх общей базы SQLite BankStore и правил bank/src/rules/
@@ -565,7 +565,7 @@ export function buildSecondBank(
     }
   };
 
-  //1. GET /api/v1/clients/:id (API Клиенты.docx)
+  //1. GET /api/v1/clients/,id (API Клиенты.docx)
   app.get('/api/v1/clients/:id', async (req, reply) => {
     const { id } = req.params as { id: string };
     const clientId = parseClientId(id);
@@ -606,7 +606,7 @@ export function buildSecondBank(
     });
   });
 
-  //2. GET /api/v1/accounts/:accountNumber/balance (API Баланс.docx)
+  //2. GET /api/v1/accounts/,accountNumber/balance (API Баланс.docx)
   app.get('/api/v1/accounts/:accountNumber/balance', async (req, reply) => {
     const { accountNumber } = req.params as { accountNumber: string };
     return runStep(req, reply, 'get_balance', { accountId: 'acc_1' }, false, (store) => {
@@ -640,7 +640,7 @@ export function buildSecondBank(
     });
   });
 
-  //3. GET /api/v1/clients/:id/counterparties (API Контрагенты.docx)
+  //3. GET /api/v1/clients/,id/counterparties (API Контрагенты.docx)
   app.get('/api/v1/clients/:id/counterparties', async (req, reply) => {
     const { id } = req.params as { id: string };
     const clientId = parseClientId(id);
@@ -682,7 +682,7 @@ export function buildSecondBank(
     );
   });
 
-  //4. GET /api/v1/clients/:id/documents (API Документы.docx)
+  //4. GET /api/v1/clients/,id/documents (API Документы.docx)
   app.get('/api/v1/clients/:id/documents', async (req, reply) => {
     const { id } = req.params as { id: string };
     const clientId = parseClientId(id);
@@ -777,7 +777,7 @@ export function buildSecondBank(
     });
   });
 
-  //5. POST /api/v1/clients/:id/documents (API Создание документа.docx)
+  //5. POST /api/v1/clients/,id/documents (API Создание документа.docx)
   app.post('/api/v1/clients/:id/documents', async (req, reply) => {
     const { id } = req.params as { id: string };
     const clientId = parseClientId(id);
@@ -828,7 +828,7 @@ export function buildSecondBank(
     });
   });
 
-  //6. PATCH /api/v1/clients/:id/documents/:documentId (API Заполнение документа.docx)
+  //6. PATCH /api/v1/clients/,id/documents/,documentId (API Заполнение документа.docx)
   app.patch('/api/v1/clients/:id/documents/:documentId', async (req, reply) => {
     const { id, documentId } = req.params as { id: string; documentId: string };
     const clientId = parseClientId(id);
@@ -877,7 +877,7 @@ export function buildSecondBank(
             ...(pc ? { purposeCode: pc } : {}),
           };
         } else {
-          //внешний вызов без draftMeta: ищем контрагента по УНП или имени из EAV-атрибутов
+          //внешний вызов без draftMeta, ищем контрагента по УНП или имени из EAV-атрибутов
           const cpUnp = attrVal(attrs, 'COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER');
           const cpName = attrVal(attrs, 'COMMON_COLUMNS_CONTRAGENT');
           const found = store.findCounterparties(cpUnp ?? cpName ?? '')[0];
@@ -985,7 +985,7 @@ export function buildSecondBank(
     });
   });
 
-  //7. POST /api/v1/clients/:id/documents/:documentId/sign (API Подписание и отправка.docx)
+  //7. POST /api/v1/clients/,id/documents/,documentId/sign (API Подписание и отправка.docx)
   app.post('/api/v1/clients/:id/documents/:documentId/sign', async (req, reply) => {
     const { id, documentId } = req.params as { id: string; documentId: string };
     const clientId = parseClientId(id);

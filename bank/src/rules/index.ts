@@ -1,4 +1,4 @@
-//правила банка: чистые функции по contracts/bank-api.md, раздел 7, и AGENTS.md, правила 4 и 5.
+//правила банка, чистые функции по contracts/bank-api.md, раздел 7, и AGENTS.md, правила 4 и 5.
 //У каждого правила свой источник из packages/domain/src/rules.ts (ruleRefFor) и тест
 import {
   addDays,
@@ -23,12 +23,12 @@ import {
 } from '@vera/domain';
 import { ACTIVE_BICS, BUDGET_PAYMENT_KINDS, CLOSED_BICS, KNP_CODES } from './catalogs.ts';
 
-//источник: СПР 2.02-2-2018, поле 70, формат 35x [3*35x]. Берем 3 строки, а не 4, пока не сверим на лекции (В-2)
+//источник, СПР 2.02-2-2018, поле 70, формат 35x [3*35x]. Берем 3 строки, а не 4, пока не сверим на лекции (В-2)
 export const PURPOSE_MAX_LINES = 3;
 export const PURPOSE_MAX_LINE_LENGTH = 35;
-//источник: Инструкция № 66, п. 9: документ представляют в банк не позднее 10 дней после оформления
+//источник, Инструкция № 66, п. 9, документ представляют в банк не позднее 10 дней после оформления
 export const DRAFT_MAX_AGE_DAYS = 10;
-//источник не найден, сверить на лекции: окно для проверки дублей (В-18)
+//источник не найден, сверить на лекции, окно для проверки дублей (В-18)
 export const DUPLICATE_WINDOW_DAYS = 30;
 
 function makeRuleCheck(
@@ -46,7 +46,7 @@ function makeRuleCheck(
   };
 }
 
-//источник: docs/sources/01-platezhi/06, поле 59, и docs/sources/01-platezhi/03, раздел 4 (модуль 97, В-10)
+//источник, docs/sources/01-platezhi/06, поле 59, и docs/sources/01-platezhi/03, раздел 4 (модуль 97, В-10)
 export function checkIbanRule(iban: string): RuleCheck {
   const res = checkIban(iban);
   return res.ok
@@ -54,14 +54,14 @@ export function checkIbanRule(iban: string): RuleCheck {
     : makeRuleCheck('check_iban', 'block', res.reason);
 }
 
-//источник: docs/sources/01-platezhi/08, Справочник БИК банков Беларуси + DEMOBY2X как демо
+//источник, docs/sources/01-platezhi/08, Справочник БИК банков Беларуси + DEMOBY2X как демо
 export function checkBicRule(bic: string): RuleCheck {
   if (CLOSED_BICS.has(bic)) return makeRuleCheck('check_bic', 'block', 'bic_closed');
   if (!ACTIVE_BICS.has(bic)) return makeRuleCheck('check_bic', 'block', 'bic_unknown');
   return makeRuleCheck('check_bic', 'ok');
 }
 
-//источник: docs/sources/01-platezhi/06, поле 59, формат 9c (В-11)
+//источник, docs/sources/01-platezhi/06, поле 59, формат 9c (В-11)
 export function checkUnpRule(unp: string): RuleCheck {
   const res = checkUnp(unp);
   return res.ok
@@ -69,7 +69,7 @@ export function checkUnpRule(unp: string): RuleCheck {
     : makeRuleCheck('check_unp', 'block', res.reason);
 }
 
-//источник: docs/sources/01-platezhi/06, поле 70, формат 35x [3*35x] (В-2)
+//источник, docs/sources/01-platezhi/06, поле 70, формат 35x [3*35x] (В-2)
 export function checkPurposeLengthRule(purpose: readonly string[]): RuleCheck {
   const params = { maxLines: PURPOSE_MAX_LINES, maxLineLength: PURPOSE_MAX_LINE_LENGTH };
   const tooManyLines = purpose.length === 0 || purpose.length > PURPOSE_MAX_LINES;
@@ -79,7 +79,7 @@ export function checkPurposeLengthRule(purpose: readonly string[]): RuleCheck {
     : makeRuleCheck('check_purpose_length', 'ok', null, params);
 }
 
-//источник: docs/sources/01-platezhi/07, разделы 3-4 и приложение к Кодификатору назначения платежа
+//источник, docs/sources/01-platezhi/07, разделы 3-4 и приложение к Кодификатору назначения платежа
 export function checkPaymentCodeRule(code: PurposeCode | null, isBudget = false): RuleCheck {
   if (!code || !code.knp || (code.sign !== '0' && code.sign !== '1')) {
     return makeRuleCheck('check_payment_code', 'block', 'code_missing');
@@ -103,7 +103,7 @@ export function checkPaymentCodeRule(code: PurposeCode | null, isBudget = false)
   return makeRuleCheck('check_payment_code', 'ok');
 }
 
-//источник: docs/sources/01-platezhi/02, п. 9 и 14 (бенефициар и код платежа в бюджет, В-14),
+//источник, docs/sources/01-platezhi/02, п. 9 и 14 (бенефициар и код платежа в бюджет, В-14),
 //и docs/sources/01-platezhi/06, поле 26T (код типа операции, В-15)
 export function checkBudgetFieldsRule(
   beneficiary: Pick<Party, 'name' | 'iban' | 'unp'> | null,
@@ -126,7 +126,7 @@ export function checkBudgetFieldsRule(
   return makeRuleCheck('check_budget_fields', 'ok');
 }
 
-//источник: docs/sources/01-platezhi/01, п. 12 и 22. Платеж в бюджет при нехватке денег дает warn
+//источник, docs/sources/01-platezhi/01, п. 12 и 22. Платеж в бюджет при нехватке денег дает warn
 export function checkBalanceRule(input: {
   balance: Money;
   pending: Money;
@@ -142,7 +142,7 @@ export function checkBalanceRule(input: {
   return makeRuleCheck('check_balance', 'ok');
 }
 
-//источник не найден, сверить на лекции (В-18): тот же получатель и сумма за 30 дней или счет уже оплачен
+//источник не найден, сверить на лекции (В-18), тот же получатель и сумма за 30 дней или счет уже оплачен
 export function checkDuplicateRule(input: {
   today: string;
   beneficiaryIban: string;
@@ -167,7 +167,7 @@ export function checkDuplicateRule(input: {
     : makeRuleCheck('check_duplicate', 'ok', null, params);
 }
 
-//источник: docs/sources/03-nalogi/03 (календарь бухгалтера, сроки с переносом с выходного)
+//источник, docs/sources/03-nalogi/03 (календарь бухгалтера, сроки с переносом с выходного)
 export function checkTaxReserveRule(input: {
   today: string;
   balance: Money;
@@ -206,7 +206,7 @@ export function checkTaxReserveRule(input: {
   return makeRuleCheck('check_tax_reserve', 'ok');
 }
 
-//источник: docs/sources/02-sdbo/13, п. 4.11 (исполнение документов после окончания банковского дня, В-21)
+//источник, docs/sources/02-sdbo/13, п. 4.11 (исполнение документов после окончания банковского дня, В-21)
 export function checkBankDayRule(input: {
   bankDay: BankDay;
   taxDueDate?: string | null;
@@ -224,14 +224,14 @@ export function checkBankDayRule(input: {
   });
 }
 
-//источник: docs/sources/03-nalogi/04, памятка о проверке контрагента перед первым платежом
+//источник, docs/sources/03-nalogi/04, памятка о проверке контрагента перед первым платежом
 export function checkNewCounterpartyRule(executedPaymentCount: number): RuleCheck {
   return executedPaymentCount === 0
     ? makeRuleCheck('check_new_counterparty', 'warn', 'first_payment')
     : makeRuleCheck('check_new_counterparty', 'ok');
 }
 
-//источник: docs/sources/01-platezhi/01, п. 9 и 12: срок представления документа в банк – до 10 дней
+//источник, docs/sources/01-platezhi/01, п. 9 и 12, срок представления документа в банк, до 10 дней
 export function checkDraftAgeRule(documentDate: string, today: string): RuleCheck {
   const maxDate = addDays(documentDate, DRAFT_MAX_AGE_DAYS);
   return today > maxDate

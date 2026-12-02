@@ -11,7 +11,7 @@ import {
 } from './schemas.ts';
 import { draftHash, shortHash } from './draft-hash.ts';
 
-//примеры взяты из contracts/bank-api.md, раздел 2 и 3: схема должна принять ровно их
+//примеры взяты из contracts/bank-api.md, раздел 2 и 3, схема должна принять ровно их
 const demoBank = { bic: 'DEMOBY2X', name: 'Демобанк', demo: true };
 
 const account = {

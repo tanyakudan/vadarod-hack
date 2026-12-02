@@ -1,5 +1,5 @@
-//платежи: «К оплате», «Документы», «Регулярные» (docs/design/screens/desktop/12-invoices.html, 07-documents.html, 19-recurring.html).
-//Все, что делает Вера, можно сделать и руками: счета отмечаются флажками и уходят на ту же подпись
+//платежи, «К оплате», «Документы», «Регулярные» (docs/design/screens/desktop/12-invoices.html, 07-documents.html, 19-recurring.html).
+//Все, что делает Вера, можно сделать и руками, счета отмечаются флажками и уходят на ту же подпись
 import type { DocumentStatus, Invoice } from '@vera/domain';
 import { useState } from 'react';
 import { AppBar } from '../components/Shell.tsx';
@@ -76,7 +76,7 @@ function Invoices() {
   const toggle = (id: string) =>
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
-  //черновики создает банк по счету, потом та же подпись, что у Веры: хеши тех черновиков, что человек увидит в окне
+  //черновики создает банк по счету, потом та же подпись, что у Веры, хеши тех черновиков, что человек увидит в окне
   const prepare = async () => {
     setBusy(true);
     try {
@@ -225,7 +225,7 @@ function Invoices() {
   );
 }
 
-//фильтр документов по статусу: те же слова, что в ui.json, statuses.documentFilters
+//фильтр документов по статусу, те же слова, что в ui.json, statuses.documentFilters
 const FILTERS: Record<string, DocumentStatus[] | null> = {
   all: null,
   toSign: ['draft'],

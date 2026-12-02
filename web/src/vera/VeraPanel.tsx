@@ -1,4 +1,4 @@
-//панель Веры: справа на компьютере, отдельный экран на телефоне (app-map.md, «Где живет Вера»)
+//панель Веры, справа на компьютере, отдельный экран на телефоне (app-map.md, «Где живет Вера»)
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon, Mark, SegmentsText } from '../components/ui.tsx';
 import { answer, t, uiText } from '../lib/copy.ts';
@@ -29,7 +29,7 @@ const SUGGESTIONS: Record<string, string[]> = {
   taxes: ['suggestTaxThisMonth', 'suggestBalance'],
 };
 
-//ошибка обмена – шаблон из errors: Вера честно говорит, что случилось, и что можно сделать без нее
+//ошибка обмена, шаблон из errors, Вера честно говорит, что случилось, и что можно сделать без нее
 const ERROR_TEMPLATE: Record<string, string> = {
   llm_unavailable: 'errors.llm_unavailable',
   bank_unavailable: 'errors.bank_unavailable',
@@ -100,9 +100,9 @@ function ExchangeView({
 }) {
   const steps = ex.result ? buildSteps(ex.result) : [];
   const cards = ex.phase === 'done' ? visibleCards(ex) : [];
-  //карточки ответа встают после того, как прошли шаги: на каждый шаг – step-stagger
+  //карточки ответа встают после того, как прошли шаги, на каждый шаг, step-stagger
   const delay = latest ? `calc(var(--duration-step-stagger) * ${steps.length})` : '0ms';
-  //ход работы стоит на одном месте дерева: пока сервер думает и когда ответ пришел, это одна карточка, она не мигает
+  //ход работы стоит на одном месте дерева, пока сервер думает и когда ответ пришел, это одна карточка, она не мигает
   const work =
     ex.phase === 'running' ? (
       <WorkCard steps={[]} running />
@@ -143,7 +143,7 @@ function Thread({ variant }: { variant: 'panel' | 'screen' }) {
   const firstName = data?.account.owner.fullName?.split(' ')[1];
   const hello = firstName ? answer('greeting.hello', { firstName }) : null;
 
-  //разговор держим у последнего сообщения, как в мессенджере. Плавно – только если человек не просил меньше движения
+  //разговор держим у последнего сообщения, как в мессенджере. Плавно, только если человек не просил меньше движения
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;

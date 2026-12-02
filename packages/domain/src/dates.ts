@@ -1,4 +1,4 @@
-//даты банка и Веры. В данных ISO 8601 (2026-11-23), на экране и в поручении ДД.ММ.ГГГГ:
+//даты банка и Веры. В данных ISO 8601 (2026-11-23), на экране и в поручении ДД.ММ.ГГГГ,
 //contracts/README.md, «Общие соглашения». Считаем по календарю, без часовых поясов
 
 export type IsoDate = string;
@@ -27,7 +27,7 @@ export function formatDateRu(iso: IsoDate): string {
   return `${m[3]}.${m[2]}.${m[1]}`;
 }
 
-//обратный разбор ДД.ММ.ГГГГ: так даты присылает Второй банк (contracts/second-bank-api.md, раздел 1)
+//обратный разбор ДД.ММ.ГГГГ, так даты присылает Второй банк (contracts/second-bank-api.md, раздел 1)
 export function parseDateRu(text: string): IsoDate | null {
   const m = RU_DATE.exec(text);
   if (!m || !isRealDate(Number(m[3]), Number(m[2]), Number(m[1]))) return null;
@@ -43,25 +43,25 @@ export function addDays(iso: IsoDate, days: number): IsoDate {
   return new Date(toUtc(iso).getTime() + days * MS_PER_DAY).toISOString().slice(0, 10);
 }
 
-//0 – воскресенье, 6 – суббота, как у Date
+//0, воскресенье, 6, суббота, как у Date
 export function dayOfWeek(iso: IsoDate): number {
   return toUtc(iso).getUTCDay();
 }
 
-//выходные имитации – суббота и воскресенье, праздники в нее не входят: contracts/bank-api.md, раздел 5.1
+//выходные имитации, суббота и воскресенье, праздники в нее не входят, contracts/bank-api.md, раздел 5.1
 export function isBankDate(iso: IsoDate): boolean {
   const day = dayOfWeek(iso);
   return day !== 0 && day !== 6;
 }
 
-//следующий банковский день после этой даты: туда уходит документ, поступивший после окончания дня
+//следующий банковский день после этой даты, туда уходит документ, поступивший после окончания дня
 export function nextBankDate(iso: IsoDate): IsoDate {
   let next = addDays(iso, 1);
   while (!isBankDate(next)) next = addDays(next, 1);
   return next;
 }
 
-//последний день месяца: до него считается резерв на обязательные платежи (AGENTS.md, раздел 7)
+//последний день месяца, до него считается резерв на обязательные платежи (AGENTS.md, раздел 7)
 export function endOfMonth(iso: IsoDate): IsoDate {
   const d = toUtc(iso);
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).toISOString().slice(0, 10);

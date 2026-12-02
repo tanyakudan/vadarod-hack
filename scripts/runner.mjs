@@ -1,5 +1,5 @@
 //общий код запуска серверов для scripts/dev.mjs и scripts/demo.mjs.
-//Работает на Node без bash: одинаково на Windows и Mac (docs/plan/app-build.md, «Что учесть на Windows»)
+//Работает на Node без bash, одинаково на Windows и Mac (docs/plan/app-build.md, «Что учесть на Windows»)
 import { spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -19,7 +19,7 @@ export const color = (code) => (text) =>
 export const dim = color('2');
 export const bold = color('1');
 
-//type stripping включен по умолчанию с Node 22.18: банк и Вера запускаются из .ts без сборки
+//type stripping включен по умолчанию с Node 22.18, банк и Вера запускаются из .ts без сборки
 export function checkNode() {
   const [major, minor] = process.versions.node.split('.').map(Number);
   if (major > 22 || (major === 22 && minor >= 18)) return;
@@ -29,14 +29,14 @@ export function checkNode() {
   process.exit(1);
 }
 
-//первый запуск с нуля не должен падать из-за забытого cp: копируем пример и говорим об этом
+//первый запуск с нуля не должен падать из-за забытого cp, копируем пример и говорим об этом
 export function loadEnv() {
   const envFile = join(root, '.env');
   if (!existsSync(envFile)) {
     copyFileSync(join(root, '.env.example'), envFile);
     process.stdout.write(dim('Файла .env не было, создан из .env.example\n'));
   }
-  //переменные, заданные в терминале, важнее файла: так удобно включить LLM_MODE=replay на один запуск
+  //переменные, заданные в терминале, важнее файла, так удобно включить LLM_MODE=replay на один запуск
   process.loadEnvFile(envFile);
 }
 
@@ -49,7 +49,7 @@ export function viteBin() {
   return join(dirname(require.resolve('vite/package.json')), 'bin', 'vite.js');
 }
 
-//общие серверные части для dev и demo: Демобанк + Второй банк и Вера
+//общие серверные части для dev и demo, Демобанк + Второй банк и Вера
 export function backendParts(env, { watch = false } = {}) {
   return [
     {
@@ -78,7 +78,7 @@ export function backendParts(env, { watch = false } = {}) {
   ];
 }
 
-//занятый порт – частая беда на Windows после аварийного выхода. Лучше сказать сразу, чем ждать минуту
+//занятый порт, частая беда на Windows после аварийного выхода. Лучше сказать сразу, чем ждать минуту
 export async function ensurePortsFree(checks) {
   const busy = [];
   for (const check of checks) {
@@ -178,7 +178,7 @@ export function createRunner(env, { onStop } = {}) {
   const start = (part) => {
     const child = spawn(process.execPath, part.args, {
       cwd: part.cwd,
-      //цвета только в живом терминале: в файл или CI escape-коды попали бы мусором
+      //цвета только в живом терминале, в файл или CI escape-коды попали бы мусором
       env: { ...env, ...(process.stdout.isTTY ? { FORCE_COLOR: '1' } : { NO_COLOR: '1' }) },
       stdio: ['ignore', 'pipe', 'pipe'],
       //на Mac отдельная группа процессов, чтобы погасить и детей node --watch одним сигналом.

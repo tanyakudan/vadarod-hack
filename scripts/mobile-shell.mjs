@@ -1,13 +1,13 @@
-//оболочка Демобанка на телефоне: строка состояния, навигация iOS, вкладки, разговор с Верой, шторка подписи с кодом.
+//оболочка Демобанка на телефоне, строка состояния, навигация iOS, вкладки, разговор с Верой, шторка подписи с кодом.
 //Ей пользуются макеты телефона (С6) и экран «Сценарии» с демо-режимом (С22), поэтому устройство у них одно и то же
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { sprite, byn, ico, mark, demoCode } from './screens-lib.mjs';
 
-//out – куда писать страницы, link – путь от страницы до экранов телефона, assets – до их CSS и скрипта,
-//css – свои стили страницы поверх общих
+//out, куда писать страницы, link, путь от страницы до экранов телефона, assets, до их CSS и скрипта,
+//css, свои стили страницы поверх общих
 export function createMobileShell({ out, link = '', assets = 'assets/', css = [] }) {
-  //строка состояния iPhone 390 на 844 по шаблону Apple Design Resources: время слева, связь, Wi-Fi и батарея справа.
+  //строка состояния iPhone 390 на 844 по шаблону Apple Design Resources, время слева, связь, Wi-Fi и батарея справа.
   //Обе группы стоят по центру «ушей» по бокам от выреза камеры. Системная, поэтому значки нарисованы здесь, а не в С3
   const SB_SIGNAL =
     '<svg class="sb-signal" width="17" height="11" viewBox="0 0 17 11" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx="0.9"/><rect x="4.67" y="5" width="3" height="6" rx="0.9"/><rect x="9.33" y="2.5" width="3" height="8.5" rx="0.9"/><rect x="14" y="0" width="3" height="11" rx="0.9"/></svg>';
@@ -19,9 +19,9 @@ export function createMobileShell({ out, link = '', assets = 'assets/', css = []
     `<div class="sb" aria-hidden="true"><span class="sb-time">${time}</span><span class="sb-icons">${SB_SIGNAL}${SB_WIFI}${SB_BATTERY}</span></div>`;
   const homeInd = '<div class="home-ind" aria-hidden="true"><i></i></div>';
 
-  //навигация iOS: «назад» называет экран, откуда пришли, заголовок по центру, справа одно действие или пусто.
+  //навигация iOS, «назад» называет экран, откуда пришли, заголовок по центру, справа одно действие или пусто.
   //Длинное название не помещается рядом с заголовком, тогда, как в iOS по умолчанию, кнопка говорит «Назад», а полное название слышит диктор.
-  //subtitle – вторая строка под заголовком, как в iOS 26: у Веры там «ИИ-помощница», так честность про ИИ видна всегда
+  //subtitle, вторая строка под заголовком, как в iOS 26, у Веры там «ИИ-помощница», так честность про ИИ видна всегда
   const BACK_MAX = 8;
   function navBar({ back, backHref, title, vera = false, subtitle = '', end = '' }) {
     const backLink = !back
@@ -40,17 +40,17 @@ export function createMobileShell({ out, link = '', assets = 'assets/', css = []
   }
   const traceBtn = `<a class="btn btn-text btn-icon" href="${link}14-trace.html" aria-label="Как получен ответ">${ico('route')}</a>`;
 
-  //нижняя панель разговора: действие шага, подсказки, поле, строка про ИИ (components.md, «Поле ввода Веры»)
+  //нижняя панель разговора, действие шага, подсказки, поле, строка про ИИ (components.md, «Поле ввода Веры»)
   const NOTE =
     '<p class="composer-note">Вера – ИИ-помощница и может ошибаться. Деньги уходят только после вашей подписи</p>';
   const COMPOSER =
     '<div class="composer"><label class="sr" for="cmp">Сообщение Вере</label><textarea id="cmp" rows="1" placeholder="Напишите Вере"></textarea><button class="btn btn-primary send" type="button" aria-label="Отправить" disabled>' +
     ico('send') +
     '</button></div>';
-  //off – модель недоступна: поле серое, подсказок нет
+  //off, модель недоступна, поле серое, подсказок нет
   function dock({ chips = [], action = '', stop = false, off = false, composer = COMPOSER }) {
-    //действие текущего шага стоит над полем: выбор плана, подготовка платежа, подпись. Подсказки тогда не нужны.
-    //Строку про ИИ в этот момент убираем: «ИИ-помощница» всегда видна в заголовке, а нижняя панель не съедает четверть экрана
+    //действие текущего шага стоит над полем, выбор плана, подготовка платежа, подпись. Подсказки тогда не нужны.
+    //Строку про ИИ в этот момент убираем, «ИИ-помощница» всегда видна в заголовке, а нижняя панель не съедает четверть экрана
     if (off) {
       return `<div class="dock">
       ${action}
@@ -73,7 +73,7 @@ export function createMobileShell({ out, link = '', assets = 'assets/', css = []
     </div>`;
   }
 
-  //вкладки: Вера в центре со своим знаком, текущая отмечена графитом (components.md, «Навигация на телефоне»)
+  //вкладки, Вера в центре со своим знаком, текущая отмечена графитом (components.md, «Навигация на телефоне»)
   const TABS = [
     ['home', ico('home'), 'Главная', '01-home.html'],
     ['payments', ico('doc'), 'Платежи', '26-payments.html'],
@@ -87,7 +87,7 @@ export function createMobileShell({ out, link = '', assets = 'assets/', css = []
         `<a class="tab" href="${link}${href}"${key === current ? ' aria-current="page"' : ''}>${icon}${label}</a>`,
     ).join('')}</nav></div>`;
 
-  //страница: шрифты, компоненты С3, раскладка телефона. large – экран с крупным текстом
+  //страница, шрифты, компоненты С3, раскладка телефона. large, экран с крупным текстом
   function page({ file, title, device, large = false }) {
     const html = `<!doctype html>
 <html lang="ru">
@@ -108,9 +108,9 @@ ${device}
 </body>
 </html>
 `;
-    //знак номера не отрываем от числа: «№ 23» не должен разъехаться по строкам
-    //инициалы тоже не разрываем: «Иванов А. С.» переносится целиком.
-    //число не отрываем от слова после него: «Подписать 2 платежа» не должно разбиться на «2» и «платежа»
+    //знак номера не отрываем от числа, «№ 23» не должен разъехаться по строкам
+    //инициалы тоже не разрываем, «Иванов А. С.» переносится целиком.
+    //число не отрываем от слова после него, «Подписать 2 платежа» не должно разбиться на «2» и «платежа»
     const text = html
       .replace(/№ /g, '№&nbsp;')
       .replace(/([А-Я]\.) ([А-Я]\.)/g, '$1&nbsp;$2')
@@ -119,7 +119,7 @@ ${device}
     return file;
   }
 
-  //экран разговора с Верой: панель вкладок скрыта, внизу зона большого пальца (decisions.md, 11)
+  //экран разговора с Верой, панель вкладок скрыта, внизу зона большого пальца (decisions.md, 11)
   function chat({
     time,
     back = 'Главная',
@@ -148,7 +148,7 @@ ${device}
 </div>`;
   }
 
-  //корневой экран вкладки: крупный заголовок, карточки, плавающая панель вкладок
+  //корневой экран вкладки, крупный заголовок, карточки, плавающая панель вкладок
   const ROOT_TOOLS = `<button class="btn btn-text btn-icon round" type="button" aria-label="Создать платеж">${ico('plus')}</button><button class="btn btn-text btn-icon avatar" type="button" aria-label="Профиль и письма, 2 новых письма">АК</button>`;
   function root({ time, title, eyebrow, body, tab, banner = '', tools = ROOT_TOOLS }) {
     return `<div class="device root">
@@ -168,7 +168,7 @@ ${device}
 </div>`;
   }
 
-  //экран внутри вкладки: «назад», заголовок по центру, действия внизу
+  //экран внутри вкладки, «назад», заголовок по центру, действия внизу
   function pushed({ time, back, backHref, title, end = '', body, bar = '', overlay = '' }) {
     return `<div class="device pushed">
   ${statusBar(time)}
@@ -209,8 +209,8 @@ ${device}
     <div class="kb-keys">${KEYS.map(([n, l]) => `<span class="kb-key">${n}${l ? `<small>${l}</small>` : ''}</span>`).join('')}<span class="kb-key blank"></span><span class="kb-key">0</span><span class="kb-key del"><svg viewBox="0 0 26 20"><path d="M8.5 1.5h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-14L1.5 10Z"/><path d="m12 6.5 7 7m0-7-7 7"/></svg></span></div>
   </div>`;
   const CODE = '481529';
-  //шторка с кодом из СМС: подпись и отзыв платежа устроены одинаково (decisions.md, 25).
-  //wrong – код не подошел: клетки очищены, сообщение остается, «Отправить код снова» доступна сразу
+  //шторка с кодом из СМС, подпись и отзыв платежа устроены одинаково (decisions.md, 25).
+  //wrong, код не подошел, клетки очищены, сообщение остается, «Отправить код снова» доступна сразу
   const SIGN_DOCS = `<ul class="sign-docs">
         <li><span>Счет № 17, ООО «Ромашка»</span><span>${byn('1 240,00')}</span></li>
         <li><span>Счет № 21, ООО «Вектор»</span><span>${byn('600,00')}</span></li>
@@ -235,7 +235,7 @@ ${device}
     const msg = wrong
       ? `<p class="code-msg" id="code-msg" aria-live="polite">${ico('alert', true)}Код не подошел, осталось 2 попытки</p>`
       : '';
-    //в демо СМС нет: код показан в шторке, поэтому и «Отправить код снова», и подсказка из Сообщений не нужны
+    //в демо СМС нет, код показан в шторке, поэтому и «Отправить код снова», и подсказка из Сообщений не нужны
     const label = demo
       ? 'Код подтверждения'
       : 'Код из СМС. Отправили на номер, который заканчивается на 47';

@@ -1,4 +1,4 @@
-//выписка: обороты, операции по дням и сравнение расходов двух периодов
+//выписка, обороты, операции по дням и сравнение расходов двух периодов
 //(docs/design/screens/desktop/08-statement.html, 15-analytics.html, mobile/18-no-data.html)
 import type { Statement as StatementData } from '@vera/domain';
 import { useEffect, useState } from 'react';
@@ -21,7 +21,7 @@ import { TableSkeleton } from './Payments.tsx';
 type Period = 'periodThisMonth' | 'periodLastMonth' | 'periodQuarter';
 const PERIODS: Period[] = ['periodThisMonth', 'periodLastMonth', 'periodQuarter'];
 const money = (kopecks: number) => ({ kopecks, currency: 'BYN' as const });
-//налоги в сравнение расходов не входят: у них свой раздел (contracts/commands.md, compare_periods)
+//налоги в сравнение расходов не входят, у них свой раздел (contracts/commands.md, compare_periods)
 const NOT_EXPENSE = new Set(['income', 'taxes']);
 
 function range(period: Period, today: string): [string, string] {
@@ -29,7 +29,7 @@ function range(period: Period, today: string): [string, string] {
   if (period === 'periodThisMonth') return [first, today];
   const prevEnd = addDaysIso(first, -1);
   if (period === 'periodLastMonth') return [monthStart(prevEnd), monthEnd(prevEnd)];
-  //квартал – текущий месяц и два прошлых: столько истории у счета и есть (история с 01.09.2026)
+  //квартал, текущий месяц и два прошлых, столько истории у счета и есть (история с 01.09.2026)
   return [monthStart(addDaysIso(monthStart(prevEnd), -1)), today];
 }
 
@@ -177,7 +177,7 @@ function Stat({
   );
 }
 
-//равные части месяцев: месяц еще не кончился, поэтому с 1-го по сегодняшнее число и то же в прошлом месяце
+//равные части месяцев, месяц еще не кончился, поэтому с 1-го по сегодняшнее число и то же в прошлом месяце
 function Analytics() {
   const { data } = useBank();
   const [pair, setPair] = useState<[StatementData, StatementData] | null>(null);

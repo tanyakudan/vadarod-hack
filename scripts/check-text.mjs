@@ -1,11 +1,11 @@
 //проверка текстов и комментариев по правилам из AGENTS.md, раздел 11
-//запуск: npm run check:text. Падает с кодом 1 и списком мест, если нашлось нарушение
+//запуск, npm run check,text. Падает с кодом 1 и списком мест, если нашлось нарушение
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 const TEXT_EXT = /\.(md|ts|tsx|js|mjs|cjs|json|jsonl|css|html|txt|yml|yaml)$/;
 const CODE_EXT = /\.(ts|tsx|js|mjs|cjs)$/;
-//официальные документы не трогаем: в них текст как есть
+//официальные документы не трогаем, в них текст как есть
 const SKIP = [/^docs\/sources\//, /^node_modules\//, /package-lock\.json$/];
 const IGNORE_MARK = 'check-text-ignore';
 
@@ -18,7 +18,7 @@ const rules = [
 //ловим комментарий с пробелом после двойного слэша, адреса сайтов не считаем
 const spacedComment = /(^|[^:])\/\/ \S/;
 
-//берем и новые файлы, которые еще не добавлены в git: иначе проверка молча пропускает свежую работу
+//берем и новые файлы, которые еще не добавлены в git, иначе проверка молча пропускает свежую работу
 const files = execSync('git ls-files --cached --others --exclude-standard', { encoding: 'utf8' })
   .split('\n')
   .filter((f) => f && TEXT_EXT.test(f) && !SKIP.some((s) => s.test(f)));

@@ -269,7 +269,7 @@ describe('HTTP API Веры и шлюза к банку', () => {
       llmAvailable: false,
     });
 
-    //проверяем health обеих песочниц: у A – новые режимы, у B – исходные
+    //проверяем health обеих песочниц, у A, новые режимы, у B, исходные
     const healthA = await app.inject({
       method: 'GET',
       url: '/api/vera/health',
@@ -416,7 +416,7 @@ describe('HTTP API Веры и шлюза к банку', () => {
     expect(phoneBody2.clarify[1]?.template).toBe('commands.draft_payment.askPurpose');
     expect(phoneBody2.clarify[1]?.options).toEqual(['Оплата за доставку']);
 
-    //сверяем изоляцию: у компьютера pending 1 840,00 BYN, у телефона pending 0 и счета не оплачены
+    //сверяем изоляцию, у компьютера pending 1 840,00 BYN, у телефона pending 0 и счета не оплачены
     const desktopBal = await app.inject({
       method: 'GET',
       url: '/api/bank/accounts/acc_1/balance',
@@ -451,5 +451,140 @@ describe('HTTP API Веры и шлюза к банку', () => {
     const res = await app.inject({ method: 'POST', url: '/api/vera/warmup' });
     expect(res.statusCode).toBe(200);
     expect(res.json()).toMatchObject({ ok: true, llmMode: 'replay' });
+  });
+
+  test('в чате можно спросить «Почему ты так решила?» после запроса и получить честное объяснение по журналу', async () => {
+    const sbExplain = 'sb_9999888877776666';
+    const app = buildServer(readConfig({ LLM_MODE: 'replay', BANK_GATEWAY: 'demo' }), {
+      logDir,
+      runtime: { bankUrl: demoUrl, secondBankUrl: secondUrl, demoMode: true },
+    });
+
+    //до первого запроса в чате честно говорит, что пока нечего объяснять
+    const emptyRes = await app.inject({
+      method: 'POST',
+      url: '/api/vera/chat',
+      headers: { 'x-sandbox-id': sbExplain },
+      payload: { text: 'Почему ты так решила?' },
+    });
+    expect(emptyRes.statusCode).toBe(200);
+    expect(emptyRes.json()).toMatchObject({
+      template: 'explain.no_history',
+    });
+
+    //выполняем главный сценарий со счетами и налоговым резервом
+    const firstRes = await app.inject({
+      method: 'POST',
+      url: '/api/vera/chat',
+      headers: { 'x-sandbox-id': sbExplain },
+      payload: { text: 'Оплати счета на этой неделе, чтобы хватило на налог' },
+    });
+    expect(firstRes.statusCode).toBe(200);
+    const firstBody = firstRes.json() as { requestId: string };
+
+    //сразу в чате спрашиваем «Почему ты так решила?»
+    const whyRes = await app.inject({
+      method: 'POST',
+      url: '/api/vera/chat',
+      headers: { 'x-sandbox-id': sbExplain },
+      payload: { text: 'Почему ты так решила?' },
+    });
+    expect(whyRes.statusCode).toBe(200);
+    const whyBody = whyRes.json() as {
+      template: string;
+      values: { targetRequestId?: string };
+      answer: { text: string; actions?: string[] }[];
+    };
+    expect(whyBody.template).toBe('explain.last_decision');
+    expect(whyBody.values.targetRequestId).toBe(firstBody.requestId);
+    expect(whyBody.answer[0]?.actions).toContain('howAnswerMade');
+    expect(whyBody.answer[0]?.text).toContain('Я действовала по порядку');
+    expect(whyBody.answer[0]?.text).toContain('проверки');
+    expect(whyBody.answer[0]?.text).toContain('цепочка хешей журнала цела');
+  });
+
+  test('у каждого пользователя свой личный RAG с последними сообщениями чата и выпиской', async () => {
+    const sbA = 'sb_1111222233334444';
+    const sbB = 'sb_5555666677778888';
+    const app = buildServer(readConfig({ LLM_MODE: 'replay', BANK_GATEWAY: 'demo' }), {
+      logDir,
+      runtime: { bankUrl: demoUrl, secondBankUrl: secondUrl, demoMode: true },
+    });
+
+    //пользователь A задает вопрос про УНП, пользователь B, про электронную подпись
+    await app.inject({
+      method: 'POST',
+      url: '/api/vera/chat',
+      headers: { 'x-sandbox-id': sbA },
+      payload: { text: 'Что такое УНП и зачем он нужен?' },
+    });
+    await app.inject({
+      method: 'POST',
+      url: '/api/vera/chat',
+      headers: { 'x-sandbox-id': sbB },
+      payload: { text: 'Почему нужна электронная подпись?' },
+    });
+
+    //пользователь A спрашивает, о чем мы говорили, видит свой контекст, но не чужой
+    const resA = await app.inject({
+      method: 'POST',
+      url: '/api/vera/chat',
+      headers: { 'x-sandbox-id': sbA },
+      payload: { text: 'О чем мы говорили в последних сообщениях?' },
+    });
+    expect(resA.statusCode).toBe(200);
+    const bodyA = resA.json() as { answer?: { text: string }[] };
+    const textA = bodyA.answer?.[0]?.text ?? '';
+    expect(textA).toContain('УНП');
+    expect(textA).not.toContain('электронная подпись');
+
+    //пользователь B видит только свой контекст
+    const resB = await app.inject({
+      method: 'POST',
+      url: '/api/vera/chat',
+      headers: { 'x-sandbox-id': sbB },
+      payload: { text: 'О чем мы говорили в последних сообщениях?' },
+    });
+    expect(resB.statusCode).toBe(200);
+    const bodyB = resB.json() as { answer?: { text: string }[] };
+    const textB = bodyB.answer?.[0]?.text ?? '';
+    expect(textB).toContain('подпись');
+    expect(textB).not.toContain('УНП');
+  });
+
+  test('/ready возвращает статус готовности, а rate limit ограничивает спам по песочнице (Баги 79, 123, 125)', async () => {
+    const app = buildServer(readConfig({ LLM_MODE: 'replay', BANK_GATEWAY: 'demo' }), {
+      logDir,
+      runtime: { bankUrl: demoUrl, secondBankUrl: secondUrl, demoMode: true },
+      rateLimitPerMin: 2,
+    });
+
+    const readyRes = await app.inject({ method: 'GET', url: '/ready' });
+    expect(readyRes.statusCode).toBe(200);
+    expect(readyRes.json()).toMatchObject({ ready: true, service: 'vera' });
+
+    const sb = 'sb_aaaa1111bbbb2222';
+    const r1 = await app.inject({
+      method: 'POST',
+      url: '/api/vera/chat',
+      headers: { 'x-sandbox-id': sb },
+      payload: { text: 'Привет' },
+    });
+    const r2 = await app.inject({
+      method: 'POST',
+      url: '/api/vera/chat',
+      headers: { 'x-sandbox-id': sb },
+      payload: { text: 'Спасибо' },
+    });
+    const r3 = await app.inject({
+      method: 'POST',
+      url: '/api/vera/chat',
+      headers: { 'x-sandbox-id': sb },
+      payload: { text: 'Привет' },
+    });
+    expect(r1.statusCode).toBe(200);
+    expect(r2.statusCode).toBe(200);
+    expect(r3.statusCode).toBe(429);
+    expect(r3.json()).toMatchObject({ error: { code: 'rate_limited' } });
   });
 });

@@ -1,6 +1,6 @@
-//сервер Веры. Интерфейс ходит сюда за всем: /api/vera – чат с Верой, /api/bank – экраны банка через шлюз.
+//сервер Веры. Интерфейс ходит сюда за всем, /api/vera, чат с Верой, /api/bank, экраны банка через шлюз.
 //Экраны банка идут через Веру, а не в bank/ напрямую, иначе при смене банка на защите главная
-//показывала бы Демобанк, а Вера – Второй банк (contracts/README.md, «Где что работает»)
+//показывала бы Демобанк, а Вера, Второй банк (contracts/README.md, «Где что работает»)
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import {
@@ -37,8 +37,13 @@ import {
   ReplayProvider,
   type LlmProvider,
 } from './llm/index.ts';
-import { executeRequest, type StepProgressEvent } from './plan/index.ts';
-import { lookupNormByRuleRef } from './rag/index.ts';
+import {
+  executeRequest,
+  type LastDecisionActionType,
+  type LastDecisionContext,
+  type StepProgressEvent,
+} from './plan/index.ts';
+import { lookupNormByRuleRef, PersonalRagStore } from './rag/index.ts';
 
 const IBAN_ACC_1 = 'BY88DEMO30130000000000000001';
 
@@ -46,6 +51,7 @@ export type ServerOptions = {
   runtime?: Partial<VeraRuntimeConfig>;
   logDir?: string;
   llmProvider?: LlmProvider;
+  rateLimitPerMin?: number;
   gatewayFactory?: (params: {
     bank: BankName;
     sandboxId?: string;
@@ -136,7 +142,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     ...(options?.runtime ?? {}),
   };
 
-  //режим банка и модели храним отдельно на каждую песочницу: переключатель на одном телефоне
+  //режим банка и модели храним отдельно на каждую песочницу, переключатель на одном телефоне
   //не должен менять банк или модель у жюри и на ноутбуке показа
   type SandboxMode = {
     bank: BankName;
@@ -154,6 +160,99 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
 
   const journal = new Journal('agent', options?.logDir ?? DEFAULT_LOG_DIR);
   const activeControllers = new Map<string, AbortController>();
+
+  //последний запрос или действие по каждой песочнице, для вопроса «Почему ты так решила?»
+  type StoredDecision = {
+    requestId: string | null;
+    kind: string;
+    template: string | null;
+    actionType: LastDecisionActionType;
+    bank: BankName;
+  };
+  const lastDecisions = new Map<string, StoredDecision>();
+  //личный RAG каждого пользователя (песочницы), последние сообщения чата для удержания контекста
+  const personalRag = new PersonalRagStore();
+
+  const rememberPersonalTurn = (
+    sandboxId: string | undefined,
+    userText: string,
+    result: {
+      template: string | null;
+      answer: { text: string }[] | null;
+      clarify: { template: string }[];
+      resolvedContext?: {
+        lastCounterpartyId?: string | null;
+        lastCounterpartyName?: string | null;
+        lastCounterpartyQuery?: string | null;
+        lastCommand?: string | null;
+      };
+    },
+  ): void => {
+    if (result.template === 'explain.last_decision' || result.template === 'explain.no_history') {
+      return;
+    }
+    if (result.resolvedContext) {
+      personalRag.updateContext(sandboxId, result.resolvedContext);
+    }
+    const answerText = (result.answer ?? [])
+      .map((c) => c.text)
+      .filter(Boolean)
+      .join(' ');
+    const summary =
+      answerText ||
+      (result.clarify[0] ? `Запросила уточнение (${result.clarify[0].template}).` : '');
+    if (summary) personalRag.recordTurn(sandboxId, userText, summary);
+  };
+
+  const loadLastDecision = (sandboxId?: string): LastDecisionContext | null => {
+    const stored = lastDecisions.get(modeKey(sandboxId));
+    if (!stored) return null;
+    const logPath = journal.path(sandboxId);
+    const records = stored.requestId ? readRequest(logPath, stored.requestId, sandboxId) : [];
+    const chain = verifyFile(logPath);
+    return {
+      requestId: stored.requestId,
+      kind: stored.kind,
+      template: stored.template,
+      actionType: stored.actionType,
+      bank: stored.bank,
+      records,
+      chainOk: chain.ok,
+    };
+  };
+
+  const rememberChatDecision = (
+    sandboxId: string | undefined,
+    reqId: string,
+    bank: BankName,
+    result: { kind: string; template: string | null },
+  ): void => {
+    if (result.template === 'explain.last_decision' || result.template === 'explain.no_history') {
+      return;
+    }
+    lastDecisions.set(modeKey(sandboxId), {
+      requestId: reqId,
+      kind: result.kind,
+      template: result.template,
+      actionType: 'chat',
+      bank,
+    });
+  };
+
+  const rememberActionDecision = (
+    sandboxId: string | undefined,
+    actionType: LastDecisionActionType,
+    reqId?: string,
+  ): void => {
+    const prev = lastDecisions.get(modeKey(sandboxId));
+    lastDecisions.set(modeKey(sandboxId), {
+      requestId: reqId ?? prev?.requestId ?? null,
+      kind: 'commands',
+      template: null,
+      actionType,
+      bank: getMode(sandboxId).bank,
+    });
+  };
 
   const makeGateway = (params?: {
     sandboxId?: string;
@@ -200,7 +299,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
       model: rt.llmModel,
       timeoutMs: rt.llmTimeoutMs,
     });
-    //запроса нет в записи – идем в живую модель: свои фразы жюри не должны превращаться
+    //запроса нет в записи, идем в живую модель, свои фразы жюри не должны превращаться
     //в «модель недоступна» (docs/plan/app-build.md, «Режимы для показа»)
     if (llmMode === 'replay') {
       return new ReplayProvider(rt.llmModel, base);
@@ -211,7 +310,47 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     return base;
   };
 
+  const startedAtMs = Date.now();
+  const rateLimitPerMin = options?.rateLimitPerMin ?? 60;
+  const chatHitsBySandbox = new Map<string, number[]>();
+  const checkRateLimit = (sandboxId?: string): boolean => {
+    if (rateLimitPerMin <= 0) return true;
+    const now = Date.now();
+    const windowStart = now - 60_000;
+    const key = modeKey(sandboxId);
+    const hits = (chatHitsBySandbox.get(key) ?? []).filter((ts) => ts > windowStart);
+    if (hits.length >= rateLimitPerMin) {
+      chatHitsBySandbox.set(key, hits);
+      return false;
+    }
+    hits.push(now);
+    chatHitsBySandbox.set(key, hits);
+    return true;
+  };
+
   app.get('/health', async () => ({ status: 'ok', service: 'vera' }));
+
+  app.get('/ready', async (req) => {
+    const mode = getMode(extractSandboxId(req));
+    return {
+      ready: true,
+      service: 'vera',
+      bank: mode.bank,
+      llmMode: mode.llmMode,
+      uptimeSec: Math.round((Date.now() - startedAtMs) / 1000),
+    };
+  });
+
+  app.get('/api/vera/ready', async (req) => {
+    const mode = getMode(extractSandboxId(req));
+    return {
+      ready: true,
+      service: 'vera',
+      bank: mode.bank,
+      llmMode: mode.llmMode,
+      uptimeSec: Math.round((Date.now() - startedAtMs) / 1000),
+    };
+  });
 
   app.get('/api/vera/health', async (req) => {
     const mode = getMode(extractSandboxId(req));
@@ -240,7 +379,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     return { ok, model: rt.llmModel, llmMode: mode.llmMode };
   });
 
-  //запрос к Вере: JSON или поток SSE (при заголовке Accept: text/event-stream или ?stream=1)
+  //запрос к Вере, JSON или поток SSE (при заголовке Accept, text/event-stream или ?stream=1)
   app.post('/api/vera/chat', async (req, reply) => {
     const parsed = ChatBodySchema.safeParse(req.body);
     if (!parsed.success) {
@@ -250,6 +389,12 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     }
 
     const sandboxId = extractSandboxId(req);
+    if (!checkRateLimit(sandboxId)) {
+      reply.header('Retry-After', '60');
+      return reply.code(429).send({
+        error: { code: 'rate_limited', details: { limitPerMin: rateLimitPerMin } },
+      });
+    }
     const mode = getMode(sandboxId);
     const requestId =
       parsed.data.requestId && /^r_[0-9a-f]{8}$/.test(parsed.data.requestId)
@@ -291,12 +436,17 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
           choices: parsed.data.choices,
           section: parsed.data.section,
           replaceDraftIds: parsed.data.replaceDraftIds,
+          lastDecision: loadLastDecision(sandboxId),
+          personalHistory: personalRag.getHistory(sandboxId),
+          personalContext: personalRag.getContext(sandboxId),
           sink: requestLog,
           signal: controller.signal,
           onProgress: (ev: StepProgressEvent) => {
             sendEvent('step', ev);
           },
         });
+        rememberChatDecision(sandboxId, requestId, mode.bank, result);
+        rememberPersonalTurn(sandboxId, parsed.data.text, result);
         sendEvent('result', {
           requestId,
           bank: mode.bank,
@@ -324,9 +474,14 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
         choices: parsed.data.choices,
         section: parsed.data.section,
         replaceDraftIds: parsed.data.replaceDraftIds,
+        lastDecision: loadLastDecision(sandboxId),
+        personalHistory: personalRag.getHistory(sandboxId),
+        personalContext: personalRag.getContext(sandboxId),
         sink: requestLog,
         signal: controller.signal,
       });
+      rememberChatDecision(sandboxId, requestId, mode.bank, result);
+      rememberPersonalTurn(sandboxId, parsed.data.text, result);
       return {
         requestId,
         bank: mode.bank,
@@ -354,7 +509,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     return { requestId: body.requestId, stopped: true };
   });
 
-  //экран «Как получен ответ»: записи журнала по requestId с подписями и проверкой цепочки хешей
+  //экран «Как получен ответ», записи журнала по requestId с подписями и проверкой цепочки хешей
   app.get('/api/vera/log/:requestId', async (req, reply) => {
     const { requestId } = req.params as { requestId: string };
     if (!/^r_[0-9a-f]{8}$/.test(requestId)) {
@@ -385,7 +540,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     };
   });
 
-  //переключение банка и режима модели на панели демо: храним на уровне песочницы устройства
+  //переключение банка и режима модели на панели демо, храним на уровне песочницы устройства
   app.post('/api/vera/demo/mode', async (req, reply) => {
     if (!rt.demoMode) return reply.code(404).send({ error: { code: 'not_found' } });
     const parsed = ModeSwitchBodySchema.safeParse(req.body ?? {});
@@ -464,6 +619,8 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     const sandboxId = extractSandboxId(req);
     if (action === 'reset') {
       sandboxModes.delete(modeKey(sandboxId));
+      lastDecisions.delete(modeKey(sandboxId));
+      personalRag.clear(sandboxId);
     }
     const headers: Record<string, string> = { 'content-type': 'application/json' };
     if (sandboxId) headers['x-sandbox-id'] = sandboxId;
@@ -591,6 +748,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     const sandboxId = extractSandboxId(req);
     try {
       const res = await makeGateway({ sandboxId }).createDraft(parsed.data);
+      rememberActionDecision(sandboxId, 'draft_created');
       return reply.code(201).send(res);
     } catch (err) {
       if (isBankError(err)) return sendBankError(reply, err);
@@ -647,6 +805,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     const sandboxId = extractSandboxId(req);
     try {
       await makeGateway({ sandboxId }).deleteDraft(id);
+      rememberActionDecision(sandboxId, 'document_deleted');
       return reply.code(204).send();
     } catch (err) {
       if (isBankError(err)) return sendBankError(reply, err);
@@ -654,7 +813,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     }
   });
 
-  //запрос кода подписи или отзыва: вызывается только интерфейсом по явному действию человека
+  //запрос кода подписи или отзыва, вызывается только интерфейсом по явному действию человека
   app.post('/api/bank/sign-requests', async (req, reply) => {
     const parsed = SignRequestBodySchema.safeParse(req.body);
     if (!parsed.success) {
@@ -718,9 +877,13 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     try {
       const gw = makeGateway({ sandboxId, requestId, log: requestLog });
       if (parsed.data.action === 'revoke' && parsed.data.documentId) {
-        return await gw.revokeDocument(parsed.data.documentId, id, parsed.data.code);
+        const res = await gw.revokeDocument(parsed.data.documentId, id, parsed.data.code);
+        rememberActionDecision(sandboxId, 'sign_confirmed', requestId);
+        return res;
       }
-      return await gw.signDrafts(id, parsed.data.code);
+      const res = await gw.signDrafts(id, parsed.data.code);
+      rememberActionDecision(sandboxId, 'sign_confirmed', requestId);
+      return res;
     } catch (err) {
       if (isBankError(err)) return sendBankError(reply, err);
       throw err;
@@ -758,7 +921,9 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     const { id } = req.params as { id: string };
     const sandboxId = extractSandboxId(req);
     try {
-      return await makeGateway({ sandboxId }).stopSchedule(id);
+      const res = await makeGateway({ sandboxId }).stopSchedule(id);
+      rememberActionDecision(sandboxId, 'schedule_stopped');
+      return res;
     } catch (err) {
       if (isBankError(err)) return sendBankError(reply, err);
       throw err;

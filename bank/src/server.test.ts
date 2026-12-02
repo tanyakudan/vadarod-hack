@@ -1,4 +1,4 @@
-//тесты серверов Демобанка и Второго банка: идемпотентность, подпись, панель демо, песочницы и журнал
+//тесты серверов Демобанка и Второго банка, идемпотентность, подпись, панель демо, песочницы и журнал
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -18,7 +18,7 @@ function tempLogDir(): string {
   return mkdtempSync(join(tmpdir(), 'vera-bank-test-'));
 }
 
-//inject гоняет запрос без сети: тест не зависит от того, свободны ли порты на ноутбуке
+//inject гоняет запрос без сети, тест не зависит от того, свободны ли порты на ноутбуке
 describe('банки отвечают на /health', () => {
   test('Демобанк', async () => {
     const app = buildDemoBank({ logDir: tempLogDir() });
@@ -95,7 +95,7 @@ describe('идемпотентность, подпись, панель демо 
     const logDir = tempLogDir();
     const app = buildDemoBank({ logDir });
     try {
-      //платеж в бюджет имеет check_budget_fields: block, поэтому подписать его нельзя (В-14)
+      //платеж в бюджет имеет check_budget_fields, block, поэтому подписать его нельзя (В-14)
       const budgetDraft = await app.inject({
         method: 'POST',
         url: '/drafts',
@@ -118,7 +118,7 @@ describe('идемпотентность, подпись, панель демо 
       expect(blockedSr.statusCode).toBe(422);
       expect(blockedSr.json().error.code).toBe('rule_blocked');
 
-      //обычный счет подписывается, после 3 неверных попыток – 429 attempts_exceeded
+      //обычный счет подписывается, после 3 неверных попыток, 429 attempts_exceeded
       const invDraft = await app.inject({
         method: 'POST',
         url: '/drafts',
@@ -226,7 +226,7 @@ describe('идемпотентность, подпись, панель демо 
       });
       expect(balB.json().pending.kopecks).toBe(0);
 
-      //двигаем часы в песочнице A на 28.11: документы исполняются и приходит 2 400,00 от Альфа-Сервиса
+      //двигаем часы в песочнице A на 28.11, документы исполняются и приходит 2 400,00 от Альфа-Сервиса
       await demo.inject({
         method: 'POST',
         url: '/demo/clock',

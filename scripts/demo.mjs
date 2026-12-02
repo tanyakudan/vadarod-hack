@@ -1,5 +1,5 @@
-//npm run demo: сборка интерфейса, банк, Вера и раздача собранного интерфейса с прокси /api
-//с одного порта 0.0.0.0:5173 в режиме DEMO_MODE=1 и прогрев модели перед показом.
+//npm run demo, сборка интерфейса, банк, Вера и раздача собранного интерфейса с прокси /api
+//с одного порта 0.0.0.0,5173 в режиме DEMO_MODE=1 и прогрев модели перед показом.
 //Общий код запуска процессов и проверки портов живет в scripts/runner.mjs
 import { spawnSync } from 'node:child_process';
 import { createReadStream, existsSync, statSync } from 'node:fs';
@@ -35,8 +35,12 @@ const MIME = {
 checkNode();
 loadEnv();
 
-//в режиме показа всегда включены песочницы устройств и панель демо
-const env = { ...process.env, DEMO_MODE: '1' };
+//в режиме показа всегда включены песочницы устройств и панель демо; по умолчанию берем установленную qwen3,4b-instruct
+const env = {
+  ...process.env,
+  DEMO_MODE: '1',
+  LLM_MODEL: process.env.LLM_MODEL ?? 'qwen3:4b-instruct-2507-q4_K_M',
+};
 const webHost = env.WEB_HOST ?? '0.0.0.0';
 const webPort = Number(env.WEB_PORT ?? '5173');
 const veraUrl = new URL(env.VERA_URL ?? `http://127.0.0.1:${env.VERA_PORT ?? '4020'}`);
@@ -177,7 +181,7 @@ function serveStatic(req, res, pathname) {
   createReadStream(filePath).pipe(res);
 }
 
-//прогрев модели до первого запроса жюри: Ollama заранее загрузит веса в память
+//прогрев модели до первого запроса жюри, Ollama заранее загрузит веса в память
 async function warmupModel() {
   const mode = env.LLM_MODE ?? 'ollama';
   if (mode === 'replay') {

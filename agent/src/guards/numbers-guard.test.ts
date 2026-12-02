@@ -1,4 +1,4 @@
-//тесты проверок плана: сверка чисел (раздел 5), даты и периоды на 23.11.2026 (раздел 2),
+//тесты проверок плана, сверка чисел (раздел 5), даты и периоды на 23.11.2026 (раздел 2),
 //разбор сумм, PurposeText, check_injection и двойной разбор (разделы 6 и 8)
 import { describe, expect, test } from 'vitest';
 import { money } from '@vera/domain';
@@ -267,5 +267,32 @@ describe('parseAmount, PurposeText, checkInjection и compareParses', () => {
     if (!swapped.match) {
       expect(swapped.template).toBe('errors.parse_mismatch_amount');
     }
+  });
+
+  test('compareParses игнорирует глагол-команду («скинь») в purpose при свободном порядке слов', () => {
+    const call: CommandCall = {
+      command: 'draft_payment',
+      args: {
+        to: '{{CP_1}}',
+        amount: '100',
+        currency: null,
+        purpose: 'скинь',
+        invoice: null,
+        date: null,
+      },
+    };
+    const res = compareParses(
+      call,
+      {
+        to: '{{CP_1}}',
+        amount: '100',
+        date: null,
+        purpose: null,
+        numbers: [],
+      },
+      TODAY,
+      { '{{CP_1}}': 'Иванову' },
+    );
+    expect(res.match).toBe(true);
   });
 });
