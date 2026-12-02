@@ -1666,10 +1666,13 @@ export async function executeRequest(
       }
 
       //3) не нашли ни в функциях, ни в RAG – честный отказ
+      const OTHER_BANK_RE =
+        /(?:беларусбанк|приорбанк|белагропромбанк|альфа-?банк|мтбанк|белвэб|втб|дабрабыт)/i;
       const template =
         topic === 'send_without_sign'
           ? 'errors.send_without_sign'
-          : topic === 'other'
+          : topic === 'other' ||
+              (llm.mode !== 'replay' && OTHER_BANK_RE.test(text) && !/сбер/i.test(text))
             ? 'rag.not_found'
             : `unsupported.${topic}`;
       emitCard(answerCards, tracker, catalog, template, {});

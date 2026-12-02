@@ -26,6 +26,14 @@ export type GroundedContext = {
   hideSource: boolean;
 };
 
+//запросы про сторонние коммерческие банки не должны подменяться документами Сбер Банка
+const OTHER_COMMERCIAL_BANK_RE =
+  /(?:беларусбанк|приорбанк|белагропромбанк|альфа-?банк|мтбанк|белвэб|втб|дабрабыт|технобанк|бнб-?банк|бсб-?банк)/i;
+
+//явный оффтоп (программирование, рецепты, погода, медицина, крипта), который может содержать общие слова вроде «код» или «курс»
+const NON_BANKING_OFFTOPIC_RE =
+  /(?:python|javascript|сортировк|пузырьк|рецепт|борщ|гречк|погод[ауеы]|биткоин|криптовал|насморк|витамин|гитар|орхиде|роутер|wi-?fi|футбол|анекдот|колыбельн|уравнени|двигател|bmw)/i;
+
 //собираем топ-3 релевантных чанка из трех контуров RAG (нормативный / Сбер Банк / личный пользователя) и КНП
 export function buildGroundedContext(
   rawQuery: string,
@@ -42,6 +50,8 @@ export function buildGroundedContext(
   const personalChunks = options.personalChunks ?? [];
   const safeQuery = stripPiiForRag(rawQuery);
   if (!safeQuery || safeQuery.length > 200) return null;
+  if (OTHER_COMMERCIAL_BANK_RE.test(safeQuery) && !/сбер/i.test(safeQuery)) return null;
+  if (NON_BANKING_OFFTOPIC_RE.test(safeQuery)) return null;
 
   if (allowKnp && isKnpAdviceQuestion(safeQuery)) {
     const knp = matchKnpForPurpose(safeQuery, 3);
