@@ -1,5 +1,5 @@
 //категория 9 (баги 69-76): морфология/fuzzy имен, транслитерация/омонимы, числа прописью/сленг, опечатки/раскладка, язык, emoji/голос, multi-lang RAG, локали
-import { fixWrongKeyboardLayout } from '../guards/safety.js';
+import { fixWrongKeyboardLayout } from '../guards/safety.ts';
 
 //баги 69 и 70: лемматизация имен, омонимы, транслитерация и fuzzy matching
 const NAME_EQUIVALENTS: Record<string, string[]> = {
