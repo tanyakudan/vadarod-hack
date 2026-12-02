@@ -122,6 +122,18 @@ const DIRECTION_DISPLAY: Record<string, string> = {
   sell: 'Продажа валюты',
 };
 
+const CATEGORY_DISPLAY: Record<string, string> = {
+  rko: 'Расчетно-кассовое обслуживание',
+  acquiring: 'Эквайринг',
+  ved: 'Валютный контроль и ВЭД',
+  payroll: 'Зарплатные проекты',
+  online: 'Онлайн-сервисы и управление',
+  credit: 'Кредитование и финансирование',
+  finance: 'Финансовые инструменты',
+  non_financial: 'Сопутствующие сервисы',
+  special: 'Специальные сервисы',
+};
+
 export type ServiceApplicationView = {
   title: string;
   category: string;
@@ -136,7 +148,8 @@ export function formatServiceApplicationView(
   signed: boolean,
 ): ServiceApplicationView {
   const title = typeof serviceJson.title === 'string' ? serviceJson.title : 'Банковская заявка';
-  const category = typeof serviceJson.category === 'string' ? serviceJson.category : '';
+  const rawCategory = typeof serviceJson.category === 'string' ? serviceJson.category : '';
+  const category = CATEGORY_DISPLAY[rawCategory] ?? rawCategory;
   const requiresSign = Boolean(serviceJson.requiresSign);
   const rawParams =
     serviceJson.params && typeof serviceJson.params === 'object'
@@ -157,7 +170,14 @@ export function formatServiceApplicationView(
   }
 
   for (const [key, val] of Object.entries(rawParams)) {
-    if (key === 'amount' || key === 'currency' || val === null || val === undefined || val === '') {
+    if (
+      key === 'amount' ||
+      key === 'currency' ||
+      key === 'comment' ||
+      val === null ||
+      val === undefined ||
+      val === ''
+    ) {
       continue;
     }
     const spec = getServiceFieldSpec(key);
