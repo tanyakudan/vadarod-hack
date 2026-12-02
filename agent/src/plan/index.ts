@@ -79,6 +79,12 @@ import {
   type LastDecisionActionType,
   type LastDecisionContext,
 } from './explain.ts';
+import {
+  applyStatementFilter,
+  extractEmbeddedPeriodHint,
+  isAllHistoryPeriodRequest,
+  parseStatementFilter,
+} from './statement-filter.ts';
 
 export {
   buildDecisionExplanation,
@@ -1368,6 +1374,7 @@ export async function executeRequest(
   const PAYMENT_INTENT_RE =
     /(?:перевод|перевед|скин|закин|перекин|оплат|заплат|отправ|перечисл|платеж)/i;
   const firstCpLabel = Object.keys(labels).find((k) => k.startsWith('{{CP_'));
+  const detectedFilter = parseStatementFilter(text);
   const calls: CommandCall[] = guardRes.calls.map((c) => {
     if (
       c.command === 'unsupported_request' &&
@@ -1385,6 +1392,45 @@ export async function executeRequest(
           purpose: null,
           invoice: null,
           date: null,
+        },
+      };
+    }
+    //если модель не узнала сложный фильтр по выписке (порог суммы, категория, слово в назначении) и вернула unsupported_request –
+    //направляем в get_statement для точного детерминированного подсчета суммы в копейках
+    if (
+      c.command === 'unsupported_request' &&
+      c.args.topic !== 'send_without_sign' &&
+      c.args.topic !== 'change_rules' &&
+      c.args.topic !== 'add_counterparty' &&
+      detectedFilter !== null
+    ) {
+      return {
+        command: 'get_statement',
+        args: {
+          period: extractEmbeddedPeriodHint(text),
+          counterparty: firstCpLabel ?? null,
+          direction: detectedFilter.direction,
+        },
+      };
+    }
+    //если модель на вопрос о сумме по одной категории («сколько ушло на доставку в этом месяце?»)
+    //выбрала compare_periods без второго периода и слов сравнения – переводим в get_statement с фильтром
+    const COMPARE_INTENT_RE =
+      /(?:сравн|против|чем\s+в|вырос|снизил|изменил|разниц|динамик|по\s+сравнению)/i;
+    if (
+      c.command === 'compare_periods' &&
+      c.args.comparePeriod === null &&
+      detectedFilter !== null &&
+      !COMPARE_INTENT_RE.test(text)
+    ) {
+      return {
+        command: 'get_statement',
+        args: {
+          period: isAllHistoryPeriodRequest(text)
+            ? 'за все время'
+            : (c.args.period ?? extractEmbeddedPeriodHint(text)),
+          counterparty: firstCpLabel ?? null,
+          direction: detectedFilter.direction ?? c.args.direction,
         },
       };
     }
@@ -1698,7 +1744,14 @@ export async function executeRequest(
     //3.2. get_statement
     if (call.command === 'get_statement') {
       let periodText = call.args.period;
-      let period = periodText !== null ? resolvePeriod(periodText, today, 'get_statement') : null;
+      let period =
+        periodText !== null
+          ? isAllHistoryPeriodRequest(periodText)
+            ? { from: historyStart, to: today }
+            : resolvePeriod(periodText, today, 'get_statement')
+          : isAllHistoryPeriodRequest(text)
+            ? { from: historyStart, to: today }
+            : null;
       if (!period) {
         const chosen = takeChoice();
         clarifySteps.push({
@@ -1813,8 +1866,30 @@ export async function executeRequest(
         }
 
         const effectiveStart = period.from < st.historyStart ? st.historyStart : period.from;
+        const stmtFilter = parseStatementFilter(text, call.args.direction);
         const analytics = !filterCpId ? detectStatementAnalytics(text, call.args.direction) : null;
-        if (filterCpId) {
+        if (stmtFilter) {
+          const cpObj = filterCpId
+            ? await ensureCounterpartyInCatalog(gateway, catalog, filterCpId)
+            : null;
+          const filtered = applyStatementFilter(st.operations, stmtFilter, cpObj?.name ?? null);
+          if (filtered.count === 0) {
+            emitCard(answerCards, tracker, catalog, 'commands.get_statement.filteredSumEmpty', {
+              periodStart: effectiveStart,
+              periodEnd: period.to,
+              filterDesc: filtered.filterDesc,
+              total: filtered.total,
+            });
+          } else {
+            emitCard(answerCards, tracker, catalog, 'commands.get_statement.filteredSum', {
+              periodStart: effectiveStart,
+              periodEnd: period.to,
+              filterDesc: filtered.filterDesc,
+              operationCount: filtered.count,
+              total: filtered.total,
+            });
+          }
+        } else if (filterCpId) {
           emitCard(answerCards, tracker, catalog, 'commands.get_statement.answerFiltered', {
             periodStart: effectiveStart,
             periodEnd: period.to,

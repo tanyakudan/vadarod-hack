@@ -567,4 +567,46 @@ describe('executeRequest и selectBatch', () => {
     expect(genuineAdd.kind).toBe('refusal');
     expect(genuineAdd.template).toBe('unsupported.add_counterparty');
   });
+
+  it('точно считает сумму по фильтрам (категория, порог суммы, слово в назначении, за все время)', async () => {
+    const gw = new MockBankGateway({ baseUrl: demoUrl, sandboxId: TEST_SANDBOX_ID });
+    const stmtLlm: LlmProvider = {
+      mode: 'ollama',
+      model: 'test-filter-sum',
+      warmup: async () => true,
+      parsePlan: async () => [{ command: 'unsupported_request', args: { topic: 'other' } }],
+      parseSecond: async () => ({
+        to: null,
+        amount: null,
+        date: null,
+        purpose: null,
+        numbers: [],
+      }),
+      parseField: async () => null,
+    };
+
+    //1. Аренда за все время (3 месяца * 650 BYN = 1 950,00 BYN)
+    const rentAll = await executeRequest({
+      text: 'Сколько я потратил на аренду за все время?',
+      gateway: gw,
+      llm: stmtLlm,
+    });
+    expect(rentAll.kind).toBe('commands');
+    expect(rentAll.answer?.[0]?.template).toBe('commands.get_statement.filteredSum');
+    const rentText = (rentAll.answer?.[0]?.text ?? '').replace(/[\s\u00A0\u202F]+/g, ' ');
+    expect(rentText).toContain('3 операции');
+    expect(rentText).toContain('1 950,00 BYN');
+
+    //2. Списания больше 1000 рублей в октябре (только 1 350,00 BYN)
+    const gtOct = await executeRequest({
+      text: 'Сумма списаний больше 1000 рублей за октябрь',
+      gateway: gw,
+      llm: stmtLlm,
+    });
+    expect(gtOct.kind).toBe('commands');
+    expect(gtOct.answer?.[0]?.template).toBe('commands.get_statement.filteredSum');
+    const gtText = (gtOct.answer?.[0]?.text ?? '').replace(/[\s\u00A0\u202F]+/g, ' ');
+    expect(gtText).toContain('1 операция');
+    expect(gtText).toContain('1 350,00 BYN');
+  });
 });
