@@ -112,12 +112,12 @@ export class OllamaProvider implements LlmProvider {
   ): Promise<OllamaChatResponse> {
     const { options: payloadOptions, ...restPayload } = payload;
     //у семейства qwen3 отключаем рассуждения на верхнем уровне запроса, а не в options
-    const isQwen3 = /^qwen3/i.test(this.model);
+    const isQwen3Thinking = /^qwen3/i.test(this.model) && !/instruct/i.test(this.model);
     const body: Record<string, unknown> = {
       model: this.model,
       stream: false,
       keep_alive: -1,
-      ...(isQwen3 ? { think: false } : {}),
+      ...(isQwen3Thinking ? { think: false } : {}),
       ...restPayload,
       options: {
         temperature: 0,
