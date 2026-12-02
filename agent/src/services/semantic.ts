@@ -25,6 +25,15 @@ const PURE_THEORY_QUESTION_RE =
 const NON_BANKING_TRANSLATE_RE =
   /(?:^переведи\s+(?:слово|текст|фразу)(?:$|[^а-я])|на\s+(?:английск|испанск|немецк|французск|итальянск|польск|китайск)[а-я]*\s+язык)/i;
 
+//валютные операции (конверсия, SWIFT, валютный счет) требуют упоминания иностранной валюты или обмена
+const FX_SIGNAL_RE =
+  /(?:конверт|обмен|поменя|курс|доллар|бакс|евро|юан|(?<![а-я])русск|российск|usd|eur|rub|cny|валют|за\s+границ|за\s+рубеж|зарубежн|иностранн|swift|свифт)/i;
+const FX_ONLY_SERVICE_IDS = new Set([
+  'ved.fx_conversion',
+  'ved.fx_transfer',
+  'rko.open_fx_account',
+]);
+
 //лексический индекс по каталогу 44 функций для точного переранжирования близких векторных кандидатов
 const serviceLexIndex = new HybridRagIndex<BankServiceSpec>(
   BANK_SERVICES.map((spec) => ({
@@ -162,7 +171,10 @@ export class SemanticServiceRouter {
       }
     }
 
-    const byVec = [...bestByService.values()].sort((a, b) => b.sim - a.sim);
+    const hasFxSignal = FX_SIGNAL_RE.test(safe);
+    const byVec = [...bestByService.values()]
+      .filter((c) => hasFxSignal || !FX_ONLY_SERVICE_IDS.has(c.spec.id))
+      .sort((a, b) => b.sim - a.sim);
     const vecTop1 = byVec[0];
     if (!vecTop1) return null;
 

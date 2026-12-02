@@ -609,4 +609,54 @@ describe('executeRequest и selectBatch', () => {
     expect(gtText).toContain('1 операция');
     expect(gtText).toContain('1 350,00 BYN');
   });
+
+  it('держит контекст контрагента между сообщениями («иванов А С» -> «переведи 100 рублей»)', async () => {
+    const gw = new MockBankGateway({ baseUrl: demoUrl, sandboxId: TEST_SANDBOX_ID });
+    const ctxLlm: LlmProvider = {
+      mode: 'ollama',
+      model: 'test-dialog-ctx',
+      warmup: async () => true,
+      parsePlan: async (anon) => {
+        if (anon.includes('100')) {
+          return [{ command: 'unsupported_request', args: { topic: 'other' } }];
+        }
+        return [{ command: 'find_counterparty', args: { query: '{{CP_1}}' } }];
+      },
+      parseSecond: async () => ({
+        to: null,
+        amount: '100',
+        date: null,
+        purpose: null,
+        numbers: [],
+      }),
+      parseField: async () => null,
+    };
+
+    //1. Поиск с инициалами «иванов А С» находит ровно ИП Иванов А. С. и сохраняет его в контексте
+    const t1 = await executeRequest({
+      text: 'иванов А С',
+      gateway: gw,
+      llm: ctxLlm,
+    });
+    expect(t1.resolvedContext?.lastCounterpartyId).toBe('cp_31');
+    expect(t1.resolvedContext?.lastCounterpartyName).toBe('ИП Иванов А. С.');
+
+    //2. Следующее сообщение «переведи 100 рублей» подхватывает ИП Иванов А. С. и готовит черновик (а не валютную конверсию)
+    const t2 = await executeRequest({
+      text: 'переведи 100 рублей',
+      choices: ['Оплата за доставку'],
+      gateway: gw,
+      llm: ctxLlm,
+      personalContext: {
+        lastCounterpartyId: t1.resolvedContext?.lastCounterpartyId ?? null,
+        lastCounterpartyName: t1.resolvedContext?.lastCounterpartyName ?? null,
+        lastCounterpartyQuery: t1.resolvedContext?.lastCounterpartyQuery ?? null,
+        lastCommand: t1.resolvedContext?.lastCommand ?? null,
+      },
+    });
+    expect(t2.serviceJson).toBeUndefined();
+    expect(t2.drafts).toHaveLength(1);
+    expect(t2.drafts[0]?.document.beneficiary.name).toBe('ИП Иванов А. С.');
+    expect(t2.drafts[0]?.document.amount.kopecks).toBe(10000);
+  });
 });
