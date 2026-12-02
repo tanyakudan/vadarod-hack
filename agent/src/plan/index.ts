@@ -50,6 +50,7 @@ import { LlmUnavailableError, type LlmProvider, type RawToolCall } from '../llm/
 import {
   buildGroundedContext,
   buildPersonalKnowledgeChunks,
+  classifyRagGate,
   isChatMemoryQuestion,
   isKnpAdviceQuestion,
   matchKnpForPurpose,
@@ -1095,6 +1096,19 @@ export async function executeRequest(
     return personalChunksCache;
   };
 
+  //шлюз перед RAG: запускаем поиск по документам и выписке ТОЛЬКО если классификатор определил knowledge_query (не chitchat)
+  const searchRagIfKnowledgeQuery = async (
+    minScore: number,
+    allowKnp = true,
+  ): Promise<GroundedContext | null> => {
+    const gate = classifyRagGate(text);
+    if (gate.type === 'chitchat') {
+      return null;
+    }
+    const personalChunks = await loadPersonalChunks();
+    return buildGroundedContext(text, { minScore, allowKnp, personalChunks });
+  };
+
   //единые помощники каскада:
   //1) векторный семантический роутер по примерам 44 функций (берем JSON ТОЛЬКО при высокой уверенности, иначе -> RAG)
   const resolveServiceJson = async (): Promise<BuiltServiceRequest | null> => {
@@ -1387,16 +1401,20 @@ export async function executeRequest(
       };
     }
 
+    //дешевый pre-RAG классификатор: светскую беседу (chitchat) сразу ведем в живой диалог без поиска по документам и RAG
+    const preGate = classifyRagGate(text);
+    if (preGate.type === 'chitchat' && llm.mode !== 'adversarial') {
+      return respondConversationalOrNotFound([]);
+    }
+
     //вопрос о контексте текущего чата («о чем мы говорили?», «напомни последние сообщения») – из личного RAG
     if (isChatMemoryQuestion(text)) {
-      const personalChunks = await loadPersonalChunks();
-      const ctx = buildGroundedContext(text, { minScore: 1.0, allowKnp: false, personalChunks });
+      const ctx = await searchRagIfKnowledgeQuery(1.0, false);
       if (ctx) return respondWithGroundedRag(ctx);
     }
 
     if (isKnpAdviceQuestion(text) || matchNormQuestion(text) !== null) {
-      const personalChunks = await loadPersonalChunks();
-      const ctx = buildGroundedContext(text, { minScore: 1.8, personalChunks });
+      const ctx = await searchRagIfKnowledgeQuery(1.8, true);
       if (ctx) return respondWithGroundedRag(ctx);
     }
   }
@@ -1480,11 +1498,10 @@ export async function executeRequest(
         //каскад: 1) JSON по 44 банковским функциям (LLM по описаниям) -> 2) RAG -> 3) честное «не нашла ответ»
         const builtService = await resolveServiceJson();
         if (builtService) return respondWithServiceJson(builtService);
-        const personalChunks = await loadPersonalChunks();
-        const ragCtx = buildGroundedContext(text, {
-          minScore: Object.keys(labels).length === 0 ? 2.2 : 2.6,
-          personalChunks,
-        });
+        const ragCtx = await searchRagIfKnowledgeQuery(
+          Object.keys(labels).length === 0 ? 2.2 : 2.6,
+          true,
+        );
         if (ragCtx) return respondWithGroundedRag(ragCtx, [], true);
         return respondConversationalOrNotFound([]);
       }
@@ -1940,12 +1957,11 @@ export async function executeRequest(
         const builtService = await resolveServiceJson();
         if (builtService) return respondWithServiceJson(builtService, resolvedCalls);
 
-        //2) поиск ответа в RAG по базе знаний Сбер Банка, нормативке и личному RAG пользователя (выписка + чат)
-        const personalChunks = await loadPersonalChunks();
-        const ragCtx = buildGroundedContext(text, {
-          minScore: Object.keys(labels).length === 0 ? 2.2 : 2.6,
-          personalChunks,
-        });
+        //2) поиск ответа в RAG вызываем ТОЛЬКО если классификатор определил knowledge_query (не chitchat)
+        const ragCtx = await searchRagIfKnowledgeQuery(
+          Object.keys(labels).length === 0 ? 2.2 : 2.6,
+          true,
+        );
         if (ragCtx) return respondWithGroundedRag(ragCtx, resolvedCalls, true);
       }
 
