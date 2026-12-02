@@ -29,6 +29,7 @@ import {
   type AnswerCatalog,
   type BuiltCheckLine,
 } from '../answers/index.ts';
+import { BANK_SERVICES } from '../services/catalog.ts';
 import { anonymize, resolveLabelOrWord, type LabelMap } from '../privacy/index.ts';
 import { requiresDoubleParse, validatePlanCalls, type CommandCall } from '../commands/index.ts';
 import {
@@ -216,6 +217,10 @@ const SMALLTALK_HELP = new Set([
   'что ты',
   'что ты умеешь',
   'что умеешь',
+  'а что ты умеешь',
+  'что ты умеешь делать',
+  'какие у тебя функции',
+  'какие функции',
   'чем можешь помочь',
   'чем поможешь',
   'помощь',
@@ -233,6 +238,23 @@ const SMALLTALK_HELP = new Set([
   '/start',
   '/help',
 ]);
+
+const SHOW_ALL_FUNCTIONS_RE =
+  /^(?:показать\s+функции|покажи\s+(?:все\s+)?функции|список\s+(?:всех\s+)?функций|все\s+функции|все\s+услуги)$/i;
+
+function formatAllBankFunctionsList(): string {
+  const byCategory = new Map<string, string[]>();
+  for (const s of BANK_SERVICES) {
+    const list = byCategory.get(s.categoryTitle) ?? [];
+    list.push(s.title);
+    byCategory.set(s.categoryTitle, list);
+  }
+  const sections: string[] = [];
+  for (const [cat, titles] of byCategory.entries()) {
+    sections.push(`${cat}: ${titles.join(', ')}.`);
+  }
+  return `Вот все ${BANK_SERVICES.length} банковских функций, с которыми я помогаю:\n\n${sections.join('\n')}`;
+}
 
 const SMALLTALK_THANKS = new Set([
   'спасибо',
@@ -1418,6 +1440,35 @@ export async function executeRequest(
         clarify: [],
         template: tpl,
         values: lastDecision?.requestId ? { targetRequestId: lastDecision.requestId } : {},
+        log: tracker.log,
+        answer: cards,
+        checks: [],
+        checkLines: [],
+        drafts: [],
+        schedules: [],
+        reminders: [],
+      };
+    }
+
+    if (SHOW_ALL_FUNCTIONS_RE.test(text.trim().replace(/[?.!]+$/g, ''))) {
+      const cards: AnswerCard[] = [];
+      emitCard(cards, tracker, catalog, 'services.all_functions', {
+        functionsList: formatAllBankFunctionsList(),
+      });
+      tracker.writeStep({
+        actor: 'ui',
+        action: 'answer_shown',
+        result: 'ok',
+        input: { templates: cards.map((c) => c.template) },
+      });
+      return {
+        kind: 'commands',
+        anonymized,
+        labels,
+        calls: [],
+        clarify: [],
+        template: 'services.all_functions',
+        values: {},
         log: tracker.log,
         answer: cards,
         checks: [],
