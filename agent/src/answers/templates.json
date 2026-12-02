@@ -973,6 +973,11 @@
       "kind": "refusal",
       "text": "С такими запросами я не помогаю: все операции и консультации проходят в рамках законодательства Республики Беларусь и правил банковского комплаенса. Могу помочь с законными платежами, выпиской и расчетом налогов по календарю.",
       "actions": ["suggestBalance", "howAnswerMade"]
+    },
+    "other_bank": {
+      "kind": "refusal",
+      "text": "По продуктам других банков не подскажу – я помогаю клиентам Сбер Банка. Если нужно проверить счет, налоги или платежи, напишите.",
+      "actions": ["suggestBalance", "suggestPayInvoices"]
     }
   },
 
@@ -1019,9 +1024,14 @@
       "text": "{normQuote}",
       "actions": ["suggestBalance", "suggestPayInvoices", "suggestWhereMoney"]
     },
+    "conversational": {
+      "kind": "answer",
+      "text": "{normQuote}",
+      "actions": ["suggestBalance", "suggestPayInvoices", "suggestWhereMoney"]
+    },
     "not_found": {
       "kind": "refusal",
-      "text": "Я не нашла ответа на этот запрос в банковских функциях и базе знаний. Могу помочь с другим:",
+      "text": "По этому вопросу подсказать не смогу – я разбираюсь в счетах, платежах и налогах. Чем помочь по делу?",
       "actions": ["suggestBalance", "suggestPayInvoices", "suggestWhereMoney"]
     }
   },

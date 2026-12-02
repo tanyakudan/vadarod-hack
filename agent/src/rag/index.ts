@@ -19,6 +19,7 @@ export {
 } from './knp.ts';
 export {
   buildGroundedContext,
+  verifyConversationalAnswer,
   verifyGroundedAnswer,
   type GroundedChunk,
   type GroundedContext,

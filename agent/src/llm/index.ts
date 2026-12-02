@@ -57,6 +57,10 @@ export interface LlmProvider {
   ): Promise<SecondParseResult>;
   parseField(anonymizedText: string, field: string): Promise<string | null>;
   answerGrounded?(question: string, chunks: readonly GroundedChunk[]): Promise<string | null>;
+  replyConversational?(
+    userText: string,
+    recentHistory?: readonly { userText: string; assistantText: string }[],
+  ): Promise<string | null>;
   classifyBankService?(anonymizedText: string): Promise<ServiceClassification | null>;
   //undefined – эмбеддер недоступен; null – вектор проверен, но уверенность ниже порога (уходим в RAG)
   routeServiceByVector?(anonymizedText: string): Promise<BuiltServiceRequest | null | undefined>;
@@ -229,6 +233,42 @@ export class OllamaProvider implements LlmProvider {
     }
   }
 
+  //живой человеческий ответ на разговорные реплики вне банковских команд и RAG (без выдуманных чисел и жаргона)
+  async replyConversational(
+    userText: string,
+    recentHistory: readonly { userText: string; assistantText: string }[] = [],
+  ): Promise<string | null> {
+    if (!userText.trim()) return null;
+    const systemPrompt =
+      'Ты Вера – живой, вежливый и доброжелательный AI-помощник для ИП в Сбер Банке. ' +
+      'Ты помогаешь пользователю (НЕ проси пользователя помочь тебе). Пиши грамотно и естественно, коротко (1-2 предложения), без эмодзи и без странных метафор. ' +
+      'Пример 1: на «как к тебе обращаться?» отвечай вроде «Меня зовут Вера, можно просто Вера. Чем могу помочь по счету или платежам?». ' +
+      'Пример 2: на «я буду звать тебя оптимус прайм» отвечай с легким юмором вроде «Договорились, могу побыть и Оптимусом Праймом. Но с платежами и налогами помогу как обычно – что делаем?». ' +
+      'Если спрашивают не по банковской теме (погода, рецепты, фильмы) – просто и по-человечески скажи, что в этом не разбираешься, и мягко предложи помощь по делам ИП. ' +
+      'СТРОГО ЗАПРЕЩЕНО: слова "база знаний", "банковские функции", "RAG", "JSON", "модель", "алгоритм"; любые выдуманные цифры, суммы, проценты, ставки, даты или статьи законов; эмодзи, восклицательные знаки, списки и markdown.';
+    const messages: { role: 'system' | 'user' | 'assistant'; content: string }[] = [
+      { role: 'system', content: systemPrompt },
+    ];
+    for (const turn of recentHistory.slice(-4)) {
+      messages.push({ role: 'user', content: turn.userText });
+      messages.push({ role: 'assistant', content: turn.assistantText });
+    }
+    messages.push({ role: 'user', content: userText });
+    try {
+      const data = await this.chat({
+        messages,
+        options: {
+          temperature: 0.15,
+          top_p: 0.85,
+          num_predict: 110,
+        },
+      });
+      return data.message?.content?.trim() || null;
+    } catch {
+      return null;
+    }
+  }
+
   //классификация запроса по LLM-описаниям 44 банковских функций через строгую JSON-схему (без ПДн)
   async classifyBankService(anonymizedText: string): Promise<ServiceClassification | null> {
     if (!anonymizedText.trim()) return null;
@@ -319,6 +359,14 @@ export class ReplayProvider implements LlmProvider {
   async answerGrounded(question: string, chunks: readonly GroundedChunk[]): Promise<string | null> {
     if (!this.fallback) return null;
     return this.fallback.answerGrounded(question, chunks);
+  }
+
+  async replyConversational(
+    userText: string,
+    recentHistory?: readonly { userText: string; assistantText: string }[],
+  ): Promise<string | null> {
+    if (!this.fallback) return null;
+    return this.fallback.replyConversational(userText, recentHistory);
   }
 
   async routeServiceByVector(

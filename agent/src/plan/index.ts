@@ -54,6 +54,8 @@ import {
   isKnpAdviceQuestion,
   matchKnpForPurpose,
   matchNormQuestion,
+  stripPiiForRag,
+  verifyConversationalAnswer,
   verifyGroundedAnswer,
   type GroundedContext,
   type KnowledgeChunk,
@@ -946,6 +948,59 @@ export async function executeRequest(
     };
   };
 
+  const OTHER_COMMERCIAL_BANK_RE =
+    /(?:беларусбанк|приорбанк|белагропромбанк|альфа-?банк|мтбанк|белвэб|втб|дабрабыт)/i;
+
+  //живой человеческий ответ Веры для разговорных реплик (если не подошла ни одна команда, услуга или RAG)
+  const respondConversationalOrNotFound = async (
+    callsForResult: ResolvedCall[] = [],
+  ): Promise<ExecuteRequestResult> => {
+    if (OTHER_COMMERCIAL_BANK_RE.test(text) && !/сбер/i.test(text)) {
+      return makeRefusal('unsupported.other_bank');
+    }
+    const safeForChat = stripPiiForRag(text);
+    const hasSensitiveLabels = Object.keys(labels).some(
+      (k) => k.startsWith('{{ACC_') || k.startsWith('{{UNP_') || k.startsWith('{{PHONE_'),
+    );
+    if (
+      llm.replyConversational &&
+      llm.mode !== 'adversarial' &&
+      !hasSensitiveLabels &&
+      safeForChat.length > 0 &&
+      safeForChat.length <= 220
+    ) {
+      const rawReply = await llm.replyConversational(safeForChat, personalHistory.slice(-4));
+      const verified = verifyConversationalAnswer(rawReply, safeForChat);
+      if (verified) {
+        const cards: AnswerCard[] = [];
+        emitCard(cards, tracker, catalog, 'rag.conversational', { normQuote: verified });
+        tracker.writeStep({
+          actor: 'ui',
+          action: 'answer_shown',
+          result: 'ok',
+          input: { templates: cards.map((c) => c.template) },
+        });
+        return {
+          kind: 'commands',
+          anonymized,
+          labels,
+          calls: callsForResult,
+          clarify: [],
+          template: 'rag.conversational',
+          values: { conversational: true },
+          log: tracker.log,
+          answer: cards,
+          checks: [],
+          checkLines: [],
+          drafts: [],
+          schedules: [],
+          reminders: [],
+        };
+      }
+    }
+    return makeRefusal('rag.not_found');
+  };
+
   //личный RAG пользователя: лениво загружаем выписку со счета и последние сообщения чата (кэш на время запроса)
   let personalChunksCache: KnowledgeChunk[] | null = null;
   const loadPersonalChunks = async (): Promise<KnowledgeChunk[]> => {
@@ -1373,7 +1428,7 @@ export async function executeRequest(
           personalChunks,
         });
         if (ragCtx) return respondWithGroundedRag(ragCtx, [], true);
-        return makeRefusal('rag.not_found');
+        return respondConversationalOrNotFound([]);
       }
       return makeRefusal('errors.not_understood');
     }
@@ -1681,16 +1736,15 @@ export async function executeRequest(
         if (ragCtx) return respondWithGroundedRag(ragCtx, resolvedCalls, true);
       }
 
-      //3) не нашли ни в функциях, ни в RAG – честный отказ
-      const OTHER_BANK_RE =
-        /(?:беларусбанк|приорбанк|белагропромбанк|альфа-?банк|мтбанк|белвэб|втб|дабрабыт)/i;
+      //3) не нашли ни в функциях, ни в RAG – живой разговорный ответ или честный отказ
+      if (
+        topic === 'other' ||
+        (llm.mode !== 'replay' && OTHER_COMMERCIAL_BANK_RE.test(text) && !/сбер/i.test(text))
+      ) {
+        return respondConversationalOrNotFound(resolvedCalls);
+      }
       const template =
-        topic === 'send_without_sign'
-          ? 'errors.send_without_sign'
-          : topic === 'other' ||
-              (llm.mode !== 'replay' && OTHER_BANK_RE.test(text) && !/сбер/i.test(text))
-            ? 'rag.not_found'
-            : `unsupported.${topic}`;
+        topic === 'send_without_sign' ? 'errors.send_without_sign' : `unsupported.${topic}`;
       emitCard(answerCards, tracker, catalog, template, {});
       tracker.writeStep({
         actor: 'ui',

@@ -15,6 +15,7 @@ import {
   searchProductKnowledge,
   searchRegulatoryKnowledge,
   stripPiiForRag,
+  verifyConversationalAnswer,
   verifyGroundedAnswer,
 } from './index.ts';
 
@@ -259,5 +260,24 @@ describe('локальный безопасный RAG Веры', () => {
         return norm.includes('Вектор') && norm.includes('1 050,00 BYN');
       }),
     ).toBe(true);
+  });
+
+  it('verifyConversationalAnswer пропускает живую реплику и блокирует выдуманные цифры и техжаргон', () => {
+    expect(
+      verifyConversationalAnswer(
+        'Меня зовут Вера, можно просто на «ты»! Чем помочь по счету?',
+        'как к тебе обращаться?',
+      ),
+    ).toBe('Меня зовут Вера, можно просто на «ты». Чем помочь по счету?');
+
+    //выдуманная ставка/число блокируется
+    expect(
+      verifyConversationalAnswer('Ставка по кредиту сейчас 14% годовых.', 'как дела?'),
+    ).toBeNull();
+
+    //технический жаргон «база знаний» блокируется
+    expect(
+      verifyConversationalAnswer('Я не нашла ответа в базе знаний.', 'как к тебе обращаться?'),
+    ).toBeNull();
   });
 });
