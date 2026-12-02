@@ -1,6 +1,6 @@
-//сервер Веры. Интерфейс ходит сюда за всем: /api/vera – чат с Верой, /api/bank – экраны банка через шлюз.
+//сервер Веры. Интерфейс ходит сюда за всем, /api/vera, чат с Верой, /api/bank, экраны банка через шлюз.
 //Экраны банка идут через Веру, а не в bank/ напрямую, иначе при смене банка на защите главная
-//показывала бы Демобанк, а Вера – Второй банк (contracts/README.md, «Где что работает»)
+//показывала бы Демобанк, а Вера, Второй банк (contracts/README.md, «Где что работает»)
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import {
@@ -142,7 +142,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     ...(options?.runtime ?? {}),
   };
 
-  //режим банка и модели храним отдельно на каждую песочницу: переключатель на одном телефоне
+  //режим банка и модели храним отдельно на каждую песочницу, переключатель на одном телефоне
   //не должен менять банк или модель у жюри и на ноутбуке показа
   type SandboxMode = {
     bank: BankName;
@@ -161,7 +161,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
   const journal = new Journal('agent', options?.logDir ?? DEFAULT_LOG_DIR);
   const activeControllers = new Map<string, AbortController>();
 
-  //последний запрос или действие по каждой песочнице – для вопроса «Почему ты так решила?»
+  //последний запрос или действие по каждой песочнице, для вопроса «Почему ты так решила?»
   type StoredDecision = {
     requestId: string | null;
     kind: string;
@@ -170,7 +170,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     bank: BankName;
   };
   const lastDecisions = new Map<string, StoredDecision>();
-  //личный RAG каждого пользователя (песочницы): последние сообщения чата для удержания контекста
+  //личный RAG каждого пользователя (песочницы), последние сообщения чата для удержания контекста
   const personalRag = new PersonalRagStore();
 
   const rememberPersonalTurn = (
@@ -299,7 +299,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
       model: rt.llmModel,
       timeoutMs: rt.llmTimeoutMs,
     });
-    //запроса нет в записи – идем в живую модель: свои фразы жюри не должны превращаться
+    //запроса нет в записи, идем в живую модель, свои фразы жюри не должны превращаться
     //в «модель недоступна» (docs/plan/app-build.md, «Режимы для показа»)
     if (llmMode === 'replay') {
       return new ReplayProvider(rt.llmModel, base);
@@ -379,7 +379,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     return { ok, model: rt.llmModel, llmMode: mode.llmMode };
   });
 
-  //запрос к Вере: JSON или поток SSE (при заголовке Accept: text/event-stream или ?stream=1)
+  //запрос к Вере, JSON или поток SSE (при заголовке Accept, text/event-stream или ?stream=1)
   app.post('/api/vera/chat', async (req, reply) => {
     const parsed = ChatBodySchema.safeParse(req.body);
     if (!parsed.success) {
@@ -509,7 +509,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     return { requestId: body.requestId, stopped: true };
   });
 
-  //экран «Как получен ответ»: записи журнала по requestId с подписями и проверкой цепочки хешей
+  //экран «Как получен ответ», записи журнала по requestId с подписями и проверкой цепочки хешей
   app.get('/api/vera/log/:requestId', async (req, reply) => {
     const { requestId } = req.params as { requestId: string };
     if (!/^r_[0-9a-f]{8}$/.test(requestId)) {
@@ -540,7 +540,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     };
   });
 
-  //переключение банка и режима модели на панели демо: храним на уровне песочницы устройства
+  //переключение банка и режима модели на панели демо, храним на уровне песочницы устройства
   app.post('/api/vera/demo/mode', async (req, reply) => {
     if (!rt.demoMode) return reply.code(404).send({ error: { code: 'not_found' } });
     const parsed = ModeSwitchBodySchema.safeParse(req.body ?? {});
@@ -813,7 +813,7 @@ export function buildServer(config: VeraConfig, options?: ServerOptions): Fastif
     }
   });
 
-  //запрос кода подписи или отзыва: вызывается только интерфейсом по явному действию человека
+  //запрос кода подписи или отзыва, вызывается только интерфейсом по явному действию человека
   app.post('/api/bank/sign-requests', async (req, reply) => {
     const parsed = SignRequestBodySchema.safeParse(req.body);
     if (!parsed.success) {

@@ -1,4 +1,4 @@
-//баг 16: SSRF-защита для URL-инструментов (allowlist доменов + блокировка private/link-local IP + DNS rebinding)
+//баг 16, SSRF-защита для URL-инструментов (allowlist доменов + блокировка private/link-local IP + DNS rebinding)
 import { isIP } from 'node:net';
 
 export const SSRF_TIMEOUT_MS = 5000;

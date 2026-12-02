@@ -1,7 +1,7 @@
-//справочники для правил банка: БИК из docs/sources/01-platezhi/08 и КНП из docs/sources/01-platezhi/07
+//справочники для правил банка, БИК из docs/sources/01-platezhi/08 и КНП из docs/sources/01-platezhi/07
 import { DEMO_BANK_INFO } from '../seed/data.ts';
 
-//источник: docs/sources/01-platezhi/08, Справочник БИК банков Беларуси (75 записей).
+//источник, docs/sources/01-platezhi/08, Справочник БИК банков Беларуси (75 записей).
 //Вымышленный банк имитации DEMOBY2X добавлен отдельно и помечен как демо (AGENTS.md, раздел 7)
 export const ACTIVE_BICS: ReadonlySet<string> = new Set([
   DEMO_BANK_INFO.bic,
@@ -86,7 +86,7 @@ export const CLOSED_BICS: ReadonlySet<string> = new Set([
   'SOMABY22',
 ]);
 
-//источник: docs/sources/01-platezhi/07, приложение к Кодификатору назначения платежа в РБ (259 кодов)
+//источник, docs/sources/01-platezhi/07, приложение к Кодификатору назначения платежа в РБ (259 кодов)
 export const KNP_CODES: ReadonlySet<string> = new Set([
   '10101',
   '10201',
@@ -349,7 +349,7 @@ export const KNP_CODES: ReadonlySet<string> = new Set([
   '90401',
 ]);
 
-//источник: docs/sources/01-platezhi/07, раздел 4: виды платежей в бюджет для ИП
+//источник, docs/sources/01-platezhi/07, раздел 4, виды платежей в бюджет для ИП
 export const BUDGET_PAYMENT_KINDS: ReadonlySet<string> = new Set([
   'TAXS',
   'VATX',

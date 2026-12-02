@@ -1,4 +1,4 @@
-//баги 22, 23, 29, 30: версионированный RAG-индекс с ACL/tenant pre-filter, полной переиндексацией и blue-green алиасом
+//баги 22, 23, 29, 30, версионированный RAG-индекс с ACL/tenant pre-filter, полной переиндексацией и blue-green алиасом
 
 export type AccessLevel = 'public' | 'vip' | 'employee';
 
@@ -61,14 +61,14 @@ export class BlueGreenRagIndex {
     return this.collections[this.activeAlias].length;
   }
 
-  //баг 29: полная переиндексация документа (удаляет ВСЕ старые чанки doc_id, никаких частичных апдейтов)
+  //баг 29, полная переиндексация документа (удаляет ВСЕ старые чанки doc_id, никаких частичных апдейтов)
   upsertDocumentFull(docId: string, newChunks: readonly IndexedChunk[]): void {
     const col = this.collections[this.activeAlias];
     const remaining = col.filter((c) => c.doc_id !== docId);
     this.collections[this.activeAlias] = [...remaining, ...newChunks];
   }
 
-  //баг 30: blue-green переиндексация без даунтайма + откат алиаса
+  //баг 30, blue-green переиндексация без даунтайма + откат алиаса
   reindexBlueGreen(allNewChunks: readonly IndexedChunk[]): {
     beforeCount: number;
     afterCount: number;
@@ -94,12 +94,12 @@ export class BlueGreenRagIndex {
     return true;
   }
 
-  //баги 22 и 23: строгий pre-filter по is_active, access_level, tenant_id ДО поиска + выбор свежей версии
+  //баги 22 и 23, строгий pre-filter по is_active, access_level, tenant_id ДО поиска + выбор свежей версии
   search(query: string, filter: SearchFilter): SearchResult {
     const topK = filter.topK ?? 5;
     const activeChunks = this.collections[this.activeAlias];
 
-    //pre-filter ДО ранжирования; если 0 чанков – возвращаем пусто (без fallback без фильтра!)
+    //pre-filter ДО ранжирования; если 0 чанков, возвращаем пусто (без fallback без фильтра!)
     const eligible = activeChunks.filter(
       (c) =>
         c.is_active &&
@@ -130,7 +130,7 @@ export class BlueGreenRagIndex {
     }
     const conflicting = [...versionsByDoc.values()].some((s) => s.size > 1);
 
-    //если есть конфликт версий – оставляем самые свежие по updated_at
+    //если есть конфликт версий, оставляем самые свежие по updated_at
     const deduped = conflicting
       ? [...scored].sort((a, b) => b.updated_at.localeCompare(a.updated_at)).slice(0, 1)
       : scored;

@@ -1,4 +1,4 @@
-//значки С3 из docs/design/components.html одним спрайтом: каждый значок рисуется через <use>, разметка не повторяется
+//значки С3 из docs/design/components.html одним спрайтом, каждый значок рисуется через <use>, разметка не повторяется
 export const ICON_IDS = [
   'home',
   'doc',

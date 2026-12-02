@@ -1,4 +1,4 @@
-//что из ответа банка попадает в журнал, одинаково для обоих банков: иначе «Как получен ответ»
+//что из ответа банка попадает в журнал, одинаково для обоих банков, иначе «Как получен ответ»
 //у Демобанка и у Второго банка выглядел бы по-разному
 import {
   sumMoney,
@@ -11,7 +11,7 @@ import {
 } from '@vera/domain';
 import type { StepSummary } from './steps.ts';
 
-//пусто – когда период целиком раньше начала истории (log-format.md, раздел 3, get_statement)
+//пусто, когда период целиком раньше начала истории (log-format.md, раздел 3, get_statement)
 export function statementSummary(s: Statement): StepSummary {
   const output = {
     operations: s.operations.length,
@@ -34,7 +34,7 @@ export function invoiceSummary(items: Invoice[]): StepSummary {
   };
 }
 
-//итог черновика – худшее из правил: block важнее warn, warn важнее ok
+//итог черновика, худшее из правил, block важнее warn, warn важнее ok
 export function draftSummary(d: DraftResult): StepSummary {
   const results = d.checks.map((c) => c.result);
   const result = results.includes('block') ? 'block' : results.includes('warn') ? 'warn' : 'ok';

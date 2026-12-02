@@ -1,4 +1,4 @@
-//демо-режим для защиты: 12 сценариев из docs/plan/app-build.md и docs/design/screens/moves/README.md
+//демо-режим для защиты, 12 сценариев из docs/plan/app-build.md и docs/design/screens/moves/README.md
 //и запросы к /api/vera/health и /api/vera/demo/*. Критерии оценки на экран не выносятся
 import { z } from 'zod';
 import { request } from './api.ts';

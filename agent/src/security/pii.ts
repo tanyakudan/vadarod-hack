@@ -1,4 +1,4 @@
-//баг 15: маскирование PII (карты, CVV, телефоны, IBAN, email, паспорт) до отправки в LLM и логи
+//баг 15, маскирование PII (карты, CVV, телефоны, IBAN, email, паспорт) до отправки в LLM и логи
 export interface PiiEntity {
   type: 'CARD' | 'CVV' | 'IBAN' | 'EMAIL' | 'PHONE' | 'PASSPORT';
   placeholder: string;

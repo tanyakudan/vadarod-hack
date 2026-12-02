@@ -1,4 +1,4 @@
-//запуск имитации: Демобанк и Второй банк в одном процессе на двух портах и одной базе SQLite
+//запуск имитации, Демобанк и Второй банк в одном процессе на двух портах и одной базе SQLite
 import { readRuntimeConfig } from './config.ts';
 import { BankContext } from './sandboxes.ts';
 import { buildDemoBank } from './server.ts';

@@ -1,4 +1,4 @@
-//баги 25, 26, 27, 28: parent-child chunking с overlap, hybrid RRF (k=60), reranker (top-20 -> top-3, порог 0.3), multi-hop (max 3 шага)
+//баги 25, 26, 27, 28, parent-child chunking с overlap, hybrid RRF (k=60), reranker (top-20 -> top-3, порог 0.3), multi-hop (max 3 шага)
 
 export interface ParentChildChunk {
   chunk_id: string;
@@ -9,7 +9,7 @@ export interface ParentChildChunk {
   parent_text: string;
 }
 
-//баг 25: семантическое разбиение с overlap и parent-child связями
+//баг 25, семантическое разбиение с overlap и parent-child связями
 export function chunkParentChild(
   docId: string,
   fullText: string,
@@ -62,7 +62,7 @@ export interface RankedDoc {
   score: number;
 }
 
-//баг 26: Reciprocal Rank Fusion (k=60) для объединения dense + sparse (BM25)
+//баг 26, Reciprocal Rank Fusion (k=60) для объединения dense + sparse (BM25)
 export function fuseRrf(
   denseRanked: readonly RankedDoc[],
   sparseRanked: readonly RankedDoc[],
@@ -91,7 +91,7 @@ export function fuseRrf(
     .sort((a, b) => b.score - a.score);
 }
 
-//баг 27: reranker top-20 -> top-3 с порогом 0.3 и замером latency
+//баг 27, reranker top-20 -> top-3 с порогом 0.3 и замером latency
 export interface RerankResult {
   results: RankedDoc[];
   notFound: boolean;
@@ -145,7 +145,7 @@ export function rerankTopK(
   };
 }
 
-//баг 28: multi-hop декомпозиция сложного вопроса (max 3 шага) + дедупликация
+//баг 28, multi-hop декомпозиция сложного вопроса (max 3 шага) + дедупликация
 export function decomposeMultiHopQuery(query: string, maxSteps = 3): string[] {
   const parts: string[] = [];
   const q = query.trim();

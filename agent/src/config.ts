@@ -1,4 +1,4 @@
-//настройки сервера Веры из .env. Схема ловит опечатки сразу при запуске: на защите
+//настройки сервера Веры из .env. Схема ловит опечатки сразу при запуске, на защите
 //LLM_MODE=adversarail не должен молча превратиться в обычный режим
 import { z } from 'zod';
 import { BANKS, type BankName } from '@vera/gateway';
@@ -43,7 +43,7 @@ export type VeraRuntimeConfig = VeraConfig & {
 
 export function readConfig(env: NodeJS.ProcessEnv = process.env): VeraConfig {
   const result = schema.safeParse(env);
-  //текст вместо трассы стека: человеку на защите нужно видеть, какая строка .env неверна
+  //текст вместо трассы стека, человеку на защите нужно видеть, какая строка .env неверна
   if (!result.success)
     throw new Error(`Неверные настройки в .env:\n${z.prettifyError(result.error)}`);
   const parsed = result.data;

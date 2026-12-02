@@ -29,7 +29,7 @@ import { documentOf, requestFor } from './requests.ts';
 import { ServiceApplicationCard, ServiceParamsForm } from './service-form.tsx';
 import type { WorkStep } from './steps.ts';
 
-//куда ведут кнопки «Открыть …»: каждый ответ Веры можно проверить в банке (app-map.md, «Навигация»)
+//куда ведут кнопки «Открыть …», каждый ответ Веры можно проверить в банке (app-map.md, «Навигация»)
 const NAV: Record<string, Route> = {
   openStatement: { name: 'statement', tab: 'operations' },
   openAnalytics: { name: 'statement', tab: 'analytics' },
@@ -45,7 +45,7 @@ const NAV: Record<string, Route> = {
 
 const money = (kopecks: number): Money => ({ kopecks, currency: 'BYN' });
 
-//расчет для сумм, которые можно разложить по данным банка: итог черновиков и деньги на налоги до конца месяца
+//расчет для сумм, которые можно разложить по данным банка, итог черновиков и деньги на налоги до конца месяца
 function calcsFor(ex: Exchange, data: BankData | null): Record<string, Calc> {
   const out: Record<string, Calc> = {};
   const drafts = ex.result?.drafts ?? [];
@@ -69,7 +69,7 @@ function calcsFor(ex: Exchange, data: BankData | null): Record<string, Calc> {
   return out;
 }
 
-//«Как я поняла» приходит одним абзацем: делим его на пункты по предложениям, значения из банка не режем
+//«Как я поняла» приходит одним абзацем, делим его на пункты по предложениям, значения из банка не режем
 function sentences(segments: Segment[]): Segment[][] {
   const out: Segment[][] = [[]];
   for (const s of segments) {
@@ -101,7 +101,7 @@ function useActions(ex: Exchange, card: AnswerCard) {
     if (request) return vera.send(request);
     if (action === 'edit') return vera.edit(ex);
     if (action === 'payByPlan' || action === 'payAllNow') return vera.choose(ex, action, label);
-    //«Оплатить сейчас» после предупреждения ведет прямо в подпись, как и записано у кнопки в ui.json (opens: sign)
+    //«Оплатить сейчас» после предупреждения ведет прямо в подпись, как и записано у кнопки в ui.json (opens, sign)
     if (action === 'payNow' || action === 'pay') return vera.sign(ex);
     if (action === 'howAnswerMade' && ex.requestId)
       return navigate({ name: 'trace', requestId: ex.requestId });
@@ -111,7 +111,7 @@ function useActions(ex: Exchange, card: AnswerCard) {
   };
 }
 
-//кнопки с документом из ответа: отзыв кодом, удаление черновика, «Исправить счет» – открыть отклоненный документ
+//кнопки с документом из ответа, отзыв кодом, удаление черновика, «Исправить счет», открыть отклоненный документ
 function handleDocAction(
   vera: ReturnType<typeof useVera>,
   ex: Exchange,
@@ -121,7 +121,7 @@ function handleDocAction(
   label: string,
 ): boolean {
   const doc = documentOf(card, data);
-  //«Открыть платеж» с номером в карточке ведет в сам документ, без номера – в список документов
+  //«Открыть платеж» с номером в карточке ведет в сам документ, без номера, в список документов
   if (action === 'openPayment') {
     if (!doc) return false;
     navigate({ name: 'document', id: doc.id });
@@ -135,13 +135,13 @@ function handleDocAction(
   return true;
 }
 
-//после нажатия кнопка превращается в итог словами из ui.json: «Расписание сохранено», «Перенесено на 28.11»
+//после нажатия кнопка превращается в итог словами из ui.json, «Расписание сохранено», «Перенесено на 28.11»
 function doneLabel(action: string, label: string, card?: AnswerCard): string {
   return buttonDone(action, (card?.values ?? {}) as Values) ?? label;
 }
 
 //ответ без сервера («Банк не отвечает», «Модель недоступна») собирается здесь же, но кнопки у него те,
-//что записаны в шаблоне: «Повторить», «Создать платеж», «Открыть выписку»
+//что записаны в шаблоне, «Повторить», «Создать платеж», «Открыть выписку»
 export function ErrorCard({ ex, template }: { ex: Exchange; template: string }) {
   const segments = answer(template, {});
   if (!segments) return null;
@@ -170,7 +170,7 @@ function templateActions(path: string): string[] {
   return Array.isArray(actions) ? actions.filter((a): a is string => typeof a === 'string') : [];
 }
 
-//кнопки, у которых есть путь в этой версии (С25). Прогноз, напоминание и пропуск месяца – ходы 4 и 5
+//кнопки, у которых есть путь в этой версии (С25). Прогноз, напоминание и пропуск месяца, ходы 4 и 5
 //(AGENTS.md, раздел 6) и расписание с пропусками, их пока не показываем, пустой кнопки на экране нет
 const SUPPORTED = new Set([
   ...Object.keys(NAV),
@@ -238,8 +238,8 @@ export function VeraBubble({ children, mark = true }: { children: ReactNode; mar
   );
 }
 
-//ход работы. Пока сервер думает – один текущий шаг. Когда пришел ответ – шаги из журнала появляются по очереди
-//с задержкой step-stagger: они пришли пачкой, и так видно, что шли по порядку
+//ход работы. Пока сервер думает, один текущий шаг. Когда пришел ответ, шаги из журнала появляются по очереди
+//с задержкой step-stagger, они пришли пачкой, и так видно, что шли по порядку
 export function WorkCard({ steps, running }: { steps: WorkStep[]; running: boolean }) {
   const total = running ? 1 : steps.length;
   const done = running ? 0 : steps.length;
@@ -284,7 +284,7 @@ export function WorkCard({ steps, running }: { steps: WorkStep[]; running: boole
   );
 }
 
-//свернутый ход работы у прошлых ответов: итог слева, путь к журналу справа
+//свернутый ход работы у прошлых ответов, итог слева, путь к журналу справа
 export function WorkLine({ ex, steps }: { ex: Exchange; steps: WorkStep[] }) {
   return (
     <div className="work-line appear">
@@ -445,13 +445,13 @@ function Understood({
 }
 
 //в «Как я поняла» отдельно рисуются только подпись и «Изменить», остальное («Отозвать», «Отменить»,
-//«Сохранить расписание») – общими кнопками
+//«Сохранить расписание»), общими кнопками
 const withoutSignAndEdit = (card: AnswerCard): AnswerCard => ({
   ...card,
   actions: (card.actions ?? []).filter((a) => a !== 'sign' && a !== 'edit'),
 });
 
-//уточнение: вопрос Веры и варианты из банка кнопками. Вера не выбирает сама (AGENTS.md, раздел 2, правило 8)
+//уточнение, вопрос Веры и варианты из банка кнопками. Вера не выбирает сама (AGENTS.md, раздел 2, правило 8)
 export function ClarifyCard({ ex }: { ex: Exchange }) {
   const vera = useVera();
   const { data, counterparty } = useBank();
@@ -469,7 +469,7 @@ export function ClarifyCard({ ex }: { ex: Exchange }) {
     clarify.template === 'services.ask_params' && Array.isArray(rawMissing)
       ? rawMissing.filter((x): x is string => typeof x === 'string')
       : [];
-  //варианты-действия («Подготовить платеж» и «Отменить платеж», «Этот месяц» и «Прошлый месяц») – сразу кнопки:
+  //варианты-действия («Подготовить платеж» и «Отменить платеж», «Этот месяц» и «Прошлый месяц»), сразу кнопки,
   //радио с кнопкой «Подготовить платеж» под ними дало бы два одинаковых слова подряд
   const plainButtons = options.length > 0 && options.every((o) => buttonLabel(o.value) !== null);
   return (
@@ -573,10 +573,10 @@ function optionView(
       details: `${formatMoney(doc.amount)}, ${doc.beneficiary.name}`,
     };
   }
-  //кнопки уточнения (preparePayment, periodThisMonth, useLastDay) – подпись из ui.json, а не ключ
+  //кнопки уточнения (preparePayment, periodThisMonth, useLastDay), подпись из ui.json, а не ключ
   const label = buttonLabel(value);
   if (label) return { value, title: label };
-  //остальное – предложенное назначение платежа, его текст и есть подпись
+  //остальное, предложенное назначение платежа, его текст и есть подпись
   return { value, title: value };
 }
 

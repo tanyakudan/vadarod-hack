@@ -1,5 +1,5 @@
-//разговор с Верой. Один обмен – одна просьба человека и ответ сервера: ход работы, карточки, уточнение, подпись.
-//Текст ответа интерфейс не сочиняет: карточки приходят собранными из шаблонов, а итог подписи собирается тем же шаблоном
+//разговор с Верой. Один обмен, одна просьба человека и ответ сервера, ход работы, карточки, уточнение, подпись.
+//Текст ответа интерфейс не сочиняет, карточки приходят собранными из шаблонов, а итог подписи собирается тем же шаблоном
 import { formatMoney, type Money, type PaymentDocument } from '@vera/domain';
 import {
   createContext,
@@ -28,10 +28,10 @@ export type Exchange = {
   requestId?: string;
   result?: ChatResult;
   errorCode?: string;
-  //на карточке с выбором («Оплатить по плану» или «Оплатить все сейчас») ответ ждет человека: дальше не показываем
+  //на карточке с выбором («Оплатить по плану» или «Оплатить все сейчас») ответ ждет человека, дальше не показываем
   choice?: string;
   signed?: SignedInfo;
-  //обмен заменен следующим: человек нажал «Изменить» или ответил на уточнение. Его черновики уже не подписать
+  //обмен заменен следующим, человек нажал «Изменить» или ответил на уточнение. Его черновики уже не подписать
   superseded?: boolean;
 };
 
@@ -51,7 +51,7 @@ export function visibleCards(ex: Exchange): AnswerCard[] {
   return stop < 0 ? cards : cards.slice(0, stop + 1);
 }
 
-//уточнение, на которое человек еще не ответил: последнее без поля choose
+//уточнение, на которое человек еще не ответил, последнее без поля choose
 export function pendingClarify(ex: Exchange) {
   const list = ex.result?.clarify ?? [];
   const last = list[list.length - 1];
@@ -87,9 +87,9 @@ type VeraState = {
   edit: (ex: Exchange) => void;
   stop: () => void;
   sign: (ex: Exchange) => void;
-  //отзыв документа из ответа Веры: то же окно с кодом, что и подпись
+  //отзыв документа из ответа Веры, то же окно с кодом, что и подпись
   revoke: (ex: Exchange, doc: PaymentDocument) => void;
-  //кнопки, которые закрывают предложение Веры: «Отменить», «Сохранить расписание», «Перенести на 28.11»
+  //кнопки, которые закрывают предложение Веры, «Отменить», «Сохранить расписание», «Перенести на 28.11»
   settle: (ex: Exchange, label: string, opts?: { dropDrafts?: boolean }) => void;
   deleteDraft: (ex: Exchange, doc: PaymentDocument, label: string) => void;
   retry: (ex: Exchange) => void;
@@ -111,7 +111,7 @@ export function VeraProvider({ children }: { children: ReactNode }) {
   const nextId = useRef(1);
   const running = useRef<{ id: number; requestId?: string; abort: AbortController } | null>(null);
   const { data, refresh } = useBank();
-  //окно подписи закрывается позже, чем создан обработчик: остаток берем свежий, а не тот, что был при открытии
+  //окно подписи закрывается позже, чем создан обработчик, остаток берем свежий, а не тот, что был при открытии
   const dataRef = useRef(data);
   dataRef.current = data;
   const signer = useSign();
@@ -140,7 +140,7 @@ export function VeraProvider({ children }: { children: ReactNode }) {
       )
         .then((result) => {
           patch(id, { phase: 'done', result, requestId: result.requestId });
-          //Вера создала черновики или поменяла данные: экраны банка показывают то же, что и разговор
+          //Вера создала черновики или поменяла данные, экраны банка показывают то же, что и разговор
           if (result.drafts.length > 0) void refresh();
         })
         .catch((err: unknown) => {
@@ -158,8 +158,8 @@ export function VeraProvider({ children }: { children: ReactNode }) {
     (text: string, extra: Partial<ChatInput> = {}) => {
       const clean = text.trim();
       if (!clean) return;
-      //ответ на открытое уточнение текстом из поля: назначение платежа, сумма, дата, период
-      //если уточнение ждет выбор кнопки с ID (два Иванова) или человек ввел новый/повторный запрос – отправляем как новое сообщение
+      //ответ на открытое уточнение текстом из поля, назначение платежа, сумма, дата, период
+      //если уточнение ждет выбор кнопки с ID (два Иванова) или человек ввел новый/повторный запрос, отправляем как новое сообщение
       const last = exchanges[exchanges.length - 1];
       const open = last && last.phase === 'done' && !last.superseded ? pendingClarify(last) : null;
       if (open && last && !extra.choices) {
@@ -185,7 +185,7 @@ export function VeraProvider({ children }: { children: ReactNode }) {
     [patch, run],
   );
 
-  //«Оплатить все сейчас» – новая просьба теми же словами кнопки, черновики прошлого плана банк удалит сам (decisions.md, 19)
+  //«Оплатить все сейчас», новая просьба теми же словами кнопки, черновики прошлого плана банк удалит сам (decisions.md, 19)
   const choose = useCallback(
     (ex: Exchange, action: string, label: string) => {
       if (action === 'payByPlan') {
@@ -208,7 +208,7 @@ export function VeraProvider({ children }: { children: ReactNode }) {
       patch(ex.id, { superseded: true });
       setDraft(ex.input.text);
       pendingReplace.current = ex.result?.drafts.map((d) => d.document.id) ?? [];
-      //у регулярного платежа Вера уже создала расписание: при «Изменить» его останавливаем, иначе останется лишнее
+      //у регулярного платежа Вера уже создала расписание, при «Изменить» его останавливаем, иначе останется лишнее
       for (const sch of ex.result?.schedules ?? [])
         void bank.stopSchedule(sch.id).catch(() => undefined);
     },
@@ -295,7 +295,7 @@ export function VeraProvider({ children }: { children: ReactNode }) {
     (ex: Exchange, label: string, opts: { dropDrafts?: boolean } = {}) => {
       patch(ex.id, { choice: label, superseded: true });
       if (!opts.dropDrafts) return;
-      //«Перенести»: черновик не ждет подписи, а удаляется, деньги остаются на налог
+      //«Перенести», черновик не ждет подписи, а удаляется, деньги остаются на налог
       const ids = ex.result?.drafts.map((d) => d.document.id) ?? [];
       void Promise.all(ids.map((id) => bank.deleteDraft(id).catch(() => null))).then(refresh);
     },
@@ -315,7 +315,7 @@ export function VeraProvider({ children }: { children: ReactNode }) {
     [patch, refresh, toasts],
   );
 
-  //«Повторить» после «Банк не отвечает»: тот же запрос еще раз, прошлый ответ уходит в историю
+  //«Повторить» после «Банк не отвечает», тот же запрос еще раз, прошлый ответ уходит в историю
   const retry = useCallback(
     (ex: Exchange) => {
       patch(ex.id, { superseded: true });

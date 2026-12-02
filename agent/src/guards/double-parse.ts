@@ -109,7 +109,7 @@ export function compareParses(
   const dateKey = ['date', 'startDate', 'basedOn', 'period'].find((k) => k in args);
   if (dateKey !== undefined) {
     const firstRaw = typeof args[dateKey] === 'string' ? (args[dateKey] as string) : null;
-    //в draft_recurring второй разбор часто кладет в date частоту («каждый месяц») – это не startDate
+    //в draft_recurring второй разбор часто кладет в date частоту («каждый месяц»), это не startDate
     const rawSecondDate = second.date;
     const secondRaw =
       dateKey === 'startDate' &&

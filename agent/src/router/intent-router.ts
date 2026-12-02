@@ -1,4 +1,4 @@
-//баги 1 и 4: 4-путевой классификатор интентов с пост-валидацией гипотетики и отрицаний
+//баги 1 и 4, 4-путевой классификатор интентов с пост-валидацией гипотетики и отрицаний
 import { z } from 'zod';
 
 export const RouterIntentSchema = z.enum([
@@ -235,7 +235,7 @@ export type RouterLlmCaller = (req: {
   jsonSchema: typeof ROUTER_OUTPUT_JSON_SCHEMA;
 }) => Promise<unknown>;
 
-//основная точка входа роутера: поддерживает structured outputs LLM или детерминированный fallback
+//основная точка входа роутера, поддерживает structured outputs LLM или детерминированный fallback
 export async function routeIntent(
   userMessage: string,
   llmCall?: RouterLlmCaller,

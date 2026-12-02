@@ -1,7 +1,7 @@
 //собирает макеты пяти ходов (AGENTS.md, раздел 6) в docs/design/screens/moves/
-//настоящее поручение, смена банка, прогноз денег, ход выполнения. Панель демо и экран «Сценарии» – в build-demo-screens.mjs.
+//настоящее поручение, смена банка, прогноз денег, ход выполнения. Панель демо и экран «Сценарии», в build-demo-screens.mjs.
 //Оболочка банка и компоненты те же, что у компьютера (desktop-shell.mjs, screens-lib.mjs), цифры из сида
-//запуск: npm run design:screens:moves
+//запуск, npm run design,screens,moves
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import {
@@ -30,13 +30,13 @@ const { appbar, foot, vera, page, me, her, after, done } = createShell({
 const REQUEST = 'Оплати счета на этой неделе, но чтобы хватило на налог';
 const screens = [];
 
-//1. Настоящее поручение: поля по СПР 2.02-2-2018 с номерами, у каждого проверка и источник. Проверки можно скрыть
+//1. Настоящее поручение, поля по СПР 2.02-2-2018 с номерами, у каждого проверка и источник. Проверки можно скрыть
 const check = (title, src, muted = false) =>
   `<div class="spr-check${muted ? ' muted' : ''}">${ico(muted ? 'draft' : 'check-circle', true)}<p><b>${title}</b><span>${src}</span></p></div>`;
 const sprRow = (tag, label, value, chk = '') =>
   `<div class="spr-row${chk && !chk.includes('muted') ? ' is-checked' : ''}"><span class="tag">${tag}</span><div><span class="spr-label">${label}</span><div class="spr-value">${value}</div></div>${chk || '<span></span>'}</div>`;
 const SPR = 'СПР 2.02-2-2018, таблица 5.1';
-//поля сгруппированы, как их читает человек: сам документ, кто платит, кому, за что
+//поля сгруппированы, как их читает человек, сам документ, кто платит, кому, за что
 const sprGroup = (name) => `<div class="spr-group" role="row">${name}</div>`;
 const documentCard = `<article class="card flush" aria-labelledby="doc">
         <div class="block-head"><div><h2 class="card-title" id="doc">Платежное поручение № 000215</h2><span class="r-sub">от 23.11.2026, подписано в 14:06, исполнено в 14:52</span></div>${status('executed')}</div>
@@ -86,7 +86,7 @@ screens.push(
   }),
 );
 
-//2. Скачивание: предпросмотр формы на бумаге. Лист всегда светлый, как распечатка, подписи полей – из формы СПР
+//2. Скачивание, предпросмотр формы на бумаге. Лист всегда светлый, как распечатка, подписи полей, из формы СПР
 const paperRow = (label, value) => `<tr><td>${label}</td><td>${value}</td></tr>`;
 screens.push(
   page({
@@ -125,7 +125,7 @@ screens.push(
 
 //3. Панель демо (Д-1) собирает build-demo-screens.mjs вместе с экраном «Сценарии» и QR-кодом во весь экран
 
-//4. Банк после смены: экран тот же, в шапке и под ответом Веры – источник данных
+//4. Банк после смены, экран тот же, в шапке и под ответом Веры, источник данных
 const sourceChip = `<span class="source-chip">${ico('arrow', true)}Данные: <b>Второй банк</b></span>`;
 screens.push(
   page({
@@ -173,9 +173,9 @@ screens.push(
   }),
 );
 
-//5-6. Прогноз денег: «по плану Веры» и «если оплатить все сразу», сколько оставить на налог.
-//Читается тремя способами: вывод в заголовке, график с подсказкой на любой день, таблица под графиком.
-//Две шкалы: 30 дней для общей картины и неделя, где видны дни налога и поступления
+//5-6. Прогноз денег, «по плану Веры» и «если оплатить все сразу», сколько оставить на налог.
+//Читается тремя способами, вывод в заголовке, график с подсказкой на любой день, таблица под графиком.
+//Две шкалы, 30 дней для общей картины и неделя, где видны дни налога и поступления
 const DAYS = 30;
 const DAY0 = Date.UTC(2026, 10, 23);
 const WEEKDAYS = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
@@ -184,7 +184,7 @@ const dayLabel = (i) => {
   const d = dayDate(i);
   return `${String(d.getUTCDate()).padStart(2, '0')}.${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
 };
-//события по дням от 23.11, копейки. Налоги и счета уходят в один день, сегодня: срок налогов 23.11.
+//события по дням от 23.11, копейки. Налоги и счета уходят в один день, сегодня, срок налогов 23.11.
 //Других платежей до 22.12 в календаре и счетах нет, поэтому линии дальше ровные
 const OPENING = 395000;
 const TAXES = 199000;
@@ -209,7 +209,7 @@ const money = (k) => {
   return (k < 0 ? '−' : '') + byn(`${groupDigits(int)},${frac}`);
 };
 
-//карточка-выноска внутри графика: строки заданы заранее, ширина под самую длинную
+//карточка-выноска внутри графика, строки заданы заранее, ширина под самую длинную
 function callout(x, y, w, lines) {
   const h = 18 + lines.length * 22;
   const text = lines
@@ -221,7 +221,7 @@ function callout(x, y, w, lines) {
   return `<rect class="call" x="${x}" y="${y}" width="${w}" height="${h}" rx="12"/>${text}`;
 }
 
-//week – неделя 23.11-29.11 по дням, иначе 30 дней. Геометрия общая, отличаются шаг, подписи оси и выноски
+//week, неделя 23.11-29.11 по дням, иначе 30 дней. Геометрия общая, отличаются шаг, подписи оси и выноски
 function forecastSvg({ week = false } = {}) {
   const n = week ? 7 : DAYS;
   const W = 760;
@@ -233,13 +233,13 @@ function forecastSvg({ week = false } = {}) {
   const min = -40000;
   const max = 410000;
   const dx = (W - L - R) / (week ? n : n - 1);
-  //на неделе день – полоса, точка дня в ее середине. На 30 днях день – точка на оси
+  //на неделе день, полоса, точка дня в ее середине. На 30 днях день, точка на оси
   const x = (i) => (week ? L + i * dx + dx / 2 : L + i * dx);
   const left = (i) => (week ? L + i * dx : x(i));
   const right = week ? L + n * dx : x(n - 1);
   const y = (k) => T + ((max - k) / (max - min)) * (H - T - B);
   const plotB = H - B;
-  //платежи по счетам уходят сейчас, налог и поступление – в начале своего дня: рисуем ступенькой
+  //платежи по счетам уходят сейчас, налог и поступление, в начале своего дня, рисуем ступенькой
   const path = (s) => {
     let d = `M${left(0)} ${y(OPENING)}V${y(s[0])}`;
     for (let i = 1; i < n; i++) if (s[i] !== s[i - 1]) d += `H${left(i)}V${y(s[i])}`;
@@ -262,10 +262,10 @@ function forecastSvg({ week = false } = {}) {
             `<text class="axis" x="${x(i)}" y="${plotB + 26}" text-anchor="middle">${dayLabel(i)}</text>`,
         )
         .join('');
-  //нехватка: «все сразу» ниже нуля с 23.11 до поступления 28.11, на налоги не хватает
+  //нехватка, «все сразу» ниже нуля с 23.11 до поступления 28.11, на налоги не хватает
   const hatch = `<rect class="hatch" x="${left(0)}" y="${y(0)}" width="${left(5) - left(0)}" height="${y(ALL[0]) - y(0)}"/>`;
   const band = `<rect class="later" x="${left(5)}" y="${T}" width="${right - left(5)}" height="${plotB - T}"/><text class="band-t" x="${left(5) + 12}" y="${plotB - 14}">Дальше – если деньги придут 28.11</text>`;
-  //подписи начала и конца: откуда начинаем и где окажемся
+  //подписи начала и конца, откуда начинаем и где окажемся
   const ends = `<circle class="dot-now" cx="${left(0)}" cy="${y(OPENING)}" r="4.5"/><text class="lbl" x="${left(0) + 12}" y="${y(OPENING) + 5}">${nb('3 950,00')} сейчас</text>${
     week
       ? ''
@@ -288,7 +288,7 @@ function forecastSvg({ week = false } = {}) {
     ['Если оплата задержится, линии', 'muted'],
     ['будут ниже', 'muted'],
   ])}</g>`;
-  //слой наведения: вертикаль и две точки, их двигает assets/forecast.js
+  //слой наведения, вертикаль и две точки, их двигает assets/forecast.js
   const hover = `<g class="hover" aria-hidden="true"><line class="hover-line" x1="0" x2="0" y1="${T}" y2="${plotB}"/><circle class="hover-all" r="5" cx="0" cy="0"/><circle class="hover-plan" r="5" cx="0" cy="0"/></g><rect class="hit" x="${L}" y="${T}" width="${right - L}" height="${plotB - T}"/>`;
   const points = {
     vb: W,
@@ -374,10 +374,10 @@ const forecastPage = ({ file, week }) =>
 screens.push(forecastPage({ file: '05-forecast.html', week: false }));
 screens.push(forecastPage({ file: '06-forecast-week.html', week: true }));
 
-//7-8. Ход выполнения рядом с чатом: шаги группами, время от начала, исполнитель, итог,
+//7-8. Ход выполнения рядом с чатом, шаги группами, время от начала, исполнитель, итог,
 //правило со ссылкой на пункт документа и хеш записи. Строится из журнала, как «Как получен ответ»
 const ACTOR = LOG.actors;
-//время шага от начала запроса: первая запись журнала в 14:05:02.104
+//время шага от начала запроса, первая запись журнала в 14,05,02.104
 const ms = (t) => {
   const [, m, sec] = t.split(':');
   return Math.round((Number(m) * 60 + Number(sec) - (5 * 60 + 2.104)) * 1000);
@@ -407,7 +407,7 @@ const GROUPS = [
   ['Подбор и правила', 11, 16],
   ['Ответ', 17, 19],
 ];
-//collapsed – группы, свернутые в одну строку: на экране остается то, что важно сейчас
+//collapsed, группы, свернутые в одну строку, на экране остается то, что важно сейчас
 function runRows({ upto, now, open = '', collapsed = [] }) {
   const journal = chainJournal().filter((e) => !e.step.startsWith('S'));
   return GROUPS.map(([name, a, b]) => {

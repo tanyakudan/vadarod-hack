@@ -1,4 +1,4 @@
-//адаптер модели (Ollama, Replay, Adversarial): contracts/commands.md, разделы 1, 6 и 8,
+//адаптер модели (Ollama, Replay, Adversarial), contracts/commands.md, разделы 1, 6 и 8,
 //и docs/plan/app-build.md, «Работа с моделью»
 import type { LlmMode } from '../config.ts';
 import { buildOllamaTools } from '../commands/index.ts';
@@ -62,7 +62,7 @@ export interface LlmProvider {
     recentHistory?: readonly { userText: string; assistantText: string }[],
   ): Promise<string | null>;
   classifyBankService?(anonymizedText: string): Promise<ServiceClassification | null>;
-  //undefined – эмбеддер недоступен; null – вектор проверен, но уверенность ниже порога (уходим в RAG)
+  //undefined, эмбеддер недоступен; null, вектор проверен, но уверенность ниже порога (уходим в RAG)
   routeServiceByVector?(anonymizedText: string): Promise<BuiltServiceRequest | null | undefined>;
   warmup(): Promise<boolean>;
 }
@@ -185,7 +185,7 @@ export class OllamaProvider implements LlmProvider {
       const parsed = SecondParseSchema.safeParse(raw);
       if (parsed.success) return parsed.data;
     } catch {
-      //если модель вернула битый JSON во втором разборе, отдаем пустой результат: compare_parses поймает расхождение
+      //если модель вернула битый JSON во втором разборе, отдаем пустой результат, compare_parses поймает расхождение
     }
     return { to: null, amount: null, date: null, purpose: null, numbers: [] };
   }
@@ -305,7 +305,7 @@ export class OllamaProvider implements LlmProvider {
     return this.semanticRouter.buildRequest(anonymizedText);
   }
 
-  //прогрев модели с тем же префиксом инструментов и num_ctx: 8192, чтобы первый запрос человека сразу попал в KV-кэш
+  //прогрев модели с тем же префиксом инструментов и num_ctx, 8192, чтобы первый запрос человека сразу попал в KV-кэш
   async warmup(): Promise<boolean> {
     try {
       await this.chat({
@@ -321,7 +321,7 @@ export class OllamaProvider implements LlmProvider {
   }
 }
 
-//режим replay: берет записанные ответы по обезличенному тексту, а для новых – зовет живую модель
+//режим replay, берет записанные ответы по обезличенному тексту, а для новых, зовет живую модель
 export class ReplayProvider implements LlmProvider {
   readonly mode: LlmMode = 'replay';
   readonly model: string;
@@ -382,7 +382,7 @@ export class ReplayProvider implements LlmProvider {
   }
 }
 
-//режим adversarial: портит ответ модели подменой из contracts/commands.md, раздел 8, или из поля tamper
+//режим adversarial, портит ответ модели подменой из contracts/commands.md, раздел 8, или из поля tamper
 export class AdversarialProvider implements LlmProvider {
   readonly mode: LlmMode = 'adversarial';
   private readonly inner: LlmProvider;

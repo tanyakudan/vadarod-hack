@@ -1,4 +1,4 @@
-//подсказка прогноза: наведение или стрелки показывают остаток обоих вариантов за день и разницу между ними.
+//подсказка прогноза, наведение или стрелки показывают остаток обоих вариантов за день и разницу между ними.
 //Данные лежат в data-points у графика, их кладет сборщик, поэтому подсказка не расходится с линиями
 (function () {
   //копейки в «1 990,00 BYN» с неразрывными пробелами, как везде в банке
@@ -29,7 +29,7 @@
       layer.classList.add('on');
       box.classList.add('is-hover');
       const diff = d.plan[at] - d.all[at];
-      //нехватку называем словами: ниже нуля или ниже суммы, которую нужно оставить на налог
+      //нехватку называем словами, ниже нуля или ниже суммы, которую нужно оставить на налог
       const reserve = d.reserve[at] || 0;
       const short = d.all[at] < reserve ? `<span class="tip-warn">! Не хватит ${money(reserve - d.all[at])} на налоги</span>` : '';
       tip.innerHTML = `<b>${d.days[at]}</b>${d.notes[at] ? `<span class="tip-note">${d.notes[at]}</span>` : ''}
@@ -38,7 +38,7 @@
         ${short}
         <span class="tip-diff">${diff ? 'По плану больше на ' + money(diff) : 'В обоих вариантах одинаково'}</span>`;
       tip.hidden = false;
-      //подсказка встает справа от линии, у правого края – слева, и не выходит за график
+      //подсказка встает справа от линии, у правого края, слева, и не выходит за график
       const scale = svg.getBoundingClientRect().width / d.vb;
       const px = x * scale;
       const w = tip.offsetWidth;
@@ -61,7 +61,7 @@
       show(best);
     });
     svg.addEventListener('pointerleave', hide);
-    //с клавиатуры: фокус на графике показывает день налога, стрелки листают дни
+    //с клавиатуры, фокус на графике показывает день налога, стрелки листают дни
     box.addEventListener('focus', () => show(at < 0 ? 1 : at));
     box.addEventListener('blur', hide);
     box.addEventListener('keydown', (e) => {

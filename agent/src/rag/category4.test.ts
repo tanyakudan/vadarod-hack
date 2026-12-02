@@ -1,4 +1,4 @@
-//тесты для Категории 4 (баги 21-30): coreference rewrite, stale versions, ACL, aggregates, parent-child, RRF, reranker, multi-hop, full reindex, blue-green
+//тесты для Категории 4 (баги 21-30), coreference rewrite, stale versions, ACL, aggregates, parent-child, RRF, reranker, multi-hop, full reindex, blue-green
 import { describe, expect, it } from 'vitest';
 import { QueryRewriterService } from './query-rewriter.js';
 import { BlueGreenRagIndex, type IndexedChunk } from './versioned-store.js';

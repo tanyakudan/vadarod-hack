@@ -1,5 +1,5 @@
 //писатель журнала. В каждом файле писатель один, поэтому цепочка хешей не ломается от двух процессов
-//сразу (contracts/log-format.md, раздел 4): Вера пишет logs/agent.jsonl, банк – logs/bank.jsonl,
+//сразу (contracts/log-format.md, раздел 4), Вера пишет logs/agent.jsonl, банк, logs/bank.jsonl,
 //в демо-режиме у каждой песочницы свой файл и своя цепочка
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -18,7 +18,7 @@ import {
   type UnsealedRecord,
 } from './record.ts';
 
-//два журнала, по одному на процесс: log-format.md, раздел 4
+//два журнала, по одному на процесс, log-format.md, раздел 4
 export const JOURNALS = ['agent', 'bank'] as const;
 export type JournalName = (typeof JOURNALS)[number];
 
@@ -40,7 +40,7 @@ function lastHash(path: string): string {
   return LogRecordSchema.parse(JSON.parse(last)).hash;
 }
 
-//утечку не пишем, но и шаг не теряем: та же запись с error и без данных (log-format.md, раздел 5)
+//утечку не пишем, но и шаг не теряем, та же запись с error и без данных (log-format.md, раздел 5)
 function withoutPii(record: UnsealedRecord): UnsealedRecord {
   const findings = [...findPii(record.input, 'input'), ...findPii(record.output ?? {}, 'output')];
   if (findings.length === 0) return record;
@@ -66,11 +66,11 @@ export class LogWriter {
     mkdirSync(dirname(path), { recursive: true });
   }
 
-  //пишет синхронно: следующий шаг запроса не должен обогнать запись предыдущего
+  //пишет синхронно, следующий шаг запроса не должен обогнать запись предыдущего
   append(record: Omit<UnsealedRecord, 'prevHash' | 'sandboxId'>): LogRecord {
     const draft = { ...record, prevHash: this.prevHash } as UnsealedRecord;
     if (this.sandboxId !== undefined) draft.sandboxId = this.sandboxId;
-    //кривая запись – ошибка кода шага, ее надо увидеть в тестах, а не молча сохранить
+    //кривая запись, ошибка кода шага, ее надо увидеть в тестах, а не молча сохранить
     const checked = UnsealedRecordSchema.parse(withoutPii(draft));
     const sealed = sealRecord(checked);
     appendFileSync(this.path, `${recordLine(sealed)}\n`, 'utf8');
@@ -79,7 +79,7 @@ export class LogWriter {
   }
 }
 
-//журнал одного процесса: сам выбирает файл по песочнице и держит по одному писателю на файл
+//журнал одного процесса, сам выбирает файл по песочнице и держит по одному писателю на файл
 export class Journal {
   readonly dir: string;
   readonly name: JournalName;
@@ -105,7 +105,7 @@ export class Journal {
   }
 
   //журнал одного запроса человека. Подпись и смена статусов продолжают нумерацию шагов,
-  //поэтому номер первого шага можно передать: его дает resumeStep
+  //поэтому номер первого шага можно передать, его дает resumeStep
   request(requestId: string, options: RequestLogOptions = {}): RequestLog {
     return new RequestLog(this.writer(options.sandboxId), requestId, options);
   }
@@ -115,7 +115,7 @@ export type RequestLogOptions = {
   sandboxId?: string;
   //с какого номера продолжить, если запрос уже писал шаги
   nextStep?: number;
-  //часы подменяются в тестах, в работе – настоящее время в UTC
+  //часы подменяются в тестах, в работе, настоящее время в UTC
   now?: () => Date;
 };
 
@@ -123,7 +123,7 @@ export function newRequestId(): string {
   return `r_${randomBytes(4).toString('hex')}`;
 }
 
-//шаги одного requestId: номер и время ставит журнал, код шага отдает только суть
+//шаги одного requestId, номер и время ставит журнал, код шага отдает только суть
 export class RequestLog implements StepSink {
   readonly requestId: string;
   private readonly writer: LogWriter;

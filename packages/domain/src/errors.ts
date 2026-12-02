@@ -1,4 +1,4 @@
-//ошибки банка как типы, а не HTTP: шлюз превращает ответ банка в класс отсюда, и дальше Вера
+//ошибки банка как типы, а не HTTP, шлюз превращает ответ банка в класс отсюда, и дальше Вера
 //работает с типом (contracts/bank-api.md, раздел 9, AGENTS.md, раздел 10). Текстов для человека здесь нет,
 //они живут в agent/src/answers/. В message только технический код, без имен, счетов и УНП
 import type { JsonValue } from './canonical.ts';
@@ -45,7 +45,7 @@ export abstract class BankError extends Error {
     this.ruleRef = init.ruleRef ?? null;
   }
 
-  //HTTP-статус для ответа банка. У ошибок шлюза его нет: банк их не отдает
+  //HTTP-статус для ответа банка. У ошибок шлюза его нет, банк их не отдает
   get httpStatus(): number | null {
     return this.code in API_ERROR_STATUS ? API_ERROR_STATUS[this.code as ApiErrorCode] : null;
   }
@@ -65,7 +65,7 @@ export class SandboxRequiredError extends BankError {
 export class PeriodInFutureError extends BankError {
   readonly code = 'period_in_future';
 }
-//в details.resource – чего нет: счета, контрагента, счета к оплате, налога или документа
+//в details.resource, чего нет, счета, контрагента, счета к оплате, налога или документа
 export class NotFoundError extends BankError {
   readonly code = 'not_found';
 }
@@ -90,7 +90,7 @@ export class AlreadyRevokedError extends BankError {
 export class IdempotencyConflictError extends BankError {
   readonly code = 'idempotency_conflict';
 }
-//в details.rules – какие правила дали block
+//в details.rules, какие правила дали block
 export class RuleBlockedError extends BankError {
   readonly code = 'rule_blocked';
 }
@@ -108,7 +108,7 @@ export class CodeExpiredError extends BankError {
 export class AttemptsExceededError extends BankError {
   readonly code = 'attempts_exceeded';
 }
-//и ответ 503, и молчание дольше BANK_TIMEOUT_MS: для Веры это одно и то же
+//и ответ 503, и молчание дольше BANK_TIMEOUT_MS, для Веры это одно и то же
 export class BankUnavailableError extends BankError {
   readonly code = 'bank_unavailable';
 }
@@ -148,7 +148,7 @@ export function isBankErrorCode(value: unknown): value is BankErrorCode {
   return typeof value === 'string' && value in ERROR_CLASSES;
 }
 
-//по коду из ответа банка собирает нужный класс: шлюзу не нужен свой switch на семнадцать веток
+//по коду из ответа банка собирает нужный класс, шлюзу не нужен свой switch на семнадцать веток
 export function bankErrorFromCode<C extends BankErrorCode>(code: C, init: BankErrorInit = {}) {
   const ErrorType = ERROR_CLASSES[code];
   return new ErrorType({ message: code, ...init });

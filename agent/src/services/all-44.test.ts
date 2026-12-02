@@ -1,4 +1,4 @@
-//полное тестовое покрытие всех 44 JSON-укладчиков банковских функций (9 категорий):
+//полное тестовое покрытие всех 44 JSON-укладчиков банковских функций (9 категорий),
 //проверяет сборку JSON, извлечение параметров, запрос недостающих полей, человекочитаемый текст и защиту от ПДн
 import { describe, expect, it } from 'vitest';
 import {
@@ -21,7 +21,7 @@ type ServiceTestCase = {
 };
 
 const ALL_44_CASES: readonly ServiceTestCase[] = [
-  //1. Расчетно-кассовое обслуживание (РКО) – 10 функций
+  //1. Расчетно-кассовое обслуживание (РКО), 10 функций
   {
     id: 'rko.open_rub_account',
     fullText: 'Открой расчетный счет в белорусских рублях',
@@ -94,7 +94,7 @@ const ALL_44_CASES: readonly ServiceTestCase[] = [
     expectedParams: { channel: 'paper' },
   },
 
-  //2. Эквайринг – 4 функции
+  //2. Эквайринг, 4 функции
   {
     id: 'acquiring.pos',
     fullText: 'Подключи торговый эквайринг на 2 POS-терминала',
@@ -116,7 +116,7 @@ const ALL_44_CASES: readonly ServiceTestCase[] = [
     expectedParams: { quantity: 2 },
   },
 
-  //3. Валютный контроль и ВЭД – 4 функции
+  //3. Валютный контроль и ВЭД, 4 функции
   {
     id: 'ved.contract_registration',
     fullText: 'Поставь внешнеторговый контракт на учет в банке на 5000 долларов',
@@ -144,7 +144,7 @@ const ALL_44_CASES: readonly ServiceTestCase[] = [
     expectedParams: {},
   },
 
-  //4. Зарплатные проекты – 3 функции
+  //4. Зарплатные проекты, 3 функции
   {
     id: 'payroll.cards',
     fullText: 'Выпусти 5 зарплатных карт для сотрудников',
@@ -161,7 +161,7 @@ const ALL_44_CASES: readonly ServiceTestCase[] = [
     expectedParams: { quantity: 10 },
   },
 
-  //5. Онлайн-сервисы – 5 функций
+  //5. Онлайн-сервисы, 5 функций
   {
     id: 'online.banking_24_7',
     fullText: 'Подключи мобильный и интернет-банк для управления счетом 24/7',
@@ -188,7 +188,7 @@ const ALL_44_CASES: readonly ServiceTestCase[] = [
     expectedParams: {},
   },
 
-  //6. Кредитование и финансирование – 5 функций
+  //6. Кредитование и финансирование, 5 функций
   {
     id: 'credit.overdraft',
     fullText: 'Подключи овердрафт на 10000 рублей на 12 месяцев',
@@ -227,7 +227,7 @@ const ALL_44_CASES: readonly ServiceTestCase[] = [
     expectedParams: { amount: 40000, termMonths: 36 },
   },
 
-  //7. Дополнительные финансовые инструменты – 4 функции
+  //7. Дополнительные финансовые инструменты, 4 функции
   {
     id: 'finance.deposit',
     fullText: 'Открой депозит на 5000 рублей на 6 месяцев',
@@ -255,7 +255,7 @@ const ALL_44_CASES: readonly ServiceTestCase[] = [
     expectedParams: { termMonths: 6 },
   },
 
-  //8. Сопутствующие и нефинансовые сервисы – 5 функций
+  //8. Сопутствующие и нефинансовые сервисы, 5 функций
   {
     id: 'non_financial.business_registration',
     fullText: 'Помоги зарегистрировать бизнес и открыть ООО',
@@ -282,7 +282,7 @@ const ALL_44_CASES: readonly ServiceTestCase[] = [
     expectedParams: { amount: 50000, termMonths: 12 },
   },
 
-  //9. Специфические услуги – 4 функции
+  //9. Специфические услуги, 4 функции
   {
     id: 'special.sbp',
     fullText: 'Подключи Систему быстрых платежей СБП для приема оплат',

@@ -1,5 +1,5 @@
-//npm run log:verify [файлы]: проходит по журналам и показывает первую запись, на которой хеш не сошелся.
-//Без аргументов проверяет все журналы в logs/: Веры, банка и всех песочниц
+//npm run log,verify [файлы], проходит по журналам и показывает первую запись, на которой хеш не сошелся.
+//Без аргументов проверяет все журналы в logs/, Веры, банка и всех песочниц
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { DEFAULT_LOG_DIR, JOURNALS } from './writer.ts';

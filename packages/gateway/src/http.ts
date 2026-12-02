@@ -1,5 +1,5 @@
-//общий HTTP-клиент шлюзов: таймаут, один повтор с тем же ключом идемпотентности и запись повтора
-//в журнал. Что считать ошибкой, решает адаптер банка: форматы у банков разные
+//общий HTTP-клиент шлюзов, таймаут, один повтор с тем же ключом идемпотентности и запись повтора
+//в журнал. Что считать ошибкой, решает адаптер банка, форматы у банков разные
 import { randomUUID } from 'node:crypto';
 import { BankUnavailableError, isBankError, type BankError } from '@vera/domain';
 import type { StepSink } from '@vera/log';
@@ -8,9 +8,9 @@ import type { BankName, GatewayOptions } from './gateway.ts';
 //contracts/bank-api.md, раздел 10.1, и contracts/log-format.md, раздел 1
 const SANDBOX_ID = /^sb_[0-9a-f]{16}$/;
 const REQUEST_ID = /^r_[0-9a-f]{8}$/;
-//BANK_TIMEOUT_MS в .env.example: 5000 – решение для демо
+//BANK_TIMEOUT_MS в .env.example, 5000, решение для демо
 export const DEFAULT_TIMEOUT_MS = 5000;
-//повтор один: «Повтор с тем же ключом идемпотентности, потом честное сообщение» (AGENTS.md, раздел 10)
+//повтор один, «Повтор с тем же ключом идемпотентности, потом честное сообщение» (AGENTS.md, раздел 10)
 const MAX_ATTEMPTS = 2;
 
 export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
@@ -19,12 +19,12 @@ export type HttpRequest = {
   path: string;
   query?: Record<string, string | number | undefined>;
   body?: unknown;
-  //POST, после которых банк создает что-то новое, идут с ключом: повтор не создаст второй документ
+  //POST, после которых банк создает что-то новое, идут с ключом, повтор не создаст второй документ
   idempotent?: boolean;
 };
 export type HttpResponse = { status: number; body: unknown };
 
-//имена заголовков у банков разные: Idempotency-Key и X-Request-Id у Демобанка, X-Idempotency-Key и X-Request-ID у API v1
+//имена заголовков у банков разные, Idempotency-Key и X-Request-Id у Демобанка, X-Idempotency-Key и X-Request-ID у API v1
 export type HeaderNames = {
   requestId: string;
   idempotencyKey: string;
@@ -61,8 +61,8 @@ export class BankHttp {
     if (options.sandboxId) this.headers[names.sandboxId] = options.sandboxId;
   }
 
-  //один вызов метода шлюза: ключ выбирается один раз и уходит в оба запроса, если первый не дошел.
-  //decode превращает ответ в данные или в BankError, повтор – только для ошибок с retryable
+  //один вызов метода шлюза, ключ выбирается один раз и уходит в оба запроса, если первый не дошел.
+  //decode превращает ответ в данные или в BankError, повтор, только для ошибок с retryable
   async call<T>(request: HttpRequest, decode: (res: HttpResponse) => T): Promise<T> {
     const key = request.idempotent ? this.newKey() : undefined;
     for (let attempt = 1; ; attempt += 1) {
@@ -100,7 +100,7 @@ export class BankHttp {
         signal: AbortSignal.timeout(this.timeoutMs),
       });
     } catch {
-      //нет ответа за BANK_TIMEOUT_MS или соединение не открылось: для Веры банк недоступен (раздел 9)
+      //нет ответа за BANK_TIMEOUT_MS или соединение не открылось, для Веры банк недоступен (раздел 9)
       throw new BankUnavailableError({ details: { reason: 'no_response' } });
     }
     const text = await res.text().catch(() => '');
@@ -116,7 +116,7 @@ export class BankHttp {
   }
 }
 
-//пустое тело и не-JSON возвращаем как null: что с этим делать, решает адаптер по статусу
+//пустое тело и не-JSON возвращаем как null, что с этим делать, решает адаптер по статусу
 function parseBody(text: string): unknown {
   if (text === '') return null;
   try {

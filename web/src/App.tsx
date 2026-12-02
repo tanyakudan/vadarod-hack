@@ -1,4 +1,4 @@
-//Демобанк с Верой. Компьютер: меню, раздел, панель Веры справа. Телефон: раздел и вкладки внизу, Вера отдельным экраном
+//Демобанк с Верой. Компьютер, меню, раздел, панель Веры справа. Телефон, раздел и вкладки внизу, Вера отдельным экраном
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ScenariosDialog } from './components/ScenariosDialog.tsx';
 import { SignDialog } from './components/SignDialog.tsx';
@@ -22,7 +22,7 @@ import { ToastProvider } from './state/toasts.tsx';
 import { useVera, VeraProvider } from './state/vera.tsx';
 import { VeraPanel } from './vera/VeraPanel.tsx';
 
-//границы раскладок из tokens.json (layout.breakpoint-mobile и breakpoint-overlay): уже 900 – телефон, уже 1200 – Вера поверх
+//границы раскладок из tokens.json (layout.breakpoint-mobile и breakpoint-overlay), уже 900, телефон, уже 1200, Вера поверх
 const MOBILE_QUERY = '(max-width: 899.98px)';
 const NARROW_QUERY = '(max-width: 1199.98px)';
 const COLLAPSED_KEY = 'vera.collapsed';
@@ -38,7 +38,7 @@ function useMedia(query: string): boolean {
   return match;
 }
 
-//свернутая панель запоминается: человек свернул Веру – при следующем входе она тоже свернута (app-map.md)
+//свернутая панель запоминается, человек свернул Веру, при следующем входе она тоже свернута (app-map.md)
 function useCollapsed(): [boolean, () => void] {
   const [collapsed, setCollapsed] = useState(() => {
     try {
@@ -52,7 +52,7 @@ function useCollapsed(): [boolean, () => void] {
       try {
         localStorage.setItem(COLLAPSED_KEY, c ? '0' : '1');
       } catch {
-        //хранилище закрыто в приватном окне: панель просто не запомнит состояние
+        //хранилище закрыто в приватном окне, панель просто не запомнит состояние
       }
       return !c;
     });
@@ -100,7 +100,7 @@ function Layout() {
   const demo = useDemo();
   const lastAutoTrace = useRef<string | null>(null);
 
-  //Вера знает, из какого раздела ее спросили: подсказки и поле section в запросе
+  //Вера знает, из какого раздела ее спросили, подсказки и поле section в запросе
   const section = sectionOf(route);
   useEffect(() => vera.setSection(section), [section, vera]);
 

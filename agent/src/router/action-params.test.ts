@@ -1,4 +1,4 @@
-//тесты для бага 2: 25 кейсов строгого парсинга ActionParams
+//тесты для бага 2, 25 кейсов строгого парсинга ActionParams
 import { describe, expect, it } from 'vitest';
 import {
   ACTION_EXTRACTOR_SYSTEM_PROMPT,

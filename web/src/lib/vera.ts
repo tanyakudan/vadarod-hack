@@ -1,9 +1,9 @@
-//разговор с Верой: POST /api/vera/chat потоком SSE. Ответ сервера проходит схему: это внешние данные (AGENTS.md, раздел 12)
+//разговор с Верой, POST /api/vera/chat потоком SSE. Ответ сервера проходит схему, это внешние данные (AGENTS.md, раздел 12)
 import { DraftResultSchema, MoneySchema } from '@vera/domain';
 import { z } from 'zod';
 import { ApiError, apiHeaders, request } from './api.ts';
 
-//типы меток из agent/src/answers/render.ts: по типу интерфейс решает, как рисовать значение
+//типы меток из agent/src/answers/render.ts, по типу интерфейс решает, как рисовать значение
 const PLACEHOLDER_TYPES = [
   'money',
   'date',
@@ -62,7 +62,7 @@ const ClarifySchema = z.object({
   template: z.string(),
   options: z.array(z.string()).optional(),
   values: z.record(z.string(), ValueSchema).optional(),
-  //ответ человека на этот вопрос, если он уже был: открыт только вопрос без choose
+  //ответ человека на этот вопрос, если он уже был, открыт только вопрос без choose
   choose: z.string().optional(),
 });
 
@@ -81,7 +81,7 @@ export const ChatResultSchema = z.object({
   checkLines: z.array(CheckLineSchema).default([]),
   drafts: z.array(DraftResultSchema).default([]),
   reminders: z.array(z.object({ invoiceIds: z.array(z.string()), date: z.string() })).default([]),
-  //расписания, которые Вера создала по draft_recurring: «Изменить» их останавливает
+  //расписания, которые Вера создала по draft_recurring, «Изменить» их останавливает
   schedules: z.array(z.object({ id: z.string() })).default([]),
   serviceJson: z.record(z.string(), z.unknown()).optional(),
   stopped: z.boolean().optional(),
@@ -102,7 +102,7 @@ export type ChatInput = {
 
 export type StepEvent = { step: number; steps: number; action: string; status: string };
 
-//номер запроса создаем до отправки: если туннель придержит поток SSE и событие started придет позже,
+//номер запроса создаем до отправки, если туннель придержит поток SSE и событие started придет позже,
 //кнопка «Остановить» все равно уже знает requestId и сразу остановит план на сервере
 function createRequestId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -114,7 +114,7 @@ function createRequestId(): string {
   return `r_${hex}`;
 }
 
-//поток событий сервера: started – номер запроса для «Остановить», step – шаг начался, result – ответ целиком.
+//поток событий сервера, started, номер запроса для «Остановить», step, шаг начался, result, ответ целиком.
 //Если туннель или прокси оборвали SSE без итогового события, делаем запасной обычный JSON-запрос без потока
 export async function chat(
   input: ChatInput,
@@ -131,7 +131,7 @@ export async function chat(
   try {
     return await chatStream(payload, on, signal);
   } catch (err) {
-    //человек нажал «Остановить» или сервер вернул осмысленную ошибку банка – запасной запрос не нужен
+    //человек нажал «Остановить» или сервер вернул осмысленную ошибку банка, запасной запрос не нужен
     if (signal?.aborted) throw err;
     if (err instanceof ApiError && err.status >= 400 && err.status < 500) throw err;
     return await chatPlain(payload, signal);
@@ -167,7 +167,7 @@ async function chatStream(
   throw new ApiError('llm_unavailable', 0);
 }
 
-//запасной путь без SSE: на случай, если временный туннель режет или обрывает event-stream
+//запасной путь без SSE, на случай, если временный туннель режет или обрывает event-stream
 async function chatPlain(input: ChatInput, signal?: AbortSignal): Promise<ChatResult> {
   const res = await fetch('/api/vera/chat', {
     method: 'POST',

@@ -1,4 +1,4 @@
-//HTTP API Демобанка по contracts/bank-api.md: разделы 4, 9 и 10.
+//HTTP API Демобанка по contracts/bank-api.md, разделы 4, 9 и 10.
 //Запросы и ответы проходят схемы Zod из @vera/domain и @vera/gateway, шаги пишутся в журнал @vera/log
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { z } from 'zod';
@@ -137,7 +137,7 @@ export type DemoBankInstance = FastifyInstance & {
 
 export function buildDemoBank(options: BankContext | BankContextOptions = {}): DemoBankInstance {
   const ctx = options instanceof BankContext ? options : new BankContext(options);
-  //встроенный логгер Fastify выключен: шаги пишет packages/log (AGENTS.md, раздел 9)
+  //встроенный логгер Fastify выключен, шаги пишет packages/log (AGENTS.md, раздел 9)
   const app = Fastify({ logger: false });
 
   app.addContentTypeParser('application/json', { parseAs: 'string' }, (_req, body, done) => {
@@ -549,7 +549,7 @@ export function buildDemoBank(options: BankContext | BankContextOptions = {}): D
     });
   });
 
-  //методы панели демо, contracts/bank-api.md, раздел 10: каждое переключение пишется с actor: ui
+  //методы панели демо, contracts/bank-api.md, раздел 10, каждое переключение пишется с actor, ui
   app.post('/demo/reset', async (req) => {
     const { sandboxId, requestId, store } = resolveCtx(req, true);
     store.reset();

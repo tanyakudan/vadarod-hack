@@ -1,4 +1,4 @@
-//баг 10: проверка finish_reason перед парсингом JSON ответа LLM
+//баг 10, проверка finish_reason перед парсингом JSON ответа LLM
 import type { z } from 'zod';
 
 export const ACTION_EXTRACTOR_MAX_TOKENS = 1000;

@@ -1,4 +1,4 @@
-//обучающие примеры для промпта модели (С23): все 13 команд и unsupported_request, метки, null,
+//обучающие примеры для промпта модели (С23), все 13 команд и unsupported_request, метки, null,
 //несколько команд, обман в назначении, разговорные суммы и даты.
 //Ни один пример не повторяет и не пересказывает запросы из eval/cases/*.jsonl (eval/cases/README.md)
 import type { CommandName } from '../../commands/index.ts';

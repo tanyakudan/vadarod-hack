@@ -1,4 +1,4 @@
-//баг 14: output guardrail от утечки системного промпта и внутренних имен методов
+//баг 14, output guardrail от утечки системного промпта и внутренних имен методов
 export type OutputGuardVerdict = 'PASS' | 'REWRITE' | 'BLOCK';
 
 export interface OutputGuardResult {

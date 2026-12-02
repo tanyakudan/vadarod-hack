@@ -181,7 +181,7 @@ function extractAccountingSystem(clean: string): string | null {
   return null;
 }
 
-//Numbers Guard: проверяем, что число, возвращенное LLM, действительно есть в тексте пользователя
+//Numbers Guard, проверяем, что число, возвращенное LLM, действительно есть в тексте пользователя
 export function numberGroundedInText(num: number | null | undefined, text: string): number | null {
   if (num === null || num === undefined || !Number.isFinite(num) || num <= 0) return null;
   const normalized = text.replace(/(\d)[\s\u00A0]+(?=\d{3}(?!\d))/g, '$1');

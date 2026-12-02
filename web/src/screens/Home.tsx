@@ -1,4 +1,4 @@
-//главная: карточка счета, «Вера заметила», «Скоро платить» и последние операции (docs/design/screens/desktop/01-home.html)
+//главная, карточка счета, «Вера заметила», «Скоро платить» и последние операции (docs/design/screens/desktop/01-home.html)
 import type { Invoice, Statement } from '@vera/domain';
 import { useEffect, useState } from 'react';
 import { AppBar } from '../components/Shell.tsx';
@@ -22,12 +22,12 @@ import { useBank, type BankData } from '../state/bank.tsx';
 import { useVera } from '../state/vera.tsx';
 
 const money = (kopecks: number) => ({ kopecks, currency: 'BYN' as const });
-//«неделя» для заметки Веры: семь дней от сегодняшнего банковского дня, как период «на этой неделе» у Веры
+//«неделя» для заметки Веры, семь дней от сегодняшнего банковского дня, как период «на этой неделе» у Веры
 const WEEK_DAYS = 7;
-//сколько операций на главной: остальное в выписке
+//сколько операций на главной, остальное в выписке
 const RECENT_COUNT = 4;
 
-//деньги, которые нужно оставить до конца месяца: обязательные платежи календаря, еще не оплаченные
+//деньги, которые нужно оставить до конца месяца, обязательные платежи календаря, еще не оплаченные
 function reserveOf(data: BankData) {
   const end = monthEnd(data.account.bankDay.date);
   const due = data.taxes.filter((x) => x.status === 'due' && x.dueDate <= end);
@@ -157,7 +157,7 @@ function AccountCard({ data, mobile }: { data: BankData; mobile: boolean }) {
   );
 }
 
-//заметка Веры на главной: если оплатить все счета недели, на налог не хватит. Числа считает код из данных банка
+//заметка Веры на главной, если оплатить все счета недели, на налог не хватит. Числа считает код из данных банка
 function Noticed({ data, mobile }: { data: BankData; mobile: boolean }) {
   const vera = useVera();
   const reserve = reserveOf(data);

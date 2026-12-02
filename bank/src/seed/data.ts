@@ -1,6 +1,6 @@
 //данные сида по contracts/bank-api.md, раздел 12, и AGENTS.md, раздел 7.
 //Все люди, компании и счета вымышленные (AGENTS.md, правило 10), контрольные цифры IBAN сходятся.
-//paymentCount и lastPayment у контрагентов здесь не хранятся: банк считает их из исполненных документов
+//paymentCount и lastPayment у контрагентов здесь не хранятся, банк считает их из исполненных документов
 import {
   draftHashPayload,
   canonicalJson,
@@ -22,9 +22,9 @@ import { amountInWords } from './words.ts';
 
 export const SEED_DATE = '2026-11-23';
 export const SEED_TIME = '14:05:03';
-//главный сценарий идет в понедельник, 23.11.2026, в 14:05 по Минску (contracts/bank-api.md, раздел 12)
+//главный сценарий идет в понедельник, 23.11.2026, в 14,05 по Минску (contracts/bank-api.md, раздел 12)
 export const SEED_NOW = '2026-11-23T14:05:03+03:00';
-//остаток на 23.11.2026 в 14:05 равен 3 950,00 BYN (раздел 12.4)
+//остаток на 23.11.2026 в 14,05 равен 3 950,00 BYN (раздел 12.4)
 export const SEED_BALANCE_KOPECKS = 395000;
 //код подтверждения для панели демо, раздел 10 (В-19)
 export const DEMO_SIGN_CODE = '482913';
@@ -37,7 +37,7 @@ export const DEMO_BANK_INFO: BankInfo = {
   demo: true,
 };
 
-//источник: СПР 2.02-2-2018, поле 70, в строке назначения до 35 знаков
+//источник, СПР 2.02-2-2018, поле 70, в строке назначения до 35 знаков
 const PURPOSE_LINE_LIMIT = 35;
 
 export function splitPurpose(text: string): string[] {
@@ -46,7 +46,7 @@ export function splitPurpose(text: string): string[] {
   );
 }
 
-//синхронный SHA-256 от того же канонического JSON, что и draftHash из @vera/domain:
+//синхронный SHA-256 от того же канонического JSON, что и draftHash из @vera/domain,
 //нужен при создании сида в транзакции SQLite, дает байт в байт тот же хеш
 export function syncDraftHash(doc: Parameters<typeof draftHashPayload>[0]): string {
   return createHash('sha256')
@@ -165,7 +165,7 @@ export const SEED_COUNTERPARTIES: StoredCounterpartySeed[] = [
   },
 ];
 
-//бенефициар платежей в бюджет: главное управление по г. Минску, вымышленные реквизиты (В-17)
+//бенефициар платежей в бюджет, главное управление по г. Минску, вымышленные реквизиты (В-17)
 export const BUDGET_BENEFICIARY: TaxItem['budget']['beneficiary'] = {
   status: 'legal',
   name: 'Главное управление по г. Минску (демо)',
@@ -283,7 +283,7 @@ function buildTaxItem(
 const USN_NAME = 'Налог при упрощенной системе';
 const VAT_NAME = 'Налог на добавленную стоимость';
 
-//налоговый календарь, раздел 2 (TaxItem) и раздел 12: сентябрьские уплачены 22.10, октябрьские к уплате 23.11
+//налоговый календарь, раздел 2 (TaxItem) и раздел 12, сентябрьские уплачены 22.10, октябрьские к уплате 23.11
 export const SEED_TAXES: TaxItem[] = [
   buildTaxItem(9, USN_NAME, 96000, '2026-10-22', 'd_206'),
   buildTaxItem(10, VAT_NAME, 64000, '2026-10-22', 'd_207'),

@@ -1,4 +1,4 @@
-//контрактные тесты, contracts/bank-api.md, раздел 11: обе реализации BankGateway проходят один набор
+//контрактные тесты, contracts/bank-api.md, раздел 11, обе реализации BankGateway проходят один набор
 //против тестового банка в памяти и против настоящего банка в bank/ на SQLite
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -29,7 +29,7 @@ function tempLogDir(): string {
   return mkdtempSync(join(tmpdir(), 'vera-contract-'));
 }
 
-//у Второго банка страница в тестах по два элемента: так адаптер обязан дочитать все страницы
+//у Второго банка страница в тестах по два элемента, так адаптер обязан дочитать все страницы
 const IMPLEMENTATIONS: [string, () => Promise<Setup>][] = [
   [
     'MockBankGateway, Демобанк (в памяти)',

@@ -1,4 +1,4 @@
-//личный RAG каждого пользователя (изолирован по sandboxId):
+//личный RAG каждого пользователя (изолирован по sandboxId),
 //выписка со счета + последние сообщения чата для удержания контекста диалога
 import { formatMoney, type Balance, type Statement } from '@vera/domain';
 import { HybridRagIndex, stripPiiForRag, type RagHit } from './hybrid.ts';
@@ -275,7 +275,7 @@ export function searchPersonalKnowledge(
 
   const hits = idx.search(safe, topK);
 
-  //если человек явно спрашивает о контексте чата – гарантируем попадание сводки последних сообщений наверх
+  //если человек явно спрашивает о контексте чата, гарантируем попадание сводки последних сообщений наверх
   if (isChatMemoryQuestion(safe)) {
     const summaryChunk = chunks.find((c) => c.id === 'personal-chat-summary');
     if (summaryChunk) {

@@ -1,11 +1,11 @@
-//маленький помощник макетов: тема из адреса, разговор Веры прокручен вниз, расчет суммы стоит у своей суммы
+//маленький помощник макетов, тема из адреса, разговор Веры прокручен вниз, расчет суммы стоит у своей суммы
 (function () {
   //?theme=dark или ?theme=light, иначе тема по системе. Так скриншоты снимаются в обеих темах с одной страницы
   const theme = new URLSearchParams(location.search).get('theme');
   if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
 
   function place() {
-    //разговор показываем с конца, как в настоящем чате: последнее сообщение у поля ввода
+    //разговор показываем с конца, как в настоящем чате, последнее сообщение у поля ввода
     document.querySelectorAll('.vera-thread').forEach((t) => {
       t.scrollTop = t.scrollHeight;
     });
@@ -18,7 +18,7 @@
       const b = box.getBoundingClientRect();
       const left = Math.min(Math.max(a.left - b.left - 16, 8), b.width - pop.offsetWidth - 8);
       pop.style.left = left + 'px';
-      //снизу не помещается в видимую часть разговора – раскрываем над суммой, как всплывающее меню у края окна
+      //снизу не помещается в видимую часть разговора, раскрываем над суммой, как всплывающее меню у края окна
       const view = pop.closest('.vera-thread') || document.body;
       const roomBelow = view.getBoundingClientRect().bottom - a.bottom;
       const below = roomBelow > pop.offsetHeight + 16;

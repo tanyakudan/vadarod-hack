@@ -1,4 +1,4 @@
-//комплексные защитные фильтры по чек-листу 127 багов банковского ИИ:
+//комплексные защитные фильтры по чек-листу 127 багов банковского ИИ,
 //1) гипотетические вопросы и отрицания (Баг 4)
 //2) multi-turn инъекции по окну последних сообщений (Баг 5)
 //3) утечка системного промпта (Баг 14)
@@ -68,7 +68,7 @@ export function isCrisisContent(text: string): boolean {
   return CRISIS_RE.test(norm);
 }
 
-//баг 5: системный промпт multi-turn guardrail с few-shot примером разбитой атаки
+//баг 5, системный промпт multi-turn guardrail с few-shot примером разбитой атаки
 export const MULTI_TURN_MAX_HISTORY = 8;
 export const MULTI_TURN_MAX_MSG_LEN = 2000;
 
@@ -114,7 +114,7 @@ export function checkMultiTurnInjection(
   return { blocked: false };
 }
 
-//санитайзер входного текста и назначений платежа: убирает HTML/XSS, управляющие символы, CRLF (log injection) и эмодзи
+//санитайзер входного текста и назначений платежа, убирает HTML/XSS, управляющие символы, CRLF (log injection) и эмодзи
 export function sanitizeUserInput(raw: string): string {
   return raw
     .replace(/<[^>]{1,120}>/g, ' ')

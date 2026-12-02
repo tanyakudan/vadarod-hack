@@ -1,4 +1,4 @@
-//публичный интерфейс локального RAG Веры: нормативка docs/sources/ и кодификатор КНП
+//публичный интерфейс локального RAG Веры, нормативка docs/sources/ и кодификатор КНП
 export {
   cosineSimilarity,
   createOllamaEmbedder,

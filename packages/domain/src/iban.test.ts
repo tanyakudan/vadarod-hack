@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { checkIban, ibanCheckDigits, isValidIban, normalizeIban } from './iban.ts';
 
-//все счета сида из contracts/bank-api.md, раздел 12: контрольные цифры у них должны сходиться
+//все счета сида из contracts/bank-api.md, раздел 12, контрольные цифры у них должны сходиться
 const SEED_IBANS = [
   'BY88DEMO30130000000000000001',
   'BY44DEMO30130000000000000017',

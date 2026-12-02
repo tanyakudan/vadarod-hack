@@ -1,4 +1,4 @@
-//шаги банка в журнал Веры, contracts/log-format.md, раздел 3: шлюз пишет запись, когда получает ответ.
+//шаги банка в журнал Веры, contracts/log-format.md, раздел 3, шлюз пишет запись, когда получает ответ.
 //В запись идут только идентификаторы, суммы в копейках, даты и коды, без имен и реквизитов
 import { isBankError, type JsonValue } from '@vera/domain';
 import type { LogAction, LogResult, StepSink } from '@vera/log';
@@ -7,7 +7,7 @@ import type { BankName } from './gateway.ts';
 export type StepData = { [key: string]: JsonValue };
 export type StepSummary = { output?: StepData; result?: LogResult; reason?: string };
 
-//ошибки банка, у которых в журнале свой итог (log-format.md, раздел 2), остальные – error
+//ошибки банка, у которых в журнале свой итог (log-format.md, раздел 2), остальные, error
 const ERROR_RESULTS: Partial<Record<string, LogResult>> = {
   wrong_code: 'wrong_code',
   hash_mismatch: 'hash_mismatch',

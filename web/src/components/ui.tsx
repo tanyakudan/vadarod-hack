@@ -1,4 +1,4 @@
-//мелкие общие части интерфейса: значки, знак Веры, статус документа, сумма из банка с расчетом
+//мелкие общие части интерфейса, значки, знак Веры, статус документа, сумма из банка с расчетом
 import type { DocumentStatus } from '@vera/domain';
 import { useId, useState, type ReactNode } from 'react';
 import { t, type Segment } from '../lib/copy.ts';
@@ -25,7 +25,7 @@ export function Icon({ id, small = false }: { id: IconId; small?: boolean }) {
   );
 }
 
-//знак Веры – только чернилами: по нему человек отличает слова Веры от интерфейса банка (design-system.md, принцип 2).
+//знак Веры, только чернилами, по нему человек отличает слова Веры от интерфейса банка (design-system.md, принцип 2).
 //Собственная векторная геометрия из docs/design/brand/vera-mark.svg, без зависимости от чужих шрифтов
 const VERA_GLYPH =
   'M86 58H165.5A33.25 33.25 0 0 1 165.5 124.5C153 124.5 130.5 105 130.5 76C130.5 105 108 124.5 95.5 124.5H67Z' +
@@ -51,7 +51,7 @@ const STATUS_ICON: Record<DocumentStatus, IconId> = {
   revoked: 'undo',
 };
 
-//статус всегда назван словом, цвет только помогает: исполнен – positive, отклонен – signal, остальные серые
+//статус всегда назван словом, цвет только помогает, исполнен, positive, отклонен, signal, остальные серые
 export function Status({ status }: { status: DocumentStatus }) {
   return (
     <span className={`status ${status}`}>
@@ -64,7 +64,7 @@ export function Status({ status }: { status: DocumentStatus }) {
 export type CalcRow = { label: string; value: string; total?: boolean };
 export type Calc = { rows: CalcRow[]; note?: string };
 
-//расчет суммы раскрывается прямо под текстом, из которого его открыли: видно, откуда взялось число (design-system.md, «Движение»)
+//расчет суммы раскрывается прямо под текстом, из которого его открыли, видно, откуда взялось число (design-system.md, «Движение»)
 export function CalcBox({ id, calc }: { id: string; calc: Calc }) {
   return (
     <div className="calc inline calc-open" id={id} role="group" aria-label={t('labels.vera.calc')}>
@@ -80,8 +80,8 @@ export function CalcBox({ id, calc }: { id: string; calc: Calc }) {
   );
 }
 
-//текст Веры из кусков: значения из банка отдельно от слов шаблона. Сумма – чернилами с линией-росчерком,
-//у суммы с известным расчетом – кнопка, которая раскрывает расчет под абзацем
+//текст Веры из кусков, значения из банка отдельно от слов шаблона. Сумма, чернилами с линией-росчерком,
+//у суммы с известным расчетом, кнопка, которая раскрывает расчет под абзацем
 export function SegmentsText({
   segments,
   calcs = {},

@@ -1,13 +1,13 @@
-//запись журнала: поля, исполнители, итоги и закрытый список действий – contracts/log-format.md, разделы 1-3.
-//Схема строгая: опечатка в action или лишнее поле ломает запись сразу, а не экран «Как получен ответ»
+//запись журнала, поля, исполнители, итоги и закрытый список действий, contracts/log-format.md, разделы 1-3.
+//Схема строгая, опечатка в action или лишнее поле ломает запись сразу, а не экран «Как получен ответ»
 import { z } from 'zod';
 import { RULE_NAMES, SOURCE_NOT_FOUND } from '@vera/domain';
 
-//на экране: «Вы», «Модель», «Алгоритм», «Банк», «Интерфейс» (templates.json, log.actors)
+//на экране, «Вы», «Модель», «Алгоритм», «Банк», «Интерфейс» (templates.json, log.actors)
 export const LOG_ACTORS = ['user', 'llm', 'rules', 'bank', 'ui'] as const;
 export type LogActor = (typeof LOG_ACTORS)[number];
 
-//log-format.md, раздел 2, подписи – templates.json, log.results
+//log-format.md, раздел 2, подписи, templates.json, log.results
 export const LOG_RESULTS = [
   'ok',
   'warn',
@@ -94,19 +94,19 @@ export const LOG_ACTIONS = [
 ] as const;
 export type LogAction = (typeof LOG_ACTIONS)[number];
 
-//проверки правил банка обязаны назвать источник, остальные шаги – нет
+//проверки правил банка обязаны назвать источник, остальные шаги, нет
 const CHECK_ACTIONS: ReadonlySet<string> = new Set(RULE_NAMES);
 
-//у первой записи файла prevHash – 64 нуля (log-format.md, раздел 4)
+//у первой записи файла prevHash, 64 нуля (log-format.md, раздел 4)
 export const GENESIS_HASH = '0'.repeat(64);
 
-//r_ и 8 знаков, sb_ и 16 знаков: log-format.md, раздел 1, и bank-api.md, раздел 10.1
+//r_ и 8 знаков, sb_ и 16 знаков, log-format.md, раздел 1, и bank-api.md, раздел 10.1
 export const REQUEST_ID = /^r_[0-9a-f]{8}$/;
 export const SANDBOX_ID = /^sb_[0-9a-f]{16}$/;
 const HASH = /^[0-9a-f]{64}$/;
 const SNAKE_CASE = /^[a-z][a-z0-9_]*$/;
 
-//источник – путь в docs/sources/ или честная пометка, что его нет (AGENTS.md, правило 5)
+//источник, путь в docs/sources/ или честная пометка, что его нет (AGENTS.md, правило 5)
 const RuleRefSchema = z
   .string()
   .refine((v) => v.startsWith('docs/sources/') || v === SOURCE_NOT_FOUND, 'bad ruleRef');
@@ -130,7 +130,7 @@ const fields = {
   prevHash: z.string().regex(HASH),
 };
 
-//bank стоит только у шагов банка и обязателен у них, ruleRef – только у проверок и обязателен у них
+//bank стоит только у шагов банка и обязателен у них, ruleRef, только у проверок и обязателен у них
 function checkPairs(record: { actor: string; action: string; bank?: string; ruleRef?: string }) {
   const bankOk = (record.actor === 'bank') === (record.bank !== undefined);
   const refOk = CHECK_ACTIONS.has(record.action) === (record.ruleRef !== undefined);
@@ -147,7 +147,7 @@ export const LogRecordSchema = z
 export type UnsealedRecord = z.infer<typeof UnsealedRecordSchema>;
 export type LogRecord = z.infer<typeof LogRecordSchema>;
 
-//что передает код шага: номер, время, запрос и хеши ставит журнал сам
+//что передает код шага, номер, время, запрос и хеши ставит журнал сам
 export type StepInput = Omit<
   UnsealedRecord,
   'ts' | 'requestId' | 'step' | 'sandboxId' | 'prevHash'

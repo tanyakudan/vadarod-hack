@@ -1,4 +1,4 @@
-//тесты раннера npm run eval: прогон 50 запросов, фильтрация по --case и режим --adversarial
+//тесты раннера npm run eval, прогон 50 запросов, фильтрация по --case и режим --adversarial
 import { describe, expect, it } from 'vitest';
 import { formatEvalReport, loadEvalCases, parseEvalArgs, runEvaluation } from './run.ts';
 

@@ -7,7 +7,7 @@ describe('генератор QR-кода', () => {
     const m = qrMatrix(url);
     expect(m.length).toBeGreaterThanOrEqual(29);
     expect(m[0]?.length).toBe(m.length);
-    //левый верхний искатель 7 на 7: углы темные, центр темный
+    //левый верхний искатель 7 на 7, углы темные, центр темный
     expect(m[0]?.[0]).toBe(true);
     expect(m[3]?.[3]).toBe(true);
     expect(m[1]?.[1]).toBe(false);

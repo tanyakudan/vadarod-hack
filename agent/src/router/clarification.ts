@@ -1,4 +1,4 @@
-//баг 3: сервис уточнения missing_params (один вопрос за раз, приоритет, без техжаргона)
+//баг 3, сервис уточнения missing_params (один вопрос за раз, приоритет, без техжаргона)
 import { z } from 'zod';
 import type { MissingParam } from './action-params.js';
 
@@ -61,7 +61,7 @@ export function buildClarification(input: ClarificationInput): ClarificationOutp
     });
   }
 
-  //если получатель есть, но кандидатов несколько – просим выбрать кнопкой
+  //если получатель есть, но кандидатов несколько, просим выбрать кнопкой
   if (candidates.length > 1 && !input.missing_params.includes('amount')) {
     const replies = candidates
       .slice(0, 5)

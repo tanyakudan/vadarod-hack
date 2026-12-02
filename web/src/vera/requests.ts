@@ -1,11 +1,11 @@
-//что делают кнопки в ответах Веры, которым нужны данные банка: какой документ отзывать или удалять
+//что делают кнопки в ответах Веры, которым нужны данные банка, какой документ отзывать или удалять
 //и какой просьбой ответить за человека. Чистые функции, их проверяет requests.test.ts
 import type { PaymentDocument } from '@vera/domain';
 import { displayValues, uiText } from '../lib/copy.ts';
 import type { AnswerCard } from '../lib/vera.ts';
 import type { BankData } from '../state/bank.tsx';
 
-//в карточке документ назван номером поручения (docNo: 000215), идентификатор берем из банка
+//в карточке документ назван номером поручения (docNo, 000215), идентификатор берем из банка
 export function documentOf(card: AnswerCard, data: BankData | null): PaymentDocument | undefined {
   const docNo = card.values?.docNo;
   if (typeof docNo !== 'string') return undefined;

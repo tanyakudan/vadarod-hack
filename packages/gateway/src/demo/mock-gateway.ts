@@ -27,14 +27,14 @@ import {
   statementSummary,
 } from '../summaries.ts';
 
-//ответ банка с ошибкой превращается в тип из @vera/domain. Непонятный ответ – сбой в банке
+//ответ банка с ошибкой превращается в тип из @vera/domain. Непонятный ответ, сбой в банке
 export function demoError(res: HttpResponse): Error {
   const parsed = ErrorEnvelopeSchema.safeParse(res.body);
   if (parsed.success && isBankErrorCode(parsed.data.error.code)) {
     const { code, details, ruleRef } = parsed.data.error;
     return bankErrorFromCode(code, { details: details ?? {}, ruleRef: ruleRef ?? null });
   }
-  //503 без тела тоже значит «банк недоступен»: раздел 9
+  //503 без тела тоже значит «банк недоступен», раздел 9
   return bankErrorFromCode(res.status === 503 ? 'bank_unavailable' : 'internal', {
     details: { status: res.status },
   });
@@ -44,7 +44,7 @@ function decodeWith<T extends z.ZodType>(schema: T, okStatus: number) {
   return (res: HttpResponse): z.infer<T> => {
     if (res.status !== okStatus) throw demoError(res);
     const parsed = schema.safeParse(res.body);
-    //ответ не по контракту – ошибка банка, а не данные: Вера не должна строить на нем ответ
+    //ответ не по контракту, ошибка банка, а не данные, Вера не должна строить на нем ответ
     if (!parsed.success) throw new InternalError({ details: { reason: 'response_schema' } });
     return parsed.data;
   };
@@ -109,7 +109,7 @@ export class MockBankGateway implements BankGateway {
     );
   }
 
-  //сам запрос – имя человека, в журнал идет только его длина (log-format.md, раздел 5)
+  //сам запрос, имя человека, в журнал идет только его длина (log-format.md, раздел 5)
   findCounterparties(query: string) {
     return bankStep(
       this.log,
@@ -214,7 +214,7 @@ export class MockBankGateway implements BankGateway {
     );
   }
 
-  //код из СМС уходит в банк, но не в журнал: в записи только факт и итог (log-format.md, раздел 5)
+  //код из СМС уходит в банк, но не в журнал, в записи только факт и итог (log-format.md, раздел 5)
   signDrafts(signRequestId: string, code: string) {
     return bankStep(
       this.log,
@@ -245,7 +245,7 @@ export class MockBankGateway implements BankGateway {
           DemoResponses.revokeResult,
           200,
         );
-        //код подтверждает отзыв другого документа – значит, Вера перепутала запрос кода
+        //код подтверждает отзыв другого документа, значит, Вера перепутала запрос кода
         if (result.documents[0]?.id !== id)
           throw new InternalError({ details: { reason: 'revoke_document_mismatch' } });
         return result;
@@ -297,7 +297,7 @@ export class MockBankGateway implements BankGateway {
   }
 }
 
-//в журнал из черновика идут тип, идентификаторы и сумма, назначение – нет: в нем бывают имена
+//в журнал из черновика идут тип, идентификаторы и сумма, назначение, нет, в нем бывают имена
 export function draftInput(draft: PaymentDraft) {
   const ids: Record<string, string> = { type: draft.type };
   for (const key of [

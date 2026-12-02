@@ -1,5 +1,5 @@
 //статусы платежного документа и разрешенные переходы, contracts/bank-api.md, раздел 5.
-//Переходы задаются только здесь: bank/src/documents/status.ts и Вера берут их отсюда
+//Переходы задаются только здесь, bank/src/documents/status.ts и Вера берут их отсюда
 
 export const DOCUMENT_STATUSES = [
   'draft',
@@ -12,12 +12,12 @@ export const DOCUMENT_STATUSES = [
 ] as const;
 export type DocumentStatus = (typeof DOCUMENT_STATUSES)[number];
 
-//источники переходов – Инструкция № 66 (docs/sources/01-platezhi/01):
-//draft → signed: п. 9, ч. 2, клиент подтверждает документ подписью;
-//signed → sent: прил. 2, п. 3 и 4, документ поступил в банк;
-//sent → accepted: п. 10, 11, 15; sent → rejected: п. 12 и 13;
-//accepted → executed: п. 15 и 16;
-//sent → revoked: п. 17. Инструкция разрешает отзыв и после приема, пока деньги не списаны,
+//источники переходов, Инструкция № 66 (docs/sources/01-platezhi/01),
+//draft → signed, п. 9, ч. 2, клиент подтверждает документ подписью;
+//signed → sent, прил. 2, п. 3 и 4, документ поступил в банк;
+//sent → accepted, п. 10, 11, 15; sent → rejected, п. 12 и 13;
+//accepted → executed, п. 15 и 16;
+//sent → revoked, п. 17. Инструкция разрешает отзыв и после приема, пока деньги не списаны,
 //мы строже и отзываем только из sent, как в AGENTS.md, раздел 7
 const TRANSITIONS: Readonly<Record<DocumentStatus, readonly DocumentStatus[]>> = {
   draft: ['signed'],
@@ -29,7 +29,7 @@ const TRANSITIONS: Readonly<Record<DocumentStatus, readonly DocumentStatus[]>> =
   revoked: [],
 };
 
-//документ рождается только черновиком: банк не создает сразу подписанный или отправленный
+//документ рождается только черновиком, банк не создает сразу подписанный или отправленный
 export const INITIAL_STATUS: DocumentStatus = 'draft';
 
 export function canTransition(from: DocumentStatus | null, to: DocumentStatus): boolean {

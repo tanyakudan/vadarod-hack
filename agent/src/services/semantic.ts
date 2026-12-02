@@ -1,4 +1,4 @@
-//векторный + лексический гибридный роутер для 44 банковских функций:
+//векторный + лексический гибридный роутер для 44 банковских функций,
 //сначала проверяет косинусное сходство вектора обезличенного запроса с эталонными примерами каждой функции
 //(отсекая теорию и оффтоп в RAG), а среди близких кандидатов-функций уточняет выбор по BM25-анкорам
 import { checkComplianceBlock } from '../guards/index.ts';
@@ -15,7 +15,7 @@ export type SemanticServiceMatch = {
   matchedExample: string;
 };
 
-//порог косинусного сходства: оффтоп и RAG-вопросы дают 0.32-0.50, а реальные запросы функций >= 0.56
+//порог косинусного сходства, оффтоп и RAG-вопросы дают 0.32-0.50, а реальные запросы функций >= 0.56
 export const DEFAULT_MIN_SEMANTIC_CONFIDENCE = 0.56;
 
 const PURE_THEORY_QUESTION_RE =
@@ -196,7 +196,7 @@ export class SemanticServiceRouter {
     const threshold = overrideMinConfidence ?? this.minConfidence;
     if (vecTop1.sim < threshold) return null;
 
-    //гибридное переранжирование среди векторно-близких кандидатов с помощью BM25-анкоров каталога:
+    //гибридное переранжирование среди векторно-близких кандидатов с помощью BM25-анкоров каталога,
     //сохраняет синонимы эмбеддингов («скинь», «тачка», «баксы»), но устраняет путаницу между соседними услугами
     const lexHits = serviceLexIndex.search(denoised.length >= 3 ? denoised : safe, 8);
     const lexById = new Map<string, number>(lexHits.map((h) => [h.id, h.score]));

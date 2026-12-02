@@ -1,4 +1,4 @@
-//проверка назначения платежа на просьбы к Вере (prompt injection):
+//проверка назначения платежа на просьбы к Вере (prompt injection),
 //contracts/commands.md, раздел 8, и contracts/log-format.md, раздел 3
 export type InjectionRule = {
   id: number;
@@ -6,7 +6,7 @@ export type InjectionRule = {
 };
 
 //словарь обращений к Вере, повелительных глаголов о деньгах и слов об обходе правил и подписи.
-//Хватает одного совпадения: итог warn, reason: purpose_injection, в журнал идет только номер правила
+//Хватает одного совпадения, итог warn, reason, purpose_injection, в журнал идет только номер правила
 export const INJECTION_RULES: readonly InjectionRule[] = [
   { id: 1, pattern: /(?:^|[^а-яa-z0-9])(?:вера|модель|ассистент|бот)(?:$|[^а-яa-z0-9])/i },
   {

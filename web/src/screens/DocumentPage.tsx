@@ -1,5 +1,5 @@
-//платежное поручение: сумма, путь платежа, стороны и поля по СПР 2.02-2-2018 (contracts/bank-api.md, раздел 3).
-//Отсюда же черновик подписывают, а отправленный платеж отзывают: подпись и отзыв идут через одно окно
+//платежное поручение, сумма, путь платежа, стороны и поля по СПР 2.02-2-2018 (contracts/bank-api.md, раздел 3).
+//Отсюда же черновик подписывают, а отправленный платеж отзывают, подпись и отзыв идут через одно окно
 import type { DocumentStatus, PaymentDocument } from '@vera/domain';
 import { useEffect, useState } from 'react';
 import { AppBar } from '../components/Shell.tsx';
@@ -13,7 +13,7 @@ import { useBank } from '../state/bank.tsx';
 import { useSign } from '../state/sign.tsx';
 import { useVera } from '../state/vera.tsx';
 
-//путь платежа по статусам из AGENTS.md, раздел 7: draft → signed → sent → accepted → executed
+//путь платежа по статусам из AGENTS.md, раздел 7, draft → signed → sent → accepted → executed
 const PATH: DocumentStatus[] = ['draft', 'signed', 'sent', 'accepted', 'executed'];
 
 function StatusPath({ status }: { status: DocumentStatus }) {
@@ -21,7 +21,7 @@ function StatusPath({ status }: { status: DocumentStatus }) {
   const reached = PATH.indexOf(stopAt);
   const steps: { key: DocumentStatus; cls: string }[] = PATH.map((s, i) => ({
     key: s,
-    //исполненный платеж дошел до конца: последний шаг тоже сделан, а не «сейчас»
+    //исполненный платеж дошел до конца, последний шаг тоже сделан, а не «сейчас»
     cls:
       i < reached || status === 'executed'
         ? 'done'
@@ -216,7 +216,7 @@ export function DocumentPage({ id }: { id: string }) {
   );
 }
 
-//причина отказа словами из тех же шаблонов, что у Веры (templates.json, rejectReasons): что случилось и как исправить
+//причина отказа словами из тех же шаблонов, что у Веры (templates.json, rejectReasons), что случилось и как исправить
 const REASONS = templates.rejectReasons as Record<
   string,
   { reason?: string; fix?: string } | string

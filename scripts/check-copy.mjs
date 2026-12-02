@@ -1,6 +1,6 @@
 //проверка шаблонов Веры и текстов интерфейса по docs/product/copy.md
-//запуск: npm run check:copy, еще она идет внутри npm run check:text
-//главное здесь – ни одной цифры вне меток: verify.ts на лету ловит то же самое,
+//запуск, npm run check,copy, еще она идет внутри npm run check,text
+//главное здесь, ни одной цифры вне меток, verify.ts на лету ловит то же самое,
 //но дешевле поймать ошибку в шаблоне до запуска, чем на защите
 import { readFileSync } from 'node:fs';
 
@@ -15,7 +15,7 @@ const actionKeys = new Set([...Object.keys(ui.buttons), ...Object.keys(ui.sugges
 //склонять можно только по числу, по сумме или имени форма слова не выбирается
 const PLURAL_TYPES = new Set(['count', 'number']);
 
-//слова, за которые Веру ругают в copy.md: канцелярит, извинения, паника
+//слова, за которые Веру ругают в copy.md, канцелярит, извинения, паника
 const STOP_WORDS = [
   'к сожалению',
   'пожалуйста',
@@ -77,14 +77,14 @@ function checkActions(file, path, list) {
   }
 }
 
-//обходим все строки, кроме служебных разделов: описания меток и пометки $ – это документация
+//обходим все строки, кроме служебных разделов, описания меток и пометки $, это документация
 function walk(file, node, path = []) {
   if (typeof node === 'string') return checkText(file, path, node);
   if (Array.isArray(node)) return node.forEach((v, i) => walk(file, v, [...path, i]));
   if (!node || typeof node !== 'object') return;
   for (const [key, value] of Object.entries(node)) {
     if (key.startsWith('$') || key === 'placeholders') continue;
-    //в журнале actions – это подписи шагов, а не кнопки, поэтому смотрим на форму значения
+    //в журнале actions, это подписи шагов, а не кнопки, поэтому смотрим на форму значения
     const isButtonRef = typeof value === 'string' || Array.isArray(value);
     if (['actions', 'action', 'opens'].includes(key) && isButtonRef) {
       checkActions(file, [...path, key], [value].flat());

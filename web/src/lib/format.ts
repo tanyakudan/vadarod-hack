@@ -1,15 +1,15 @@
-//форматы денег и дат по AGENTS.md, раздел 11: 1 840,00 BYN с неразрывными пробелами, 23.11.2026, 14:05
+//форматы денег и дат по AGENTS.md, раздел 11, 1 840,00 BYN с неразрывными пробелами, 23.11.2026, 14,05
 import { formatMoney, type Money } from '@vera/domain';
 
 export { formatMoney };
 export const NBSP = ' ';
 
-//сумма со знаком для строк выписки: поступление «+», списание «−» (знак минуса, а не дефис)
+//сумма со знаком для строк выписки, поступление «+», списание «−» (знак минуса, а не дефис)
 export function signedMoney(m: Money, direction: 'incoming' | 'outgoing'): string {
   return `${direction === 'incoming' ? '+' : '−'}${formatMoney(m)}`;
 }
 
-//сумма без валюты: в карточке счета валюта стоит отдельно мельче
+//сумма без валюты, в карточке счета валюта стоит отдельно мельче
 export function moneyNumber(m: Money): string {
   return formatMoney(m).replace(`${NBSP}BYN`, '');
 }
@@ -29,10 +29,10 @@ export const shortDate = (iso: string): string => {
   return `${p.d}.${p.m}`;
 };
 
-//время берем из строки банка как есть: банк живет по Минску, а браузер жюри может стоять в другом поясе
+//время берем из строки банка как есть, банк живет по Минску, а браузер жюри может стоять в другом поясе
 export const timeOf = (ts: string): string => ts.slice(11, 16);
 
-//день недели словами берем у браузера, а не из своего списка: Intl знает русские названия
+//день недели словами берем у браузера, а не из своего списка, Intl знает русские названия
 const WEEKDAY = new Intl.DateTimeFormat('ru-RU', { weekday: 'long', timeZone: 'UTC' });
 export function weekdayLong(iso: string): string {
   const p = parts(iso);
@@ -53,10 +53,10 @@ export function monthEnd(iso: string): string {
   return new Date(Date.UTC(Number(p.y), Number(p.m), 0)).toISOString().slice(0, 10);
 }
 
-//счет группами по 4, как в договоре: BY88 DEMO 3013 0000 …
+//счет группами по 4, как в договоре, BY88 DEMO 3013 0000 …
 export const ibanGroups = (iban: string): string => iban.replace(/(.{4})/g, '$1 ').trim();
 
-//инициалы для кружка организации: ИП Котова Анна Викторовна – АК
+//инициалы для кружка организации, ИП Котова Анна Викторовна, АК
 export function initials(fullName: string): string {
   const [last = '', first = ''] = fullName.split(' ');
   return `${first.charAt(0)}${last.charAt(0)}`;

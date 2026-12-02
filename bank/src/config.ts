@@ -1,4 +1,4 @@
-//настройки имитации банка из .env. Переменные проходят схему: опечатка в порте должна ронять запуск,
+//настройки имитации банка из .env. Переменные проходят схему, опечатка в порте должна ронять запуск,
 //а не поднимать банк на случайном адресе
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -45,7 +45,7 @@ export type BankRuntimeConfig = BankConfig & {
 
 export function readConfig(env: NodeJS.ProcessEnv = process.env): BankConfig {
   const result = schema.safeParse(env);
-  //текст вместо трассы стека: человеку на защите нужно видеть, какая строка .env неверна
+  //текст вместо трассы стека, человеку на защите нужно видеть, какая строка .env неверна
   if (!result.success)
     throw new Error(`Неверные настройки в .env:\n${z.prettifyError(result.error)}`);
   const parsed = result.data;

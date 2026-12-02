@@ -1,4 +1,4 @@
-//тесты для Категории 3 (баги 13-20): RAG isolation, Output Guard, PII, SSRF, XSS, Replay device binding, CSRF, Log injection
+//тесты для Категории 3 (баги 13-20), RAG isolation, Output Guard, PII, SSRF, XSS, Replay device binding, CSRF, Log injection
 import { describe, expect, it } from 'vitest';
 import { checkRagOutputGuard, wrapRagContext } from './rag-isolation.js';
 import { checkOutputGuard } from './output-guard.js';

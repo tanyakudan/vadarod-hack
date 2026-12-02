@@ -1,4 +1,4 @@
-//тесты для Категории 2 (баги 6-12): UI tampering, TOCTOU, idempotency, DecimalMoney, finish_reason, bank sanitizer, instruction drift
+//тесты для Категории 2 (баги 6-12), UI tampering, TOCTOU, idempotency, DecimalMoney, finish_reason, bank sanitizer, instruction drift
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { ActionDraftStore, ConfirmRequestSchema } from './action-drafts.js';
