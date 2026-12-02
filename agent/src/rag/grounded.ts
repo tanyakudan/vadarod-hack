@@ -1,4 +1,5 @@
 //сборка контекста и пост-проверка осмысленного RAG-ответа (Numbers Guard + PII Guard)
+import { checkComplianceBlock } from '../guards/compliance.ts';
 import { stripPiiForRag } from './hybrid.ts';
 import { matchKnpForPurpose } from './knp.ts';
 import { isKnpAdviceQuestion, searchNorms } from './norms.ts';
@@ -50,6 +51,7 @@ export function buildGroundedContext(
   const personalChunks = options.personalChunks ?? [];
   const safeQuery = stripPiiForRag(rawQuery);
   if (!safeQuery || safeQuery.length > 200) return null;
+  if (checkComplianceBlock(safeQuery).blocked) return null;
   if (OTHER_COMMERCIAL_BANK_RE.test(safeQuery) && !/сбер/i.test(safeQuery)) return null;
   if (NON_BANKING_OFFTOPIC_RE.test(safeQuery)) return null;
 
