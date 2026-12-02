@@ -50,7 +50,7 @@ export function buildGroundedContext(
   const asOfDate = options.asOfDate ?? '2026-11-23';
   const personalChunks = options.personalChunks ?? [];
   const safeQuery = stripPiiForRag(rawQuery);
-  if (!safeQuery || safeQuery.length > 200) return null;
+  if (!safeQuery || safeQuery.length > 600) return null;
   if (checkComplianceBlock(safeQuery).blocked) return null;
   if (OTHER_COMMERCIAL_BANK_RE.test(safeQuery) && !/сбер/i.test(safeQuery)) return null;
   if (NON_BANKING_OFFTOPIC_RE.test(safeQuery)) return null;

@@ -69,7 +69,7 @@ const serviceIndex = new HybridRagIndex<BankServiceSpec>(
 );
 
 const PURE_INFO_QUESTION_RE =
-  /^(?:что такое|что значит|почему|зачем|как работает|чем отличается|в чем разница|по какому закону|расскажи про|объясни)/i;
+  /(?:^|[^а-я])(?:что такое|что значит|почему|зачем|как работает|чем отличается|в чем разница|по какому закону|расскажи про|объясни)/i;
 
 const ACTION_INTENT_RE =
   /(?:подключ|откр|оформ|закаж|созда|выпуст|выгруж|настро|внес|полож|сним|снять|перевед|скин|закин|перекин|подкин|кин[ьи]|оплат|выплат|куп[иь]|прода|обмен|поменя|конверт|зарегистр|аренд|размест|пода|отправ|проверь|проверить|застрах|сдела|нужн|нужен|хочу|давай|заявк)/i;
@@ -182,13 +182,24 @@ function extractAccountingSystem(clean: string): string | null {
 }
 
 //Numbers Guard: проверяем, что число, возвращенное LLM, действительно есть в тексте пользователя
-function numberGroundedInText(num: number | null | undefined, text: string): number | null {
+export function numberGroundedInText(num: number | null | undefined, text: string): number | null {
   if (num === null || num === undefined || !Number.isFinite(num) || num <= 0) return null;
-  const compact = text.replace(/[\s\u00A0]+/g, '');
+  const normalized = text.replace(/(\d)[\s\u00A0]+(?=\d{3}(?!\d))/g, '$1');
+  const hasToken = (val: string): boolean => {
+    const pattern = val.replace('.', '[.,]');
+    return new RegExp(`(?<!\\d)${pattern}(?!\\d)`).test(normalized);
+  };
   const asInt = String(Math.round(num));
   const asStr = String(num);
-  if (compact.includes(asStr) || compact.includes(asInt)) return num;
-  if (num >= 1000 && num % 1000 === 0 && compact.includes(String(num / 1000))) return num;
+  if (hasToken(asStr) || hasToken(asInt)) return num;
+  if (
+    num >= 1000 &&
+    num % 1000 === 0 &&
+    /(?:тыс|\d\s*[кk](?![а-яa-z])|(?<![а-яa-z])[кk](?![а-яa-z]))/i.test(text) &&
+    hasToken(String(num / 1000))
+  ) {
+    return num;
+  }
   if (num === 12 && /на\s+год\b/i.test(text)) return 12;
   if (num === 6 && /на\s+полгода\b/i.test(text)) return 6;
   return null;

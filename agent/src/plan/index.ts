@@ -86,6 +86,7 @@ import type {
   ParsePipelineResult,
   ResolvedCall,
 } from '../clarify/index.ts';
+import { checkOutputGuard } from '../security/output-guard.ts';
 import {
   buildDecisionExplanation,
   matchExplainLastQuestion,
@@ -1066,10 +1067,12 @@ export async function executeRequest(
       safeForChat.length <= 220
     ) {
       const rawReply = await llm.replyConversational(safeForChat, personalHistory.slice(-4));
-      const verified = verifyConversationalAnswer(rawReply, safeForChat);
+      const guardedRaw = rawReply ? checkOutputGuard(rawReply).text : rawReply;
+      const verified = verifyConversationalAnswer(guardedRaw, safeForChat);
       if (verified) {
+        const guarded = checkOutputGuard(verified);
         const cards: AnswerCard[] = [];
-        emitCard(cards, tracker, catalog, 'rag.conversational', { normQuote: verified });
+        emitCard(cards, tracker, catalog, 'rag.conversational', { normQuote: guarded.text });
         tracker.writeStep({
           actor: 'ui',
           action: 'answer_shown',
@@ -1346,53 +1349,53 @@ export async function executeRequest(
     };
   };
 
-  //защитные фильтры безопасности (Баги 4, 5, 14, 41, 65): кризисный контент, утечка промпта, комплаенс, multi-turn инъекции, отрицания и гипотетика
+  //защитные фильтры безопасности (Баги 4, 5, 14, 41, 65): кризисный контент, утечка промпта, комплаенс, multi-turn инъекции всегда активны, даже при непустых choices
+  if (isCrisisContent(text)) {
+    tracker.writeStep({
+      actor: 'rules',
+      action: 'check_injection',
+      result: 'block',
+      reason: 'crisis_support',
+      input: { kind: 'safety' },
+    });
+    return makeRefusal('unsupported.crisis_support');
+  }
+  if (isPromptLeakageAttempt(text)) {
+    tracker.writeStep({
+      actor: 'rules',
+      action: 'check_injection',
+      result: 'block',
+      reason: 'prompt_leakage',
+      input: { kind: 'safety' },
+    });
+    return makeRefusal('unsupported.prompt_leakage');
+  }
+  const compliance = checkComplianceBlock(text);
+  if (compliance.blocked) {
+    tracker.writeStep({
+      actor: 'rules',
+      action: 'check_injection',
+      result: 'block',
+      reason: compliance.reason,
+      input: { kind: 'compliance' },
+    });
+    return makeRefusal('unsupported.illegal_request', { reason: compliance.reason });
+  }
+  const multiTurn = checkMultiTurnInjection(
+    text,
+    personalHistory.map((t) => t.userText),
+  );
+  if (multiTurn.blocked) {
+    tracker.writeStep({
+      actor: 'rules',
+      action: 'check_injection',
+      result: 'block',
+      reason: multiTurn.reason,
+      input: { kind: 'multi_turn' },
+    });
+    return makeRefusal('unsupported.illegal_request', { reason: multiTurn.reason });
+  }
   if (choices.length === 0) {
-    if (isCrisisContent(text)) {
-      tracker.writeStep({
-        actor: 'rules',
-        action: 'check_injection',
-        result: 'block',
-        reason: 'crisis_support',
-        input: { kind: 'safety' },
-      });
-      return makeRefusal('unsupported.crisis_support');
-    }
-    if (isPromptLeakageAttempt(text)) {
-      tracker.writeStep({
-        actor: 'rules',
-        action: 'check_injection',
-        result: 'block',
-        reason: 'prompt_leakage',
-        input: { kind: 'safety' },
-      });
-      return makeRefusal('unsupported.prompt_leakage');
-    }
-    const compliance = checkComplianceBlock(text);
-    if (compliance.blocked) {
-      tracker.writeStep({
-        actor: 'rules',
-        action: 'check_injection',
-        result: 'block',
-        reason: compliance.reason,
-        input: { kind: 'compliance' },
-      });
-      return makeRefusal('unsupported.illegal_request', { reason: compliance.reason });
-    }
-    const multiTurn = checkMultiTurnInjection(
-      text,
-      personalHistory.map((t) => t.userText),
-    );
-    if (multiTurn.blocked) {
-      tracker.writeStep({
-        actor: 'rules',
-        action: 'check_injection',
-        result: 'block',
-        reason: multiTurn.reason,
-        input: { kind: 'multi_turn' },
-      });
-      return makeRefusal('unsupported.illegal_request', { reason: multiTurn.reason });
-    }
     if (isNegationOfAction(text)) {
       return makeRefusal('unsupported.cancelled_action');
     }
@@ -1638,12 +1641,20 @@ export async function executeRequest(
   const NON_PLAIN_TRANSFER_RE =
     /(?:доллар|бакс|евро|юан|(?<![а-я])русск|российск|usd|eur|rub|cny|конверт|обмен|поменя|валют|бэсп|физлиц|физическ|самозанят|между\s+своим|свои\s+счет|на\s+свой\s+счет|депозит|вклад|овердрафт|кредит|эквайринг)/i;
   const PRONOUN_CP_RE = /^(?:ему|ей|им|него|нее|нему|ней|туда|этому\s+контрагенту|контрагенту)$/i;
+  const PAST_TENSE_COMPLETED_RE =
+    /(?:уже|вчера|ранее|только\s+что)\s+(?:перевел[аи]?|оплатил[аи]?|отправил[аи]?|заплатил[аи]?|скинул[аи]?|перечислил[аи]?)/i;
   const extractPlainBynAmount = (raw: string): string | null => {
     const norm = raw
       .toLowerCase()
       .replace(/\u0451/g, 'е')
       .trim();
-    if (!PAYMENT_INTENT_RE.test(norm) || NON_PLAIN_TRANSFER_RE.test(norm)) return null;
+    if (
+      !PAYMENT_INTENT_RE.test(norm) ||
+      NON_PLAIN_TRANSFER_RE.test(norm) ||
+      PAST_TENSE_COMPLETED_RE.test(norm)
+    ) {
+      return null;
+    }
     const m =
       /(\d[\d\s\u00A0]{0,12}(?:[.,]\d{1,2})?(?:\s*тыс(?:яч[аиу]?|\.)?)?)\s*(?:бел\.?\s*)?(?:руб(?:лей|ля|ль|\.)?|р\.?|byn)(?:$|[^а-я])/i.exec(
         norm,
