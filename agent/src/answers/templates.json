@@ -1055,7 +1055,7 @@
     "json_draft": {
       "kind": "answer",
       "text": "Подготовила заявку по услуге «{serviceTitle}» ({serviceCategory}). {serviceSummary}",
-      "actions": ["howAnswerMade"]
+      "actions": ["sign", "howAnswerMade"]
     },
     "ask_params": {
       "kind": "clarify",

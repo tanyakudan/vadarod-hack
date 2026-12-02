@@ -26,6 +26,7 @@ import { useBank, type BankData } from '../state/bank.tsx';
 import { pendingClarify, useVera, type Exchange } from '../state/vera.tsx';
 import templates from '../../../agent/src/answers/templates.json';
 import { documentOf, requestFor } from './requests.ts';
+import { ServiceParamsForm } from './service-form.tsx';
 import type { WorkStep } from './steps.ts';
 
 //куда ведут кнопки «Открыть …»: каждый ответ Веры можно проверить в банке (app-map.md, «Навигация»)
@@ -456,6 +457,11 @@ export function ClarifyCard({ ex }: { ex: Exchange }) {
     ['preparePayment', 'preparePayments'].find((a) => buttonLabel(a)) ?? 'preparePayment';
   const active = !ex.superseded;
   const choice = options.find((o) => o.value === picked);
+  const rawMissing = ex.result?.serviceJson?.missingParams;
+  const missingServiceParams =
+    clarify.template === 'services.ask_params' && Array.isArray(rawMissing)
+      ? rawMissing.filter((x): x is string => typeof x === 'string')
+      : [];
   //варианты-действия («Подготовить платеж» и «Отменить платеж», «Этот месяц» и «Прошлый месяц») – сразу кнопки:
   //радио с кнопкой «Подготовить платеж» под ними дало бы два одинаковых слова подряд
   const plainButtons = options.length > 0 && options.every((o) => buttonLabel(o.value) !== null);
@@ -465,6 +471,12 @@ export function ClarifyCard({ ex }: { ex: Exchange }) {
         <VeraBubble>
           <SegmentsText segments={question} />
         </VeraBubble>
+      )}
+      {missingServiceParams.length > 0 && active && (
+        <ServiceParamsForm
+          missingParams={missingServiceParams}
+          onSubmit={(label, value) => vera.answerClarify(ex, label, value)}
+        />
       )}
       {plainButtons && active && (
         <div className="card-actions appear">

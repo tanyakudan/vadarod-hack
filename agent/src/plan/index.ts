@@ -1224,6 +1224,9 @@ export async function executeRequest(
         effective.json.requiresSign,
       ),
     });
+    if (!effective.json.requiresSign && cards[0]?.actions) {
+      cards[0].actions = cards[0].actions.filter((a) => a !== 'sign');
+    }
     tracker.writeStep({
       actor: 'ui',
       action: 'answer_shown',
