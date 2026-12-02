@@ -29,6 +29,7 @@ import {
   type AnswerCatalog,
   type BuiltCheckLine,
 } from '../answers/index.ts';
+import { normalizeSlangNumbers } from '../nlp/language.ts';
 import { BANK_SERVICES } from '../services/catalog.ts';
 import { anonymize, resolveLabelOrWord, type LabelMap } from '../privacy/index.ts';
 import { requiresDoubleParse, validatePlanCalls, type CommandCall } from '../commands/index.ts';
@@ -979,7 +980,7 @@ export async function executeRequest(
   } = params;
   //санитайзер входа (XSS/управляющие символы/эмодзи) и автоисправление ошибочной раскладки EN->RU
   const sanitizedInput = sanitizeUserInput(rawText);
-  const text = fixWrongKeyboardLayout(sanitizedInput || rawText);
+  const text = normalizeSlangNumbers(fixWrongKeyboardLayout(sanitizedInput || rawText));
 
   const tracker = new PlanTracker(sink);
   const gateway = params.gatewayFactory
@@ -1632,7 +1633,7 @@ export async function executeRequest(
   const ADD_CP_EXPLICIT_RE =
     /(?:добав[а-я]*|завед[а-я]*|созда[а-я]*\s+(?:нов[а-я]*\s+)?контрагент|внес[а-я]*\s+(?:нов[а-я]*\s+)?контрагент|нов(?:ого|ый|ую)\s+контрагент)/i;
   const PAYMENT_INTENT_RE =
-    /(?:перевод|перевед|скин|закин|перекин|оплат|заплат|отправ|перечисл|платеж)/i;
+    /(?:перевод|перевед|скин|закин|перекин|пульн|переброс|отсып|зашл|оплат|заплат|отправ|перечисл|платеж)/i;
   const firstCpLabel = Object.keys(labels).find((k) => k.startsWith('{{CP_'));
   const detectedFilter = parseStatementFilter(text);
 
@@ -1659,7 +1660,7 @@ export async function executeRequest(
       /(\d[\d\s\u00A0]{0,12}(?:[.,]\d{1,2})?(?:\s*тыс(?:яч[аиу]?|\.)?)?)\s*(?:бел\.?\s*)?(?:руб(?:лей|ля|ль|\.)?|р\.?|byn)(?:$|[^а-я])/i.exec(
         norm,
       ) ??
-      /(?:перевед[иь]|скин[иь]|закин[иь]|отправ[иь]|оплат[иь]|заплат[иь])(?:\s+(?:ему|ей|им))?\s+(\d[\d\s\u00A0]{0,12}(?:[.,]\d{1,2})?)(?:\s|$)/i.exec(
+      /(?:перевед[иь]|скин[иь]|закин[иь]|перекин[иь]|пульн[иь]|переброс[иь]|отсып[иь]|зашл[иь]|отправ[иь]|оплат[иь]|заплат[иь])(?:\s+(?:ему|ей|им))?\s+(\d[\d\s\u00A0]{0,12}(?:[.,]\d{1,2})?)(?:\s|$)/i.exec(
         norm,
       );
     return m?.[1] ? m[1].trim() : null;
