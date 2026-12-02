@@ -19,7 +19,7 @@ export type SemanticServiceMatch = {
 export const DEFAULT_MIN_SEMANTIC_CONFIDENCE = 0.56;
 
 const PURE_THEORY_QUESTION_RE =
-  /^(?:что такое|что значит|кто ты|ты кто|почему|зачем|как\s+(?:работа[а-я]*|устроен[а-я]*|проверить|провести|открыть|дистанционно|настроить|разделяются|проходит|учитываются|заполнять|выбрать|оформить|подключить|подать|защищен)|чем отличается|в чем разница|по какому закону|какой закон|какие\s+(?:тариф|способ|правил|функци|вид|услови)|сколько\s+(?:дней|строк|стоит)|расскажи(?:$|[^а-я])|объясни(?:$|[^а-я]))/i;
+  /(?:^|[^а-я])(?:что такое|что значит|кто ты|ты кто|почему|зачем|как\s+(?:работа[а-я]*|устроен[а-я]*|проверить|провести|открыть|дистанционно|настроить|разделяются|проходит|учитываются|заполнять|выбрать|оформить|подключить|подать|защищен)|чем отличается|в чем разница|по какому закону|какой закон|какие\s+(?:тариф|способ|правил|функци|вид|услови)|сколько\s+(?:дней|строк|стоит)|расскажи(?:$|[^а-я])|объясни(?:$|[^а-я]))/i;
 
 //небанковский перевод слов на иностранные языки не относится к банковским переводам
 const NON_BANKING_TRANSLATE_RE =
@@ -27,7 +27,7 @@ const NON_BANKING_TRANSLATE_RE =
 
 //валютные операции (конверсия, SWIFT, валютный счет) требуют упоминания иностранной валюты или обмена
 const FX_SIGNAL_RE =
-  /(?:конверт|обмен|поменя|курс|доллар|бакс|евро|юан|(?<![а-я])русск|российск|usd|eur|rub|cny|валют|за\s+границ|за\s+рубеж|зарубежн|иностранн|swift|свифт)/i;
+  /(?:конверт|обмен|поменя|курс|доллар|бакс|евро|юан|тенге|(?<![а-я])русск|российск|usd|eur|rub|cny|kzt|валют|за\s+границ|за\s+рубеж|зарубежн|иностранн|трансгранич|внешнеэконом|swift|свифт)/i;
 const FX_ONLY_SERVICE_IDS = new Set([
   'ved.fx_conversion',
   'ved.fx_transfer',
@@ -152,7 +152,10 @@ export class SemanticServiceRouter {
     overrideMinConfidence?: number,
   ): Promise<SemanticServiceMatch | null> {
     const safe = stripPiiForRag(anonymizedText);
-    if (!safe || safe.length > 220) return null;
+    if (!safe) return null;
+    const denoised = stripConversationalNoise(safe);
+    const effective = denoised || safe;
+    if (effective.length > 400) return null;
     if (checkComplianceBlock(safe).blocked) return null;
     if (PURE_THEORY_QUESTION_RE.test(safe)) return null;
     if (NON_BANKING_TRANSLATE_RE.test(safe)) return null;
@@ -160,7 +163,6 @@ export class SemanticServiceRouter {
     const ready = await this.ensureReady();
     if (!ready || !this.vectors) return null;
 
-    const denoised = stripConversationalNoise(safe);
     const inputs = denoised.length >= 3 && denoised !== safe ? [safe, denoised] : [safe];
     const qVecs = await this.embed(inputs);
     if (!qVecs || qVecs.length === 0 || !qVecs[0]) return null;
