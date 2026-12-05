@@ -12,7 +12,7 @@ The goal is to pay as many invoices on time as possible. A late invoice brings l
 
 ## Model
 
-A day is an integer: the number of days since 1970-01-01. This format is called *epoch day*, and Java returns it from `LocalDate.toEpochDay()`. For example, $20788$ means December 1, 2026. All days $t$ from $0$ to $10^5$ are considered. Amounts are integers in kopecks.
+A day is an integer: the number of days since 1970-01-01. This format is called *epoch day*, and Java returns it from `LocalDate.toEpochDay()`. For example, $20788$ means December 1, 2026. All days $t$ from $0$ to $10^5$ are considered. Amounts are integers in kopecks of the Belarusian ruble (BYN): 100 kopecks make 1 BYN.
 
 Before day $0$ the account holds $B$ kopecks.
 
@@ -39,7 +39,7 @@ Otherwise find the maximum number $k$ of invoices that a feasible plan pays on t
 To keep the model simple, we assume the following:
 
 * incoming payments are confirmed and arrive exactly on the given day;
-* there are no fees or interest, and all amounts are in one currency;
+* there are no fees or interest, and all amounts are in BYN;
 * an invoice cannot be paid partially;
 * all invoices have the same weight, suppliers have no priorities;
 * due dates have already been moved from weekends to working days.
@@ -91,7 +91,7 @@ Output:
 3 130000
 ```
 
-Explanation. Days $20788$ to $20793$ are December 1 to December 6, 2026. The account holds 100 000 kopecks. The invoices are 90 000 due December 1, two of 50 000 due December 2, 70 000 due December 4 and 30 000 due December 5. On December 3, 150 000 comes in. On December 6, a tax of 120 000 is debited.
+Explanation. Days $20788$ to $20793$ are December 1 to December 6, 2026. The account holds 100 000 kopecks, that is, 1 000 BYN. The invoices are 90 000 due December 1, two of 50 000 due December 2, 70 000 due December 4 and 30 000 due December 5. On December 3, 150 000 comes in. On December 6, a tax of 120 000 is debited.
 
 Every due date is December 5 or earlier. By the end of December 6, at most $100\,000 + 150\,000 - 120\,000 = 130\,000$ can be spent on invoices. The four cheapest invoices cost $200\,000$, so four invoices cannot be paid. Of all triples, only $50\,000 + 50\,000 + 30\,000$ fits into $130\,000$. This plan is feasible, and the balance at the end of December 1 to 6 is $100\,000$, $0$, $150\,000$, $150\,000$, $120\,000$, $0$.
 
