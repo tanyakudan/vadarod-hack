@@ -27,8 +27,8 @@ TEXT_PRIMARY, TEXT_SECONDARY, GRID, AXIS = "#191919", "#666666", "#ebebeb", "#bd
 
 TEXT = {
     "ru": {
-        "title": "Пример 1: куда уходит остаток в каждый день",
-        "subtitle": "копейки на конец дня; высота столбца равна F(t), верх синей части равен потолку L(t)",
+        "title": "Пример 1: из чего состоит остаток на конец каждого дня",
+        "subtitle": "в копейках; высота столбца равна F(t), верх синей части равен потолку L(t)",
         "days": ["1 дек", "2 дек", "3 дек", "4 дек", "5 дек", "6 дек"],
         "events": {2: "+150 000", 5: "налог −120 000"},
         "legend": [("frozen", "заморожено под будущий налог, F(t) − L(t)"),
@@ -36,8 +36,8 @@ TEXT = {
                    ("paid", "оплачено по плану, P(t)")],
     },
     "en": {
-        "title": "Example 1: where the balance goes on each day",
-        "subtitle": "kopecks at end of day; column height is F(t), top of the blue part is the ceiling L(t)",
+        "title": "Example 1: what the end-of-day balance is made of",
+        "subtitle": "in kopecks; column height is F(t), top of the blue part is the ceiling L(t)",
         "days": ["Dec 1", "Dec 2", "Dec 3", "Dec 4", "Dec 5", "Dec 6"],
         "events": {2: "+150 000", 5: "tax −120 000"},
         "legend": [("frozen", "frozen for a future tax, F(t) − L(t)"),

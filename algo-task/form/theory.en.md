@@ -26,7 +26,7 @@ Conversely, let $P_T(t) \le L(t)$ for all $t$. Pay every invoice on its due day.
 
 The figure shows example 1 from the statement. Each column equals $F(t)$ and is split into three parts: at the bottom, the amount paid by the optimal plan, $P(t)$; above it, the amount that can still be spent, $L(t) - P(t)$; on top, the money frozen for the December 6 tax, $F(t) - L(t)$. The border between the blue and orange parts is at the ceiling $L(t)$.
 
-![Example 1: the balance F(t) split by day](img/ceiling_en.png)
+![Example 1: what the end-of-day balance F(t) is made of](img/ceiling_en.png)
 
 | Day (December 2026) | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
