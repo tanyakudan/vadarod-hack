@@ -12,7 +12,7 @@ def plan_payments(balance: int,
                   invoices: list[tuple[int, int]],
                   events: list[tuple[int, int]]) -> tuple[int, int]:
     """Возвращает (-1, t) при кассовом разрыве без счетов, иначе (k, S)."""
-    # Шаг 1. Остаток F(t) без учёта счетов.
+    # Шаг 1. Остаток F(t) без учета счетов.
     ceiling = [0] * (MAX_DAY + 1)
     for day, amount in events:
         ceiling[day] += amount
@@ -29,7 +29,7 @@ def plan_payments(balance: int,
         if ceiling[t + 1] < ceiling[t]:
             ceiling[t] = ceiling[t + 1]
 
-    # Шаг 3. Счета по возрастанию срока; heapq — min-куча, поэтому храним -amount.
+    # Шаг 3. Счета по возрастанию срока; heapq: min-куча, поэтому храним -amount.
     paid: list[int] = []
     total = 0
     for day, amount in sorted(invoices):

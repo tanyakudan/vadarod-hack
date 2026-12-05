@@ -11,17 +11,17 @@ BUILD="$(mktemp -d)"
 trap 'rm -rf "$BUILD"' EXIT
 
 python3 "$ROOT/tools/gen_tests.py"
-g++ -O2 -std=c++17 -Wall -Wextra -o "$BUILD/sol" "$ROOT/solutions/solution.cpp"
-javac -d "$BUILD" "$ROOT/solutions/Solution.java"
+g++ -O2 -std=c++17 -Wall -Wextra -o "$BUILD/sol" "$ROOT/form/solution.cpp"
+javac -d "$BUILD" "$ROOT/other-languages/Solution.java"
 
-for f in "$ROOT"/tests/*.in; do
+for f in "$ROOT"/form/tests/*.in; do
   base="${f%.in}"
   name="$(basename "$base")"
   "$BUILD/sol" < "$f" > "$base.out"
   TIMEFORMAT="%R"
   t_cpp=$( { time "$BUILD/sol" < "$f" > /dev/null; } 2>&1 )
   t_java=$( { time java -cp "$BUILD" Solution < "$f" > "$BUILD/java.out" 2>/dev/null; } 2>&1 )
-  t_py=$( { time python3 "$ROOT/solutions/solution.py" < "$f" > "$BUILD/py.out"; } 2>&1 )
+  t_py=$( { time python3 "$ROOT/other-languages/solution.py" < "$f" > "$BUILD/py.out"; } 2>&1 )
   cmp -s "$base.out" "$BUILD/java.out" || { echo "Java mismatch on $name"; exit 1; }
   cmp -s "$base.out" "$BUILD/py.out" || { echo "Python mismatch on $name"; exit 1; }
   printf "%s  out=%-28s cpp=%ss java=%ss python=%ss\n" "$name" "$(cat "$base.out")" "$t_cpp" "$t_java" "$t_py"

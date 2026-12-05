@@ -19,12 +19,12 @@ public class Solution {
      * @param invoiceDay  сроки оплаты счетов
      * @param invoiceSum  суммы счетов, копейки (> 0)
      * @param eventDay    дни движения денег
-     * @param eventSum    > 0 поступление, < 0 обязательный платёж
+     * @param eventSum    > 0 поступление, < 0 обязательный платеж
      * @return {-1, t} при кассовом разрыве без счетов, иначе {k, S}
      */
     static long[] planPayments(long balance, int[] invoiceDay, long[] invoiceSum,
                                int[] eventDay, long[] eventSum) {
-        // Шаг 1. Остаток F(t) без учёта счетов.
+        // Шаг 1. Остаток F(t) без учета счетов.
         long[] ceiling = new long[MAX_DAY + 1];
         for (int j = 0; j < eventDay.length; j++) ceiling[eventDay[j]] += eventSum[j];
 

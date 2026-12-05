@@ -1,124 +1,122 @@
 """Рисует img/ceiling_ru.png и img/ceiling_en.png для краткой теории.
 
-Данные — пример 1 из условия (1–6 декабря 2026, суммы в копейках):
-  F(t) — остаток без учёта счетов, L(t) — потолок (суффиксный минимум F),
-  P(t) — накопленные оплаты оптимального плана (счета 50 000, 50 000, 30 000).
-Запуск: python3 tools/draw_ceiling.py  (нужен Node + Playwright с Chromium).
+Данные из примера 1 (с 1 по 6 декабря 2026, суммы в копейках).
+Каждый столбец показывает остаток F(t) без учета счетов, разложенный на три части:
+  P(t)         оплачено по оптимальному плану (снизу),
+  L(t) - P(t)  еще можно потратить, не нарушив потолок,
+  F(t) - L(t)  заморожено под будущий обязательный платеж (сверху).
+Части не перекрываются: их сумма равна F(t), верх средней части равен L(t).
+
+Запуск: python3 tools/draw_ceiling.py  (нужны Node и Playwright с Chromium).
 """
 
+import json
 import subprocess
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+OUT_DIR = ROOT / "form" / "img"
+
 F = [100_000, 100_000, 250_000, 250_000, 250_000, 130_000]
 L = [min(F[i:]) for i in range(len(F))]
 P = [0, 100_000, 100_000, 100_000, 130_000, 130_000]
 
+COLORS = {"paid": "#00b894", "free": "#257de0", "frozen": "#f47230"}
+TEXT_PRIMARY, TEXT_SECONDARY, GRID, AXIS = "#191919", "#666666", "#ebebeb", "#bdbdbd"
+
 TEXT = {
     "ru": {
-        "title": "Пример 1: остаток, потолок и оплаты по дням",
+        "title": "Пример 1: куда уходит остаток в каждый день",
+        "subtitle": "копейки на конец дня; высота столбца равна F(t), верх синей части равен потолку L(t)",
         "days": ["1 дек", "2 дек", "3 дек", "4 дек", "5 дек", "6 дек"],
-        "unit": "копейки, на конец дня",
-        "F": "F(t) — остаток без счетов",
-        "L": "L(t) — потолок = min F(t'), t' ≥ t",
-        "P": "P(t) — оплачено по оптимальному плану",
-        "frozen": "заморожено под налог 6 дек",
-        "income": "поступление +150 000",
-        "tax": "налог −120 000",
+        "events": {2: "+150 000", 5: "налог −120 000"},
+        "legend": [("frozen", "заморожено под будущий налог, F(t) − L(t)"),
+                   ("free", "еще можно потратить, L(t) − P(t)"),
+                   ("paid", "оплачено по плану, P(t)")],
     },
     "en": {
-        "title": "Example 1: balance, ceiling and payments by day",
+        "title": "Example 1: where the balance goes on each day",
+        "subtitle": "kopecks at end of day; column height is F(t), top of the blue part is the ceiling L(t)",
         "days": ["Dec 1", "Dec 2", "Dec 3", "Dec 4", "Dec 5", "Dec 6"],
-        "unit": "kopecks, end of day",
-        "F": "F(t) — balance without invoices",
-        "L": "L(t) — ceiling = min F(t'), t' ≥ t",
-        "P": "P(t) — paid in the optimal plan",
-        "frozen": "frozen for the Dec 6 tax",
-        "income": "income +150 000",
-        "tax": "tax −120 000",
+        "events": {2: "+150 000", 5: "tax −120 000"},
+        "legend": [("frozen", "frozen for a future tax, F(t) − L(t)"),
+                   ("free", "still available, L(t) − P(t)"),
+                   ("paid", "paid by the plan, P(t)")],
     },
 }
 
-W, H = 900, 470
-LEFT, RIGHT, TOP, BOTTOM = 90, 300, 70, 70
+W, H = 960, 560
+LEFT, RIGHT, TOP, BOTTOM = 96, 40, 150, 84
 PLOT_W, PLOT_H = W - LEFT - RIGHT, H - TOP - BOTTOM
 Y_MAX = 300_000
-DAY_W = PLOT_W / len(F)
-
-
-def x(i):
-    return LEFT + i * DAY_W
+BAND = PLOT_W / len(F)
+BAR_W = 24
+GAP = 2
+RADIUS = 4
 
 
 def y(v):
     return TOP + PLOT_H * (1 - v / Y_MAX)
 
 
-def step_path(values):
-    pts = []
-    for i, v in enumerate(values):
-        pts.append(f"{x(i):.1f},{y(v):.1f}")
-        pts.append(f"{x(i + 1):.1f},{y(v):.1f}")
-    return "M" + " L".join(pts)
-
-
 def fmt(v):
     return f"{v:,}".replace(",", " ")
 
 
+def segment(x, y_top, y_bottom, color, rounded_top):
+    """Прямоугольник; при rounded_top верхние углы скруглены на RADIUS."""
+    h = y_bottom - y_top
+    if h <= 0:
+        return ""
+    if not rounded_top or h < RADIUS:
+        return f'<rect x="{x:.1f}" y="{y_top:.1f}" width="{BAR_W}" height="{h:.1f}" fill="{color}"/>'
+    r = RADIUS
+    return (f'<path d="M{x:.1f},{y_bottom:.1f} L{x:.1f},{y_top + r:.1f} '
+            f'Q{x:.1f},{y_top:.1f} {x + r:.1f},{y_top:.1f} L{x + BAR_W - r:.1f},{y_top:.1f} '
+            f'Q{x + BAR_W:.1f},{y_top:.1f} {x + BAR_W:.1f},{y_top + r:.1f} '
+            f'L{x + BAR_W:.1f},{y_bottom:.1f} Z" fill="{color}"/>')
+
+
 def svg(lang):
     t = TEXT[lang]
-    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
-             f'viewBox="0 0 {W} {H}" font-family="Inter, Segoe UI, Arial, sans-serif">',
-             f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
-             f'<text x="{LEFT}" y="32" font-size="18" font-weight="600" fill="#191919">{t["title"]}</text>',
-             f'<text x="{LEFT}" y="54" font-size="13" fill="#666666">{t["unit"]}</text>']
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
+           f'font-family="Inter, Segoe UI, Arial, sans-serif">',
+           f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
+           f'<text x="{LEFT}" y="36" font-size="20" font-weight="600" fill="{TEXT_PRIMARY}">{t["title"]}</text>',
+           f'<text x="{LEFT}" y="60" font-size="13" fill="{TEXT_SECONDARY}">{t["subtitle"]}</text>']
+
+    # легенда: одна колонка, порядок сверху вниз как у частей столбца
+    for i, (key, name) in enumerate(t["legend"]):
+        ly = 88 + i * 20
+        out.append(f'<rect x="{LEFT}" y="{ly - 10}" width="12" height="12" rx="2" fill="{COLORS[key]}"/>')
+        out.append(f'<text x="{LEFT + 20}" y="{ly}" font-size="13" fill="{TEXT_PRIMARY}">{name}</text>')
+
+    # сетка и подписи оси Y
     for v in range(0, Y_MAX + 1, 50_000):
-        parts.append(f'<line x1="{LEFT}" x2="{LEFT + PLOT_W}" y1="{y(v):.1f}" y2="{y(v):.1f}" '
-                     f'stroke="#e6e6e6" stroke-width="1"/>')
-        parts.append(f'<text x="{LEFT - 10}" y="{y(v) + 4:.1f}" font-size="12" fill="#666666" '
-                     f'text-anchor="end">{fmt(v)}</text>')
-    for i, day in enumerate(t["days"]):
-        parts.append(f'<text x="{x(i) + DAY_W / 2:.1f}" y="{TOP + PLOT_H + 22}" font-size="12" '
-                     f'fill="#666666" text-anchor="middle">{day}</text>')
-        if i:
-            parts.append(f'<line x1="{x(i):.1f}" x2="{x(i):.1f}" y1="{TOP + PLOT_H}" '
-                         f'y2="{TOP + PLOT_H + 5}" stroke="#bdbdbd"/>')
-    # зона «заморожено»: между F и L, где F > L
+        out.append(f'<line x1="{LEFT}" x2="{LEFT + PLOT_W}" y1="{y(v):.1f}" y2="{y(v):.1f}" '
+                   f'stroke="{GRID if v else AXIS}" stroke-width="1"/>')
+        out.append(f'<text x="{LEFT - 12}" y="{y(v) + 4:.1f}" font-size="12" fill="{TEXT_SECONDARY}" '
+                   f'text-anchor="end">{fmt(v)}</text>')
+
     for i in range(len(F)):
-        if F[i] > L[i]:
-            parts.append(f'<rect x="{x(i):.1f}" y="{y(F[i]):.1f}" width="{DAY_W:.1f}" '
-                         f'height="{y(L[i]) - y(F[i]):.1f}" fill="#f47230" fill-opacity="0.10"/>')
-    parts.append(f'<text x="{x(3.5):.1f}" y="{(y(F[3]) + y(L[3])) / 2 + 4:.1f}" font-size="12" '
-                 f'fill="#666666" text-anchor="middle">{t["frozen"]}</text>')
-    # события
-    parts.append(f'<text x="{x(2) + 6:.1f}" y="{y(F[2]) - 10:.1f}" font-size="12" fill="#666666">'
-                 f'{t["income"]}</text>')
-    parts.append(f'<text x="{x(5) + DAY_W / 2:.1f}" y="{y(F[5]) + 30:.1f}" font-size="12" '
-                 f'fill="#666666" text-anchor="middle">{t["tax"]}</text>')
-    series = [("F", F, "#257de0", None), ("P", P, "#00b894", None), ("L", L, "#f47230", "7 6")]
-    for _, values, color, dash in series:
-        dash_attr = f' stroke-dasharray="{dash}"' if dash else ""
-        parts.append(f'<path d="{step_path(values)}" fill="none" stroke="{color}" stroke-width="2.5" '
-                     f'stroke-linejoin="round" stroke-linecap="butt"{dash_attr}/>')
-    for i, v in enumerate(P):  # точки P(t) на конец каждого дня, с белым кольцом
-        parts.append(f'<circle cx="{x(i) + DAY_W / 2:.1f}" cy="{y(v):.1f}" r="5" fill="#00b894" '
-                     f'stroke="#ffffff" stroke-width="2"/>')
-    # прямые подписи у правого края (с выносками, чтобы не слипались)
-    label_y = {"F": y(F[-1]) - 30, "L": y(L[-1]) + 4, "P": y(P[-1]) + 38}
-    for key, values, color, dash in series:
-        ly = label_y[key]
-        ex, ey = x(len(values)), y(values[-1])
-        parts.append(f'<line x1="{ex + 2:.1f}" y1="{ey:.1f}" x2="{ex + 14:.1f}" y2="{ly - 4:.1f}" '
-                     f'stroke="#bdbdbd" stroke-width="1"/>')
-        parts.append(f'<line x1="{ex + 16:.1f}" y1="{ly - 4:.1f}" x2="{ex + 30:.1f}" y2="{ly - 4:.1f}" '
-                     f'stroke="{color}" stroke-width="3"' + (' stroke-dasharray="5 3"' if dash else "") + '/>')
-        parts.append(f'<text x="{ex + 36:.1f}" y="{ly:.1f}" font-size="13" fill="#191919">'
-                     f'{t[key]}</text>')
-    parts.append(f'<line x1="{LEFT}" x2="{LEFT + PLOT_W}" y1="{TOP + PLOT_H}" y2="{TOP + PLOT_H}" '
-                 f'stroke="#bdbdbd" stroke-width="1"/>')
-    parts.append("</svg>")
-    return "\n".join(parts)
+        cx = LEFT + BAND * (i + 0.5)
+        x = cx - BAR_W / 2
+        parts = [("paid", 0, P[i]), ("free", P[i], L[i]), ("frozen", L[i], F[i])]
+        parts = [p for p in parts if p[2] > p[1]]
+        for k, (key, lo, hi) in enumerate(parts):
+            is_top = k == len(parts) - 1
+            y_bottom = y(lo) - (GAP if k > 0 else 0)  # 2px зазор цвета фона между частями
+            out.append(segment(x, y(hi), y_bottom, COLORS[key], is_top))
+        out.append(f'<text x="{cx:.1f}" y="{y(F[i]) - 8:.1f}" font-size="12" fill="{TEXT_PRIMARY}" '
+                   f'text-anchor="middle">{fmt(F[i])}</text>')
+        out.append(f'<text x="{cx:.1f}" y="{TOP + PLOT_H + 22}" font-size="13" fill="{TEXT_PRIMARY}" '
+                   f'text-anchor="middle">{t["days"][i]}</text>')
+        if i in t["events"]:
+            out.append(f'<text x="{cx:.1f}" y="{TOP + PLOT_H + 42}" font-size="12" '
+                       f'fill="{TEXT_SECONDARY}" text-anchor="middle">{t["events"][i]}</text>')
+    out.append("</svg>")
+    return "\n".join(out)
 
 
 SHOT_JS = """
@@ -135,16 +133,15 @@ const { chromium } = require('playwright');
 """ % (W, H, W, H)
 
 if __name__ == "__main__":
-    import json
-    import tempfile
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp())
     jobs = []
     for lang in ("ru", "en"):
         src = tmp / f"ceiling_{lang}.html"
-        src.write_text('<!DOCTYPE html><html><body style="margin:0">' + svg(lang) + "</body></html>",
-                       encoding="utf-8")
-        jobs.append([str(src), str(ROOT / "img" / f"ceiling_{lang}.png")])
+        src.write_text('<!DOCTYPE html><html><head><meta charset="utf-8"></head>'
+                       '<body style="margin:0">' + svg(lang) + "</body></html>", encoding="utf-8")
+        jobs.append([str(src), str(OUT_DIR / f"ceiling_{lang}.png")])
     js = tmp / "shot.js"
     js.write_text(SHOT_JS)
     subprocess.run(["node", str(js), json.dumps(jobs)], check=True)
-    print("img/ceiling_ru.png, img/ceiling_en.png")
+    print("form/img/ceiling_ru.png, form/img/ceiling_en.png")

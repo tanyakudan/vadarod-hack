@@ -36,9 +36,9 @@ def fmt(balance, invoices, events):
 def check_small_tests():
     print("\nTests 01-07 vs brute force and O(n^2) DP; wrong strategies for reference:")
     for i in range(1, 8):
-        text = (ROOT / "tests" / f"{i:02d}.in").read_text()
+        text = (ROOT / "form" / "tests" / f"{i:02d}.in").read_text()
         balance, invoices, events = read_test(text)
-        expected = tuple(map(int, (ROOT / "tests" / f"{i:02d}.out").read_text().split()))
+        expected = tuple(map(int, (ROOT / "form" / "tests" / f"{i:02d}.out").read_text().split()))
         d = dp(balance, invoices, events)
         assert d == expected, (i, d, expected)
         if len(invoices) <= 16:
